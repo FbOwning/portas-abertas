@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Portas Abertas</title>
+  <meta name="theme-color" content="#1f3b2d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Portas Abertas">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <div>
+        <div class="loja" id="nomeLoja">Loja nº 1</div>
+        <div class="caixa" id="caixa">R$ 0,00</div>
+      </div>
+      <button class="icone" id="btnMenu" aria-label="Backup e ajustes">⚙︎</button>
+    </div>
+    <div class="taxas">
+      <span>Vendas <b id="vendas">—</b>/min</span>
+      <span>Despesas <b id="despesas">—</b>/min</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Pendências <small id="contPend"></small></h2>
+      <p class="dica" id="dicaPend"></p>
+      <div id="problemas"></div>
+    </section>
+
+    <section>
+      <h2>Crescer</h2>
+      <div id="melhorias"></div>
+    </section>
+
+    <section>
+      <h2>Resistências</h2>
+      <p class="dica">Cada punição sofrida deixa a próxima do mesmo tipo mais leve. Valem para sempre, mesmo depois de quebrar.</p>
+      <div id="resistencias" class="grade3"></div>
+    </section>
+
+    <section>
+      <h2>Conquistas <small id="contConq"></small></h2>
+      <div id="conquistas"></div>
+    </section>
+  </main>
+
+  <!-- Janelas -->
+  <div class="fundo" id="modal" hidden>
+    <div class="janela" id="janela" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div id="avisos" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

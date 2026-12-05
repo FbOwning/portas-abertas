@@ -1,0 +1,330 @@
+// Motor do jogo: só regras, sem tela. Tudo aqui é testável no Node.
+(function (root) {
+  const MIN = 60 * 1000;
+  const TIPOS = ['boleto', 'calote', 'fiscal'];
+  const MELHORIAS = ['estoque', 'divulgacao', 'atendimento'];
+  const SAVE_VERSION = 1;
+
+  function createEngine(C, rng) {
+    rng = rng || Math.random;
+    const between = (a, b) => a + (b - a) * rng();
+
+    // ---------- Estado ----------
+    function newGame(now, carry) {
+      carry = carry || {};
+      const achievements = carry.achievements || {};
+      const s = {
+        v: SAVE_VERSION,
+        run: carry.run || 1,
+        cash: C.caixaInicial + (achievements.fenix ? C.conquistas.fenix.caixaExtra : 0),
+        lastTick: now,
+        startedAt: now,
+        upgrades: { estoque: 0, divulgacao: 0, atendimento: 0 },
+        problems: [],
+        nextId: 1,
+        nextProblemAt: now + C.problemas.primeiroProblemaEm * MIN,
+        earnedThisRun: 0,
+        crisis: null,       // { used: {acao: true}, startedAt }
+        bankrupt: false,    // falência: espera o recomeço
+        punishments: carry.punishments || { boleto: 0, calote: 0, fiscal: 0 },
+        achievements,
+        stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
+      };
+      return s;
+    }
+
+    function restart(s, now) {
+      return newGame(now, {
+        run: s.run + 1,
+        punishments: { ...s.punishments },
+        achievements: { ...s.achievements },
+        stats: { ...s.stats },
+      });
+    }
+
+    // ---------- Economia ----------
+    function achievementSalesBonus(s) {
+      let b = 0;
+      for (const k of Object.keys(s.achievements)) {
+        const a = C.conquistas[k];
+        if (a && a.bonusVendas) b += a.bonusVendas;
+      }
+      return b;
+    }
+
+    // Vendas sem o efeito dos problemas pendentes
+    function baseSalesPerMin(s) {
+      let m = C.vendasPorMinuto;
+      for (const k of MELHORIAS) m *= 1 + s.upgrades[k] * C.melhorias[k].bonusVendas;
+      return m * (1 + achievementSalesBonus(s));
+    }
+
+    function salesPerMin(s) {
+      const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
+      return baseSalesPerMin(s) * (1 - cut);
+    }
+
+    function expensesPerMin(s) {
+      const red = s.achievements.bombeiro ? C.conquistas.bombeiro.reducaoDespesas : 0;
+      return C.despesasPorMinuto * (1 - red);
+    }
+
+    function netPerMin(s) { return salesPerMin(s) - expensesPerMin(s); }
+
+    function resistance(s, type) {
+      return Math.min(C.resistenciaMaxima, s.punishments[type] * C.resistenciaPorPunicao);
+    }
+
+    // ---------- Problemas ----------
+    function problemInterval(s) {
+      const p = C.problemas;
+      const rarer = 1 + s.upgrades.atendimento * C.melhorias.atendimento.problemasMaisRaros;
+      return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * MIN;
+    }
+
+    function pickType() {
+      const tipos = C.problemas.tipos;
+      const total = TIPOS.reduce((a, t) => a + tipos[t].peso, 0);
+      let r = rng() * total;
+      for (const t of TIPOS) { r -= tipos[t].peso; if (r < 0) return t; }
+      return TIPOS[TIPOS.length - 1];
+    }
+
+    function makeProblem(s, t, type) {
+      type = type || pickType();
+      const def = C.problemas.tipos[type];
+      const amount = Math.round(baseSalesPerMin(s) * def.valorEmMinutosDeVenda);
+      const p = { id: s.nextId++, type, amount, createdAt: t };
+      if (type === 'boleto') p.juros = Math.round(amount * def.juros);
+      return p;
+    }
+
+    // Quanto o jogador perde ao resolver (desconto só vale para boleto)
+    function problemCost(s, p, discount) {
+      discount = discount || 0;
+      const res = resistance(s, p.type);
+      if (p.type === 'boleto') {
+        const juros = p.juros * (1 - res) * (1 - discount);
+        return { total: p.amount + juros, punishment: juros };
+      }
+      const dano = p.amount * (1 - res);
+      return { total: dano, punishment: dano };
+    }
+
+    function applyProblem(s, p, discount) {
+      const c = problemCost(s, p, discount);
+      s.cash -= c.total;
+      if (c.punishment > 0.5) s.punishments[p.type] += 1;
+      s.problems = s.problems.filter((x) => x.id !== p.id);
+      return c;
+    }
+
+    function resolveProblem(s, id, discount) {
+      if (s.crisis || s.bankrupt) return null;
+      const p = s.problems.find((x) => x.id === id);
+      if (!p) return null;
+      const c = applyProblem(s, p, discount);
+      s.stats.problemsResolved += 1;
+      checkCrisis(s);
+      return c;
+    }
+
+    function checkCrisis(s) {
+      if (!s.crisis && !s.bankrupt && s.cash <= 0) {
+        s.crisis = { used: {}, startedAt: s.lastTick };
+        return true;
+      }
+      return false;
+    }
+
+    // ---------- Tempo ----------
+    // Avança o relógio até "now". Pausa longa = tempo fora (limitado).
+    function advance(s, now) {
+      const report = { offline: false, elapsedMs: 0, simulatedMs: 0, sales: 0, expenses: 0,
+        newProblems: 0, forced: [], crisis: false };
+      const dt = now - s.lastTick;
+      if (dt <= 0) return report;
+      report.elapsedMs = dt;
+      report.offline = dt > C.segundosParaContarComoFora * 1000;
+
+      if (s.crisis || s.bankrupt) { // empresa parada esperando o jogador
+        s.nextProblemAt += dt;
+        s.lastTick = now;
+        return report;
+      }
+
+      const sim = report.offline ? Math.min(dt, C.horasMaximasFora * 60 * MIN) : dt;
+      report.simulatedMs = sim;
+      let t = s.lastTick;
+      const end = s.lastTick + sim;
+
+      while (t < end) {
+        const segEnd = Math.min(end, s.nextProblemAt);
+        const mins = (segEnd - t) / MIN;
+        const sales = salesPerMin(s), exp = expensesPerMin(s), net = sales - exp;
+
+        if (net < 0 && s.cash + net * mins <= 0) { // caixa zera no meio do trecho
+          const minsToZero = Math.max(0, s.cash / -net);
+          report.sales += sales * minsToZero;
+          report.expenses += exp * minsToZero;
+          s.earnedThisRun += sales * minsToZero;
+          s.stats.totalEarned += sales * minsToZero;
+          s.cash = 0;
+          t += minsToZero * MIN;
+          checkCrisis(s);
+          report.crisis = true;
+          break;
+        }
+        report.sales += sales * mins;
+        report.expenses += exp * mins;
+        s.earnedThisRun += sales * mins;
+        s.stats.totalEarned += sales * mins;
+        s.cash += net * mins;
+        t = segEnd;
+
+        if (t >= s.nextProblemAt) {
+          if (s.problems.length >= C.problemas.maximoPendentes) {
+            if (!report.offline) {
+              // Presente e sem espaço: o problema mais antigo cobra sozinho
+              const old = s.problems[0];
+              const c = applyProblem(s, old);
+              report.forced.push({ type: old.type, total: c.total });
+              s.problems.push(makeProblem(s, t));
+              report.newProblems++;
+            }
+            // Fora do jogo: acumula só até o limite
+          } else {
+            s.problems.push(makeProblem(s, t));
+            report.newProblems++;
+          }
+          s.nextProblemAt = t + problemInterval(s);
+          if (checkCrisis(s)) { report.crisis = true; break; }
+        }
+      }
+      // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
+      s.nextProblemAt += now - t;
+      s.lastTick = now;
+      return report;
+    }
+
+    // ---------- Melhorias ----------
+    function upgradeCost(s, key) {
+      const m = C.melhorias[key];
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]));
+    }
+
+    function canBuy(s, key) {
+      return !s.crisis && !s.bankrupt && s.upgrades[key] < C.melhorias[key].nivelMaximo
+        && s.cash >= upgradeCost(s, key);
+    }
+
+    function buyUpgrade(s, key) {
+      if (!canBuy(s, key)) return false;
+      s.cash -= upgradeCost(s, key);
+      s.upgrades[key] += 1;
+      return true;
+    }
+
+    // ---------- Minigame ----------
+    // distance: 0 (centro) a 1 (borda)
+    function minigameResult(s, distance) {
+      const g = C.minigame;
+      const d = Math.abs(distance);
+      const perfect = d <= g.zonaPerfeita;
+      let discount = perfect ? 1 : Math.max(0, 1 - (d - g.zonaPerfeita) / (g.distanciaSemDesconto - g.zonaPerfeita));
+      if (s.achievements.negociador) discount += C.conquistas.negociador.descontoExtra;
+      discount = Math.min(1, discount);
+      if (perfect) s.stats.perfects += 1;
+      return { discount, perfect };
+    }
+
+    // ---------- Crise ----------
+    function crisisAction(s, key) {
+      if (!s.crisis || s.crisis.used[key]) return null;
+      const a = C.crise.acoes[key];
+      s.crisis.used[key] = true;
+      const success = rng() < a.chanceSucesso;
+      let amount = 0;
+      if (success) {
+        amount = Math.round(baseSalesPerMin(s) * between(a.minimo, a.maximo));
+        s.cash += amount;
+        if (a.perdeNivelEstoque && s.upgrades.estoque > 0) s.upgrades.estoque -= 1;
+      }
+      const result = { success, amount, recovered: false, bankrupt: false };
+      if (s.cash > 0) {
+        s.crisis = null;
+        s.stats.crisesSurvived += 1;
+        result.recovered = true;
+      } else if (Object.keys(C.crise.acoes).every((k) => s.crisis.used[k])) {
+        s.crisis = null;
+        s.bankrupt = true;
+        s.stats.bankruptcies += 1;
+        result.bankrupt = true;
+      }
+      return result;
+    }
+
+    // ---------- Conquistas ----------
+    function checkAchievements(s) {
+      const A = C.conquistas, got = [];
+      const test = {
+        faturamento: () => s.earnedThisRun >= A.faturamento.meta,
+        bombeiro: () => s.stats.problemsResolved >= A.bombeiro.meta,
+        fenix: () => s.stats.crisesSurvived >= 1,
+        negociador: () => s.stats.perfects >= 1,
+        expansao: () => MELHORIAS.every((k) => s.upgrades[k] >= A.expansao.meta),
+      };
+      for (const k of Object.keys(test)) {
+        if (!s.achievements[k] && A[k] && test[k]()) { s.achievements[k] = true; got.push(k); }
+      }
+      return got;
+    }
+
+    // ---------- Salvar / backup ----------
+    function serialize(s) { return JSON.stringify(s); }
+
+    function deserialize(text, now) {
+      const o = JSON.parse(text);
+      if (!o || typeof o !== 'object' || typeof o.cash !== 'number' || !isFinite(o.cash)
+        || typeof o.lastTick !== 'number' || !o.upgrades || !Array.isArray(o.problems)) {
+        throw new Error('Dados de jogo inválidos');
+      }
+      const base = newGame(now);
+      const s = { ...base, ...o };
+      s.upgrades = { ...base.upgrades, ...o.upgrades };
+      s.punishments = { ...base.punishments, ...o.punishments };
+      s.stats = { ...base.stats, ...o.stats };
+      s.achievements = { ...(o.achievements || {}) };
+      return s;
+    }
+
+    function exportBackup(s) {
+      const json = serialize(s);
+      const b64 = typeof btoa === 'function'
+        ? btoa(unescape(encodeURIComponent(json)))
+        : Buffer.from(json, 'utf8').toString('base64');
+      return 'EMPREENDEDOR1:' + b64;
+    }
+
+    function importBackup(text, now) {
+      let t = String(text || '').trim();
+      if (t.startsWith('{')) return deserialize(t, now);
+      if (!t.startsWith('EMPREENDEDOR1:')) throw new Error('Este texto não é um backup do jogo');
+      t = t.slice('EMPREENDEDOR1:'.length).replace(/\s+/g, '');
+      const json = typeof atob === 'function'
+        ? decodeURIComponent(escape(atob(t)))
+        : Buffer.from(t, 'base64').toString('utf8');
+      return deserialize(json, now);
+    }
+
+    return {
+      newGame, restart, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
+      resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
+      minigameResult, crisisAction, checkAchievements, serialize, deserialize,
+      exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
+    };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = { createEngine };
+  else root.createEngine = createEngine;
+})(typeof self !== 'undefined' ? self : this);

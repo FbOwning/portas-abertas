@@ -1,0 +1,124 @@
+// =============================================================
+//  NÚMEROS DO JOGO — ajuste aqui à vontade.
+//  Valores em reais (R$). Tempos em minutos, salvo indicação.
+//  Depois de mudar, recarregue o jogo (no celular pode ser
+//  preciso fechar e abrir de novo para pegar a versão nova).
+// =============================================================
+(function (root) {
+  const CONFIG = {
+    // ---------- Empresa ----------
+    caixaInicial: 1000,            // caixa ao abrir (e ao recomeçar)
+    vendasPorMinuto: 12,           // vendas base, sem melhorias
+    despesasPorMinuto: 6,          // aluguel, luz etc.
+
+    // ---------- Tempo fora ----------
+    horasMaximasFora: 8,           // rende fora do jogo por no máximo isto
+    segundosParaContarComoFora: 60, // pausa maior que isto vira "tempo fora"
+
+    // ---------- Melhorias ----------
+    // custo do nível N = custoBase * multiplicadorCusto^N
+    melhorias: {
+      estoque: {
+        nome: 'Estoque',
+        descricao: '+20% de vendas por nível',
+        custoBase: 150, multiplicadorCusto: 1.6, nivelMaximo: 10,
+        bonusVendas: 0.20,
+      },
+      divulgacao: {
+        nome: 'Divulgação',
+        descricao: '+30% de vendas por nível',
+        custoBase: 250, multiplicadorCusto: 1.7, nivelMaximo: 10,
+        bonusVendas: 0.30,
+      },
+      atendimento: {
+        nome: 'Atendimento',
+        descricao: '+5% de vendas e problemas 12% mais raros por nível',
+        custoBase: 200, multiplicadorCusto: 1.65, nivelMaximo: 10,
+        bonusVendas: 0.05,
+        problemasMaisRaros: 0.12,
+      },
+    },
+
+    // ---------- Problemas ----------
+    problemas: {
+      maximoPendentes: 3,
+      intervaloMinimo: 25,          // minutos entre problemas (sorteado)
+      intervaloMaximo: 50,
+      primeiroProblemaEm: 2,        // minutos, no começo de cada empresa
+      quedaVendasPorPendente: 0.10, // cada problema pendente corta 10% das vendas
+      // "valor" = minutos de vendas atuais (escala com a empresa)
+      tipos: {
+        boleto: {
+          nome: 'Boleto atrasado', punicao: 'Juros', resistencia: 'Juros menores',
+          peso: 4, valorEmMinutosDeVenda: 20, juros: 0.40,
+        },
+        calote: {
+          nome: 'Cliente que não paga', punicao: 'Perda de caixa', resistencia: 'Calote menor',
+          peso: 3, valorEmMinutosDeVenda: 25,
+        },
+        fiscal: {
+          nome: 'Fiscalização', punicao: 'Multa', resistencia: 'Multa mais leve',
+          peso: 2, valorEmMinutosDeVenda: 35,
+        },
+      },
+    },
+
+    // ---------- Resistência ----------
+    resistenciaPorPunicao: 0.10,    // 10% menos dano a cada punição do mesmo tipo
+    resistenciaMaxima: 0.50,        // até 50%
+
+    // ---------- Crise ----------
+    // Caixa chegou a zero (ou menos) com você presente: vendas param e
+    // você tem 3 ações, cada uma usável uma vez. Valores em minutos de venda.
+    crise: {
+      acoes: {
+        emprestimo: {
+          nome: 'Pedir empréstimo', descricao: 'O banco pode negar (40%).',
+          chanceSucesso: 0.60, minimo: 30, maximo: 60,
+        },
+        liquidacao: {
+          nome: 'Fazer liquidação', descricao: 'Vende rápido, mas perde 1 nível de estoque.',
+          chanceSucesso: 1.0, minimo: 10, maximo: 35, perdeNivelEstoque: true,
+        },
+        cortarCustos: {
+          nome: 'Cortar custos', descricao: 'Economia garantida, porém pequena.',
+          chanceSucesso: 1.0, minimo: 5, maximo: 20,
+        },
+      },
+    },
+
+    // ---------- Minigame (negociar boleto) ----------
+    minigame: {
+      voltasPorSegundo: 0.9,        // velocidade do ponteiro
+      zonaPerfeita: 0.08,           // distância do centro (0 a 1) para "perfeito"
+      distanciaSemDesconto: 0.75,   // a partir daqui não há desconto
+    },
+
+    // ---------- Conquistas (bônus permanentes) ----------
+    conquistas: {
+      faturamento: {
+        nome: 'Primeiro milhão... de centavos', descricao: 'Faturar R$ 10.000 numa empresa',
+        meta: 10000, bonus: '+5% de vendas', bonusVendas: 0.05,
+      },
+      bombeiro: {
+        nome: 'Apaga-incêndio', descricao: 'Resolver 10 problemas (no total)',
+        meta: 10, bonus: '-10% de despesas', reducaoDespesas: 0.10,
+      },
+      fenix: {
+        nome: 'Fênix', descricao: 'Sair de uma crise',
+        bonus: '+R$ 300 de caixa inicial', caixaExtra: 300,
+      },
+      negociador: {
+        nome: 'Negociador nato', descricao: 'Acerto perfeito no minigame',
+        bonus: '+10% de desconto nas negociações', descontoExtra: 0.10,
+      },
+      expansao: {
+        nome: 'Expansão', descricao: 'Todas as melhorias no nível 3',
+        meta: 3, bonus: '+10% de vendas', bonusVendas: 0.10,
+      },
+    },
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
+  else root.CONFIG = CONFIG;
+})(typeof self !== 'undefined' ? self : this);
