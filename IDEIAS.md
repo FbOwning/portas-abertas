@@ -1,0 +1,61 @@
+# Fila de ideias (nada disto está feito)
+
+Ordem sugerida: das mais rápidas e seguras para as maiores.
+
+## 1. Ajustes rápidos
+- **Progresso das conquistas** (sua ideia 4): barra e número em cada conquista,
+  ex.: "143/200 clientes". As que não têm número ("Fênix") mostram só a dica.
+- **Confirmar a venda da loja** (sua ideia 5): "Tem certeza? Você perde o caixa de
+  R$ X e as evoluções desta loja; leva estrelas, talentos e conquistas." Botões
+  "Sim, vender" / "Ainda não".
+- **Acessibilidade:** modo escuro, letra maior, reduzir animações.
+
+## 2. Missões: diárias que se renovam + semanais (sua ideia 6)
+- Ao pegar o prêmio de uma diária, nasce outra no lugar.
+  Limite para não virar fonte infinita: até 6 missões por dia (ou nova só depois de 30 min).
+- Semanais: 3 missões maiores, de segunda a domingo ("Atenda 1.000 clientes",
+  "Entregue 10 encomendas", "Venda 1 loja"). Prêmio mais forte: 1 estrela ⭐ ou um baú.
+- Uma barra da semana: cumprir as 3 dá um bônus extra.
+
+## 3. Pacote "Dinheiro e dívidas" (suas ideias 1, 2, 3 e 8 juntas)
+A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tudo.
+- **Empréstimo do banco a qualquer hora** (3): escolhe o valor (limite pelo
+  faturamento) e a forma: à vista (paga tudo numa data, juros menores) ou parcelado
+  (desconta um pouco por minuto, inclusive com o jogo fechado). Mostra o saldo devedor
+  e um botão "quitar agora" com desconto.
+- **Agiota** (2): empresta mesmo com nome sujo e na crise, dinheiro na hora, juros
+  altíssimos que crescem com o tempo. Atrasou: "visita do agiota" (leva uma evolução,
+  quebra a vitrine, assusta clientes). Personagem próprio na cena, de óculos escuros.
+- **Boleto mais punido** (8): boleto parado fica mais caro a cada hora (juros sobre
+  juros). Passou do prazo: vira "protesto": nome sujo, banco nega empréstimo, multa.
+  Pagar tudo limpa o nome aos poucos.
+- **Caloteiro** (1): três jeitos de cobrar.
+  - Você mesmo (o minigame de hoje).
+  - **Cobrador terceirizado:** paga uma taxa (ex.: 30% do recuperado), ele sai pela
+    porta e volta depois de alguns minutos com o dinheiro (ou de mãos vazias).
+  - **"Ir tirar satisfação":** versão cômica, sem violência explícita (nuvem de poeira
+    de desenho animado). Pode recuperar tudo, mas tem chance de dar ruim: processo,
+    multa e clientes com medo por um tempo. Manter tom de humor ajuda na
+    classificação etária das lojas de apps.
+- Equilíbrio: o banco vira estratégia (investir antes de ter o dinheiro), o agiota
+  vira tentação arriscada e o boleto passa a dar medo de verdade.
+
+## 4. Jogar com amigos (sua ideia 7) — a maior de todas
+- Precisa de servidor e contas (ex.: Supabase ou Firebase), porque hoje tudo fica só
+  no celular. Isso também traz LGPD: política de privacidade e consentimento.
+- Começo simples: código de amigo, ver a loja do amigo e mandar um presente por dia.
+- Depois: **emprestar dinheiro com juros**: o amigo pede, você define valor, juros e
+  prazo; o servidor cobra as parcelas sozinho. Se ele não pagar, vira um "calote de
+  amigo" e fica marcado no score dele.
+- Cuidado: como o save fica no celular, dá para trapacear; o servidor precisa
+  limitar valores e controlar as transferências.
+- Faz mais sentido depois do teste com amigos e de decidir se vai para as lojas.
+
+## 5. Ideias anteriores que continuam na fila
+- Evoluções próprias de cada ramo (forno, elevador, cadeira de salão).
+- Funcionários com nível e cansaço.
+- Aparência do dono e decoração (piso, letreiro, vitrine), só visual.
+- Clientes fixos com nome e um álbum de clientes.
+- Concorrente que abre na rua e rouba clientes até você vencer uma disputa.
+- Notificações e vibração (precisam do app nas lojas, via Capacitor).
+- Ranking, salvar na nuvem e anúncios/compras (precisam de servidor).
