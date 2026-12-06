@@ -10,6 +10,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 | `config.js` | **Todos os números do jogo.** Ajuste aqui. |
 | `engine.js` | Regras (tempo fora, problemas, crise, falência, recomeço). |
 | `ui.js`, `index.html`, `style.css` | Tela. |
+| `scene.js` | Lojinha animada (funcionário, clientes, efeitos). Pronta para vários funcionários: `cena.definirFuncionarios(n)`. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalação e modo offline. |
 | `tests/` | Testes das regras: `npm test` (precisa de Node 18+). |
 

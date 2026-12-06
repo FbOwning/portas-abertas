@@ -21,6 +21,10 @@
     return `${m} min`;
   }
 
+  // ---------- Cena animada ----------
+  const cena = new window.Cena($('cena'), { formatar: (v) => R$int(v) });
+  $('cena').addEventListener('click', () => cena.evento('toque'));
+
   // ---------- Carregar / salvar ----------
   let s;
   try {
@@ -159,6 +163,8 @@
     if (!p) return fechar();
     const r = E.minigameResult(s, mg.pos);
     const c = E.resolveProblem(s, p.id, r.discount);
+    cena.evento('negociou', { perfeito: r.perfect, desconto: r.discount });
+    if (c) cena.evento('pagar', { tipo: 'boleto', valor: c.total });
     const txt = r.perfect ? '🎯 Perfeito! Sem juros.' :
       r.discount > 0 ? `Desconto de ${pct(r.discount)} nos juros` : 'Não rolou. Juros cheios.';
     $('mgResultado').textContent = txt;
@@ -236,12 +242,17 @@
     if (!b || b.disabled) return;
     const acao = b.dataset.acao;
     const id = Number(b.dataset.id);
+    const caixaAntes = s.cash;
+    if (b.classList.contains('btn')) { b.classList.remove('estalo'); void b.offsetWidth; b.classList.add('estalo'); }
     switch (acao) {
       case 'fechar': fechar(); break;
       case 'pagar': {
         const p = s.problems.find((x) => x.id === id);
         const c = E.resolveProblem(s, id);
-        if (c) aviso(`${C.problemas.tipos[p.type].nome}: −${R$int(c.total)}`);
+        if (c) {
+          aviso(`${C.problemas.tipos[p.type].nome}: −${R$int(c.total)}`);
+          cena.evento('pagar', { tipo: p.type, valor: c.total });
+        }
         depoisDeAcao();
         break;
       }
@@ -249,7 +260,11 @@
       case 'mg-tocar': tocarMinigame(); break;
       case 'melhorar': {
         const k = b.dataset.k;
-        if (E.buyUpgrade(s, k)) aviso(`${C.melhorias[k].nome} nível ${s.upgrades[k]}!`);
+        const custo = E.upgradeCost(s, k);
+        if (E.buyUpgrade(s, k)) {
+          aviso(`${C.melhorias[k].nome} nível ${s.upgrades[k]}!`);
+          cena.evento('melhoria', { chave: k, custo });
+        }
         depoisDeAcao();
         break;
       }
@@ -257,6 +272,7 @@
         const k = b.dataset.k;
         const r = E.crisisAction(s, k);
         if (!r) break;
+        cena.evento('crise-acao', { sucesso: r.success, valor: r.amount });
         ultimoResultadoCrise = r.success ? `<span class="pos">+${R$int(r.amount)}</span>` : '<span class="neg">O banco negou.</span>';
         if (r.recovered) { ultimoResultadoCrise = ''; janelaAtual = null; fechar(); aviso('Ufa! A loja saiu da crise. 💪', 'ouro'); }
         else if (r.bankrupt) { ultimoResultadoCrise = ''; janelaAtual = null; mostrarFalencia(); }
@@ -288,14 +304,23 @@
         }
         break;
     }
+    pulsarCaixa(s.cash - caixaAntes);
     desenhar();
   });
   $('btnMenu').addEventListener('click', abrirMenu);
+
+  function pulsarCaixa(delta) {
+    if (Math.abs(delta) < 0.5) return;
+    const el = $('caixa');
+    el.classList.remove('pulsa-mais', 'pulsa-menos'); void el.offsetWidth;
+    el.classList.add(delta > 0 ? 'pulsa-mais' : 'pulsa-menos');
+  }
 
   function depoisDeAcao() {
     for (const k of E.checkAchievements(s)) {
       const a = C.conquistas[k];
       aviso(`🏆 ${a.nome} · ${a.bonus}`, 'ouro');
+      cena.evento('conquista');
     }
     salvar();
     desenhar();
@@ -307,6 +332,10 @@
   function trocar(id, html) { if (ultimo[id] !== html) { ultimo[id] = html; $(id).innerHTML = html; } }
 
   function desenhar() {
+    cena.atualizar({
+      vendas: E.salesPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
+      upgrades: s.upgrades, pendentes: s.problems.length,
+    });
     $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);
@@ -371,13 +400,15 @@
     if (r.offline && r.elapsedMs > 0 && !s.bankrupt && (r.simulatedMs > 0 || s.crisis)) {
       if (r.simulatedMs > 0 && !janelaAtual) mostrarResumo(r);
     }
+    if (r.forced.length) { cena.evento('cobrado'); pulsarCaixa(-1); }
+    if (r.newProblems && !r.offline) cena.evento('problema');
     for (const f of r.forced) aviso(`⚠️ ${C.problemas.tipos[f.type].nome} cobrado sozinho: −${R$int(f.total)}`);
     if (r.newProblems && !r.offline) aviso(`Novo problema: ${C.problemas.tipos[s.problems[s.problems.length - 1].type].nome}`);
     if (r.newProblems || r.forced.length || r.crisis) salvar();
     depoisDeAcaoLeve();
   }
   function depoisDeAcaoLeve() {
-    for (const k of E.checkAchievements(s)) aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro');
+    for (const k of E.checkAchievements(s)) { aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro'); cena.evento('conquista'); }
     desenhar();
     if (!janelaAtual) verificarEstado();
   }
