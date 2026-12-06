@@ -1,0 +1,105 @@
+// Simula um jogador "comum" por vários dias para conferir o ritmo do jogo.
+// Uso:  node tools/simular.js [dias] [sementes]
+// Ele abre o jogo algumas vezes por dia, joga uns minutos e fecha.
+const CONFIG = require('../config.js');
+const { createEngine } = require('../engine.js');
+
+const DIAS = Number(process.argv[2] || 14);
+const SEMENTES = Number(process.argv[3] || 20);
+const MIN = 60 * 1000, HORA = 60 * MIN;
+const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
+const MINUTOS_POR_SESSAO = 4;
+const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
+
+function rngDe(seed) { // gerador previsível
+  let x = seed * 2654435761 % 4294967296 || 1;
+  return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+}
+const dia = (t) => new Date(t).toISOString().slice(0, 10);
+
+function jogar(seed) {
+  const rng = rngDe(seed);
+  const E = createEngine(CONFIG, rng);
+  const T0 = Date.UTC(2026, 0, 5, 7, 0);
+  let s = E.newGame(T0);
+  s.tutorialDone = true;
+  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0 };
+  let crisesAntes = 0;
+
+  const usarDinheiro = (t) => {
+    // missões e presente
+    E.claimDailyBonus(s);
+    s.daily.missions.forEach((_, i) => E.claimMission(s, i));
+    // problemas: joga o minigame (desconto médio de 50%) se tiver caixa
+    for (const p of [...s.problems]) {
+      if (s.crisis) break;
+      if (GASTADOR || s.cash > E.problemCost(s, p, 0.5).total + 100) E.resolveProblem(s, p.id, 0.5);
+    }
+    if (s.crisis) return;
+    // vender a loja quando der
+    if (E.canSell(s)) {
+      const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1));
+      s = E.sellStore(s, t, ramos[ramos.length - 1]);
+      s.tutorialDone = true;
+      r.vendas++;
+      if (r.primeiraVendaDias == null) r.primeiraVendaDias = (t - T0) / (24 * HORA);
+      return;
+    }
+    // evolui pela opção mais barata, guardando uma reserva
+    for (let n = 0; n < 50; n++) {
+      const k = E.MELHORIAS.filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo)
+        .sort((a, b) => E.upgradeCost(s, a) - E.upgradeCost(s, b))[0];
+      if (!k || s.cash < (GASTADOR ? E.upgradeCost(s, k) : E.upgradeCost(s, k) * 1.3 + 150)) break;
+      E.buyUpgrade(s, k);
+    }
+    for (const k of Object.keys(CONFIG.funcionarios)) if (s.cash > CONFIG.funcionarios[k].custo * 2.5) E.hire(s, k);
+  };
+
+  const sessao = (inicio) => {
+    let t = inicio;
+    E.advance(s, t);
+    E.startDay(s, dia(t));
+    for (let seg = 0; seg < MINUTOS_POR_SESSAO * 60; seg++) {
+      t += 1000;
+      const rep = E.advance(s, t);
+      if (s.crisis) { // escolhe saídas em ordem
+        for (const k of ['emprestimo', 'liquidacao', 'familia', 'cortarCustos', 'equipamento']) {
+          if (!s.crisis) break;
+          E.crisisAction(s, k);
+        }
+      }
+      if (s.bankrupt) { r.falencias++; s = E.restart(s, t); s.tutorialDone = true; continue; }
+      if (rep.event === 'entrega' || (E.eventActive(s) && E.eventActive(s).type === 'entrega')) E.estoqueResult(s, 8);
+      if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s);
+      if (rng() < E.clientsPerMin(s) / 60) {
+        const c = E.rollCustomer(s);
+        E.receivePurchase(s, c);
+      }
+      if (seg % 30 === 0) usarDinheiro(t);
+      E.checkAchievements(s);
+    }
+    if (s.stats.crisesSurvived + s.stats.bankruptcies > crisesAntes) { r.crises += s.stats.crisesSurvived + s.stats.bankruptcies - crisesAntes; crisesAntes = s.stats.crisesSurvived + s.stats.bankruptcies; }
+    return t;
+  };
+
+  for (let d = 0; d < DIAS; d++) {
+    for (const h of HORARIOS) sessao(T0 + d * 24 * HORA + (h - 7) * HORA);
+    r.caixaPorDia.push(Math.round(s.cash));
+    r.metaPorDia.push(Math.round(E.goalProgress(s) * 100));
+  }
+  r.estrelas = s.stars;
+  r.lojaFinal = `${s.ramo} nº ${s.run}`;
+  return r;
+}
+
+const res = Array.from({ length: SEMENTES }, (_, i) => jogar(i + 1));
+const media = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const primeiras = res.map((r) => r.primeiraVendaDias).filter((x) => x != null);
+console.log(`Perfil: ${GASTADOR ? 'gastador' : 'cuidadoso'}`);
+console.log(`Jogadores simulados: ${SEMENTES} · ${DIAS} dias · ${HORARIOS.length} sessões/dia de ${MINUTOS_POR_SESSAO} min`);
+console.log(`1ª loja vendida em média no dia: ${primeiras.length ? media(primeiras).toFixed(1) : '—'} (${primeiras.length}/${SEMENTES} conseguiram)`);
+console.log(`Lojas vendidas em ${DIAS} dias: média ${media(res.map((r) => r.vendas)).toFixed(1)} (mín ${Math.min(...res.map((r) => r.vendas))}, máx ${Math.max(...res.map((r) => r.vendas))})`);
+console.log(`Crises por jogador: ${media(res.map((r) => r.crises)).toFixed(1)} · falências: ${media(res.map((r) => r.falencias)).toFixed(2)}`);
+console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(' '));
+console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
+console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));

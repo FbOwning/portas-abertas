@@ -220,11 +220,12 @@ test('melhoria custa mais a cada nível e aumenta as vendas', () => {
   const E = engine();
   const s = E.newGame(T0);
   const v0 = E.salesPerMin(s);
-  assert.equal(E.upgradeCost(s, 'estoque'), 150);
+  const m = CONFIG.melhorias.estoque;
+  assert.equal(E.upgradeCost(s, 'estoque'), m.custoBase);
   assert.ok(E.buyUpgrade(s, 'estoque'));
-  assert.equal(s.cash, 850);
-  assert.equal(E.upgradeCost(s, 'estoque'), 240);
-  assert.ok(Math.abs(E.salesPerMin(s) - v0 * 1.2) < 1e-9);
+  assert.equal(s.cash, 1000 - m.custoBase);
+  assert.equal(E.upgradeCost(s, 'estoque'), Math.round(m.custoBase * m.multiplicadorCusto));
+  assert.ok(Math.abs(E.salesPerMin(s) - v0 * (1 + m.bonusVendas)) < 1e-9);
 });
 
 test('conquista de expansão com as 3 melhorias no nível 3', () => {
@@ -416,10 +417,11 @@ test('novas conquistas e seus bônus', () => {
 test('meta: faturar a meta libera vender a loja', () => {
   const E = engine();
   const s = E.newGame(T0);
-  assert.equal(E.goal(s), 5000);
+  const META = CONFIG.metas.faturamentoInicial;
+  assert.equal(E.goal(s), META);
   assert.equal(E.canSell(s), false);
   assert.equal(E.sellStore(s, T0), null);
-  s.earnedThisRun = 5000;
+  s.earnedThisRun = META;
   assert.equal(E.goalProgress(s), 1);
   assert.equal(E.canSell(s), true);
 });
@@ -427,7 +429,7 @@ test('meta: faturar a meta libera vender a loja', () => {
 test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é maior', () => {
   const E = engine();
   const s = E.newGame(T0);
-  s.earnedThisRun = 6000;
+  s.earnedThisRun = CONFIG.metas.faturamentoInicial;
   s.upgrades.estoque = 4;
   s.punishments.boleto = 2;
   s.achievements.fenix = true;
@@ -441,7 +443,7 @@ test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é ma
   assert.equal(n.punishments.boleto, 2);
   assert.equal(n.achievements.fenix, true);
   assert.equal(n.settings.som, false);
-  assert.equal(E.goal(n), 12500);
+  assert.equal(E.goal(n), Math.round(CONFIG.metas.faturamentoInicial * CONFIG.metas.crescimento));
   // estrela: +10% de vendas (fenix não dá bônus de vendas)
   assert.ok(Math.abs(E.salesPerMin(n) - 12 * 1.1) < 1e-9);
 });
@@ -624,7 +626,8 @@ test('vender equipamento: perde 1 nível da maior evolução e recebe metade do 
   s.cash = -10;
   const prev = E.crisisPreview(s, 'equipamento');
   assert.equal(prev.evolucao, 'divulgacao');
-  assert.equal(prev.min, Math.round(250 * 1.7 * 1.7 * 0.5));
+  const d = CONFIG.melhorias.divulgacao;
+  assert.equal(prev.min, Math.round(Math.round(d.custoBase * d.multiplicadorCusto ** 2) * 0.5));
   E.crisisAction(s, 'equipamento');
   assert.equal(s.upgrades.divulgacao, 2);
 });

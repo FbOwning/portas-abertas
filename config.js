@@ -20,21 +20,21 @@
     melhorias: {
       estoque: {
         nome: 'Estoque',
-        descricao: '+20% de vendas por nível',
-        custoBase: 150, multiplicadorCusto: 1.6, nivelMaximo: 10,
-        bonusVendas: 0.20,
+        descricao: '+15% de vendas por nível',
+        custoBase: 150, multiplicadorCusto: 1.85, nivelMaximo: 10,
+        bonusVendas: 0.15,
       },
       divulgacao: {
         nome: 'Divulgação',
-        descricao: '+30% de vendas e +15% de clientes por nível',
-        custoBase: 250, multiplicadorCusto: 1.7, nivelMaximo: 10,
-        bonusVendas: 0.30,
+        descricao: '+20% de vendas e +15% de clientes por nível',
+        custoBase: 300, multiplicadorCusto: 1.95, nivelMaximo: 10,
+        bonusVendas: 0.20,
         maisClientes: 0.15,
       },
       atendimento: {
         nome: 'Atendimento',
         descricao: 'Clientes gastam +20%, VIP mais comum e problemas 12% mais raros, por nível',
-        custoBase: 200, multiplicadorCusto: 1.65, nivelMaximo: 10,
+        custoBase: 200, multiplicadorCusto: 1.9, nivelMaximo: 10,
         bonusVendas: 0,
         gastoClientes: 0.20,
         vipMaisComum: 0.01,
@@ -43,19 +43,19 @@
       contador: {
         nome: 'Contador',
         descricao: '-8% de despesas por nível',
-        custoBase: 400, multiplicadorCusto: 1.9, nivelMaximo: 5,
+        custoBase: 400, multiplicadorCusto: 2.1, nivelMaximo: 5,
         menosDespesas: 0.08,
       },
       lojaOnline: {
         nome: 'Loja online',
         descricao: '+1h de rendimento fora do jogo por nível',
-        custoBase: 600, multiplicadorCusto: 2.0, nivelMaximo: 8,
+        custoBase: 600, multiplicadorCusto: 2.2, nivelMaximo: 8,
         horasForaExtra: 1,
       },
       megafone: {
         nome: 'Megafone',
         descricao: 'Frenesi dura +6s e recarrega 10% mais rápido por nível',
-        custoBase: 350, multiplicadorCusto: 1.8, nivelMaximo: 5,
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5,
         frenesiSegExtra: 6, frenesiRecargaMenor: 0.10,
       },
     },
@@ -82,8 +82,8 @@
     // Faturar o valor da meta libera "Vender a loja": você ganha estrelas de
     // prestígio (bônus permanente) e abre uma loja nova, com meta maior.
     metas: {
-      faturamentoInicial: 5000,     // meta da 1ª loja vendida
-      crescimento: 2.5,             // cada loja vendida multiplica a próxima meta
+      faturamentoInicial: 25000,    // meta da 1ª loja vendida
+      crescimento: 2.4,             // cada loja vendida multiplica a próxima meta
       estrelasPorVenda: 1,
       bonusPorEstrela: 0.10,        // +10% de vendas e de gasto dos clientes por estrela
     },

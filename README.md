@@ -14,6 +14,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 | `scene.js` | Lojinha animada (funcionário, clientes, efeitos). Pronta para vários funcionários: `cena.definirFuncionarios(n)`. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalação e modo offline. |
 | `tests/` | Testes das regras: `npm test` (precisa de Node 18+). |
+| `tools/simular.js` | Jogador robô para conferir o ritmo: `node tools/simular.js 14 20` (dias, jogadores). Com `PERFIL=gastador` simula quem não guarda reserva. |
 
 ## Regras desta versão
 
@@ -29,7 +30,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   Megafone aumenta a duração e encurta a recarga.
 - Evoluções: Estoque, Divulgação, Atendimento, Contador (despesas), Loja online
   (+1h de rendimento fora por nível) e Megafone (frenesi).
-- Meta por loja: faturar R$ 5.000 (x2,5 a cada loja vendida). Batida a meta, dá para
+- Meta por loja: faturar R$ 25.000 (x2,4 a cada loja vendida). Batida a meta, dá para
   vender a loja: +1 estrela (+10% de vendas e gasto, para sempre) e abre uma loja nova.
 - Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
 - Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
