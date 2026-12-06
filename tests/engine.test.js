@@ -479,3 +479,99 @@ test('save antigo não mostra tutorial; jogo novo mostra', () => {
   delete velho.tutorialDone;
   assert.equal(E.deserialize(JSON.stringify(velho), T0).tutorialDone, true);
 });
+
+// ---------------- Dia: bônus e missões ----------------
+test('bônus diário cresce com dias seguidos e zera se pular um dia', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.deepEqual(E.startDay(s, '2026-12-01'), { streak: 1, bonus: 120 });  // 10 min x R$12
+  assert.equal(E.startDay(s, '2026-12-01'), null, 'mesmo dia não repete');
+  assert.equal(E.startDay(s, '2026-12-02').streak, 2);
+  assert.equal(s.daily.bonusPendente, 180);
+  assert.equal(E.startDay(s, '2026-12-04').streak, 1, 'pulou um dia');
+  // virada de mês
+  E.startDay(s, '2026-12-31');
+  assert.equal(E.startDay(s, '2027-01-01').streak, 2);
+});
+
+test('pegar o bônus diário põe dinheiro no caixa uma vez só', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.startDay(s, '2026-12-01');
+  assert.equal(E.claimDailyBonus(s), 120);
+  assert.equal(s.cash, 1120);
+  assert.equal(E.claimDailyBonus(s), 0);
+});
+
+test('missões: 3 diferentes por dia, progresso e recompensa', () => {
+  const E = engine(Math.random);
+  const s = E.newGame(T0);
+  E.startDay(s, '2026-12-01');
+  const ms = s.daily.missions;
+  assert.equal(ms.length, 3);
+  assert.equal(new Set(ms.map((m) => m.tipo)).size, 3);
+  const m = ms[0];
+  assert.equal(E.claimMission(s, 0), 0, 'ainda não cumpriu');
+  const stat = CONFIG.missoes.tipos[m.tipo].stat;
+  s.stats[stat] = (s.stats[stat] || 0) + m.meta;
+  assert.equal(E.missionProgress(s, m).pronto, true);
+  const antes = s.cash;
+  const r = E.claimMission(s, 0);
+  assert.ok(r > 0);
+  assert.equal(s.cash, antes + r);
+  assert.equal(E.claimMission(s, 0), 0, 'não paga duas vezes');
+});
+
+test('missões e sequência continuam depois de vender a loja', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.startDay(s, '2026-12-01');
+  s.earnedThisRun = 1e6;
+  const n = E.sellStore(s, T0);
+  assert.equal(n.daily.day, '2026-12-01');
+  assert.equal(n.daily.missions.length, 3);
+});
+
+test('comprar evolução e negociar contam para as missões', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.buyUpgrade(s, 'estoque');
+  E.minigameResult(s, 0.5);
+  assert.equal(s.stats.upgradesBought, 1);
+  assert.equal(s.stats.negotiations, 1);
+});
+
+// ---------------- Eventos ----------------
+test('evento começa com o jogador presente e muda os clientes', () => {
+  const E = engine(seq(0.01, 0.5)); // sorteia "chuva" (primeiro peso)
+  const s = E.newGame(T0);
+  let t = T0, ev = null;
+  while (!ev && t < T0 + 10 * MIN) { t += 1000; ev = E.advance(s, t).event || null; }
+  assert.equal(ev, 'chuva');
+  assert.equal(t, T0 + 3 * MIN);
+  assert.ok(E.eventActive(s));
+  assert.equal(E.clientsPerMin(s), 3);
+  E.advance(s, t + 30 * 1000);
+  E.advance(s, t + 60 * 1000);
+  E.advance(s, t + 91 * 1000);
+  assert.equal(E.eventActive(s), null);
+  assert.equal(E.clientsPerMin(s), 6);
+});
+
+test('evento não acontece fora do jogo', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const r = E.advance(s, T0 + 5 * HORA);
+  assert.equal(r.event, undefined);
+  assert.equal(s.event, null);
+  assert.ok(s.nextEventAt > T0 + 5 * HORA);
+});
+
+test('promoção do fornecedor barateia as evoluções', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.event = { type: 'fornecedor', until: T0 + MIN };
+  assert.equal(E.upgradeCost(s, 'estoque'), Math.round(150 * 0.75));
+  s.event = { type: 'influenciador', until: T0 + MIN };
+  assert.ok(Math.abs(E.vipChance(s) - 0.2) < 1e-9);
+});

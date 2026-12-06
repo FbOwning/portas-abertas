@@ -303,3 +303,46 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: top .35s, bottom .35s; }
 .tut-balao p { margin: 4px 0 6px; line-height: 1.45; font-size: 15.5px; }
 .tut-passo { font-size: 12px; color: var(--suave); font-weight: 700; }
+
+/* Bônus diário */
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 14px 0 4px; }
+.dia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; text-align: center; padding: 6px 0; font-size: 12px; }
+.dia b { display: block; color: var(--suave); } .dia span { font-size: 16px; }
+.dia.feito { background: #e3f4ea; border-color: var(--menta); }
+.dia.hoje { background: #fff3d6; border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(216,169,55,.35); transform: scale(1.08); }
+
+/* Missões */
+.missao { padding: 10px 14px; }
+.missao .titulo { font-size: 14.5px; }
+.missao .meta-trilho { margin: 6px 0 4px; height: 7px; }
+.missao.pronta { border-color: var(--ouro); }
+.missao.pega { opacity: .55; }
+.missao.pega .meta-trilho i { background: var(--menta); }
+
+/* Evento ativo */
+.evento-ativo { margin-top: 8px; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700; text-align: center;
+  background: #e8eef8; color: #2f4f6f; animation: surge .4s ease-out; }
+.evento-ativo[hidden] { display: none; }
+.evento-ativo.ev-feriado { background: #fdeede; color: #a0521c; }
+.evento-ativo.ev-influenciador { background: #f6e6f4; color: #8a3a80; }
+.evento-ativo.ev-fornecedor { background: #e5f4ea; color: #1f6a44; }
+
+/* Eventos na cena */
+.cena .ev-camada { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cena .ev-camada > * { opacity: 0; transition: opacity .8s; }
+.cena .chuva { position: absolute; inset: 0; background:
+  repeating-linear-gradient(105deg, transparent 0 14px, rgba(120, 150, 200, .45) 14px 15px);
+  background-size: 200% 200%; animation: chove .5s linear infinite; }
+@keyframes chove { to { background-position: -30px 60px; } }
+.cena.ev-chuva .chuva { opacity: 1; }
+.cena.ev-chuva .parede { filter: saturate(.6) brightness(.9); }
+.cena .bandeirinhas { position: absolute; left: 0; right: 0; top: 0; height: 26px; background:
+  conic-gradient(from 135deg at 50% 0, #e8833a 0 90deg, transparent 0) 0 0 / 24px 20px repeat-x,
+  conic-gradient(from 135deg at 50% 0, #4f7cac 0 90deg, transparent 0) 12px 4px / 24px 20px repeat-x; }
+.cena.ev-feriado .bandeirinhas { opacity: 1; }
+.cena .flash { position: absolute; inset: 0; background: #fff; }
+.cena.ev-influenciador .flash { animation: flash 2.4s infinite; }
+@keyframes flash { 0%, 88%, 100% { opacity: 0; } 90% { opacity: .75; } }
+.cena .caminhao { position: absolute; bottom: 4px; left: -40px; font-size: 30px; }
+.cena.ev-fornecedor .caminhao { opacity: 1; animation: caminhao 6s linear infinite; }
+@keyframes caminhao { to { transform: translateX(480px); } }

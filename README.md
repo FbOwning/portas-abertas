@@ -32,6 +32,8 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Meta por loja: faturar R$ 5.000 (x2,5 a cada loja vendida). Batida a meta, dá para
   vender a loja: +1 estrela (+10% de vendas e gasto, para sempre) e abre uma loja nova.
 - Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
+- Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
+- Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
 - 12 conquistas, cada uma com um bônus permanente.
 - Boleto pode ser negociado no minigame (toque no centro = sem juros).
 - Caixa em zero ou menos = crise: a loja para e você tem 3 ações (cada uma uma vez).

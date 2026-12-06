@@ -87,6 +87,7 @@
         <div class="cartazes"></div>
         <div class="parede-itens"></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
+        <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div><div class="caminhao">🚚</div></div>
         <div class="porta"><div class="vidro"></div><div class="placa">ABERTO</div></div>
         <div class="camada fundo-bonecos"></div>
         <div class="balcao"><div class="caixa-reg"></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
@@ -150,6 +151,13 @@
       this.el.classList.toggle('em-crise', info.crise);
       this.el.classList.toggle('falida', info.falida);
       this.el.classList.toggle('frenesi', !!info.frenesi);
+      if (info.evento !== antes.evento) {
+        ['chuva', 'feriado', 'influenciador', 'fornecedor'].forEach((e) => this.el.classList.toggle('ev-' + e, info.evento === e));
+        if (info.evento === 'chuva') this.funcionarios.forEach((f) => f.emote('☔', 1800));
+        if (info.evento === 'feriado') this.festa('🎉');
+        if (info.evento === 'influenciador') this.funcionarios.forEach((f) => f.emote('🤩', 1800));
+        if (info.evento === 'fornecedor') { this.caixaEntrega(); this.funcionarios.forEach((f) => f.emote('🚚', 1800)); }
+      }
       if (info.frenesi && !antes.frenesi) this.proximoCliente = 0.1;
       // Evoluções novas aparecem na parede
       const enfeites = [['contador', '🧮'], ['lojaOnline', '💻'], ['megafone', '📢']]

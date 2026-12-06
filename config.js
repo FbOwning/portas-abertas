@@ -70,6 +70,38 @@
       bonusPorEstrela: 0.10,        // +10% de vendas e de gasto dos clientes por estrela
     },
 
+    // ---------- Missões do dia ----------
+    // 3 por dia. "minutosDeVenda" = recompensa em minutos de vendas atuais.
+    missoes: {
+      porDia: 3,
+      tipos: {
+        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',        meta: 40, minutosDeVenda: 30 },
+        vip:        { texto: 'Atenda {n} cliente VIP',       stat: 'vips',             meta: 1,  minutosDeVenda: 35 },
+        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',         meta: 2,  minutosDeVenda: 30 },
+        problemas:  { texto: 'Resolva {n} problemas',        stat: 'problemsResolved', meta: 3,  minutosDeVenda: 30 },
+        negociar:   { texto: 'Negocie {n} vezes no minigame', stat: 'negotiations',    meta: 2,  minutosDeVenda: 30 },
+        melhorias:  { texto: 'Compre {n} evoluções',         stat: 'upgradesBought',   meta: 3,  minutosDeVenda: 30 },
+        faturar:    { texto: 'Fature {n}',                   stat: 'totalEarned',      metaEmMinutosDeVenda: 120, minutosDeVenda: 40 },
+      },
+    },
+
+    // ---------- Bônus por voltar em dias seguidos ----------
+    // Recompensa em minutos de vendas, do 1º ao 7º dia seguido (depois repete o último).
+    bonusDiario: [10, 15, 20, 30, 40, 60, 90],
+
+    // ---------- Eventos aleatórios (só com o jogo aberto) ----------
+    eventos: {
+      primeiroEm: 3,                // minutos
+      intervaloMinimo: 4,           // minutos entre eventos
+      intervaloMaximo: 9,
+      tipos: {
+        chuva:         { nome: 'Chuva forte', icone: '🌧️', descricao: 'Metade dos clientes', duracaoSeg: 90, peso: 3, clientes: 0.5 },
+        feriado:       { nome: 'Feriado', icone: '🎉', descricao: '+60% de clientes', duracaoSeg: 90, peso: 3, clientes: 1.6 },
+        influenciador: { nome: 'Influenciador na loja', icone: '🤳', descricao: 'VIP 5x mais comum', duracaoSeg: 60, peso: 2, vip: 5 },
+        fornecedor:    { nome: 'Promoção do fornecedor', icone: '🚚', descricao: 'Evoluções 25% mais baratas', duracaoSeg: 90, peso: 2, descontoMelhorias: 0.25 },
+      },
+    },
+
     // ---------- Habilidade: Frenesi de vendas ----------
     // Botão que, por alguns segundos, traz muito mais clientes gastando mais.
     frenesi: {

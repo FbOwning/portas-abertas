@@ -21,7 +21,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily'];
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -47,6 +47,9 @@
         stars: carry.stars || 0,        // estrelas de prestígio
         settings: carry.settings || { som: true },
         tutorialDone: !!carry.tutorialDone,
+        daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
+        event: null,                    // { type, until }
+        nextEventAt: now + C.eventos.primeiroEm * MIN,
       };
       return s;
     }
@@ -102,11 +105,26 @@
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1);
+        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1);
+    }
+
+    // ---------- Eventos ----------
+    function eventActive(s) { return s.event && s.lastTick < s.event.until ? s.event : null; }
+    function eventEffect(s, prop) {
+      const e = eventActive(s);
+      return e ? C.eventos.tipos[e.type][prop] || 0 : 0;
+    }
+    function eventInterval() { return between(C.eventos.intervaloMinimo, C.eventos.intervaloMaximo) * MIN; }
+    function pickEvent() {
+      const tipos = C.eventos.tipos, ks = Object.keys(tipos);
+      let r = rng() * ks.reduce((a, k) => a + tipos[k].peso, 0);
+      for (const k of ks) { r -= tipos[k].peso; if (r < 0) return k; }
+      return ks[ks.length - 1];
     }
 
     function vipChance(s) {
-      return C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra');
+      return Math.min(0.9, (C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
+        * (eventEffect(s, 'vip') || 1));
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
@@ -259,6 +277,7 @@
 
       if (s.crisis || s.bankrupt) { // empresa parada esperando o jogador
         s.nextProblemAt += dt;
+        s.nextEventAt += dt;
         s.lastTick = now;
         return report;
       }
@@ -314,13 +333,25 @@
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
+
+      // Eventos: só acontecem com o jogador presente
+      if (report.offline) {
+        s.event = null;
+        s.nextEventAt = now + eventInterval();
+      } else if (!s.crisis && !s.bankrupt && now >= s.nextEventAt) {
+        const type = pickEvent();
+        const dur = C.eventos.tipos[type].duracaoSeg * 1000;
+        s.event = { type, until: now + dur };
+        s.nextEventAt = now + dur + eventInterval();
+        report.event = type;
+      }
       return report;
     }
 
     // ---------- Melhorias ----------
     function upgradeCost(s, key) {
       const m = C.melhorias[key];
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]));
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]) * (1 - eventEffect(s, 'descontoMelhorias')));
     }
 
     function canBuy(s, key) {
@@ -332,6 +363,7 @@
       if (!canBuy(s, key)) return false;
       s.cash -= upgradeCost(s, key);
       s.upgrades[key] += 1;
+      s.stats.upgradesBought = (s.stats.upgradesBought || 0) + 1;
       return true;
     }
 
@@ -345,6 +377,7 @@
       discount += bonus(s, 'descontoExtra');
       discount = Math.min(1, discount);
       if (perfect) s.stats.perfects += 1;
+      s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect };
     }
 
@@ -372,6 +405,60 @@
         result.bankrupt = true;
       }
       return result;
+    }
+
+    // ---------- Dia: bônus de retorno e missões ----------
+    function diaAnterior(dayKey) {
+      const d = new Date(dayKey + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+    function minutosDeVenda(s, m) { return Math.round(baseSalesPerMin(s) * m); }
+
+    // Chamar ao abrir o jogo (dayKey = data local 'AAAA-MM-DD')
+    function startDay(s, dayKey) {
+      const d = s.daily;
+      if (d.day === dayKey) return null;
+      d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : 1;
+      d.lastDay = dayKey;
+      d.day = dayKey;
+      const tabela = C.bonusDiario;
+      d.bonusPendente = minutosDeVenda(s, tabela[Math.min(d.streak, tabela.length) - 1]);
+      // missões novas
+      const resto = Object.keys(C.missoes.tipos);
+      const escolhidas = [];
+      while (escolhidas.length < C.missoes.porDia && resto.length) {
+        escolhidas.push(resto.splice(Math.min(resto.length - 1, Math.floor(rng() * resto.length)), 1)[0]);
+      }
+      d.missions = escolhidas.map((k) => {
+        const def = C.missoes.tipos[k];
+        const meta = def.metaEmMinutosDeVenda ? minutosDeVenda(s, def.metaEmMinutosDeVenda) : def.meta;
+        return { tipo: k, meta, base: s.stats[def.stat] || 0, recompensa: minutosDeVenda(s, def.minutosDeVenda), claimed: false };
+      });
+      return { streak: d.streak, bonus: d.bonusPendente };
+    }
+
+    function claimDailyBonus(s) {
+      const v = s.daily.bonusPendente;
+      if (!v || s.crisis || s.bankrupt) return 0;
+      s.cash += v;
+      s.daily.bonusPendente = 0;
+      return v;
+    }
+
+    function missionProgress(s, m) {
+      const def = C.missoes.tipos[m.tipo];
+      const feito = Math.max(0, (s.stats[def.stat] || 0) - m.base);
+      return { feito: Math.min(feito, m.meta), meta: m.meta, pronto: feito >= m.meta };
+    }
+
+    function claimMission(s, i) {
+      const m = s.daily.missions[i];
+      if (!m || m.claimed || s.crisis || s.bankrupt || !missionProgress(s, m).pronto) return 0;
+      m.claimed = true;
+      s.cash += m.recompensa;
+      s.stats.missions = (s.stats.missions || 0) + 1;
+      return m.recompensa;
     }
 
     // ---------- Conquistas ----------
@@ -412,6 +499,7 @@
       s.punishments = { ...base.punishments, ...o.punishments };
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
+      s.daily = { ...base.daily, ...(o.daily || {}) };
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
@@ -439,7 +527,7 @@
 
     return {
       newGame, restart, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
-      clientsPerMin, vipChance, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, eventActive, startDay, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,

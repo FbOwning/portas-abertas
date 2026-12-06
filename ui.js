@@ -139,6 +139,7 @@
     if (janelaAtual) return;
     if (s.bankrupt) mostrarFalencia();
     else if (s.crisis) mostrarCrise();
+    else if (s.daily.bonusPendente > 0 && s.tutorialDone) mostrarBonusDiario();
     else if (E.canSell(s) && !s.goalNotified) {
       s.goalNotified = true;
       salvar();
@@ -146,6 +147,52 @@
       cena.festa('🏆');
       mostrarMeta();
     }
+  }
+
+  // ---------- Bônus de dias seguidos ----------
+  function mostrarBonusDiario() {
+    const d = s.daily, n = C.bonusDiario.length;
+    const bolinhas = C.bonusDiario.map((_, i) => {
+      const dia = i + 1, atual = Math.min(d.streak, n);
+      return `<div class="dia ${dia < atual ? 'feito' : dia === atual ? 'hoje' : ''}"><b>${dia}</b><span>${dia === n ? '🎁' : dia < atual ? '✓' : '🪙'}</span></div>`;
+    }).join('');
+    abrir('bonus', `
+      <h3>${d.streak > 1 ? `🔥 ${d.streak} dias seguidos!` : '☀️ Bom dia, empreendedor!'}</h3>
+      <p>${d.streak > 1 ? 'Você voltou mais um dia. O presente cresce a cada dia seguido.' : 'Volte amanhã para o presente crescer. Se pular um dia, recomeça.'}</p>
+      <div class="dias">${bolinhas}</div>
+      <p class="resultado pos">+${R$int(d.bonusPendente)}</p>
+      <button class="btn grande ouro" data-acao="bonus-diario">Pegar o presente</button>`);
+  }
+
+  // ---------- Missões ----------
+  function desenharMissoes() {
+    const ms = s.daily.missions || [];
+    $('contMissoes').textContent = `${ms.filter((m) => m.claimed).length}/${ms.length}`;
+    const travado = s.crisis || s.bankrupt;
+    trocar('missoes', ms.length ? ms.map((m, i) => {
+      const def = C.missoes.tipos[m.tipo];
+      const pr = E.missionProgress(s, m);
+      const ehDinheiro = def.stat === 'totalEarned';
+      const n = ehDinheiro ? R$int(m.meta) : m.meta;
+      const feito = ehDinheiro ? `${R$int(pr.feito)} / ${R$int(pr.meta)}` : `${pr.feito}/${pr.meta}`;
+      return `<div class="cartao missao ${m.claimed ? 'pega' : pr.pronto ? 'pronta' : ''}">
+        <div class="info"><div class="titulo">${def.texto.replace('{n}', n)}</div>
+          <div class="meta-trilho"><i style="width:${(100 * pr.feito / pr.meta).toFixed(1)}%"></i></div>
+          <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${feito} · prêmio ${R$int(m.recompensa)}`}</div></div>
+        ${!m.claimed && pr.pronto ? `<div class="acoes"><button class="btn ouro" data-acao="missao" data-i="${i}" ${travado ? 'disabled' : ''}>Pegar</button></div>` : ''}
+      </div>`;
+    }).join('') + '<p class="dica">Novas missões todo dia.</p>' : '<div class="vazio">As missões chegam ao abrir o jogo.</div>');
+  }
+
+  // ---------- Evento ativo ----------
+  function desenharEvento() {
+    const e = E.eventActive(s);
+    const el = $('eventoAtivo');
+    el.hidden = !e;
+    if (!e) return;
+    const ev = C.eventos.tipos[e.type];
+    el.className = 'evento-ativo ev-' + e.type;
+    el.textContent = `${ev.icone} ${ev.nome} · ${ev.descricao} · ${mmss(e.until - s.lastTick)}`;
   }
 
   // ---------- Meta da loja ----------
@@ -235,6 +282,7 @@
     passo = -1;
     s.tutorialDone = true;
     salvar();
+    verificarEstado();
   }
 
   // ---------- Minigame ----------
@@ -427,6 +475,17 @@
       case 'tut-proximo': passoTutorial(+1); break;
       case 'tut-pular': terminarTutorial(); break;
       case 'abrir-venda': mostrarMeta(); break;
+      case 'bonus-diario': {
+        const v = E.claimDailyBonus(s);
+        if (v) { Som.tocar('caixa'); cena.moeda(false, 6); aviso(`🎁 Presente do dia: +${R$int(v)}`, 'ouro'); salvar(); }
+        fechar();
+        break;
+      }
+      case 'missao': {
+        const v = E.claimMission(s, Number(b.dataset.i));
+        if (v) { Som.tocar('caixa'); cena.moeda(false, 5); aviso(`✅ Missão cumprida: +${R$int(v)}`, 'ouro'); salvar(); }
+        break;
+      }
       case 'vender': {
         const novo = E.sellStore(s, Date.now());
         if (!novo) break;
@@ -505,7 +564,9 @@
     $('frenesiBarra').style.width = fr.status === 'pronto' ? '100%'
       : fr.status === 'ativo' ? (100 * fr.restanteMs / fr.totalMs) + '%'
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
+    const evAtivo = E.eventActive(s);
     cena.atualizar({
+      evento: evAtivo ? evAtivo.type : null,
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
@@ -513,6 +574,8 @@
     $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.stars ? ` · ${'⭐'.repeat(Math.min(5, s.stars))}${s.stars > 5 ? '×' + s.stars : ''}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     desenharMeta();
+    desenharMissoes();
+    desenharEvento();
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
@@ -574,8 +637,20 @@
   }
 
   // ---------- Relógio ----------
+  function hoje() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function tique() {
     const r = E.advance(s, Date.now());
+    if (E.startDay(s, hoje())) salvar();
+    if (r.event) {
+      const ev = C.eventos.tipos[r.event];
+      aviso(`${ev.icone} ${ev.nome}! ${ev.descricao}`, 'ouro');
+      Som.tocar(r.event === 'chuva' ? 'falha' : 'sino');
+      salvar();
+    }
     if (r.offline && r.elapsedMs > 0 && !s.bankrupt && (r.simulatedMs > 0 || s.crisis)) {
       if (r.simulatedMs > 0 && !janelaAtual) mostrarResumo(r);
     }
