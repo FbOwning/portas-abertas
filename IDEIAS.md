@@ -17,6 +17,18 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   "Entregue 10 encomendas", "Venda 1 loja"). Prêmio mais forte: 1 estrela ⭐ ou um baú.
 - Uma barra da semana: cumprir as 3 dá um bônus extra.
 
+## 2b. Mais conquistas e equilíbrio das resistências
+- Resistências: hoje +10% por punição, máximo 50% com só 5 punições. Proposta:
+  resistência = 50% × (1 − 0,9^punições) → 5% (1), 14% (3), 20% (5), 33% (10), 44% (20).
+  Casca grossa passa a pedir 30%. Calibrar no simulador.
+- Passar de 13 para 40+ conquistas, em categorias e algumas secretas: clientes e
+  vendas, frenesi, problemas, crise, lojas e ramos, equipe, encomendas, talentos,
+  constância (dias seguidos), divertidas (tocar no gato 50 vezes, jogar de madrugada).
+- Equilíbrio: hoje os bônus já somam +40% de vendas. Conquistas em níveis
+  (bronze/prata/ouro) com bônus pequenos; a maioria das novas dá estrelas, títulos ou
+  cosméticos em vez de %; rever Loja completa (15%→10%) e Cofre cheio (10%→5%), mirando
+  ~+25% no total; conferir no simulador que a 1ª loja segue sendo vendida no ~1º dia.
+
 ## 3. Pacote "Dinheiro e dívidas" (suas ideias 1, 2, 3 e 8 juntas)
 A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tudo.
 - **Empréstimo do banco a qualquer hora** (3): escolhe o valor (limite pelo
