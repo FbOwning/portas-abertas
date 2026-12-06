@@ -49,20 +49,56 @@
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
         event: null,                    // { type, until }
-        debuffs: {},                    // { parcelas: até, corte: até } (penalidades da crise)
+        debuffs: {},
+        staff: {},                      // funcionários contratados nesta loja
+        ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',                    // { parcelas: até, corte: até } (penalidades da crise)
         nextEventAt: now + C.eventos.primeiroEm * MIN,
       };
       return s;
     }
 
     function carryOf(s) {
-      const c = { run: s.run + 1 };
+      const c = { run: s.run + 1, ramo: s.ramo };
       for (const k of PERSISTENTE) c[k] = s[k];
       return c;
     }
 
     // Recomeço depois da falência
-    function restart(s, now) { return newGame(now, carryOf(s)); }
+    function restart(s, now, ramo) {
+      const c = carryOf(s);
+      if (ramo && ramoLiberado(s, ramo)) c.ramo = ramo;
+      return newGame(now, c);
+    }
+
+    // ---------- Ramos ----------
+    function ramoLiberado(s, k, winsExtra) {
+      return !!C.ramos[k] && ((s.wins || 0) + (winsExtra || 0)) >= C.ramos[k].lojasVendidasParaLiberar;
+    }
+    const ramoMod = (s, prop) => { const r = C.ramos[s.ramo] || C.ramos.loja; return r[prop] == null ? 1 : r[prop]; };
+
+    // ---------- Funcionários ----------
+    const FUNC = Object.keys(C.funcionarios || {});
+    function staffEffect(s, prop) {
+      let b = 0;
+      for (const k of FUNC) if (s.staff && s.staff[k]) b += C.funcionarios[k][prop] || 0;
+      return b;
+    }
+    function staffCount(s) { return FUNC.filter((k) => s.staff && s.staff[k]).length; }
+    function canHire(s, k) {
+      return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && s.cash >= C.funcionarios[k].custo;
+    }
+    function hire(s, k) {
+      if (!canHire(s, k)) return false;
+      s.cash -= C.funcionarios[k].custo;
+      s.staff[k] = true;
+      s.stats.hires = (s.stats.hires || 0) + 1;
+      return true;
+    }
+    function dismiss(s, k) {
+      if (!s.staff[k] || s.bankrupt) return false;
+      delete s.staff[k];
+      return true;
+    }
 
     // ---------- Meta da loja ----------
     function goal(s) {
@@ -71,11 +107,12 @@
     function goalProgress(s) { return Math.min(1, s.earnedThisRun / goal(s)); }
     function canSell(s) { return !s.crisis && !s.bankrupt && s.earnedThisRun >= goal(s); }
     // Vender a loja: ganha estrelas e abre outra, com meta maior
-    function sellStore(s, now) {
+    function sellStore(s, now, ramo) {
       if (!canSell(s)) return null;
       const c = carryOf(s);
       c.wins = (s.wins || 0) + 1;
       c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
+      if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
       return newGame(now, c);
     }
     const starBonus = (s) => 1 + (s.stars || 0) * C.metas.bonusPorEstrela;
@@ -94,7 +131,7 @@
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto;
       for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
-      return m * (1 + achievementSalesBonus(s)) * starBonus(s);
+      return m * (1 + achievementSalesBonus(s)) * starBonus(s) * (1 + staffEffect(s, 'bonusVendas')) * ramoMod(s, 'vendas');
     }
 
     function debuffActive(s, tipo) { return !!(s.debuffs && s.lastTick < (s.debuffs[tipo] || 0)); }
@@ -113,7 +150,8 @@
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1);
+        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1)
+        * (1 + staffEffect(s, 'maisClientes')) * ramoMod(s, 'clientes');
     }
 
     // ---------- Eventos ----------
@@ -132,7 +170,7 @@
 
     function vipChance(s) {
       return Math.min(0.9, (C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
-        * (eventEffect(s, 'vip') || 1));
+        * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip'));
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
@@ -140,7 +178,8 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
-        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s) * debuffFactor(s, 'corte', 'gasto');
+        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s) * debuffFactor(s, 'corte', 'gasto')
+        * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto');
     }
 
     // ---------- Frenesi ----------
@@ -197,7 +236,7 @@
 
     function expensesPerMin(s) {
       const red = bonus(s, 'reducaoDespesas') + nivel(s, 'contador') * efeito('contador', 'menosDespesas');
-      return C.despesasPorMinuto * Math.max(0.1, 1 - red);
+      return (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.max(0.1, 1 - red);
     }
 
     function maxOfflineHours(s) {
@@ -577,6 +616,8 @@
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
       s.debuffs = { ...(o.debuffs || {}) };
+      s.staff = { ...(o.staff || {}) };
+      if (!C.ramos[s.ramo]) s.ramo = 'loja';
       if (s.crisis && !s.crisis.used) s.crisis.used = {};
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
@@ -604,7 +645,7 @@
     }
 
     return {
-      newGame, restart, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
+      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,

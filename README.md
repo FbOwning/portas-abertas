@@ -34,6 +34,9 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
 - Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
+- Equipe: Caixa ágil, Vendedora e Estoquista (custam para contratar e têm salário).
+- Ramos: Lojinha, Padaria, Oficina e Salão, liberados vendendo lojas; cada um com
+  clientes, gastos e visual próprios.
 - 12 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.

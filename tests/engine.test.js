@@ -671,3 +671,70 @@ test('estoque: caixas viram dinheiro e encerram o evento de entrega', () => {
   assert.equal(s.cash, 1000 + v);
   assert.equal(s.event, null);
 });
+
+// ---------------- Funcionários ----------------
+test('contratar funcionário: custa, melhora e o salário entra nas despesas', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.cash = 5000;
+  assert.ok(E.hire(s, 'caixa'));
+  assert.equal(s.cash, 4200);
+  assert.equal(E.hire(s, 'caixa'), false, 'só uma vez');
+  assert.ok(Math.abs(E.clientsPerMin(s) - 6 * 1.25) < 1e-9);
+  assert.equal(E.expensesPerMin(s), 8);
+  E.hire(s, 'vendedor'); E.hire(s, 'estoquista');
+  assert.equal(E.staffCount(s), 3);
+  assert.ok(Math.abs(E.salesPerMin(s) - 12 * 1.3) < 1e-9);
+  assert.ok(Math.abs(E.spendRange(s).max - 4 * 1.25) < 1e-9);
+  assert.equal(E.expensesPerMin(s), 6 + 2 + 2.5 + 3);
+});
+
+test('dispensar funcionário corta o salário; loja nova começa sem equipe', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.cash = 5000;
+  E.hire(s, 'estoquista');
+  assert.ok(E.dismiss(s, 'estoquista'));
+  assert.equal(E.expensesPerMin(s), 6);
+  E.hire(s, 'caixa');
+  assert.equal(E.staffCount(E.restart(s, T0)), 0);
+});
+
+test('sem dinheiro ou na crise não dá para contratar', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.hire(s, 'estoquista'), false);
+  s.cash = 9999; s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.hire(s, 'caixa'), false);
+});
+
+// ---------------- Ramos ----------------
+test('ramos são liberados vendendo lojas', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.ramoLiberado(s, 'loja'), true);
+  assert.equal(E.ramoLiberado(s, 'padaria'), false);
+  assert.equal(E.ramoLiberado(s, 'padaria', 1), true, 'liberado pela venda que está acontecendo');
+  s.earnedThisRun = 1e6;
+  const n = E.sellStore(s, T0, 'padaria');
+  assert.equal(n.ramo, 'padaria');
+  const x = E.restart(n, T0, 'oficina');
+  assert.equal(x.ramo, 'padaria', 'oficina ainda trancada: mantém o ramo');
+});
+
+test('padaria: mais clientes, compras mais baratas', () => {
+  const E = engine();
+  const s = E.newGame(T0, { ramo: 'padaria' });
+  assert.ok(Math.abs(E.clientsPerMin(s) - 6 * 1.7) < 1e-9);
+  assert.ok(Math.abs(E.spendRange(s).max - 4 * 0.65) < 1e-9);
+  assert.ok(Math.abs(E.salesPerMin(s) - 12 * 1.05) < 1e-9);
+});
+
+test('save antigo vira Lojinha sem funcionários', () => {
+  const E = engine();
+  const v = E.newGame(T0);
+  delete v.ramo; delete v.staff;
+  const s = E.deserialize(JSON.stringify(v), T0);
+  assert.equal(s.ramo, 'loja');
+  assert.deepEqual(s.staff, {});
+});

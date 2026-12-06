@@ -7,6 +7,13 @@
   const ROUPAS = ['#4f7cac', '#c8452f', '#8a6bbf', '#3c9d77', '#e0a03a', '#d86a9a', '#5a5f6e'];
   const ITENS = ['#e8833a', '#4f7cac', '#7fd1a3', '#d8a937', '#c8452f', '#8a6bbf'];
   const sorteia = (a) => a[Math.floor(Math.random() * a.length)];
+  // Produtos na prateleira de cada ramo (a lojinha usa caixinhas coloridas)
+  const PRODUTOS = {
+    loja: null,
+    padaria: ['🥖', '🥐', '🍞', '🧁', '🍩', '🥨'],
+    oficina: ['🔧', '🔩', '🛞', '⚙️', '🪛', '🛢️'],
+    salao: ['💅', '🧴', '💄', '✂️', '🪮', '🧼'],
+  };
 
   function svgBoneco(c) {
     return `<svg viewBox="0 0 40 72" width="40" height="72" aria-hidden="true">
@@ -126,21 +133,40 @@
       this.filaX = this.balcaoX + 54;          // onde o cliente para
     }
 
-    // Preparado para a futura função de funcionários: mais bonecos atrás do balcão.
+    // Equipe: o dono (sempre) + um boneco por funcionário contratado.
+    definirEquipe(roupas) {
+      const chave = roupas.join(',');
+      if (chave === this.chaveEquipe) return;
+      this.chaveEquipe = chave;
+      this.roupas = roupas;
+      while (this.funcionarios.length > 1) this.funcionarios.pop().remover();
+      const antes = this.funcionarios.length;
+      this.definirFuncionarios(1 + roupas.length);
+      for (let i = Math.max(1, antes); i < this.funcionarios.length; i++) {
+        const f = this.funcionarios[i];
+        f.el.classList.add('chega'); f.pular(); f.emote('👋', 1500);
+      }
+    }
+
     definirFuncionarios(n) {
       while (this.funcionarios.length < n) {
         const i = this.funcionarios.length;
         const f = new Boneco(this, {
           camada: 'fundo', classe: 'funcionario', x: this.casa(i), vel: 60,
           cores: { pele: i === 0 ? PELES[0] : sorteia(PELES), cabelo: i === 0 ? CABELOS[0] : sorteia(CABELOS),
-            roupa: '#2d5a43', calca: '#3b3b4a', avental: true, bone: '#e8833a', franja: i % 2 === 1 },
+            roupa: i === 0 ? '#2d5a43' : (this.roupas && this.roupas[i - 1]) || sorteia(ROUPAS), calca: '#3b3b4a',
+            avental: true, bone: i === 0 ? '#e8833a' : null, franja: i % 2 === 1 },
         });
         f.indice = i; f.ocupado = false;
         this.funcionarios.push(f);
       }
       while (this.funcionarios.length > n) this.funcionarios.pop().remover();
     }
-    casa(i) { return this.balcaoX - 6 - i * 30; }
+    // Onde cada um fica parado: dono e 1º funcionário atrás do balcão, os outros perto da prateleira
+    casa(i) {
+      const lugares = [this.balcaoX - 2, this.balcaoX - 34, this.pratX + 30, this.pratX - 20];
+      return lugares[i] != null ? lugares[i] : this.balcaoX - 8 - i * 12;
+    }
     reposicionar() { this.funcionarios.forEach((f, i) => { if (!f.ocupado) { f.x = this.casa(i); f.desenhar(); } }); }
 
     // ---------- Estado vindo do jogo ----------
@@ -173,11 +199,20 @@
       // Prateleira: mais estoque, mais produtos
       const nItens = Math.min(14, 5 + (u.estoque || 0));
       const itens = this.el.querySelector('.itens');
+      const ramo = info.ramo || 'loja';
+      if (ramo !== this.ramoAtual) {
+        Object.keys(PRODUTOS).forEach((r) => this.el.classList.toggle('ramo-' + r, r === ramo));
+        this.ramoAtual = ramo;
+        itens.innerHTML = '';
+      }
       if (itens.children.length !== nItens) {
         const tinha = itens.children.length;
-        itens.innerHTML = Array.from({ length: nItens }, (_, i) =>
-          `<i class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="background:${ITENS[i % ITENS.length]};height:${12 + ((i * 7) % 3) * 4}px"></i>`).join('');
+        const emojis = PRODUTOS[ramo];
+        itens.innerHTML = Array.from({ length: nItens }, (_, i) => emojis
+          ? `<i class="emo ${i >= tinha && tinha > 0 ? 'novo' : ''}">${emojis[i % emojis.length]}</i>`
+          : `<i class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="background:${ITENS[i % ITENS.length]};height:${12 + ((i * 7) % 3) * 4}px"></i>`).join('');
       }
+      if (info.equipe) this.definirEquipe(info.equipe);
       // Divulgação: cartazes na parede
       const nCart = Math.min(5, u.divulgacao || 0);
       const cart = this.el.querySelector('.cartazes');
@@ -236,10 +271,10 @@
       });
 
       // Funcionários: atendem quem está na frente; se ninguém, vão repor estoque
-      const primeiro = naFila[0];
       for (const f of this.funcionarios) {
         if (f.ocupado) continue;
-        if (aberta && primeiro && primeiro.estado === 'esperando' && !primeiro.atendido) {
+        const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
+        if (aberta && primeiro) {
           primeiro.atendido = true;
           f.ocupado = true;
           f.olharPara('dir');
@@ -309,7 +344,7 @@
       if (f.ocupado) return;
       f.ocupado = true;
       if (emoji) f.emote(emoji, 1200);
-      f.irPara(this.pratX, () => {
+      f.irPara(this.pratX + ((f.indice || 0) % 2 ? 22 : -8), () => {
         f.olharPara('esq');
         f.trabalhar(1200, () => {
           f.irPara(this.casa(f.indice), () => { f.olharPara('dir'); f.ocupado = false; });

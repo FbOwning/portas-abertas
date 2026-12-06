@@ -139,7 +139,8 @@
       <p><b>Você leva para a próxima loja:</b></p>
       <div class="grade3">${r}</div>
       <p>e <b>${conq}</b> conquista(s) com seus bônus.</p>
-      <button class="btn grande" data-acao="recomecar">Abrir a loja nº ${s.run + 1}</button>`, { classe: 'crise' });
+      <p><b>Que negócio abrir agora?</b></p>
+      ${botoesRamo('recomecar', 0)}`, { classe: 'crise' });
   }
 
   function verificarEstado() {
@@ -228,8 +229,39 @@
         <div><span>Próxima meta</span><span>${R$int(proxima)}</span></div>
       </div>
       <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém estrelas, resistências e conquistas.</p>
-      <button class="btn grande ouro" data-acao="vender">Vender a loja ⭐</button>
+      <p><b>Vender e abrir:</b></p>
+      ${botoesRamo('vender', 1)}
       <button class="btn grande claro" data-acao="fechar">Continuar nesta loja</button>`);
+  }
+
+  // ---------- Ramos ----------
+  function botoesRamo(acao, winsExtra) {
+    return Object.entries(C.ramos).map(([k, r]) => {
+      const livre = E.ramoLiberado(s, k, winsExtra);
+      const faltam = r.lojasVendidasParaLiberar - (s.wins || 0) - winsExtra;
+      return `<button class="ramo-opcao ${livre ? '' : 'trancado'} ${k === s.ramo ? 'atual' : ''}" data-acao="${acao}" data-ramo="${k}" ${livre ? '' : 'disabled'}>
+        <span class="ri">${livre ? r.icone : '🔒'}</span>
+        <span class="rt"><b>${r.nome}</b><small>${livre ? r.descricao : `Venda mais ${faltam} loja(s) para liberar`}</small></span>
+      </button>`;
+    }).join('');
+  }
+  const nomeNegocio = () => `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
+
+  // ---------- Equipe ----------
+  function desenharEquipe() {
+    const ks = Object.keys(C.funcionarios);
+    $('contEquipe').textContent = `${E.staffCount(s)}/${ks.length}`;
+    trocar('equipe', ks.map((k) => {
+      const f = C.funcionarios[k], tem = !!s.staff[k];
+      return `<div class="cartao ${tem ? 'contratado' : ''}">
+        <div class="emoji">${f.icone}</div>
+        <div class="info"><div class="titulo">${f.nome}${tem ? ' <small class="pos">✓ na equipe</small>' : ''}</div>
+          <div class="sub">${f.descricao} · salário ${R$(f.salarioPorMinuto)}/min</div></div>
+        <div class="acoes">${tem
+          ? `<button class="btn claro" data-acao="dispensar" data-k="${k}">Dispensar</button>`
+          : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(f.custo)}</button>`}</div>
+      </div>`;
+    }).join(''));
   }
 
   // ---------- Estatísticas ----------
@@ -638,8 +670,25 @@
         depoisDeAcao();
         break;
       }
+      case 'contratar': {
+        const k = b.dataset.k;
+        if (E.hire(s, k)) {
+          aviso(`${C.funcionarios[k].icone} ${C.funcionarios[k].nome} contratado(a)!`, 'ouro');
+          Som.tocar('melhoria');
+          salvar();
+        }
+        break;
+      }
+      case 'dispensar': {
+        const k = b.dataset.k;
+        if (confirm(`Dispensar ${C.funcionarios[k].nome}? O valor da contratação não volta.`) && E.dismiss(s, k)) {
+          aviso(`${C.funcionarios[k].nome} foi dispensado(a).`);
+          salvar();
+        }
+        break;
+      }
       case 'recomecar':
-        s = E.restart(s, Date.now());
+        s = E.restart(s, Date.now(), b.dataset.ramo);
         Som.tocar('sucesso');
         salvar();
         fechar();
@@ -669,7 +718,7 @@
         break;
       }
       case 'vender': {
-        const novo = E.sellStore(s, Date.now());
+        const novo = E.sellStore(s, Date.now(), b.dataset.ramo);
         if (!novo) break;
         const loja = s.run;
         s = novo;
@@ -677,7 +726,7 @@
         fechar();
         Som.tocar('vitoria');
         cena.festa('🏆');
-        aviso(`Loja nº ${loja} vendida! ⭐ ${s.stars} estrela(s). Bem-vindo à loja nº ${s.run}!`, 'ouro');
+        aviso(`Negócio nº ${loja} vendido! ⭐ ${s.stars} estrela(s). Bem-vindo à ${nomeNegocio()}!`, 'ouro');
         break;
       }
       case 'frenesi':
@@ -749,14 +798,17 @@
     const evAtivo = E.eventActive(s);
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
+      ramo: s.ramo,
+      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k]).map((k) => C.funcionarios[k].roupa),
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
     });
-    $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.stars ? ` · ${'⭐'.repeat(Math.min(5, s.stars))}${s.stars > 5 ? '×' + s.stars : ''}` : '')
+    $('nomeLoja').textContent = nomeNegocio() + (s.stars ? ` · ${'⭐'.repeat(Math.min(5, s.stars))}${s.stars > 5 ? '×' + s.stars : ''}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     desenharMeta();
     desenharMissoes();
+    desenharEquipe();
     desenharEvento();
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);

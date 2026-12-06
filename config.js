@@ -60,6 +60,24 @@
       },
     },
 
+    // ---------- Funcionários ----------
+    // Contratados uma vez por loja; o salário entra nas despesas.
+    funcionarios: {
+      caixa:      { nome: 'Caixa ágil', icone: '🧑‍💼', descricao: '+25% de clientes', custo: 800, salarioPorMinuto: 2, maisClientes: 0.25, roupa: '#4f7cac' },
+      vendedor:   { nome: 'Vendedora', icone: '🗣️', descricao: 'Clientes gastam +25%', custo: 1200, salarioPorMinuto: 2.5, gastoClientes: 0.25, roupa: '#c8452f' },
+      estoquista: { nome: 'Estoquista', icone: '📦', descricao: '+30% de vendas automáticas', custo: 1500, salarioPorMinuto: 3, bonusVendas: 0.30, roupa: '#8a6bbf' },
+    },
+
+    // ---------- Ramos de negócio ----------
+    // Liberados conforme você vende lojas. Escolha ao abrir cada loja nova.
+    // Multiplicadores: clientes, gasto, vip e vendas (automáticas).
+    ramos: {
+      loja:    { nome: 'Lojinha', icone: '🏪', lojasVendidasParaLiberar: 0, descricao: 'Equilibrada, para começar', clientes: 1, gasto: 1, vip: 1, vendas: 1 },
+      padaria: { nome: 'Padaria', icone: '🥖', lojasVendidasParaLiberar: 1, descricao: 'Fila cheia, compras baratas', clientes: 1.7, gasto: 0.65, vip: 1, vendas: 1.05 },
+      oficina: { nome: 'Oficina', icone: '🔧', lojasVendidasParaLiberar: 2, descricao: 'Poucos clientes, serviços caros', clientes: 0.45, gasto: 2.6, vip: 0.7, vendas: 1.1 },
+      salao:   { nome: 'Salão de beleza', icone: '💇', lojasVendidasParaLiberar: 3, descricao: 'VIP 2,5x mais comum', clientes: 0.9, gasto: 1, vip: 2.5, vendas: 1 },
+    },
+
     // ---------- Meta de cada loja ----------
     // Faturar o valor da meta libera "Vender a loja": você ganha estrelas de
     // prestígio (bônus permanente) e abre uma loja nova, com meta maior.

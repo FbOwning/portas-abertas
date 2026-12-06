@@ -366,3 +366,29 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .vaga { aspect-ratio: 1; background: #e6cfa6; border-radius: 12px; box-shadow: inset 0 0 0 3px #c9a57a; font-size: 40px; }
 .vaga.cheia { animation: surge .25s cubic-bezier(.3,1.6,.5,1); background: #f3e3c3; }
 .evento-ativo.ev-entrega { background: #fff3d6; color: #8a5a12; cursor: pointer; box-shadow: 0 0 0 2px var(--ouro); animation: chama 1.4s infinite; }
+
+/* Equipe */
+.cartao.contratado { border-color: var(--menta); }
+.titulo small.pos { font-size: 12px; font-weight: 700; }
+
+/* Escolha de ramo */
+.ramo-opcao { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 8px;
+  background: var(--cartao); border: 2px solid var(--linha); border-radius: 14px; padding: 10px 12px; }
+.ramo-opcao .ri { font-size: 30px; }
+.ramo-opcao .rt { display: flex; flex-direction: column; }
+.ramo-opcao small { color: var(--suave); font-size: 12.5px; }
+.ramo-opcao:not(:disabled):active { transform: scale(.98); }
+.ramo-opcao:not(:disabled) { border-color: var(--verde2); }
+.ramo-opcao.atual:not(:disabled) { box-shadow: 0 0 0 3px rgba(127, 209, 163, .45); }
+.ramo-opcao.trancado { opacity: .5; }
+
+/* Ramos na cena */
+.cena .itens i.emo { width: auto; max-width: none; background: none; box-shadow: none; font-size: 15px; line-height: 1; }
+.cena.ramo-padaria .parede { background: repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 22px, transparent 22px 44px), #f7d9c4; }
+.cena.ramo-padaria .chao { background: repeating-conic-gradient(#e9e2d4 0 25%, #b7a58a 0 50%) 0 0 / 26px 26px; border-top-color: #8f7a5c; }
+.cena.ramo-oficina .parede { background: repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, transparent 2px 26px), #c9ccd1; }
+.cena.ramo-oficina .chao { background: repeating-linear-gradient(45deg, #6d7178 0 14px, #5f636a 14px 28px); border-top-color: #e0a03a; }
+.cena.ramo-oficina .prateleira { background: #9aa0a8; box-shadow: inset 0 0 0 3px #6d7178; }
+.cena.ramo-salao .parede { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 22px, transparent 22px 44px), #f6d6e3; }
+.cena.ramo-salao .chao { background: repeating-linear-gradient(90deg, #f1f1f1 0 36px, #e2e2e2 36px 72px); border-top-color: #d86a9a; }
+.cena.ramo-salao .prateleira { background: #fbe9f0; box-shadow: inset 0 0 0 3px #e7a9c2; }
