@@ -64,6 +64,48 @@
       return baseSalesPerMin(s) * (1 - cut);
     }
 
+    // ---------- Clientes ----------
+    function clientsPerMin(s) {
+      if (s.crisis || s.bankrupt) return 0;
+      return C.clientes.porMinuto * (1 + s.upgrades.divulgacao * (C.melhorias.divulgacao.maisClientes || 0));
+    }
+
+    function vipChance(s) {
+      return C.clientes.chanceVip + s.upgrades.atendimento * (C.melhorias.atendimento.vipMaisComum || 0);
+    }
+
+    // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
+    function spendMultiplier(s) {
+      const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
+      return (1 + s.upgrades.atendimento * (C.melhorias.atendimento.gastoClientes || 0))
+        * (1 + achievementSalesBonus(s)) * (1 - cut);
+    }
+
+    function spendRange(s) {
+      const m = spendMultiplier(s);
+      return { min: C.clientes.gastoMinimo * m, max: C.clientes.gastoMaximo * m };
+    }
+
+    // Sorteia o próximo cliente: quanto vai gastar e se é VIP
+    function rollCustomer(s) {
+      const r = spendRange(s);
+      let valor = between(r.min, r.max);
+      const vip = rng() < vipChance(s);
+      if (vip) valor *= between(C.clientes.vipMultiplicadorMin, C.clientes.vipMultiplicadorMax);
+      return { valor: Math.round(valor * 100) / 100, vip };
+    }
+
+    // Cliente atendido: o dinheiro entra no caixa
+    function receivePurchase(s, cliente) {
+      if (s.crisis || s.bankrupt || !(cliente.valor > 0)) return 0;
+      s.cash += cliente.valor;
+      s.earnedThisRun += cliente.valor;
+      s.stats.totalEarned += cliente.valor;
+      s.stats.customers = (s.stats.customers || 0) + 1;
+      if (cliente.vip) s.stats.vips = (s.stats.vips || 0) + 1;
+      return cliente.valor;
+    }
+
     function expensesPerMin(s) {
       const red = s.achievements.bombeiro ? C.conquistas.bombeiro.reducaoDespesas : 0;
       return C.despesasPorMinuto * (1 - red);
@@ -319,6 +361,7 @@
 
     return {
       newGame, restart, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
+      clientsPerMin, vipChance, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,

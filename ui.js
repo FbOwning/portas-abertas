@@ -22,7 +22,19 @@
   }
 
   // ---------- Cena animada ----------
-  const cena = new window.Cena($('cena'), { formatar: (v) => R$int(v) });
+  const cena = new window.Cena($('cena'), {
+    formatar: (v) => (v < 100 ? R$(v) : R$int(v)),
+    gerarCliente: () => E.rollCustomer(s),
+    aoComprar: (cliente) => {
+      const ganho = E.receivePurchase(s, cliente);
+      if (ganho > 0) {
+        pulsarCaixa(ganho);
+        if (cliente.vip) { aviso(`👑 Cliente VIP comprou ${R$(ganho)}!`, 'ouro'); salvar(); }
+        depoisDeAcaoLeve();
+      }
+      return ganho;
+    },
+  });
   $('cena').addEventListener('click', () => cena.evento('toque'));
 
   // ---------- Carregar / salvar ----------
@@ -333,7 +345,7 @@
 
   function desenhar() {
     cena.atualizar({
-      vendas: E.salesPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
+      vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
     });
     $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
@@ -341,6 +353,9 @@
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
     $('despesas').textContent = R$(E.expensesPerMin(s));
+    const fx = E.spendRange(s);
+    $('infoClientes').textContent = s.crisis || s.bankrupt ? 'Sem clientes enquanto a loja está parada'
+      : `🧍 ${E.clientsPerMin(s).toFixed(1).replace('.', ',')} clientes/min · gastam ${R$(fx.min)}–${R$(fx.max)} · VIP ${pct(E.vipChance(s))}`;
 
     // Pendências
     const max = C.problemas.maximoPendentes;

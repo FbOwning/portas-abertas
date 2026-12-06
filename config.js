@@ -26,17 +26,31 @@
       },
       divulgacao: {
         nome: 'Divulgação',
-        descricao: '+30% de vendas por nível',
+        descricao: '+30% de vendas e +15% de clientes por nível',
         custoBase: 250, multiplicadorCusto: 1.7, nivelMaximo: 10,
         bonusVendas: 0.30,
+        maisClientes: 0.15,
       },
       atendimento: {
         nome: 'Atendimento',
-        descricao: '+5% de vendas e problemas 12% mais raros por nível',
+        descricao: 'Clientes gastam +20%, VIP mais comum e problemas 12% mais raros, por nível',
         custoBase: 200, multiplicadorCusto: 1.65, nivelMaximo: 10,
-        bonusVendas: 0.05,
+        bonusVendas: 0,
+        gastoClientes: 0.20,
+        vipMaisComum: 0.01,
         problemasMaisRaros: 0.12,
       },
+    },
+
+    // ---------- Clientes na loja (só com o jogo aberto) ----------
+    // Cada cliente atendido paga de verdade, além das vendas automáticas.
+    clientes: {
+      porMinuto: 6,                 // quantos entram por minuto, sem melhorias
+      gastoMinimo: 1.5,             // cada compra é sorteada entre mínimo e máximo
+      gastoMaximo: 4,
+      chanceVip: 0.04,              // 4% de chance de entrar um cliente VIP
+      vipMultiplicadorMin: 15,      // o VIP gasta 15x a 30x uma compra normal
+      vipMultiplicadorMax: 30,
     },
 
     // ---------- Problemas ----------

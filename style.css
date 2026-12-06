@@ -244,3 +244,13 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cartao.sai { animation: sai-cartao .35s ease-in forwards; }
 @keyframes sai-cartao { to { transform: translateX(60px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cena * { animation-duration: .01s !important; } }
+
+/* Cliente VIP */
+.boneco.vip .corpo { filter: drop-shadow(0 0 6px rgba(255, 205, 60, .95)); }
+.boneco .coroa { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 17px; animation: coroa 1s ease-in-out infinite alternate; }
+@keyframes coroa { to { transform: translate(-50%, -3px) rotate(6deg); } }
+.flutua.vip { color: #b8860b; font-size: 22px; }
+.cena.brilho-vip::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle at 85% 60%, rgba(255, 215, 90, .55), transparent 60%); animation: brilho-vip 1.6s ease-out forwards; }
+@keyframes brilho-vip { from { opacity: 1; } to { opacity: 0; } }
+.taxas.clientes { font-size: 12.5px; opacity: .75; margin-top: 1px; }

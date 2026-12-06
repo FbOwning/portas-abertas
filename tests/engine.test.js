@@ -252,3 +252,75 @@ test('importar texto inválido dá erro claro', () => {
   assert.throws(() => E.importBackup('oi', T0), /não é um backup/);
   assert.throws(() => E.importBackup('EMPREENDEDOR1:e30=', T0), /inválidos/); // "{}"
 });
+
+// ---------------- Clientes ----------------
+test('cliente comum gasta pouco no começo, dentro da faixa', () => {
+  const E = engine(Math.random);
+  const s = E.newGame(T0);
+  for (let i = 0; i < 500; i++) {
+    const c = E.rollCustomer(s);
+    if (!c.vip) assert.ok(c.valor >= 1.5 && c.valor <= 4, `valor ${c.valor}`);
+  }
+});
+
+test('atendimento faz os clientes gastarem mais', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const antes = E.rollCustomer(s).valor;
+  s.upgrades.atendimento = 3;
+  const depois = E.rollCustomer(s).valor;
+  assert.ok(Math.abs(depois - antes * 1.6) < 0.02);
+});
+
+test('divulgação traz mais clientes por minuto', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.clientsPerMin(s), 6);
+  s.upgrades.divulgacao = 2;
+  assert.ok(Math.abs(E.clientsPerMin(s) - 7.8) < 1e-9);
+});
+
+test('cliente VIP aparece por sorte e gasta 15x a 30x', () => {
+  const E = engine(seq(0.5, 0.01, 0.5)); // gasto médio, sorte de VIP, multiplicador médio
+  const s = E.newGame(T0);
+  const c = E.rollCustomer(s);
+  assert.equal(c.vip, true);
+  assert.ok(Math.abs(c.valor - 2.75 * 22.5) < 0.01);
+  const comum = engine(seq(0.5, 0.9)).rollCustomer(s);
+  assert.equal(comum.vip, false);
+});
+
+test('atendimento deixa o VIP mais comum', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const base = E.vipChance(s);
+  s.upgrades.atendimento = 5;
+  assert.ok(Math.abs(E.vipChance(s) - (base + 0.05)) < 1e-9);
+});
+
+test('compra do cliente entra no caixa de verdade', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const ganho = E.receivePurchase(s, { valor: 42.5, vip: true });
+  assert.equal(ganho, 42.5);
+  assert.equal(s.cash, 1042.5);
+  assert.equal(s.earnedThisRun, 42.5);
+  assert.equal(s.stats.vips, 1);
+});
+
+test('na crise não entram clientes nem dinheiro de compras', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.clientsPerMin(s), 0);
+  assert.equal(E.receivePurchase(s, { valor: 10, vip: false }), 0);
+  assert.equal(s.cash, 1000);
+});
+
+test('pendências também reduzem o gasto dos clientes', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const antes = E.spendRange(s).max;
+  s.problems.push(E.makeProblem(s, T0, 'calote'));
+  assert.ok(Math.abs(E.spendRange(s).max - antes * 0.9) < 1e-9);
+});

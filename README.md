@@ -21,6 +21,9 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   presente e 3 pendentes, o próximo faz o mais antigo ser cobrado sozinho.
 - Cada pendência corta 10% das vendas.
 - Cada punição sofrida dá 10% de resistência àquele tipo (máximo 50%), para sempre.
+- Com o jogo aberto, clientes entram (6/min, +15% por nível de Divulgação) e cada um
+  paga de verdade R$ 1,50–4,00 (+20% por nível de Atendimento). 4% de chance de VIP
+  (+1% por nível de Atendimento), que gasta 15x a 30x.
 - Boleto pode ser negociado no minigame (toque no centro = sem juros).
 - Caixa em zero ou menos = crise: a loja para e você tem 3 ações (cada uma uma vez).
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com

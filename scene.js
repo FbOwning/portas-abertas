@@ -75,7 +75,10 @@
   class Cena {
     constructor(el, opts) {
       this.el = el;
-      this.formatar = (opts && opts.formatar) || ((v) => 'R$ ' + Math.round(v));
+      opts = opts || {};
+      this.formatar = opts.formatar || ((v) => 'R$ ' + Math.round(v));
+      this.gerarCliente = opts.gerarCliente || (() => ({ valor: 1, vip: false }));
+      this.aoComprar = opts.aoComprar || ((c) => c.valor);
       this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0 };
       el.innerHTML = `
         <div class="parede"></div><div class="chao"></div>
@@ -191,10 +194,11 @@
       if (aberta) {
         this.proximoCliente -= dt;
         if (this.proximoCliente <= 0) {
-          const ritmo = Math.max(0.3, info.vendas / 12);
-          const intervalo = Math.min(10, Math.max(2.2, 7 / Math.sqrt(ritmo)));
-          this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
-          if (this.clientes.length < 4) this.novoCliente(intervalo);
+          const intervalo = 60 / Math.max(0.5, info.clientesPorMin || 6);
+          if (this.clientes.length < 4) {
+            this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
+            this.novoCliente();
+          } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
         }
       }
 
@@ -218,11 +222,20 @@
           primeiro.atendido = true;
           f.ocupado = true;
           f.olharPara('dir');
-          f.trabalhar(650, () => {
-            this.flutuar('+' + this.formatar(primeiro.valor), 'ganho', this.balcaoX + 10, 70);
-            this.moeda();
+          f.trabalhar(primeiro.vip ? 1100 : 650, () => {
+            const ganho = this.aoComprar(primeiro);
+            if (ganho > 0) {
+              if (primeiro.vip) {
+                this.flutuar('+' + this.formatar(ganho), 'ganho vip', this.balcaoX + 10, 62);
+                this.moeda(false, 7);
+                this.festa('🤑');
+              } else {
+                this.flutuar('+' + this.formatar(ganho), 'ganho', this.balcaoX + 10, 70);
+                this.moeda();
+              }
+            }
             primeiro.el.classList.add('com-sacola');
-            primeiro.emote(Math.random() < 0.5 ? '😊' : '🛍️', 900);
+            primeiro.emote(primeiro.vip ? '😍' : Math.random() < 0.5 ? '😊' : '🛍️', 900);
             this.mandarEmbora(primeiro);
             f.ocupado = false;
           });
@@ -240,15 +253,26 @@
       this.clientes.forEach((c) => c.passo(dt));
     }
 
-    novoCliente(intervalo) {
+    novoCliente() {
+      const compra = this.gerarCliente();
+      const vip = !!compra.vip;
       const c = new Boneco(this, {
-        camada: 'frente', classe: 'cliente', x: this.portaX, vel: 50 + Math.random() * 20,
-        cores: { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
-          franja: Math.random() < 0.5, bone: Math.random() < 0.2 ? sorteia(ROUPAS) : null },
+        camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: vip ? 45 : 50 + Math.random() * 20,
+        cores: vip
+          ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#2a2a33', calca: '#2a2a33', franja: false, bone: null }
+          : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
+            franja: Math.random() < 0.5, bone: Math.random() < 0.2 ? sorteia(ROUPAS) : null },
       });
       c.estado = 'entrando';
-      c.valor = (this.info.vendas * intervalo) / 60;
+      c.valor = compra.valor;
+      c.vip = vip;
       c.el.classList.add('chega');
+      if (vip) {
+        c.el.insertAdjacentHTML('afterbegin', '<div class="coroa">👑</div>');
+        setTimeout(() => c.emote('💎', 1600), 300);
+        this.el.classList.remove('brilho-vip'); void this.el.offsetWidth; this.el.classList.add('brilho-vip');
+        if (this.aoVip) this.aoVip(c);
+      }
       this.clientes.push(c);
     }
 
@@ -281,8 +305,8 @@
       this.camadas.efeitos.appendChild(d);
       setTimeout(() => d.remove(), 1600);
     }
-    moeda(saindo) {
-      for (let i = 0; i < (saindo ? 4 : 1); i++) {
+    moeda(saindo, quantas) {
+      for (let i = 0; i < (quantas || (saindo ? 4 : 1)); i++) {
         const m = document.createElement('div');
         m.className = 'moeda' + (saindo ? ' sai' : '');
         m.style.left = (this.balcaoX + 18 + (Math.random() * 20 - 10)) + 'px';
@@ -319,7 +343,7 @@
           } else if (dados.chave === 'divulgacao') {
             if (f) { f.pular(); f.emote('📣', 1500); }
             this.proximoCliente = 0.2; // chega gente logo
-            setTimeout(() => { if (this.clientes.length < 4 && !this.info.crise) this.novoCliente(4); }, 900);
+            setTimeout(() => { if (this.clientes.length < 4 && !this.info.crise && !this.info.falida) this.novoCliente(); }, 900);
           } else {
             if (f) { f.pular(); f.emote('⭐', 1500); }
             this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 40);

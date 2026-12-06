@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para abrir sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const VERSAO = 'portas-abertas-v2';
+const VERSAO = 'portas-abertas-v3';
 const ARQUIVOS = ['./', 'index.html', 'style.css', 'config.js', 'engine.js', 'ui.js', 'scene.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
