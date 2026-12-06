@@ -59,3 +59,8 @@ A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tud
 - Concorrente que abre na rua e rouba clientes até você vencer uma disputa.
 - Notificações e vibração (precisam do app nas lojas, via Capacitor).
 - Ranking, salvar na nuvem e anúncios/compras (precisam de servidor).
+
+## Como trabalhar na próxima rodada (pedido do dono do jogo)
+Usar as skills: superpowers:brainstorming (fechar o desenho), superpowers:writing-plans
+(etapas), superpowers:test-driven-development (testes antes do código) e code-review
+antes de publicar (security-review se entrar servidor/contas).
