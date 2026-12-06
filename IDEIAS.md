@@ -3,6 +3,9 @@
 Ordem sugerida: das mais rápidas e seguras para as maiores.
 
 ## 1. Ajustes rápidos
+- **Notas de atualização no menu:** item "📝 Novidades" no menu ⚙︎ com todas as versões,
+  da mais nova para a mais antiga (data + o que mudou). Pontinho no ⚙︎ quando há versão
+  nova não lida. A tela de novidades única ganha o botão "ver todas as notas".
 - **Progresso das conquistas** (sua ideia 4): barra e número em cada conquista,
   ex.: "143/200 clientes". As que não têm número ("Fênix") mostram só a dica.
 - **Confirmar a venda da loja** (sua ideia 5): "Tem certeza? Você perde o caixa de
