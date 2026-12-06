@@ -49,6 +49,7 @@
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
         event: null,                    // { type, until }
+        debuffs: {},                    // { parcelas: até, corte: até } (penalidades da crise)
         nextEventAt: now + C.eventos.primeiroEm * MIN,
       };
       return s;
@@ -96,9 +97,16 @@
       return m * (1 + achievementSalesBonus(s)) * starBonus(s);
     }
 
+    function debuffActive(s, tipo) { return !!(s.debuffs && s.lastTick < (s.debuffs[tipo] || 0)); }
+    function debuffFactor(s, tipo, prop) {
+      if (!debuffActive(s, tipo)) return 1;
+      const a = Object.values(C.crise.acoes).find((x) => x.penalidade && x.penalidade.tipo === tipo);
+      return a ? a.penalidade[prop] : 1;
+    }
+
     function salesPerMin(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
-      return baseSalesPerMin(s) * (1 - cut);
+      return baseSalesPerMin(s) * (1 - cut) * debuffFactor(s, 'parcelas', 'vendas');
     }
 
     // ---------- Clientes ----------
@@ -132,7 +140,7 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
-        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s);
+        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s) * debuffFactor(s, 'corte', 'gasto');
     }
 
     // ---------- Frenesi ----------
@@ -226,7 +234,7 @@
       return p;
     }
 
-    // Quanto o jogador perde ao resolver (desconto só vale para boleto)
+    // Quanto o jogador perde ao resolver (o desconto vem dos minigames)
     function problemCost(s, p, discount) {
       discount = discount || 0;
       const res = resistance(s, p.type);
@@ -235,7 +243,7 @@
         const juros = p.juros * (1 - res) * (1 - discount) * leve;
         return { total: p.amount + juros, punishment: juros };
       }
-      const dano = p.amount * (1 - res) * leve;
+      const dano = p.amount * (1 - res) * leve * (1 - discount);
       return { total: dano, punishment: dano };
     }
 
@@ -381,24 +389,92 @@
       return { discount, perfect };
     }
 
+    // Cliente que não paga: toques rápidos convencem o cliente
+    function cobrancaResult(s, toques) {
+      const g = C.minigames.cobranca;
+      const discount = Math.min(1, Math.min(1, toques / g.toquesParaMaximo) * g.descontoMaximo + bonus(s, 'descontoExtra'));
+      s.stats.negotiations = (s.stats.negotiations || 0) + 1;
+      return { discount, perfect: toques >= g.toquesParaMaximo };
+    }
+
+    // Fiscalização: achar o papel certo em cada rodada
+    function papeladaResult(s, acertos) {
+      const g = C.minigames.papelada;
+      const discount = Math.min(1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
+      s.stats.negotiations = (s.stats.negotiations || 0) + 1;
+      return { discount, perfect: acertos >= g.rodadas };
+    }
+
+    // Evento "Entrega chegou": cada caixa arrumada vale dinheiro
+    function estoqueResult(s, caixas) {
+      const e = eventActive(s);
+      if (!e || e.type !== 'entrega' || s.crisis || s.bankrupt) return 0;
+      const valor = Math.round(baseSalesPerMin(s) * C.minigames.estoque.minutosDeVendaPorCaixa * Math.max(0, caixas));
+      s.cash += valor;
+      s.earnedThisRun += valor;
+      s.stats.totalEarned += valor;
+      s.event = null;
+      return valor;
+    }
+
     // ---------- Crise ----------
-    function crisisAction(s, key) {
-      if (!s.crisis || s.crisis.used[key]) return null;
+    function maiorEvolucao(s) {
+      let melhor = null;
+      for (const k of MELHORIAS) if (nivel(s, k) > 0 && (!melhor || nivel(s, k) > nivel(s, melhor))) melhor = k;
+      return melhor;
+    }
+    function custoPago(s, k) { // quanto custou o último nível comprado
+      const m = C.melhorias[k];
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, nivel(s, k) - 1));
+    }
+
+    // O que cada ação pode render (para mostrar antes de escolher)
+    function crisisPreview(s, key) {
       const a = C.crise.acoes[key];
+      if (a.vendeEquipamento) {
+        const k = maiorEvolucao(s);
+        const v = k ? Math.round(custoPago(s, k) * a.fracaoDoCusto) : 0;
+        return { min: v, max: v, chance: 1, disponivel: !!k, evolucao: k };
+      }
+      const b = baseSalesPerMin(s);
+      return { min: Math.round(b * a.minimo), max: Math.round(b * a.maximo), chance: a.chanceSucesso, disponivel: true };
+    }
+
+    function crisisActionsLeft(s) {
+      if (!s.crisis) return 0;
+      const usadas = Object.keys(s.crisis.used).length;
+      const disponiveis = Object.keys(C.crise.acoes).filter((k) => !s.crisis.used[k] && crisisPreview(s, k).disponivel).length;
+      return Math.min(C.crise.maximoAcoes - usadas, disponiveis);
+    }
+
+    function crisisAction(s, key) {
+      if (!s.crisis || s.crisis.used[key] || crisisActionsLeft(s) <= 0) return null;
+      const a = C.crise.acoes[key];
+      const prev = crisisPreview(s, key);
+      if (!prev.disponivel) return null;
       s.crisis.used[key] = true;
       const success = rng() < a.chanceSucesso;
       let amount = 0;
       if (success) {
-        amount = Math.round(baseSalesPerMin(s) * between(a.minimo, a.maximo));
+        if (a.vendeEquipamento) {
+          amount = prev.min;
+          s.upgrades[prev.evolucao] -= 1;
+        } else {
+          amount = Math.round(baseSalesPerMin(s) * between(a.minimo, a.maximo));
+          if (a.perdeNivelEstoque && s.upgrades.estoque > 0) s.upgrades.estoque -= 1;
+        }
         s.cash += amount;
-        if (a.perdeNivelEstoque && s.upgrades.estoque > 0) s.upgrades.estoque -= 1;
+        if (a.penalidade) {
+          s.debuffs = s.debuffs || {};
+          s.debuffs[a.penalidade.tipo] = s.lastTick + a.penalidade.minutos * MIN;
+        }
       }
       const result = { success, amount, recovered: false, bankrupt: false };
       if (s.cash > 0) {
         s.crisis = null;
         s.stats.crisesSurvived += 1;
         result.recovered = true;
-      } else if (Object.keys(C.crise.acoes).every((k) => s.crisis.used[k])) {
+      } else if (crisisActionsLeft(s) <= 0) {
         s.crisis = null;
         s.bankrupt = true;
         s.stats.bankruptcies += 1;
@@ -500,6 +576,8 @@
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
+      s.debuffs = { ...(o.debuffs || {}) };
+      if (s.crisis && !s.crisis.used) s.crisis.used = {};
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
@@ -529,7 +607,8 @@
       newGame, restart, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
-      minigameResult, crisisAction, checkAchievements, serialize, deserialize,
+      minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
+      crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
     };
   }

@@ -106,19 +106,26 @@
   // ---------- Crise e falência ----------
   let ultimoResultadoCrise = '';
   function mostrarCrise() {
+    const restantes = E.crisisActionsLeft(s);
     const acoes = Object.entries(C.crise.acoes).map(([k, a]) => {
       const usado = s.crisis.used[k];
-      return `<div class="cartao">
-        <div class="info"><div class="titulo">${a.nome}</div><div class="sub">${a.descricao}</div></div>
-        <div class="acoes"><button class="btn ${usado ? 'claro' : 'vermelho'}" data-acao="crise" data-k="${k}" ${usado ? 'disabled' : ''}>${usado ? 'Usado' : 'Tentar'}</button></div>
+      const pv = E.crisisPreview(s, k);
+      const faixa = !pv.disponivel ? 'Indisponível (nenhuma evolução para vender)'
+        : pv.min === pv.max ? `+${R$int(pv.min)}` : `+${R$int(pv.min)} a ${R$int(pv.max)}`;
+      const chance = pv.chance < 1 ? ` · ${pct(pv.chance)} de chance` : '';
+      const pode = !usado && pv.disponivel && restantes > 0;
+      return `<div class="cartao acao-crise ${usado ? 'usada' : ''}">
+        <div class="emoji">${a.icone || '•'}</div>
+        <div class="info"><div class="titulo">${a.nome}</div><div class="sub">${a.descricao}</div>
+          <div class="faixa-valor">${faixa}${chance}</div></div>
+        <div class="acoes"><button class="btn ${pode ? 'vermelho' : 'claro'}" data-acao="crise" data-k="${k}" ${pode ? '' : 'disabled'}>${usado ? 'Usado' : 'Escolher'}</button></div>
       </div>`;
     }).join('');
-    const restantes = Object.keys(C.crise.acoes).filter((k) => !s.crisis.used[k]).length;
     abrir('crise', `
       <h3>🚨 Crise!</h3>
       <p>O caixa está em <b class="neg">${R$(s.cash)}</b> e a loja parou de vender.
-      Volte ao positivo com as ações abaixo. Cada uma só pode ser usada uma vez.</p>
-      <p class="dica" style="margin:0">Restam <b>${restantes}</b> tentativa(s). Se todas falharem, a empresa quebra.</p>
+      Escolha com cuidado: algumas saídas cobram um preço depois.</p>
+      <p class="dica" style="margin:0">Você ainda pode escolher <b>${restantes}</b> ação(ões). Se o caixa não voltar ao positivo, a empresa quebra.</p>
       ${ultimoResultadoCrise ? `<p class="resultado">${ultimoResultadoCrise}</p>` : ''}
       <div style="margin-top:12px">${acoes}</div>`, { classe: 'crise' });
   }
@@ -192,6 +199,7 @@
     if (!e) return;
     const ev = C.eventos.tipos[e.type];
     el.className = 'evento-ativo ev-' + e.type;
+    if (C.eventos.tipos[e.type].minigame) el.dataset.acao = 'entrega'; else delete el.dataset.acao;
     el.textContent = `${ev.icone} ${ev.nome} · ${ev.descricao} · ${mmss(e.until - s.lastTick)}`;
   }
 
@@ -314,7 +322,171 @@
     // tocar na barra também vale
     $('trilho').addEventListener('pointerdown', () => tocarMinigame());
   }
-  function pararMinigame() { if (mg) { cancelAnimationFrame(mg.raf); mg = null; } }
+  let jogo = null; // minigames novos
+  function pararMinigame() {
+    if (mg) { cancelAnimationFrame(mg.raf); mg = null; }
+    if (jogo) { jogo.timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); jogo = null; }
+  }
+
+  // Termina um minigame de problema: aplica o desconto e mostra o resultado
+  function concluirProblema(id, r, textoBom, textoRuim) {
+    const p = s.problems.find((x) => x.id === id);
+    const c = p ? E.resolveProblem(s, id, r.discount) : null;
+    Som.tocar(r.perfect ? 'vip' : r.discount > 0 ? 'sucesso' : 'falha');
+    if (r.perfect) cena.festa('🎯');
+    if (c) cena.evento('pagar', { tipo: p.type, valor: c.total });
+    $('jogoArea').innerHTML = `<p class="resultado ${r.discount > 0 ? 'pos' : 'neg'}">${r.discount > 0 ? textoBom.replace('{d}', pct(r.discount)) : textoRuim}</p>
+      <button class="btn grande" data-acao="fechar">Pago: ${R$int(c ? c.total : 0)} · continuar</button>`;
+    depoisDeAcao();
+  }
+
+  // ----- Cliente que não paga: toques rápidos -----
+  function abrirCobranca(id) {
+    const p = s.problems.find((x) => x.id === id);
+    if (!p) return;
+    const g = C.minigames.cobranca;
+    abrir('minigame', `
+      <h3>📞 Cobrar o cliente</h3>
+      <p>O cliente deve <b>${R$int(E.problemCost(s, p).total)}</b>. Toque no botão o mais rápido que puder por ${g.segundos} segundos. Quanto mais insistir, mais ele paga.</p>
+      <div id="jogoArea">
+        <div class="cliente-devedor" id="devedor">🙅</div>
+        <div class="meta-trilho grosso"><i id="cobrBarra"></i></div>
+        <div class="legenda"><span id="cobrTempo">${g.segundos},0s</span><span id="cobrToques">0 toques</span></div>
+        <button class="btn grande laranja botao-gigante" data-acao="cobrar-toque">Cobrar! 📞</button>
+        <button class="btn grande claro" data-acao="fechar">Desistir</button>
+      </div>`);
+    jogo = { tipo: 'cobranca', id, toques: 0, inicio: 0, timers: [] };
+  }
+  function toqueCobranca() {
+    if (!jogo || jogo.tipo !== 'cobranca' || jogo.fim) return;
+    const g = C.minigames.cobranca;
+    if (!jogo.inicio) {
+      jogo.inicio = performance.now();
+      jogo.timers.push(setInterval(() => {
+        const rest = Math.max(0, g.segundos - (performance.now() - jogo.inicio) / 1000);
+        $('cobrTempo').textContent = rest.toFixed(1).replace('.', ',') + 's';
+        if (rest <= 0) fimCobranca();
+      }, 100));
+    }
+    jogo.toques++;
+    const f = Math.min(1, jogo.toques / g.toquesParaMaximo);
+    $('cobrBarra').style.width = (f * 100) + '%';
+    $('cobrToques').textContent = `${jogo.toques} toques`;
+    $('devedor').textContent = f < 0.3 ? '🙅' : f < 0.6 ? '😒' : f < 0.95 ? '😓' : '😅💸';
+    $('devedor').classList.remove('balanca'); void $('devedor').offsetWidth; $('devedor').classList.add('balanca');
+    Som.tocar('pop');
+  }
+  function fimCobranca() {
+    const j = jogo;
+    j.fim = true;
+    j.timers.forEach((t) => clearInterval(t));
+    const r = E.cobrancaResult(s, j.toques);
+    jogo = null;
+    concluirProblema(j.id, r, 'Ele pagou parte! Prejuízo {d} menor.', 'Ele não se convenceu. Prejuízo cheio.');
+  }
+
+  // ----- Fiscalização: achar o papel certo -----
+  const PAPEIS = [['🧾', 'Nota fiscal'], ['📜', 'Alvará'], ['🪪', 'CNPJ'], ['📋', 'Contrato'], ['📒', 'Livro-caixa'], ['🧯', 'Laudo dos bombeiros']];
+  function abrirPapelada(id) {
+    const p = s.problems.find((x) => x.id === id);
+    if (!p) return;
+    const g = C.minigames.papelada;
+    abrir('minigame', `
+      <h3>🕵️ Mostrar os papéis</h3>
+      <p>A multa é de <b>${R$int(E.problemCost(s, p).total)}</b>. O fiscal vai pedir ${g.rodadas} documentos: ache cada um em ${g.segundosPorRodada} segundos. Cada acerto diminui a multa.</p>
+      <div id="jogoArea">
+        <div class="pedido" id="papelPedido">Prepare-se…</div>
+        <div class="meta-trilho"><i id="papelTempo" style="width:100%"></i></div>
+        <div class="grade-papeis" id="papelGrade"></div>
+        <div class="legenda"><span id="papelRodada"></span><span id="papelAcertos">0 acertos</span></div>
+      </div>`);
+    jogo = { tipo: 'papelada', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
+    jogo.timers.push(setTimeout(proximaRodada, 900));
+  }
+  function proximaRodada() {
+    const g = C.minigames.papelada;
+    if (!jogo || jogo.tipo !== 'papelada') return;
+    if (jogo.rodada >= g.rodadas) return fimPapelada();
+    jogo.rodada++;
+    jogo.alvo = Math.floor(Math.random() * PAPEIS.length);
+    jogo.aberta = true;
+    const ordem = PAPEIS.map((_, i) => i).sort(() => Math.random() - 0.5);
+    $('papelPedido').innerHTML = `O fiscal quer: <b>${PAPEIS[jogo.alvo][1]}</b>`;
+    $('papelGrade').innerHTML = ordem.map((i) => `<button class="papel" data-acao="papel" data-i="${i}">${PAPEIS[i][0]}<small>${PAPEIS[i][1]}</small></button>`).join('');
+    $('papelRodada').textContent = `Rodada ${jogo.rodada} de ${g.rodadas}`;
+    const barra = $('papelTempo');
+    barra.style.transition = 'none'; barra.style.width = '100%'; void barra.offsetWidth;
+    barra.style.transition = `width ${g.segundosPorRodada}s linear`; barra.style.width = '0%';
+    clearTimeout(jogo.prazo);
+    jogo.prazo = setTimeout(() => escolherPapel(-1), g.segundosPorRodada * 1000);
+    jogo.timers.push(jogo.prazo);
+  }
+  function escolherPapel(i) {
+    if (!jogo || jogo.tipo !== 'papelada' || !jogo.aberta) return;
+    jogo.aberta = false;
+    clearTimeout(jogo.prazo);
+    const certo = i === jogo.alvo;
+    if (certo) jogo.acertos++;
+    Som.tocar(certo ? 'sucesso' : 'falha');
+    $('papelAcertos').textContent = `${jogo.acertos} acerto(s)`;
+    $('papelPedido').innerHTML = certo ? '<span class="pos">✓ Isso mesmo!</span>' : i < 0 ? '<span class="neg">⏰ Demorou…</span>' : '<span class="neg">✗ Papel errado</span>';
+    jogo.timers.push(setTimeout(proximaRodada, 700));
+  }
+  function fimPapelada() {
+    const j = jogo;
+    const r = E.papeladaResult(s, j.acertos);
+    jogo = null;
+    concluirProblema(j.id, r, `${j.acertos} de ${C.minigames.papelada.rodadas} papéis certos! Multa {d} menor.`, 'Nenhum papel certo. Multa cheia.');
+  }
+
+  // ----- Evento "Entrega chegou": arrumar o estoque -----
+  function abrirEstoque() {
+    const e = E.eventActive(s);
+    if (!e || e.type !== 'entrega' || s.crisis || s.bankrupt) return;
+    const g = C.minigames.estoque;
+    const porCaixa = E.baseSalesPerMin(s) * g.minutosDeVendaPorCaixa;
+    abrir('minigame', `
+      <h3>📦 Arrumar o estoque</h3>
+      <p>Toque nas caixas que aparecerem antes que sumam. Cada caixa vale <b>${R$(porCaixa)}</b>. Você tem ${g.segundos} segundos!</p>
+      <div id="jogoArea">
+        <div class="grade-estoque" id="gradeEstoque">${Array.from({ length: 9 }, (_, i) => `<button class="vaga" data-acao="caixa-estoque" data-i="${i}"></button>`).join('')}</div>
+        <div class="legenda"><span id="estTempo">${g.segundos}s</span><span id="estCaixas">0 caixas</span></div>
+      </div>`);
+    jogo = { tipo: 'estoque', caixas: 0, inicio: performance.now(), timers: [] };
+    const aparece = () => {
+      if (!jogo || jogo.tipo !== 'estoque') return;
+      const vagas = [...document.querySelectorAll('.vaga:not(.cheia)')];
+      if (vagas.length) {
+        const v = vagas[Math.floor(Math.random() * vagas.length)];
+        v.classList.add('cheia'); v.textContent = '📦';
+        jogo.timers.push(setTimeout(() => { v.classList.remove('cheia'); v.textContent = ''; }, 950));
+      }
+    };
+    jogo.timers.push(setInterval(aparece, 420));
+    jogo.timers.push(setInterval(() => {
+      const rest = Math.max(0, g.segundos - (performance.now() - jogo.inicio) / 1000);
+      $('estTempo').textContent = Math.ceil(rest) + 's';
+      if (rest <= 0) fimEstoque();
+    }, 200));
+  }
+  function pegarCaixa(b) {
+    if (!jogo || jogo.tipo !== 'estoque' || !b.classList.contains('cheia')) return;
+    b.classList.remove('cheia'); b.textContent = '✓';
+    setTimeout(() => { if (b.textContent === '✓') b.textContent = ''; }, 250);
+    jogo.caixas++;
+    $('estCaixas').textContent = `${jogo.caixas} caixas`;
+    Som.tocar('moeda');
+  }
+  function fimEstoque() {
+    const j = jogo;
+    j.timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
+    jogo = null;
+    const v = E.estoqueResult(s, j.caixas);
+    if (v > 0) { Som.tocar('caixa'); cena.moeda(false, 6); cena.evento('melhoria', { chave: 'estoque', custo: 0 }); }
+    $('jogoArea').innerHTML = `<p class="resultado pos">${j.caixas} caixas arrumadas: +${R$int(v)}</p>
+      <button class="btn grande" data-acao="fechar">Continuar</button>`;
+    depoisDeAcao();
+  }
 
   function tocarMinigame() {
     if (!mg || mg.parado) return;
@@ -430,7 +602,17 @@
         depoisDeAcao();
         break;
       }
-      case 'negociar': abrirMinigame(id); break;
+      case 'negociar': {
+        const p = s.problems.find((x) => x.id === id);
+        if (p && p.type === 'calote') abrirCobranca(id);
+        else if (p && p.type === 'fiscal') abrirPapelada(id);
+        else abrirMinigame(id);
+        break;
+      }
+      case 'cobrar-toque': toqueCobranca(); break;
+      case 'papel': escolherPapel(Number(b.dataset.i)); break;
+      case 'caixa-estoque': pegarCaixa(b); break;
+      case 'entrega': abrirEstoque(); break;
       case 'mg-tocar': tocarMinigame(); break;
       case 'melhorar': {
         const k = b.dataset.k;
@@ -449,7 +631,7 @@
         if (!r) break;
         cena.evento('crise-acao', { sucesso: r.success, valor: r.amount });
         Som.tocar(r.recovered ? 'conquista' : r.bankrupt ? 'erro' : r.success ? 'sucesso' : 'falha');
-        ultimoResultadoCrise = r.success ? `<span class="pos">+${R$int(r.amount)}</span>` : '<span class="neg">O banco negou.</span>';
+        ultimoResultadoCrise = r.success ? `<span class="pos">+${R$int(r.amount)}</span>` : '<span class="neg">Não deu certo desta vez.</span>';
         if (r.recovered) { ultimoResultadoCrise = ''; janelaAtual = null; fechar(); aviso('Ufa! A loja saiu da crise. 💪', 'ouro'); }
         else if (r.bankrupt) { ultimoResultadoCrise = ''; janelaAtual = null; mostrarFalencia(); }
         else mostrarCrise();
@@ -603,8 +785,8 @@
         <div class="info"><div class="titulo">${def.nome}</div>
           <div class="sub">${detalhe}${res ? ` · resistência −${pct(res)}` : ''}</div></div>
         <div class="acoes">
-          ${p.type === 'boleto' ? `<button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Negociar</button>` : ''}
-          <button class="btn ${p.type === 'boleto' ? 'claro' : ''}" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar</button>
+          <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis' }[p.type]}</button>
+          <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar</button>
         </div></div>`;
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
 

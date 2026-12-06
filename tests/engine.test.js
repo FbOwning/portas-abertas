@@ -154,7 +154,7 @@ test('na crise a empresa fica parada', () => {
 });
 
 test('crise: uma ação que volta ao positivo recupera a empresa', () => {
-  const E = engine(meio); // 0,5 < 0,6 → empréstimo aprovado
+  const E = engine(meio);
   const s = E.newGame(T0);
   s.cash = -100;
   s.crisis = { used: {}, startedAt: T0 };
@@ -176,7 +176,7 @@ test('crise: cada ação só pode ser usada uma vez', () => {
 });
 
 test('crise: as 3 ações sem voltar ao positivo levam à falência', () => {
-  const E = engine(seq(0.9, 0.5)); // banco nega
+  const E = engine(seq(0.9, 0.5));
   const s = E.newGame(T0);
   s.upgrades.estoque = 2;
   s.cash = -1e6;
@@ -574,4 +574,100 @@ test('promoção do fornecedor barateia as evoluções', () => {
   assert.equal(E.upgradeCost(s, 'estoque'), Math.round(150 * 0.75));
   s.event = { type: 'influenciador', until: T0 + MIN };
   assert.ok(Math.abs(E.vipChance(s) - 0.2) < 1e-9);
+});
+
+// ---------------- Crise com escolhas ----------------
+test('crise: no máximo 3 ações entre 5 opções', () => {
+  const E = engine(seq(0.9, 0.5)); // família falha (0,9 > 0,5)
+  const s = E.newGame(T0);
+  s.upgrades.divulgacao = 2;
+  s.cash = -1e7;
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.crisisActionsLeft(s), 3);
+  E.crisisAction(s, 'familia');
+  E.crisisAction(s, 'cortarCustos');
+  assert.equal(E.crisisActionsLeft(s), 1);
+  const r = E.crisisAction(s, 'emprestimo');
+  assert.equal(r.bankrupt, true);
+  assert.equal(E.crisisAction(s, 'liquidacao'), null);
+});
+
+test('empréstimo: cobra parcelas cortando vendas por 60 min', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.cash = -10;
+  s.crisis = { used: {}, startedAt: T0 };
+  const r = E.crisisAction(s, 'emprestimo');
+  assert.equal(r.recovered, true);
+  assert.ok(E.debuffActive(s, 'parcelas'));
+  assert.ok(Math.abs(E.salesPerMin(s) - 12 * 0.8) < 1e-9);
+  E.advance(s, T0 + 61 * MIN);
+  assert.equal(E.debuffActive(s, 'parcelas'), false);
+});
+
+test('cortar custos: clientes gastam 20% menos por 30 min', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const antes = E.spendRange(s).max;
+  s.cash = -10;
+  s.crisis = { used: {}, startedAt: T0 };
+  E.crisisAction(s, 'cortarCustos');
+  assert.ok(Math.abs(E.spendRange(s).max - antes * 0.8) < 1e-9);
+});
+
+test('vender equipamento: perde 1 nível da maior evolução e recebe metade do custo', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.crisisPreview(s, 'equipamento').disponivel, false, 'sem evoluções, sem venda');
+  s.upgrades.estoque = 1; s.upgrades.divulgacao = 3;
+  s.cash = -10;
+  const prev = E.crisisPreview(s, 'equipamento');
+  assert.equal(prev.evolucao, 'divulgacao');
+  assert.equal(prev.min, Math.round(250 * 1.7 * 1.7 * 0.5));
+  E.crisisAction(s, 'equipamento');
+  assert.equal(s.upgrades.divulgacao, 2);
+});
+
+test('sem opções disponíveis suficientes, a falência vem antes de 3 ações', () => {
+  const E = engine(seq(0.99));
+  const s = E.newGame(T0);
+  s.cash = -1e7;
+  s.crisis = { used: { emprestimo: true, liquidacao: true }, startedAt: T0 };
+  // restam cortarCustos e família; equipamento indisponível
+  assert.equal(E.crisisActionsLeft(s), 1);
+});
+
+// ---------------- Minigames novos ----------------
+test('cobrança: mais toques, menos prejuízo do calote', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const p = E.makeProblem(s, T0, 'calote');
+  s.problems.push(p);
+  const r = E.cobrancaResult(s, 12);
+  assert.ok(Math.abs(r.discount - 0.4) < 1e-9);
+  const c = E.resolveProblem(s, p.id, r.discount);
+  assert.ok(Math.abs(c.total - p.amount * 0.6) < 1e-9);
+  assert.ok(Math.abs(E.cobrancaResult(s, 99).discount - 0.8) < 1e-9);
+});
+
+test('papelada: cada acerto reduz a multa', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.ok(Math.abs(E.papeladaResult(s, 2).discount - 0.6) < 1e-9);
+  const r = E.papeladaResult(s, 3);
+  assert.equal(r.perfect, true);
+  assert.ok(Math.abs(r.discount - 0.9) < 1e-9);
+  assert.equal(s.stats.negotiations, 2);
+});
+
+test('estoque: caixas viram dinheiro e encerram o evento de entrega', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.estoqueResult(s, 5), 0, 'sem entrega, sem prêmio');
+  s.event = { type: 'entrega', until: T0 + MIN };
+  const v = E.estoqueResult(s, 5);
+  assert.equal(v, Math.round(12 * 1.5 * 5));
+  assert.equal(s.cash, 1000 + v);
+  assert.equal(s.event, null);
 });

@@ -79,7 +79,7 @@
         vip:        { texto: 'Atenda {n} cliente VIP',       stat: 'vips',             meta: 1,  minutosDeVenda: 35 },
         frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',         meta: 2,  minutosDeVenda: 30 },
         problemas:  { texto: 'Resolva {n} problemas',        stat: 'problemsResolved', meta: 3,  minutosDeVenda: 30 },
-        negociar:   { texto: 'Negocie {n} vezes no minigame', stat: 'negotiations',    meta: 2,  minutosDeVenda: 30 },
+        negociar:   { texto: 'Jogue {n} minigames de problema', stat: 'negotiations',  meta: 2,  minutosDeVenda: 30 },
         melhorias:  { texto: 'Compre {n} evoluções',         stat: 'upgradesBought',   meta: 3,  minutosDeVenda: 30 },
         faturar:    { texto: 'Fature {n}',                   stat: 'totalEarned',      metaEmMinutosDeVenda: 120, minutosDeVenda: 40 },
       },
@@ -98,6 +98,7 @@
         chuva:         { nome: 'Chuva forte', icone: '🌧️', descricao: 'Metade dos clientes', duracaoSeg: 90, peso: 3, clientes: 0.5 },
         feriado:       { nome: 'Feriado', icone: '🎉', descricao: '+60% de clientes', duracaoSeg: 90, peso: 3, clientes: 1.6 },
         influenciador: { nome: 'Influenciador na loja', icone: '🤳', descricao: 'VIP 5x mais comum', duracaoSeg: 60, peso: 2, vip: 5 },
+        entrega:       { nome: 'Entrega chegou', icone: '📦', descricao: 'Toque aqui e arrume o estoque', duracaoSeg: 60, peso: 2, minigame: true },
         fornecedor:    { nome: 'Promoção do fornecedor', icone: '🚚', descricao: 'Evoluções 25% mais baratas', duracaoSeg: 90, peso: 2, descontoMelhorias: 0.25 },
       },
     },
@@ -153,22 +154,46 @@
 
     // ---------- Crise ----------
     // Caixa chegou a zero (ou menos) com você presente: vendas param e
-    // você tem 3 ações, cada uma usável uma vez. Valores em minutos de venda.
+    // você escolhe até "maximoAcoes" entre as opções (cada uma uma vez).
+    // Valores em minutos de venda. Algumas cobram um preço depois.
     crise: {
+      maximoAcoes: 3,
       acoes: {
         emprestimo: {
-          nome: 'Pedir empréstimo', descricao: 'O banco pode negar (40%).',
-          chanceSucesso: 0.60, minimo: 30, maximo: 60,
+          nome: 'Pedir empréstimo', icone: '🏦',
+          descricao: 'Dinheiro garantido, mas as parcelas cortam 20% das vendas por 60 min.',
+          chanceSucesso: 1.0, minimo: 40, maximo: 60,
+          penalidade: { tipo: 'parcelas', vendas: 0.80, minutos: 60 },
         },
         liquidacao: {
-          nome: 'Fazer liquidação', descricao: 'Vende rápido, mas perde 1 nível de estoque.',
-          chanceSucesso: 1.0, minimo: 10, maximo: 35, perdeNivelEstoque: true,
+          nome: 'Fazer liquidação', icone: '🏷️',
+          descricao: 'Vende rápido, mas perde 1 nível de Estoque.',
+          chanceSucesso: 1.0, minimo: 15, maximo: 35, perdeNivelEstoque: true,
         },
         cortarCustos: {
-          nome: 'Cortar custos', descricao: 'Economia garantida, porém pequena.',
-          chanceSucesso: 1.0, minimo: 5, maximo: 20,
+          nome: 'Cortar custos', icone: '✂️',
+          descricao: 'Clientes gastam 20% menos por 30 min.',
+          chanceSucesso: 1.0, minimo: 10, maximo: 25,
+          penalidade: { tipo: 'corte', gasto: 0.80, minutos: 30 },
+        },
+        familia: {
+          nome: 'Pedir ajuda à família', icone: '👵',
+          descricao: 'Sem custo nenhum, mas só dá certo metade das vezes.',
+          chanceSucesso: 0.5, minimo: 15, maximo: 40,
+        },
+        equipamento: {
+          nome: 'Vender equipamento', icone: '🔧',
+          descricao: 'Perde 1 nível da sua maior evolução e recebe metade do que pagou nele.',
+          chanceSucesso: 1.0, vendeEquipamento: true, fracaoDoCusto: 0.5,
         },
       },
+    },
+
+    // ---------- Minigames ----------
+    minigames: {
+      cobranca: { segundos: 4, toquesParaMaximo: 24, descontoMaximo: 0.8 },   // cliente que não paga
+      papelada: { rodadas: 3, segundosPorRodada: 3, descontoMaximo: 0.9 },    // fiscalização
+      estoque:  { segundos: 10, minutosDeVendaPorCaixa: 1.5 },                // evento "Entrega"
     },
 
     // ---------- Minigame (negociar boleto) ----------

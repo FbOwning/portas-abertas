@@ -346,3 +346,23 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena .caminhao { position: absolute; bottom: 4px; left: -40px; font-size: 30px; }
 .cena.ev-fornecedor .caminhao { opacity: 1; animation: caminhao 6s linear infinite; }
 @keyframes caminhao { to { transform: translateX(480px); } }
+
+/* Crise com escolhas */
+.acao-crise .faixa-valor { font-size: 12.5px; font-weight: 700; color: var(--verde2); margin-top: 3px; }
+.acao-crise.usada { opacity: .5; }
+.acao-crise .emoji { font-size: 24px; width: 30px; }
+
+/* Minigames novos */
+.meta-trilho.grosso { height: 16px; border-radius: 8px; }
+.cliente-devedor { font-size: 64px; text-align: center; margin: 10px 0; }
+.cliente-devedor.balanca { animation: treme .25s; }
+.botao-gigante { min-height: 84px; font-size: 24px; touch-action: manipulation; }
+.pedido { text-align: center; font-size: 18px; margin: 10px 0 8px; min-height: 26px; }
+.grade-papeis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.papel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 4px; font-size: 30px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.papel small { font-size: 11px; color: var(--suave); font-weight: 600; }
+.papel:active { transform: scale(.94); background: #fff3d6; }
+.grade-estoque { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; }
+.vaga { aspect-ratio: 1; background: #e6cfa6; border-radius: 12px; box-shadow: inset 0 0 0 3px #c9a57a; font-size: 40px; }
+.vaga.cheia { animation: surge .25s cubic-bezier(.3,1.6,.5,1); background: #f3e3c3; }
+.evento-ativo.ev-entrega { background: #fff3d6; color: #8a5a12; cursor: pointer; box-shadow: 0 0 0 2px var(--ouro); animation: chama 1.4s infinite; }

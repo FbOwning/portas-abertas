@@ -35,8 +35,10 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
 - 12 conquistas, cada uma com um bônus permanente.
-- Boleto pode ser negociado no minigame (toque no centro = sem juros).
-- Caixa em zero ou menos = crise: a loja para e você tem 3 ações (cada uma uma vez).
+- Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
+  (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.
+- Caixa em zero ou menos = crise: a loja para e você escolhe até 3 de 5 saídas; algumas
+  cobram um preço depois (parcelas, menos estoque, clientes gastando menos).
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com
   você presente: fora do jogo a loja no máximo entra em crise e espera.
 - No recomeço você mantém resistências e conquistas.

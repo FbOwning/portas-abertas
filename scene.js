@@ -369,7 +369,7 @@
             if (f) { f.pular(); f.emote('⭐', 1500); }
             this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 40);
           }
-          this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 70);
+          if (dados.custo) this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 70);
           break;
         case 'pagar': {
           const emo = { boleto: '🧾', calote: '😤', fiscal: '😓' }[dados.tipo] || '💸';
