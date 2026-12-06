@@ -279,6 +279,9 @@
       ['💥 Falências', st.bankruptcies || 0],
       ['🏪 Lojas abertas', s.run],
       ['🏆 Lojas vendidas', s.wins || 0],
+      ['📅 Dias jogados', st.daysPlayed || 0],
+      ['📲 Vezes que abriu o jogo', st.sessions || 0],
+      ['⏱️ Tempo com o jogo aberto', duracao(st.playMs || 0)],
       ['⭐ Estrelas', s.stars || 0],
     ];
     return `<div class="resumo stats">${linhas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
@@ -871,6 +874,7 @@
   }
 
   // ---------- Relógio ----------
+  let sessaoContada = false;
   function hoje() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -878,6 +882,7 @@
 
   function tique() {
     const r = E.advance(s, Date.now());
+    if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
     if (E.startDay(s, hoje())) salvar();
     if (r.event) {
       const ev = C.eventos.tipos[r.event];

@@ -741,3 +741,29 @@ test('save antigo vira Lojinha sem funcionários', () => {
   assert.equal(s.ramo, 'loja');
   assert.deepEqual(s.staff, {});
 });
+
+// ---------------- Contagem para o teste com amigos ----------------
+test('conta dias jogados (diferentes), vezes que abriu e tempo aberto', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.startDay(s, '2026-12-01');
+  E.startDay(s, '2026-12-01');
+  E.startDay(s, '2026-12-03');
+  assert.equal(s.stats.daysPlayed, 2);
+  assert.equal(s.stats.firstDay, '2026-12-01');
+  E.registerSession(s); E.registerSession(s);
+  assert.equal(s.stats.sessions, 2);
+  E.advance(s, T0 + 30 * 1000);       // presente
+  E.advance(s, T0 + 2 * HORA);        // fora: não conta
+  assert.equal(s.stats.playMs, 30 * 1000);
+});
+
+test('a contagem continua depois de vender a loja ou quebrar', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.startDay(s, '2026-12-01');
+  E.registerSession(s);
+  const n = E.restart(s, T0);
+  assert.equal(n.stats.daysPlayed, 1);
+  assert.equal(n.stats.sessions, 1);
+});

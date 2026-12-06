@@ -321,6 +321,7 @@
       if (dt <= 0) return report;
       report.elapsedMs = dt;
       report.offline = dt > C.segundosParaContarComoFora * 1000;
+      if (!report.offline) s.stats.playMs = (s.stats.playMs || 0) + dt; // tempo com o jogo aberto
 
       if (s.crisis || s.bankrupt) { // empresa parada esperando o jogador
         s.nextProblemAt += dt;
@@ -536,6 +537,8 @@
       if (d.day === dayKey) return null;
       d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : 1;
       d.lastDay = dayKey;
+      s.stats.daysPlayed = (s.stats.daysPlayed || 0) + 1;
+      if (!s.stats.firstDay) s.stats.firstDay = dayKey;
       d.day = dayKey;
       const tabela = C.bonusDiario;
       d.bonusPendente = minutosDeVenda(s, tabela[Math.min(d.streak, tabela.length) - 1]);
@@ -552,6 +555,9 @@
       });
       return { streak: d.streak, bonus: d.bonusPendente };
     }
+
+    // Cada vez que o jogador abre (ou volta para) o jogo
+    function registerSession(s) { s.stats.sessions = (s.stats.sessions || 0) + 1; }
 
     function claimDailyBonus(s) {
       const v = s.daily.bonusPendente;
@@ -622,6 +628,7 @@
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
+      if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem
       return s;
     }
 
@@ -646,7 +653,7 @@
 
     return {
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
-      clientsPerMin, vipChance, eventActive, startDay, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
