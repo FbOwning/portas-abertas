@@ -40,6 +40,34 @@
         vipMaisComum: 0.01,
         problemasMaisRaros: 0.12,
       },
+      contador: {
+        nome: 'Contador',
+        descricao: '-8% de despesas por nível',
+        custoBase: 400, multiplicadorCusto: 1.9, nivelMaximo: 5,
+        menosDespesas: 0.08,
+      },
+      lojaOnline: {
+        nome: 'Loja online',
+        descricao: '+1h de rendimento fora do jogo por nível',
+        custoBase: 600, multiplicadorCusto: 2.0, nivelMaximo: 8,
+        horasForaExtra: 1,
+      },
+      megafone: {
+        nome: 'Megafone',
+        descricao: 'Frenesi dura +6s e recarrega 10% mais rápido por nível',
+        custoBase: 350, multiplicadorCusto: 1.8, nivelMaximo: 5,
+        frenesiSegExtra: 6, frenesiRecargaMenor: 0.10,
+      },
+    },
+
+    // ---------- Habilidade: Frenesi de vendas ----------
+    // Botão que, por alguns segundos, traz muito mais clientes gastando mais.
+    frenesi: {
+      nome: 'Frenesi de vendas',
+      duracaoSeg: 30,
+      recargaSeg: 300,              // tempo para usar de novo (conta depois que acaba)
+      multiplicadorClientes: 2.5,
+      multiplicadorGasto: 1.3,
     },
 
     // ---------- Clientes na loja (só com o jogo aberto) ----------
@@ -127,8 +155,36 @@
         bonus: '+10% de desconto nas negociações', descontoExtra: 0.10,
       },
       expansao: {
-        nome: 'Expansão', descricao: 'Todas as melhorias no nível 3',
+        nome: 'Expansão', descricao: 'Estoque, Divulgação e Atendimento no nível 3',
         meta: 3, bonus: '+10% de vendas', bonusVendas: 0.10,
+      },
+      tapeteVermelho: {
+        nome: 'Tapete vermelho', descricao: 'Atender 5 clientes VIP',
+        meta: 5, bonus: '+2% de chance de VIP', vipExtra: 0.02,
+      },
+      freguesia: {
+        nome: 'Freguesia fiel', descricao: 'Atender 200 clientes (no total)',
+        meta: 200, bonus: 'Clientes gastam +10%', gastoExtra: 0.10,
+      },
+      blackFriday: {
+        nome: 'Black Friday', descricao: 'Usar o frenesi 10 vezes',
+        meta: 10, bonus: 'Frenesi dura +5s', frenesiSegExtra: 5,
+      },
+      cascaGrossa: {
+        nome: 'Casca grossa', descricao: 'Chegar à resistência máxima em algum tipo de problema',
+        bonus: 'Problemas 10% mais leves', danoMenor: 0.10,
+      },
+      voltaPorCima: {
+        nome: 'Volta por cima', descricao: 'Abrir a sua 3ª loja',
+        meta: 3, bonus: '+R$ 200 de caixa inicial', caixaExtra: 200,
+      },
+      cofreCheio: {
+        nome: 'Cofre cheio', descricao: 'Ter R$ 50.000 em caixa',
+        meta: 50000, bonus: '+10% de vendas', bonusVendas: 0.10,
+      },
+      lojaCompleta: {
+        nome: 'Loja completa', descricao: 'Todas as 6 evoluções no nível 5',
+        meta: 5, bonus: '+15% de vendas e de gasto dos clientes', bonusVendas: 0.15,
       },
     },
   };

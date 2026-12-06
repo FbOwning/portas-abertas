@@ -6,8 +6,10 @@
   const $ = (id) => document.getElementById(id);
 
   const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️' };
-  const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝' };
-  const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬' };
+  const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢' };
+  const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬',
+    tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟' };
+  const mmss = (ms) => { const t = Math.ceil(ms / 1000); return t >= 60 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : `${t}s`; };
 
   const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const R$ = (v) => moeda.format(Math.abs(v) < 0.005 ? 0 : v);
@@ -86,7 +88,7 @@
     abrir('resumo', `
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
-      ${limitado ? `A loja rendeu só as primeiras ${C.horasMaximasFora}h.` : ''}</p>
+      ${limitado ? `A loja rendeu só as primeiras ${E.maxOfflineHours(s)}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}</p>
       <div class="resumo">
         <div><span>Vendas</span><span class="pos">+ ${R$(r.sales)}</span></div>
         <div><span>Despesas</span><span class="neg">− ${R$(r.expenses)}</span></div>
@@ -299,6 +301,13 @@
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
         break;
       case 'menu': abrirMenu(); break;
+      case 'frenesi':
+        if (E.activateFrenzy(s)) {
+          aviso('⚡ Frenesi! Corre que a loja vai lotar!', 'ouro');
+          cena.evento('frenesi');
+          salvar();
+        }
+        break;
       case 'copiar': {
         const t = $('bkpOut');
         try { await navigator.clipboard.writeText(t.value); aviso('Código copiado!'); }
@@ -344,7 +353,20 @@
   function trocar(id, html) { if (ultimo[id] !== html) { ultimo[id] = html; $(id).innerHTML = html; } }
 
   function desenhar() {
+    const fr = E.frenzyState(s);
+    const bf = $('btnFrenesi');
+    bf.className = 'frenesi-btn ' + fr.status;
+    bf.disabled = fr.status !== 'pronto' || !!s.crisis || s.bankrupt;
+    const durSeg = Math.round((C.frenesi.duracaoSeg + (s.upgrades.megafone || 0) * C.melhorias.megafone.frenesiSegExtra + E.bonus(s, 'frenesiSegExtra')));
+    $('frenesiTxt').textContent = fr.status === 'ativo' ? `⚡ FRENESI! ${mmss(fr.restanteMs)}`
+      : fr.status === 'recarregando' ? `Frenesi recarregando · ${mmss(fr.restanteMs)}`
+      : s.crisis || s.bankrupt ? 'Frenesi indisponível na crise'
+      : `⚡ Frenesi de vendas · ${String(C.frenesi.multiplicadorClientes).replace('.', ',')}× clientes por ${durSeg}s`;
+    $('frenesiBarra').style.width = fr.status === 'pronto' ? '100%'
+      : fr.status === 'ativo' ? (100 * fr.restanteMs / fr.totalMs) + '%'
+      : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
     cena.atualizar({
+      frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
     });

@@ -24,6 +24,11 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Com o jogo aberto, clientes entram (6/min, +15% por nível de Divulgação) e cada um
   paga de verdade R$ 1,50–4,00 (+20% por nível de Atendimento). 4% de chance de VIP
   (+1% por nível de Atendimento), que gasta 15x a 30x.
+- Frenesi de vendas (botão ⚡): 30s com 2,5x clientes gastando +30%; recarrega em 5 min.
+  Megafone aumenta a duração e encurta a recarga.
+- Evoluções: Estoque, Divulgação, Atendimento, Contador (despesas), Loja online
+  (+1h de rendimento fora por nível) e Megafone (frenesi).
+- 12 conquistas, cada uma com um bônus permanente.
 - Boleto pode ser negociado no minigame (toque no centro = sem juros).
 - Caixa em zero ou menos = crise: a loja para e você tem 3 ações (cada uma uma vez).
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com

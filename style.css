@@ -254,3 +254,25 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   background: radial-gradient(circle at 85% 60%, rgba(255, 215, 90, .55), transparent 60%); animation: brilho-vip 1.6s ease-out forwards; }
 @keyframes brilho-vip { from { opacity: 1; } to { opacity: 0; } }
 .taxas.clientes { font-size: 12.5px; opacity: .75; margin-top: 1px; }
+
+/* Frenesi */
+.frenesi-btn { position: relative; width: 100%; min-height: 50px; margin: 8px 0 0; border-radius: 14px; overflow: hidden;
+  background: #e9e1cf; color: var(--suave); font-weight: 800; font-size: 15px; }
+.frenesi-btn .barra { position: absolute; left: 0; top: 0; bottom: 0; background: #d9ccb0; transition: width .25s linear; }
+.frenesi-btn .txt { position: relative; }
+.frenesi-btn.pronto { background: linear-gradient(90deg, #e8833a, #f0a63a); color: #fff; box-shadow: 0 4px 14px rgba(232, 131, 58, .45);
+  animation: chama 1.4s ease-in-out infinite; }
+.frenesi-btn.pronto .barra { display: none; }
+.frenesi-btn.ativo { background: #7a2e14; color: #fff; }
+.frenesi-btn.ativo .barra { background: linear-gradient(90deg, #ff9a3c, #ffd23c); }
+.frenesi-btn.ativo .txt { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.frenesi-btn:disabled { opacity: 1; }
+@keyframes chama { 50% { transform: scale(1.02); box-shadow: 0 6px 22px rgba(232, 131, 58, .7); } }
+.cena .faixa { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: #c8452f; color: #fff; text-align: center;
+  font: 900 12px/22px system-ui; letter-spacing: .08em; transform: translateY(-100%); transition: transform .4s; }
+.cena.frenesi .faixa { transform: none; animation: pisca .6s steps(2) infinite; }
+@keyframes pisca { 50% { background: #e8833a; } }
+.cena.frenesi .luz { background: radial-gradient(ellipse at top, rgba(255, 210, 90, .8), transparent 70%); width: 30%; left: 27%; }
+.cena.frenesi .boneco.anda .corpo, .cena.frenesi .boneco.anda .perna { animation-duration: .22s; }
+.cena .parede-itens { position: absolute; left: 33%; top: 26px; font-size: 20px; letter-spacing: 4px; }
+.cena .parede-itens.novo { animation: surge .6s cubic-bezier(.3,1.6,.5,1); }

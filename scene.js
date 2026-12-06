@@ -85,6 +85,8 @@
         <div class="luz"></div>
         <div class="prateleira"><div class="tabua t1"></div><div class="tabua t2"></div><div class="itens"></div></div>
         <div class="cartazes"></div>
+        <div class="parede-itens"></div>
+        <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
         <div class="porta"><div class="vidro"></div><div class="placa">ABERTO</div></div>
         <div class="camada fundo-bonecos"></div>
         <div class="balcao"><div class="caixa-reg"></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
@@ -147,6 +149,17 @@
       const u = info.upgrades;
       this.el.classList.toggle('em-crise', info.crise);
       this.el.classList.toggle('falida', info.falida);
+      this.el.classList.toggle('frenesi', !!info.frenesi);
+      if (info.frenesi && !antes.frenesi) this.proximoCliente = 0.1;
+      // Evoluções novas aparecem na parede
+      const enfeites = [['contador', '🧮'], ['lojaOnline', '💻'], ['megafone', '📢']]
+        .filter(([k]) => (u[k] || 0) >= 1).map(([, e]) => e).join('');
+      const pe = this.el.querySelector('.parede-itens');
+      if (pe.dataset.v !== enfeites) {
+        if (pe.dataset.v !== undefined) pe.classList.add('novo');
+        pe.dataset.v = enfeites; pe.textContent = enfeites;
+        setTimeout(() => pe.classList.remove('novo'), 700);
+      }
       this.el.querySelector('.placa').textContent = info.crise ? 'CRISE' : info.falida ? 'FECHADO' : 'ABERTO';
 
       // Prateleira: mais estoque, mais produtos
@@ -195,7 +208,7 @@
         this.proximoCliente -= dt;
         if (this.proximoCliente <= 0) {
           const intervalo = 60 / Math.max(0.5, info.clientesPorMin || 6);
-          if (this.clientes.length < 4) {
+          if (this.clientes.length < (info.frenesi ? 6 : 4)) {
             this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
             this.novoCliente();
           } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
@@ -205,7 +218,7 @@
       // Fila
       const naFila = this.clientes.filter((c) => c.estado !== 'saindo');
       naFila.forEach((c, i) => {
-        const lugar = this.filaX + i * 30;
+        const lugar = Math.min(this.portaX - 6, this.filaX + i * (this.info.frenesi ? 22 : 30));
         if (c.estado === 'entrando' || c.estado === 'esperando') {
           if (Math.abs(c.x - lugar) > 1 && c.alvo !== lugar) {
             c.estado = 'entrando';
@@ -222,7 +235,7 @@
           primeiro.atendido = true;
           f.ocupado = true;
           f.olharPara('dir');
-          f.trabalhar(primeiro.vip ? 1100 : 650, () => {
+          f.trabalhar(primeiro.vip ? 1100 : info.frenesi ? 350 : 650, () => {
             const ganho = this.aoComprar(primeiro);
             if (ganho > 0) {
               if (primeiro.vip) {
@@ -257,7 +270,7 @@
       const compra = this.gerarCliente();
       const vip = !!compra.vip;
       const c = new Boneco(this, {
-        camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: vip ? 45 : 50 + Math.random() * 20,
+        camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: (vip ? 45 : 50 + Math.random() * 20) * (this.info.frenesi ? 1.6 : 1),
         cores: vip
           ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#2a2a33', calca: '#2a2a33', franja: false, bone: null }
           : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
@@ -373,6 +386,10 @@
         case 'crise-acao':
           if (dados.sucesso) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.balcaoX + 10, 70); }
           else if (f) f.emote('🙅', 1500);
+          break;
+        case 'frenesi':
+          this.festa('⚡');
+          this.flutuar('FRENESI!', 'vip', this.W / 2, 50);
           break;
         case 'conquista':
           this.festa('🏆');

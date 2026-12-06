@@ -204,7 +204,7 @@ test('recomeço zera a empresa e mantém resistências e conquistas', () => {
   const n = E.restart(s, T0 + HORA);
   assert.equal(n.run, 2);
   assert.equal(n.cash, 1000 + 300, 'caixa inicial + bônus da Fênix');
-  assert.deepEqual(n.upgrades, { estoque: 0, divulgacao: 0, atendimento: 0 });
+  assert.ok(Object.values(n.upgrades).every((v) => v === 0) && Object.keys(n.upgrades).length === 6);
   assert.equal(n.problems.length, 0);
   assert.equal(n.bankrupt, false);
   assert.deepEqual(n.punishments, { boleto: 3, calote: 1, fiscal: 0 });
@@ -323,4 +323,91 @@ test('pendências também reduzem o gasto dos clientes', () => {
   const antes = E.spendRange(s).max;
   s.problems.push(E.makeProblem(s, T0, 'calote'));
   assert.ok(Math.abs(E.spendRange(s).max - antes * 0.9) < 1e-9);
+});
+
+// ---------------- Frenesi ----------------
+test('frenesi: traz 2,5x clientes e +30% de gasto enquanto dura', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const gasto = E.spendRange(s).max;
+  assert.equal(E.activateFrenzy(s), true);
+  assert.equal(E.frenzyState(s).status, 'ativo');
+  assert.equal(E.clientsPerMin(s), 15);
+  assert.ok(Math.abs(E.spendRange(s).max - gasto * 1.3) < 1e-9);
+});
+
+test('frenesi: acaba depois de 30s e recarrega por 5 min', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.activateFrenzy(s);
+  E.advance(s, T0 + 31 * 1000); // passa como "fora" (>60s não) — 31s presente
+  assert.equal(E.frenzyState(s).status, 'recarregando');
+  assert.equal(E.clientsPerMin(s), 6);
+  assert.equal(E.activateFrenzy(s), false);
+  E.advance(s, T0 + 31 * 1000 + 5 * MIN);
+  assert.equal(E.frenzyState(s).status, 'pronto');
+  assert.equal(E.activateFrenzy(s), true);
+});
+
+test('frenesi: não funciona na crise', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.activateFrenzy(s), false);
+});
+
+test('megafone: frenesi mais longo e recarga menor', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.upgrades.megafone = 2;
+  E.activateFrenzy(s);
+  const st = E.frenzyState(s);
+  assert.equal(st.totalMs, 42 * 1000);
+  assert.equal(s.frenzy.readyAt - s.frenzy.until, 300 * 0.8 * 1000);
+});
+
+// ---------------- Novas evoluções ----------------
+test('contador reduz as despesas', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.upgrades.contador = 3;
+  assert.ok(Math.abs(E.expensesPerMin(s) - 6 * 0.76) < 1e-9);
+});
+
+test('loja online aumenta as horas que rendem fora do jogo', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.upgrades.lojaOnline = 2;
+  const r = E.advance(s, T0 + 48 * HORA);
+  assert.equal(r.simulatedMs, 10 * HORA);
+});
+
+test('save antigo ganha as evoluções novas no nível 0', () => {
+  const E = engine();
+  const velho = E.newGame(T0);
+  velho.upgrades = { estoque: 2, divulgacao: 1, atendimento: 0 };
+  delete velho.frenzy;
+  const s = E.deserialize(JSON.stringify(velho), T0);
+  assert.equal(s.upgrades.contador, 0);
+  assert.equal(s.upgrades.estoque, 2);
+  assert.equal(E.frenzyState(s).status, 'pronto');
+});
+
+// ---------------- Novas conquistas ----------------
+test('novas conquistas e seus bônus', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stats.vips = 5; s.stats.customers = 200; s.stats.frenzies = 10;
+  s.punishments.calote = 5; s.run = 3; s.cash = 50000;
+  for (const k of Object.keys(s.upgrades)) s.upgrades[k] = 5;
+  const got = E.checkAchievements(s);
+  for (const k of ['tapeteVermelho', 'freguesia', 'blackFriday', 'cascaGrossa', 'voltaPorCima', 'cofreCheio', 'lojaCompleta']) {
+    assert.ok(got.includes(k), k);
+  }
+  // Casca grossa: problemas 10% mais leves
+  const p = E.makeProblem(s, T0, 'fiscal');
+  assert.ok(Math.abs(E.problemCost(s, p).total - p.amount * 0.9) < 1e-9);
+  // Volta por cima + Fênix somam caixa inicial
+  s.achievements.fenix = true;
+  assert.equal(E.restart(s, T0).cash, 1000 + 300 + 200);
 });

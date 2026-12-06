@@ -2,12 +2,22 @@
 (function (root) {
   const MIN = 60 * 1000;
   const TIPOS = ['boleto', 'calote', 'fiscal'];
-  const MELHORIAS = ['estoque', 'divulgacao', 'atendimento'];
   const SAVE_VERSION = 1;
 
   function createEngine(C, rng) {
     rng = rng || Math.random;
     const between = (a, b) => a + (b - a) * rng();
+    const MELHORIAS = Object.keys(C.melhorias);
+    const nivel = (s, k) => s.upgrades[k] || 0;
+    const efeito = (k, prop) => (C.melhorias[k] && C.melhorias[k][prop]) || 0;
+
+    // Soma um tipo de bônus de todas as conquistas obtidas
+    function bonus(s, prop, achievements) {
+      const a = achievements || s.achievements;
+      let b = 0;
+      for (const k of Object.keys(a)) if (a[k] && C.conquistas[k] && C.conquistas[k][prop]) b += C.conquistas[k][prop];
+      return b;
+    }
 
     // ---------- Estado ----------
     function newGame(now, carry) {
@@ -16,10 +26,11 @@
       const s = {
         v: SAVE_VERSION,
         run: carry.run || 1,
-        cash: C.caixaInicial + (achievements.fenix ? C.conquistas.fenix.caixaExtra : 0),
+        cash: C.caixaInicial + bonus(null, 'caixaExtra', achievements),
         lastTick: now,
         startedAt: now,
-        upgrades: { estoque: 0, divulgacao: 0, atendimento: 0 },
+        upgrades: Object.fromEntries(MELHORIAS.map((k) => [k, 0])),
+        frenzy: { until: 0, readyAt: 0 },
         problems: [],
         nextId: 1,
         nextProblemAt: now + C.problemas.primeiroProblemaEm * MIN,
@@ -55,7 +66,7 @@
     // Vendas sem o efeito dos problemas pendentes
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto;
-      for (const k of MELHORIAS) m *= 1 + s.upgrades[k] * C.melhorias[k].bonusVendas;
+      for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
       return m * (1 + achievementSalesBonus(s));
     }
 
@@ -67,18 +78,44 @@
     // ---------- Clientes ----------
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
-      return C.clientes.porMinuto * (1 + s.upgrades.divulgacao * (C.melhorias.divulgacao.maisClientes || 0));
+      return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
+        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1);
     }
 
     function vipChance(s) {
-      return C.clientes.chanceVip + s.upgrades.atendimento * (C.melhorias.atendimento.vipMaisComum || 0);
+      return C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra');
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
     function spendMultiplier(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
-      return (1 + s.upgrades.atendimento * (C.melhorias.atendimento.gastoClientes || 0))
-        * (1 + achievementSalesBonus(s)) * (1 - cut);
+      return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
+        * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
+        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1);
+    }
+
+    // ---------- Frenesi ----------
+    // Usa s.lastTick como "agora" (o relógio do jogo).
+    function frenzyDurationMs(s) {
+      return (C.frenesi.duracaoSeg + nivel(s, 'megafone') * efeito('megafone', 'frenesiSegExtra')
+        + bonus(s, 'frenesiSegExtra')) * 1000;
+    }
+    function frenzyCooldownMs(s) {
+      return C.frenesi.recargaSeg * Math.max(0.2, 1 - nivel(s, 'megafone') * efeito('megafone', 'frenesiRecargaMenor')) * 1000;
+    }
+    function frenzyActive(s) { return !!s.frenzy && s.lastTick < s.frenzy.until; }
+    function frenzyState(s) {
+      const f = s.frenzy || { until: 0, readyAt: 0 };
+      if (s.lastTick < f.until) return { status: 'ativo', restanteMs: f.until - s.lastTick, totalMs: frenzyDurationMs(s) };
+      if (s.lastTick < f.readyAt) return { status: 'recarregando', restanteMs: f.readyAt - s.lastTick, totalMs: frenzyCooldownMs(s) };
+      return { status: 'pronto', restanteMs: 0, totalMs: 0 };
+    }
+    function activateFrenzy(s) {
+      if (s.crisis || s.bankrupt || frenzyState(s).status !== 'pronto') return false;
+      const dur = frenzyDurationMs(s);
+      s.frenzy = { until: s.lastTick + dur, readyAt: s.lastTick + dur + frenzyCooldownMs(s) };
+      s.stats.frenzies = (s.stats.frenzies || 0) + 1;
+      return true;
     }
 
     function spendRange(s) {
@@ -107,8 +144,12 @@
     }
 
     function expensesPerMin(s) {
-      const red = s.achievements.bombeiro ? C.conquistas.bombeiro.reducaoDespesas : 0;
-      return C.despesasPorMinuto * (1 - red);
+      const red = bonus(s, 'reducaoDespesas') + nivel(s, 'contador') * efeito('contador', 'menosDespesas');
+      return C.despesasPorMinuto * Math.max(0.1, 1 - red);
+    }
+
+    function maxOfflineHours(s) {
+      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra');
     }
 
     function netPerMin(s) { return salesPerMin(s) - expensesPerMin(s); }
@@ -120,7 +161,7 @@
     // ---------- Problemas ----------
     function problemInterval(s) {
       const p = C.problemas;
-      const rarer = 1 + s.upgrades.atendimento * C.melhorias.atendimento.problemasMaisRaros;
+      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros');
       return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * MIN;
     }
 
@@ -145,11 +186,12 @@
     function problemCost(s, p, discount) {
       discount = discount || 0;
       const res = resistance(s, p.type);
+      const leve = 1 - bonus(s, 'danoMenor');
       if (p.type === 'boleto') {
-        const juros = p.juros * (1 - res) * (1 - discount);
+        const juros = p.juros * (1 - res) * (1 - discount) * leve;
         return { total: p.amount + juros, punishment: juros };
       }
-      const dano = p.amount * (1 - res);
+      const dano = p.amount * (1 - res) * leve;
       return { total: dano, punishment: dano };
     }
 
@@ -195,7 +237,7 @@
         return report;
       }
 
-      const sim = report.offline ? Math.min(dt, C.horasMaximasFora * 60 * MIN) : dt;
+      const sim = report.offline ? Math.min(dt, maxOfflineHours(s) * 60 * MIN) : dt;
       report.simulatedMs = sim;
       let t = s.lastTick;
       const end = s.lastTick + sim;
@@ -274,7 +316,7 @@
       const d = Math.abs(distance);
       const perfect = d <= g.zonaPerfeita;
       let discount = perfect ? 1 : Math.max(0, 1 - (d - g.zonaPerfeita) / (g.distanciaSemDesconto - g.zonaPerfeita));
-      if (s.achievements.negociador) discount += C.conquistas.negociador.descontoExtra;
+      discount += bonus(s, 'descontoExtra');
       discount = Math.min(1, discount);
       if (perfect) s.stats.perfects += 1;
       return { discount, perfect };
@@ -314,7 +356,14 @@
         bombeiro: () => s.stats.problemsResolved >= A.bombeiro.meta,
         fenix: () => s.stats.crisesSurvived >= 1,
         negociador: () => s.stats.perfects >= 1,
-        expansao: () => MELHORIAS.every((k) => s.upgrades[k] >= A.expansao.meta),
+        expansao: () => ['estoque', 'divulgacao', 'atendimento'].every((k) => nivel(s, k) >= A.expansao.meta),
+        tapeteVermelho: () => (s.stats.vips || 0) >= A.tapeteVermelho.meta,
+        freguesia: () => (s.stats.customers || 0) >= A.freguesia.meta,
+        blackFriday: () => (s.stats.frenzies || 0) >= A.blackFriday.meta,
+        cascaGrossa: () => TIPOS.some((t) => resistance(s, t) >= C.resistenciaMaxima),
+        voltaPorCima: () => s.run >= A.voltaPorCima.meta,
+        cofreCheio: () => s.cash >= A.cofreCheio.meta,
+        lojaCompleta: () => MELHORIAS.every((k) => nivel(s, k) >= A.lojaCompleta.meta),
       };
       for (const k of Object.keys(test)) {
         if (!s.achievements[k] && A[k] && test[k]()) { s.achievements[k] = true; got.push(k); }
@@ -336,6 +385,7 @@
       s.upgrades = { ...base.upgrades, ...o.upgrades };
       s.punishments = { ...base.punishments, ...o.punishments };
       s.stats = { ...base.stats, ...o.stats };
+      s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.achievements = { ...(o.achievements || {}) };
       return s;
     }
@@ -361,7 +411,7 @@
 
     return {
       newGame, restart, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
-      clientsPerMin, vipChance, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
