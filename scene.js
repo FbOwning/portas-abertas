@@ -2,12 +2,14 @@
 // A tela (ui.js) chama cena.atualizar(...) a cada instante e
 // cena.evento(...) quando o jogador faz algo.
 (function (root) {
-  const PELES = ['#f2c9a0', '#e0a979', '#c68a5e', '#8d5a3b', '#f5d6b8'];
-  const CABELOS = ['#3a2a20', '#1f1b18', '#a0522d', '#d9a441', '#6b4a3a', '#9a9a9a'];
-  const ROUPAS = ['#4f7cac', '#c8452f', '#8a6bbf', '#3c9d77', '#e0a03a', '#d86a9a', '#5a5f6e'];
+  const PELES = ['#f2c9a0', '#e0a979', '#c68a5e', '#8d5a3b', '#f5d6b8', '#6b4430'];
+  const CABELOS = ['#3a2a20', '#1f1b18', '#a0522d', '#d9a441', '#6b4a3a', '#9a9a9a', '#c0392b'];
+  const ROUPAS = ['#4f7cac', '#c8452f', '#8a6bbf', '#3c9d77', '#e0a03a', '#d86a9a', '#5a5f6e', '#2f8f9d'];
   const ITENS = ['#e8833a', '#4f7cac', '#7fd1a3', '#d8a937', '#c8452f', '#8a6bbf'];
+  const PENTEADOS = ['curto', 'franja', 'coque', 'longo', 'cacheado', 'careca'];
   const sorteia = (a) => a[Math.floor(Math.random() * a.length)];
-  // Produtos na prateleira de cada ramo (a lojinha usa caixinhas coloridas)
+  const CONTORNO = 'rgba(40,28,20,.35)';
+  // Produtos na prateleira de cada ramo (a lojinha usa caixinhas e potes)
   const PRODUTOS = {
     loja: null,
     padaria: ['🥖', '🥐', '🍞', '🧁', '🍩', '🥨'],
@@ -15,23 +17,74 @@
     salao: ['💅', '🧴', '💄', '✂️', '🪮', '🧼'],
   };
 
+  // Cabelo: o que fica atrás da cabeça e o que fica por cima
+  function cabelo(c) {
+    const k = c.cabelo;
+    switch (c.penteado) {
+      case 'longo': return {
+        atras: `<path d="M8.5 15 q0 -12 11.5 -12 t11.5 12 v16 q-3 3 -6 0 v-12 h-11 v12 q-3 3 -6 0z" fill="${k}"/>`,
+        frente: `<path d="M9.5 14 a10.5 10.5 0 0 1 21 0 q-5 -6 -12 -3 q-5 2 -9 3z" fill="${k}"/>`,
+      };
+      case 'coque': return {
+        atras: `<circle cx="13" cy="5.5" r="5" fill="${k}"/>`,
+        frente: `<path d="M9.5 14 a10.5 10.5 0 0 1 21 0 q-3 -4 -10.5 -4 t-10.5 4z" fill="${k}"/>`,
+      };
+      case 'cacheado': return {
+        atras: '',
+        frente: `<g fill="${k}"><circle cx="12" cy="9" r="4.6"/><circle cx="17" cy="5.6" r="4.6"/><circle cx="23" cy="5.4" r="4.6"/><circle cx="28" cy="8.6" r="4.4"/><circle cx="10" cy="14" r="3.6"/></g>`,
+      };
+      case 'franja': return {
+        atras: '',
+        frente: `<path d="M9.5 15 a10.5 10.5 0 0 1 21 -2 q-6 -5 -13 -1 q-4 1 -8 3z" fill="${k}"/>`,
+      };
+      case 'careca': return { atras: '', frente: `<path d="M9.6 13 q1 -3 3.5 -4.4 q-1.6 3 -1.2 6z" fill="${k}"/>` };
+      default: return {
+        atras: '',
+        frente: `<path d="M9.5 14 a10.5 10.5 0 0 1 21 0 q-3 -4 -10.5 -4 t-10.5 4z" fill="${k}"/>`,
+      };
+    }
+  }
+
   function svgBoneco(c) {
+    const h = cabelo(c);
     return `<svg viewBox="0 0 40 72" width="40" height="72" aria-hidden="true">
-      <g class="perna p1"><rect x="14" y="47" width="5.5" height="19" rx="2.7" fill="${c.calca}"/><rect x="13" y="63" width="8" height="4" rx="2" fill="#2a2522"/></g>
-      <g class="perna p2"><rect x="20.5" y="47" width="5.5" height="19" rx="2.7" fill="${c.calca}"/><rect x="20" y="63" width="8" height="4" rx="2" fill="#2a2522"/></g>
-      <rect x="10" y="26" width="20" height="25" rx="8" fill="${c.roupa}"/>
-      ${c.avental ? `<path d="M13 33 h14 v13 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4z" fill="#fffdf8"/><circle cx="20" cy="38" r="1.6" fill="${c.roupa}"/>` : ''}
-      <g class="sacola"><rect x="27" y="40" width="10" height="11" rx="2" fill="#d8a937"/><path d="M29.5 40 v-3 a2.5 2.5 0 0 1 5 0 v3" stroke="#a37b1f" stroke-width="1.4" fill="none"/></g>
-      <g class="braco"><rect x="26" y="28" width="5.5" height="16" rx="2.7" fill="${c.roupa}"/><circle cx="28.7" cy="44" r="3" fill="${c.pele}"/></g>
-      <circle cx="20" cy="15" r="10.5" fill="${c.pele}"/>
-      <path d="${c.franja ? 'M9.5 15 a10.5 10.5 0 0 1 21 -2 q-6 -5 -13 -1 q-4 1 -8 3z' : 'M9.5 14 a10.5 10.5 0 0 1 21 0 q-3 -4 -10.5 -4 t-10.5 4z'}" fill="${c.cabelo}"/>
-      ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
-      <circle cx="21.5" cy="15.5" r="1.4" fill="#2a2522"/><circle cx="27" cy="15.5" r="1.4" fill="#2a2522"/>
+      <g class="perna p1"><rect x="14" y="47" width="5.5" height="19" rx="2.7" fill="${c.calca}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="13" y="63" width="8.5" height="4.2" rx="2.1" fill="#2a2522"/></g>
+      <g class="perna p2"><rect x="20.5" y="47" width="5.5" height="19" rx="2.7" fill="${c.calca}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="20" y="63" width="8.5" height="4.2" rx="2.1" fill="#2a2522"/></g>
+      ${h.atras}
+      <path d="M10 33 q0 -7 7 -7 h6 q7 0 7 7 v13 q0 5 -5 5 h-10 q-5 0 -5 -5z" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".7"/>
+      <path d="M16 26.4 l4 4 l4 -4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/>
+      ${c.avental ? `<path d="M13 33 h14 v13 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".5"/><rect x="16" y="39" width="8" height="5" rx="1.5" fill="none" stroke="${c.roupa}" stroke-width=".9"/>` : ''}
+      <g class="sacola"><rect x="27" y="40" width="10" height="11" rx="2" fill="#d8a937" stroke="#a37b1f" stroke-width=".7"/><path d="M29.5 40 v-3 a2.5 2.5 0 0 1 5 0 v3" stroke="#a37b1f" stroke-width="1.4" fill="none"/></g>
+      <g class="braco"><rect x="26" y="28" width="5.5" height="16" rx="2.7" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".6"/><circle cx="28.7" cy="44" r="3" fill="${c.pele}"/></g>
+      <rect x="17.5" y="22" width="5" height="5" fill="${c.pele}"/>
+      <circle cx="20" cy="15" r="10.5" fill="${c.pele}" stroke="${CONTORNO}" stroke-width=".7"/>
+      <ellipse cx="10.4" cy="16" rx="1.8" ry="2.4" fill="${c.pele}" stroke="${CONTORNO}" stroke-width=".5"/>
+      ${h.frente}
+      ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
+      ${c.oculos ? `<g fill="none" stroke="#2a2522" stroke-width=".9"><circle cx="21.5" cy="15.5" r="2.6"/><circle cx="27.4" cy="15.5" r="2.6"/><path d="M24.1 15.5 h0.7"/></g>` : ''}
+      <g class="olhos"><ellipse cx="21.5" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/><ellipse cx="27.2" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/>
+        <circle cx="21.9" cy="15" r=".45" fill="#fff"/><circle cx="27.6" cy="15" r=".45" fill="#fff"/></g>
+      <path class="sobrancelha" d="M20 12.2 q1.6 -1 3 -.2 M25.8 12 q1.6 -.8 3 .2" stroke="${c.cabelo}" stroke-width=".9" fill="none" stroke-linecap="round"/>
       <path class="boca feliz" d="M21.5 20 q3 2.6 5.5 0" stroke="#2a2522" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       <path class="boca triste" d="M21.5 21.5 q3 -2.4 5.5 0" stroke="#2a2522" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <circle cx="28.5" cy="19" r="1.8" fill="#f08a8a" opacity=".45"/>
+      <circle cx="29" cy="19" r="1.8" fill="#f08a8a" opacity=".45"/><circle cx="18.6" cy="19" r="1.5" fill="#f08a8a" opacity=".35"/>
     </svg>`;
   }
+
+  const svgGato = `<svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true">
+    <path class="rabo" d="M8 22 q-7 -2 -5 -10 q1 -3 3 -1 q-2 6 3 8z" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
+    <ellipse cx="20" cy="21" rx="12" ry="7" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
+    <path d="M14 15 q2 3 0 8 M19 14 q2 3 0 9 M24 14.5 q2 3 0 8" stroke="#c97a33" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <g class="patas"><rect x="11" y="24" width="4" height="6" rx="2" fill="#e39a4f"/><rect x="25" y="24" width="4" height="6" rx="2" fill="#e39a4f"/></g>
+    <g class="cabeca">
+      <path d="M28 10 l1.5 -7 l4.5 5z M36 8 l4.5 -5 l1 7.5z" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
+      <circle cx="35" cy="13" r="7.2" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
+      <g class="olho-aberto"><ellipse cx="32.6" cy="12.5" rx="1.1" ry="1.6" fill="#2a2522"/><ellipse cx="37.6" cy="12.5" rx="1.1" ry="1.6" fill="#2a2522"/></g>
+      <path class="olho-fechado" d="M31.3 12.8 q1.3 1 2.6 0 M36.3 12.8 q1.3 1 2.6 0" stroke="#2a2522" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M34.3 15.4 h1.4 l-.7 .9z" fill="#c25b5b"/>
+      <path d="M29 15.5 h-4 M29 16.8 h-4 M41 15.5 h4 M41 16.8 h4" stroke="rgba(60,30,10,.45)" stroke-width=".5"/>
+    </g>
+  </svg>`;
 
   class Boneco {
     constructor(cena, opts) {
@@ -41,7 +94,9 @@
       this.alvo = null;
       this.el = document.createElement('div');
       this.el.className = 'boneco ' + (opts.classe || '');
-      this.el.innerHTML = `<div class="balao"></div><div class="corpo">${svgBoneco(opts.cores)}</div>`;
+      this.el.innerHTML = `<div class="sombra"></div><div class="balao"></div><div class="corpo">${svgBoneco(opts.cores)}</div>`;
+      // cada um pisca e respira no seu tempo
+      this.el.style.setProperty('--atraso', (-Math.random() * 5).toFixed(2) + 's');
       cena.camadas[opts.camada].appendChild(this.el);
       this.desenhar();
     }
@@ -79,25 +134,103 @@
     remover() { this.el.remove(); }
   }
 
+  // Gato da loja: dorme em cima da prateleira e às vezes dá uma volta
+  class Gato {
+    constructor(cena) {
+      this.cena = cena;
+      this.el = document.createElement('div');
+      this.el.className = 'gato dorme';
+      this.el.innerHTML = `<div class="zz">z<i>z</i></div><div class="balao"></div>${svgGato}`;
+      cena.el.querySelector('.gato-camada').appendChild(this.el);
+      this.el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.emote(sorteia(['❤️', '😺', '🐟']), 1300);
+        if (cena.aoGato) cena.aoGato();
+      });
+      this.voltarPraPrateleira(true);
+      this.agendar(20 + Math.random() * 25);
+    }
+    emote(txt, ms) {
+      const b = this.el.querySelector('.balao');
+      b.textContent = txt;
+      b.classList.remove('mostra'); void b.offsetWidth; b.classList.add('mostra');
+      clearTimeout(this.tEmote);
+      this.tEmote = setTimeout(() => b.classList.remove('mostra'), ms || 1500);
+    }
+    pos(x, y, ms) {
+      this.el.style.transition = `transform ${ms || 0}ms linear`;
+      this.el.style.transform = `translate(${x - 22}px, ${-y}px)`;
+      this.x = x;
+    }
+    voltarPraPrateleira(ja) {
+      const c = this.cena;
+      this.el.className = 'gato dorme';
+      this.pos(c.pratX + 4, c.alturaPrateleira, ja ? 0 : 500);
+    }
+    agendar(seg) { clearTimeout(this.t); this.t = setTimeout(() => this.passear(), seg * 1000); }
+    passear() {
+      const c = this.cena;
+      if (document.hidden || c.info.falida) return this.agendar(15);
+      const passo = (ms, fn) => setTimeout(fn, ms);
+      // acorda, espreguiça, desce, anda até o tapete, senta e volta
+      this.el.className = 'gato acorda';
+      passo(1300, () => {
+        this.el.className = 'gato';
+        this.pos(c.pratX + 30, 0, 450);
+        passo(500, () => {
+          const destino = c.W * (0.3 + Math.random() * 0.3);
+          const ida = Math.abs(destino - this.x) / 28 * 1000;
+          this.el.className = 'gato anda' + (destino < this.x ? ' esq' : '');
+          this.pos(destino, 0, ida);
+          passo(ida + 50, () => {
+            this.el.className = 'gato senta';
+            if (Math.random() < 0.6) this.emote(sorteia(['😺', '🐾', '😸']), 1500);
+            passo(3500 + Math.random() * 4000, () => {
+              const volta = c.pratX + 30;
+              const t = Math.abs(volta - this.x) / 28 * 1000;
+              this.el.className = 'gato anda' + (volta < this.x ? ' esq' : '');
+              this.pos(volta, 0, t);
+              passo(t + 50, () => {
+                this.voltarPraPrateleira();
+                this.agendar(35 + Math.random() * 45);
+              });
+            });
+          });
+        });
+      });
+    }
+  }
+
   class Cena {
     constructor(el, opts) {
       this.el = el;
+      el.cena = this; // acesso para testes
       opts = opts || {};
       this.formatar = opts.formatar || ((v) => 'R$ ' + Math.round(v));
       this.gerarCliente = opts.gerarCliente || (() => ({ valor: 1, vip: false }));
       this.aoComprar = opts.aoComprar || ((c) => c.valor);
       this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0 };
       el.innerHTML = `
-        <div class="parede"></div><div class="chao"></div>
-        <div class="luz"></div>
-        <div class="prateleira"><div class="tabua t1"></div><div class="tabua t2"></div><div class="itens"></div></div>
+        <div class="parede"></div><div class="rodape"></div><div class="chao"></div>
+        <div class="tapete"></div>
+        <div class="janela"><div class="ceu"><div class="astro"></div><div class="estrelas"></div>
+          <i class="nuvemzinha n1"></i><i class="nuvemzinha n2"></i>
+          <div class="predios"></div><div class="calcada"></div><div class="passantes"></div>
+          <div class="chuva-fora"></div><div class="caminhao">🚚</div></div>
+          <div class="caixilho"></div><div class="peitoril"><span class="vaso">🌵</span></div></div>
+        <div class="relogio"><i class="ph"></i><i class="pm"></i></div>
+        <div class="quadro-encomenda"><b class="qe-ico">📋</b><span class="qe-txt"></span><i class="qe-barra"><i></i></i></div>
+        <div class="luz"><div class="lustre l1"><i></i></div><div class="lustre l2"><i></i></div></div>
+        <div class="prateleira"><div class="tabua t1"></div><div class="tabua t2"></div><div class="tabua t3"></div><div class="itens"></div></div>
         <div class="cartazes"></div>
-        <div class="parede-itens"></div>
+        <div class="parede-itens vazia"></div>
+        <div class="toldo"><div class="letreiro"><span></span></div></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
-        <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div><div class="caminhao">🚚</div></div>
-        <div class="porta"><div class="vidro"></div><div class="placa">ABERTO</div></div>
+        <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div></div>
+        <div class="porta"><div class="sininho">🔔</div><div class="folha"><div class="vidro"><div class="ceu-porta"></div></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
+        <div class="gato-camada"></div>
         <div class="camada fundo-bonecos"></div>
-        <div class="balcao"><div class="caixa-reg"></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
+        <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
         <div class="camada frente-bonecos"></div>
         <div class="camada efeitos"></div>
         <div class="escuro"><div class="nuvem">🌧️</div></div>
@@ -114,7 +247,11 @@
       this.clientes = [];
       this.proximoCliente = 2;
       this.ocioso = 5;
+      this.proximoPassante = 1;
       this.definirFuncionarios(1);
+      this.gato = new Gato(this);
+      this.relogio();
+      setInterval(() => this.relogio(), 20000);
       this.ultimo = performance.now();
       const loop = (t) => {
         const dt = Math.min(0.1, (t - this.ultimo) / 1000);
@@ -128,9 +265,29 @@
     medir() {
       this.W = this.el.clientWidth || 360;
       this.balcaoX = this.W * 0.42;            // centro do balcão
-      this.pratX = this.W * 0.16;              // frente da prateleira
+      this.pratX = this.W * 0.155;             // frente da prateleira
       this.portaX = this.W - 36;               // entrada
       this.filaX = this.balcaoX + 54;          // onde o cliente para
+      this.alturaPrateleira = 172;             // topo da prateleira (y=72), medido de onde o gato pisa no chão
+    }
+
+    // Hora de verdade: céu da janela, relógio e luz
+    relogio() {
+      const d = new Date();
+      const h = d.getHours() + d.getMinutes() / 60;
+      const ceu = h >= 6.5 && h < 17.5 ? 'dia' : (h >= 17.5 && h < 19) || (h >= 5 && h < 6.5) ? 'tarde' : 'noite';
+      if (ceu !== this.ceu) {
+        ['dia', 'tarde', 'noite'].forEach((k) => this.el.classList.toggle('ceu-' + k, k === ceu));
+        this.ceu = ceu;
+      }
+      // sol/lua atravessam a janela ao longo do período
+      const prog = ceu === 'noite' ? ((h + 24 - 19) % 24) / 10 : ceu === 'dia' ? (h - 6.5) / 11 : h >= 12 ? 0.92 : 0.08;
+      const astro = this.el.querySelector('.astro');
+      astro.style.left = (6 + Math.min(1, prog) * 70) + '%';
+      astro.style.top = (10 + Math.pow(Math.min(1, prog) - 0.5, 2) * 150) + '%';
+      const rel = this.el.querySelector('.relogio');
+      rel.querySelector('.ph').style.transform = `rotate(${(h % 12) * 30}deg)`;
+      rel.querySelector('.pm').style.transform = `rotate(${d.getMinutes() * 6}deg)`;
     }
 
     // Equipe: o dono (sempre) + um boneco por funcionário contratado.
@@ -149,13 +306,14 @@
     }
 
     definirFuncionarios(n) {
+      const penteados = ['curto', 'coque', 'cacheado', 'longo'];
       while (this.funcionarios.length < n) {
         const i = this.funcionarios.length;
         const f = new Boneco(this, {
           camada: 'fundo', classe: 'funcionario', x: this.casa(i), vel: 60,
           cores: { pele: i === 0 ? PELES[0] : sorteia(PELES), cabelo: i === 0 ? CABELOS[0] : sorteia(CABELOS),
             roupa: i === 0 ? '#2d5a43' : (this.roupas && this.roupas[i - 1]) || sorteia(ROUPAS), calca: '#3b3b4a',
-            avental: true, bone: i === 0 ? '#e8833a' : null, franja: i % 2 === 1 },
+            avental: true, bone: i === 0 ? '#e8833a' : null, penteado: penteados[i % penteados.length] },
         });
         f.indice = i; f.ocupado = false;
         this.funcionarios.push(f);
@@ -167,7 +325,18 @@
       const lugares = [this.balcaoX - 2, this.balcaoX - 34, this.pratX + 30, this.pratX - 20];
       return lugares[i] != null ? lugares[i] : this.balcaoX - 8 - i * 12;
     }
-    reposicionar() { this.funcionarios.forEach((f, i) => { if (!f.ocupado) { f.x = this.casa(i); f.desenhar(); } }); }
+    reposicionar() {
+      this.funcionarios.forEach((f, i) => { if (!f.ocupado) { f.x = this.casa(i); f.desenhar(); } });
+      if (this.gato && this.gato.el.classList.contains('dorme')) this.gato.voltarPraPrateleira(true);
+    }
+
+    // Porta abre quando alguém passa
+    abrirPorta() {
+      const p = this.el.querySelector('.porta');
+      p.classList.remove('abre'); void p.offsetWidth; p.classList.add('abre');
+      clearTimeout(this.tPorta);
+      this.tPorta = setTimeout(() => p.classList.remove('abre'), 900);
+    }
 
     // ---------- Estado vindo do jogo ----------
     atualizar(info) {
@@ -185,19 +354,29 @@
         if (info.evento === 'fornecedor') { this.caixaEntrega(); this.funcionarios.forEach((f) => f.emote('🚚', 1800)); }
       }
       if (info.frenesi && !antes.frenesi) this.proximoCliente = 0.1;
-      // Evoluções novas aparecem na parede
+      // Letreiro com o nome da loja
+      const nome = info.nome || '';
+      if (nome !== this.nomeAtual) {
+        const l = this.el.querySelector('.letreiro');
+        l.querySelector('span').textContent = nome;
+        l.classList.toggle('longo', nome.length > 15);
+        if (this.nomeAtual !== undefined) { l.classList.remove('novo'); void l.offsetWidth; l.classList.add('novo'); }
+        this.nomeAtual = nome;
+      }
+      // Evoluções novas aparecem na prateleirinha da parede
       const enfeites = [['contador', '🧮'], ['lojaOnline', '💻'], ['megafone', '📢']]
-        .filter(([k]) => (u[k] || 0) >= 1).map(([, e]) => e).join('');
+        .filter(([k]) => (u[k] || 0) >= 1).map(([, e]) => `<i>${e}</i>`).join('');
       const pe = this.el.querySelector('.parede-itens');
       if (pe.dataset.v !== enfeites) {
         if (pe.dataset.v !== undefined) pe.classList.add('novo');
-        pe.dataset.v = enfeites; pe.textContent = enfeites;
+        pe.dataset.v = enfeites; pe.innerHTML = enfeites;
+        pe.classList.toggle('vazia', !enfeites);
         setTimeout(() => pe.classList.remove('novo'), 700);
       }
       this.el.querySelector('.placa').textContent = info.crise ? 'CRISE' : info.falida ? 'FECHADO' : 'ABERTO';
 
-      // Prateleira: mais estoque, mais produtos
-      const nItens = Math.min(14, 5 + (u.estoque || 0));
+      // Prateleira: mais estoque, mais produtos (3 andares, arrumados da esquerda para a direita)
+      const nItens = Math.min(15, 5 + (u.estoque || 0));
       const itens = this.el.querySelector('.itens');
       const ramo = info.ramo || 'loja';
       if (ramo !== this.ramoAtual) {
@@ -208,19 +387,22 @@
       if (itens.children.length !== nItens) {
         const tinha = itens.children.length;
         const emojis = PRODUTOS[ramo];
-        itens.innerHTML = Array.from({ length: nItens }, (_, i) => emojis
-          ? `<i class="emo ${i >= tinha && tinha > 0 ? 'novo' : ''}">${emojis[i % emojis.length]}</i>`
-          : `<i class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="background:${ITENS[i % ITENS.length]};height:${12 + ((i * 7) % 3) * 4}px"></i>`).join('');
+        itens.innerHTML = Array.from({ length: nItens }, (_, i) => {
+          const novo = i >= tinha && tinha > 0 ? 'novo' : '';
+          if (emojis) return `<i class="emo ${novo}">${emojis[i % emojis.length]}</i>`;
+          const forma = ['pote', 'caixa', 'garrafa'][i % 3];
+          return `<i class="${forma} ${novo}" style="--c:${ITENS[i % ITENS.length]}"></i>`;
+        }).join('');
       }
       if (info.equipe) this.definirEquipe(info.equipe);
-      // Divulgação: cartazes na parede
+      // Divulgação: cartazes pendurados, alinhados
       const nCart = Math.min(5, u.divulgacao || 0);
       const cart = this.el.querySelector('.cartazes');
       if (cart.children.length !== nCart) {
         const tinha = cart.children.length;
-        const textos = ['%', 'OFERTA', '★', 'NOVO', '2x1'];
+        const textos = ['%', '★', '2x1', 'NOVO', '-50%'];
         cart.innerHTML = Array.from({ length: nCart }, (_, i) =>
-          `<b class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="background:${['#e8833a', '#c8452f', '#4f7cac', '#3c9d77', '#d8a937'][i]}">${textos[i]}</b>`).join('');
+          `<b class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="--c:${['#e8833a', '#c8452f', '#4f7cac', '#3c9d77', '#d8a937'][i]}"><span>${textos[i]}</span></b>`).join('');
       }
       // Atendimento: sininho e plantinha
       this.el.querySelector('.sino').classList.toggle('on', (u.atendimento || 0) >= 1);
@@ -230,6 +412,7 @@
       if (pap.children.length !== info.pendentes) {
         pap.innerHTML = Array.from({ length: info.pendentes }, (_, i) => `<i style="transform:rotate(${(i - 1) * 9}deg)"></i>`).join('');
       }
+      this.desenharEncomenda(info.encomenda, antes.encomenda);
       // Humor do funcionário
       const triste = info.crise || info.falida || info.pendentes >= 3;
       this.funcionarios.forEach((f) => f.el.classList.toggle('triste', triste));
@@ -239,6 +422,34 @@
       }
       if (!info.crise && antes.crise && !info.falida) this.festa('💪');
       if (antes.falida && !info.falida) this.funcionarios.forEach((f) => { f.pular(); f.emote('🎉', 2000); });
+    }
+
+    // Quadro de encomendas na parede
+    desenharEncomenda(o, antes) {
+      const q = this.el.querySelector('.quadro-encomenda');
+      const st = o ? o.status : null;
+      const stAntes = antes ? antes.status : null;
+      q.classList.toggle('on', st === 'oferta' || st === 'ativa');
+      q.classList.toggle('oferta', st === 'oferta');
+      if (st === 'oferta' || st === 'ativa') {
+        q.querySelector('.qe-txt').textContent = st === 'oferta' ? 'Novo!' : `${o.feitos}/${o.meta}`;
+        q.querySelector('.qe-barra i').style.width = (st === 'ativa' ? 100 * o.feitos / o.meta : 0) + '%';
+      }
+      if (st === stAntes) return;
+      const f = this.funcionarios[0];
+      if (st === 'oferta') { if (f) f.emote('📞', 1800); }
+      else if (st === 'ativa') { if (f) { f.emote('✍️', 1400); f.pular(); } }
+      else if (st === 'concluida') {
+        this.festa('📦');
+        this.motoboy();
+      } else if (st === 'falhou' && f) f.emote('😓', 1800);
+    }
+    motoboy() {
+      const m = document.createElement('div');
+      m.className = 'motoboy';
+      m.textContent = '🛵';
+      this.el.querySelector('.ceu').appendChild(m);
+      setTimeout(() => m.remove(), 4200);
     }
 
     // ---------- Movimento ----------
@@ -256,6 +467,12 @@
             this.novoCliente();
           } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
         }
+      }
+      // Gente passando na rua (vista pela janela)
+      this.proximoPassante -= dt;
+      if (this.proximoPassante <= 0) {
+        this.proximoPassante = (this.ceu === 'noite' ? 9 : 3.5) + Math.random() * 6;
+        this.passante();
       }
 
       // Fila
@@ -281,12 +498,14 @@
           f.trabalhar(primeiro.vip ? 1100 : info.frenesi ? 350 : 650, () => {
             const ganho = this.aoComprar(primeiro);
             if (ganho > 0) {
+              const reg = this.el.querySelector('.caixa-reg');
+              reg.classList.remove('plim'); void reg.offsetWidth; reg.classList.add('plim');
               if (primeiro.vip) {
-                this.flutuar('+' + this.formatar(ganho), 'ganho vip', this.balcaoX + 10, 62);
+                this.flutuar('+' + this.formatar(ganho), 'ganho vip', this.balcaoX + 14, 104);
                 this.moeda(false, 7);
                 this.festa('🤑');
               } else {
-                this.flutuar('+' + this.formatar(ganho), 'ganho', this.balcaoX + 10, 70);
+                this.flutuar('+' + this.formatar(ganho), 'ganho', this.balcaoX + 14, 112);
                 this.moeda();
               }
             }
@@ -309,20 +528,33 @@
       this.clientes.forEach((c) => c.passo(dt));
     }
 
+    passante() {
+      const p = document.createElement('div');
+      const volta = Math.random() < 0.5;
+      p.className = 'passante' + (volta ? ' volta' : '') + (Math.random() < 0.2 ? ' cachorro' : '');
+      p.style.setProperty('--cor', sorteia(ROUPAS));
+      p.style.setProperty('--pele', sorteia(PELES));
+      p.style.animationDuration = (5 + Math.random() * 3) + 's';
+      p.innerHTML = '<i class="pc"></i><i class="pb"></i>';
+      this.el.querySelector('.passantes').appendChild(p);
+      setTimeout(() => p.remove(), 8500);
+    }
+
     novoCliente() {
       const compra = this.gerarCliente();
       const vip = !!compra.vip;
       const c = new Boneco(this, {
         camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: (vip ? 45 : 50 + Math.random() * 20) * (this.info.frenesi ? 1.6 : 1),
         cores: vip
-          ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#2a2a33', calca: '#2a2a33', franja: false, bone: null }
+          ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#2a2a33', calca: '#2a2a33', penteado: sorteia(['curto', 'coque', 'longo']), oculos: true }
           : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
-            franja: Math.random() < 0.5, bone: Math.random() < 0.2 ? sorteia(ROUPAS) : null },
+            penteado: sorteia(PENTEADOS), bone: Math.random() < 0.15 ? sorteia(ROUPAS) : null, oculos: Math.random() < 0.15 },
       });
       c.estado = 'entrando';
       c.valor = compra.valor;
       c.vip = vip;
       c.el.classList.add('chega');
+      this.abrirPorta();
       if (vip) {
         c.el.insertAdjacentHTML('afterbegin', '<div class="coroa">👑</div>');
         setTimeout(() => c.emote('💎', 1600), 300);
@@ -336,6 +568,7 @@
       c.estado = 'saindo';
       c.irPara(this.portaX, () => {
         c.el.classList.add('vai');
+        this.abrirPorta();
         setTimeout(() => { c.remover(); this.clientes = this.clientes.filter((x) => x !== c); }, 350);
       });
     }
@@ -402,20 +635,20 @@
             setTimeout(() => { if (this.clientes.length < 4 && !this.info.crise && !this.info.falida) this.novoCliente(); }, 900);
           } else {
             if (f) { f.pular(); f.emote('⭐', 1500); }
-            this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 40);
+            this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 60);
           }
-          if (dados.custo) this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 70);
+          if (dados.custo) this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 90);
           break;
         case 'pagar': {
           const emo = { boleto: '🧾', calote: '😤', fiscal: '😓' }[dados.tipo] || '💸';
           if (f) f.emote(emo, 1500);
           this.moeda(true);
-          this.flutuar('−' + this.formatar(dados.valor), 'gasto', this.balcaoX + 10, 70);
+          this.flutuar('−' + this.formatar(dados.valor), 'gasto', this.balcaoX + 10, 90);
           if (dados.tipo === 'fiscal') this.tremer();
           break;
         }
         case 'negociou':
-          if (dados.perfeito) { this.festa('🤝'); this.flutuar('Sem juros!', 'ganho', this.balcaoX - 30, 40); }
+          if (dados.perfeito) { this.festa('🤝'); this.flutuar('Sem juros!', 'ganho', this.balcaoX - 30, 60); }
           else if (f) f.emote(dados.desconto > 0 ? '🙂' : '😬', 1500);
           break;
         case 'problema':
@@ -427,15 +660,18 @@
           this.moeda(true);
           break;
         case 'crise-acao':
-          if (dados.sucesso) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.balcaoX + 10, 70); }
+          if (dados.sucesso) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.balcaoX + 10, 90); }
           else if (f) f.emote('🙅', 1500);
           break;
         case 'frenesi':
           this.festa('⚡');
-          this.flutuar('FRENESI!', 'vip', this.W / 2, 50);
+          this.flutuar('FRENESI!', 'vip', this.W / 2, 70);
           break;
         case 'conquista':
           this.festa('🏆');
+          break;
+        case 'talento':
+          this.festa('⭐');
           break;
         case 'toque':
           if (f) f.emote(sorteia(['👋', '😄', '🙌', '💼', '👍']), 1000);

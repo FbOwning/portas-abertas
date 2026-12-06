@@ -8,7 +8,9 @@
   const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️' };
   const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢' };
   const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬',
-    tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟' };
+    tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟', sempreNoPrazo: '📦' };
+  // Texto do jogador vai para a tela sempre escapado
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mmss = (ms) => { const t = Math.ceil(ms / 1000); return t >= 60 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : `${t}s`; };
 
   const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -39,6 +41,7 @@
     },
   });
   cena.aoVip = () => Som.tocar('sino');
+  cena.aoGato = () => Som.tocar('pop');
   $('cena').addEventListener('click', () => { cena.evento('toque'); Som.tocar('pop'); });
 
   // ---------- Carregar / salvar ----------
@@ -81,7 +84,10 @@
     verificarEstado();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'menu')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'menu' || janelaAtual === 'talentos')) fechar();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
   });
 
   // ---------- Resumo do tempo fora ----------
@@ -98,7 +104,7 @@
         <div><span>Saldo</span><span class="${saldo >= 0 ? 'pos' : 'neg'}">${saldo >= 0 ? '+' : '−'} ${R$(Math.abs(saldo))}</span></div>
       </div>
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
-      ${s.problems.length >= C.problemas.maximoPendentes ? ' As pendências estão no limite.' : ''}
+      ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
       ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
   }
@@ -138,15 +144,18 @@
       <p>Faturou <b>${R$int(s.earnedThisRun)}</b> enquanto esteve aberta. Faz parte: cada tombo deixa você mais preparado.</p>
       <p><b>Você leva para a próxima loja:</b></p>
       <div class="grade3">${r}</div>
-      <p>e <b>${conq}</b> conquista(s) com seus bônus.</p>
+      <p>e <b>${conq}</b> conquista(s), seus talentos ⭐ e o nome da loja.</p>
       <p><b>Que negócio abrir agora?</b></p>
-      ${botoesRamo('recomecar', 0)}`, { classe: 'crise' });
+      ${botoesRamo('recomecar', 0)}
+      <button class="btn grande claro" data-acao="nome" data-volta="falencia">✏️ Trocar o nome da loja</button>`, { classe: 'crise' });
   }
 
   function verificarEstado() {
     if (janelaAtual) return;
     if (s.bankrupt) mostrarFalencia();
     else if (s.crisis) mostrarCrise();
+    else if (s.tutorialDone && !s.nomeLoja) mostrarNome();
+    else if (s.tutorialDone && (s.settings.novidades || 0) < NOVIDADES) mostrarNovidades();
     else if (s.daily.bonusPendente > 0 && s.tutorialDone) mostrarBonusDiario();
     else if (E.canSell(s) && !s.goalNotified) {
       s.goalNotified = true;
@@ -155,6 +164,151 @@
       cena.festa('🏆');
       mostrarMeta();
     }
+  }
+
+  // ---------- Nome da loja ----------
+  const SUGESTOES = ['Cantinho da Esquina', 'Empório Boa Vista', 'Mercadinho do Bairro', 'Bazar Sol Nascente',
+    'Casa da Vó', 'Ponto Certo', 'Armazém Primavera', 'Vende Tudo', 'Loja da Praça', 'Recanto Feliz'];
+  let nomeVolta = null;
+  function mostrarNome(volta) {
+    nomeVolta = volta || null;
+    const primeira = !s.nomeLoja;
+    const sug = SUGESTOES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    abrir('nome', `
+      <h3>${primeira ? '🏪 Como vai se chamar a sua loja?' : '✏️ Novo nome da loja'}</h3>
+      <p>${primeira ? 'Todo negócio de sucesso começa com um nome na fachada. ' : ''}O nome aparece no letreiro e continua nas próximas lojas.</p>
+      <input class="campo" id="nomeIn" maxlength="${C.nomeLoja.maximoLetras}" autocomplete="off" placeholder="Ex.: Mercadinho da Vó" value="${esc(s.nomeLoja)}">
+      <div class="chips">${sug.map((n) => `<button class="chip" data-acao="nome-sugestao" data-nome="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <button class="btn grande" data-acao="salvar-nome">Pendurar o letreiro</button>
+      ${primeira ? '' : '<button class="btn grande claro" data-acao="nome-cancelar">Cancelar</button>'}`);
+    setTimeout(() => { const i = $('nomeIn'); if (i && !primeira) i.select(); }, 50);
+  }
+  function salvarNome() {
+    const antes = s.nomeLoja;
+    if (!E.setStoreName(s, $('nomeIn').value)) { aviso('Escreva um nome para a loja.'); return; }
+    salvar();
+    Som.tocar('sucesso');
+    aviso(antes ? `Agora é "${s.nomeLoja}"!` : `"${s.nomeLoja}" de portas abertas! 🎉`, 'ouro');
+    cena.festa('🏪');
+    voltarDoNome();
+  }
+  function voltarDoNome() {
+    const v = nomeVolta;
+    nomeVolta = null;
+    janelaAtual = null;
+    if (v === 'meta') mostrarMeta();
+    else if (v === 'falencia') mostrarFalencia();
+    else if (v === 'menu') abrirMenu();
+    else fechar();
+  }
+
+  // ---------- Novidades da atualização (só para quem já jogava) ----------
+  const NOVIDADES = 2;
+  function mostrarNovidades() {
+    s.settings.novidades = NOVIDADES;
+    salvar();
+    abrir('novidades', `
+      <h3>🆕 Novidades no jogo!</h3>
+      <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar no menu ⚙︎.</span></div>
+      <div class="novidade"><b>🌳 Árvore de talentos</b><span>Estrelas ⭐ agora compram talentos que valem para sempre.
+        ${s.stars ? `Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b> para gastar!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
+      <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
+      <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
+      ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
+      <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`);
+  }
+
+  // ---------- Árvore de talentos ----------
+  let talentoAberto = null;
+  function mostrarTalentos(nota) {
+    const disp = E.starsAvailable(s);
+    const ramos = Object.entries(C.talentos).map(([r, ramo]) => {
+      const nos = Object.entries(ramo.itens).map(([k, t]) => {
+        const nv = E.skillLevel(s, k), livre = E.skillUnlocked(s, k), max = nv >= t.max;
+        const pode = E.canBuySkill(s, k);
+        const req = Object.entries(t.requer || {}).map(([rk, rn]) => `${E.TALENTOS[rk].nome} nv ${rn}`).join(', ');
+        return `<button class="no-talento ${nv ? 'tem' : ''} ${livre ? '' : 'trancado'} ${max ? 'max' : ''} ${pode ? 'pode' : ''} ${talentoAberto === k ? 'aberto' : ''}" data-acao="talento" data-k="${k}">
+          <span class="nt-ico">${livre ? t.icone : '🔒'}</span>
+          <span class="nt-nome">${t.nome}</span>
+          <span class="nt-nv">${Array.from({ length: t.max }, (_, i) => `<i class="${i < nv ? 'on' : ''}"></i>`).join('')}</span>
+          <span class="nt-efeito">${t.efeito}${t.max > 1 ? ' por nível' : ''}</span>
+          <span class="nt-custo">${max ? 'Completo' : !livre ? `Precisa: ${req}` : `${pode ? 'Comprar' : 'Custa'} ⭐${t.custo}`}</span>
+        </button>`;
+      }).join('');
+      return `<div class="ramo-talento"><div class="rt-topo">${ramo.icone} ${ramo.nome}</div>${nos}</div>`;
+    }).join('');
+    const j = $('janela'), rolagem = janelaAtual === 'talentos' ? j.scrollTop : 0;
+    abrir('talentos', `
+      <h3>⭐ Talentos</h3>
+      ${nota ? `<p class="resultado pos" style="font-size:16px">${nota}</p>` : ''}
+      <p>Você tem <b class="estrelas-disp">⭐ ${disp}</b> para gastar${s.stars ? ` (de ${s.stars} ganhas)` : ''}.
+      Ganhe estrelas vendendo lojas. Os talentos valem para sempre, em todas as lojas.</p>
+      <div class="arvore">${ramos}</div>
+      <div class="linha-btn">
+        <button class="btn claro" data-acao="talentos-refazer" ${E.starsSpent(s) && !s.crisis ? '' : 'disabled'}>↺ Refazer (devolve tudo)</button>
+        <button class="btn" data-acao="fechar">Fechar</button>
+      </div>`, { classe: 'larga' });
+    j.scrollTop = rolagem;
+  }
+  function comprarTalento(k) {
+    const t = E.TALENTOS[k];
+    const caixaAntes = s.cash;
+    if (E.buySkill(s, k)) {
+      Som.tocar('conquista');
+      cena.evento('talento');
+      aviso(`${t.icone} ${t.nome} nível ${E.skillLevel(s, k)}!${s.cash > caixaAntes ? ` +${R$int(s.cash - caixaAntes)} no caixa` : ''}`, 'ouro');
+      salvar();
+    } else if (!E.skillUnlocked(s, k)) aviso('Libere o talento de cima antes.');
+    else if (E.skillLevel(s, k) >= t.max) aviso('Esse talento já está completo.');
+    else if (s.crisis) aviso('Saia da crise antes.');
+    else { aviso('Faltam estrelas. Venda uma loja para ganhar mais ⭐'); Som.tocar('erro'); }
+    talentoAberto = k;
+    mostrarTalentos();
+  }
+  function desenharTalentos() {
+    const disp = E.starsAvailable(s);
+    $('contEstrelas').textContent = s.stars ? `⭐ ${disp} para gastar` : '';
+    const ativos = Object.keys(E.TALENTOS).filter((k) => E.skillLevel(s, k) > 0)
+      .map((k) => `<span class="chip-talento">${E.TALENTOS[k].icone} ${E.TALENTOS[k].nome} <b>${E.skillLevel(s, k)}</b></span>`).join('');
+    trocar('talentosResumo', `
+      <div class="cartao talentos-cartao ${disp > 0 ? 'tem-estrela' : ''}">
+        <div class="emoji">🌳</div>
+        <div class="info"><div class="titulo">Árvore de talentos</div>
+          <div class="sub">${s.stars ? (disp > 0 ? `Você tem ⭐ ${disp} para gastar!` : 'Todas as estrelas estão investidas.') : 'Venda sua primeira loja para ganhar estrelas ⭐ e liberar talentos que valem para sempre.'}</div>
+          ${ativos ? `<div class="chips-talento">${ativos}</div>` : ''}</div>
+        <div class="acoes"><button class="btn ${disp > 0 ? 'ouro' : 'claro'}" data-acao="talentos">Abrir</button></div>
+      </div>`);
+  }
+
+  // ---------- Encomendas ----------
+  function desenharEncomenda() {
+    const o = s.order, el = $('encomenda');
+    const vivo = o && (o.status === 'oferta' || o.status === 'ativa') && !s.crisis && !s.bankrupt;
+    el.hidden = !vivo;
+    if (!vivo) { ultimo.encomenda = null; return; }
+    const restante = mmss(Math.max(0, o.ate - s.lastTick));
+    const urgente = o.ate - s.lastTick < 30000;
+    el.className = 'encomenda ' + o.status + (urgente ? ' urgente' : '');
+    const html = o.status === 'oferta' ? `
+      <div class="enc-topo"><span>📋 <b>${esc(o.cliente)}</b> quer uma encomenda!</span></div>
+      <div class="enc-sub">Atenda <b>${o.meta} ${esc(o.itens)}</b> em ${mmss(C.encomendas.prazoSeg * 1000)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>
+        <br><small>VIP conta como ${C.encomendas.vipVale} · a oferta some em ${restante}</small></div>
+      <div class="linha-btn"><button class="btn ouro" data-acao="enc-aceitar">Aceitar</button><button class="btn claro" data-acao="enc-recusar">Agora não</button></div>`
+      : `
+      <div class="enc-topo"><span>📋 Encomenda de <b>${esc(o.cliente)}</b></span><span class="enc-tempo">⏱ ${restante}</span></div>
+      <div class="meta-trilho"><i style="width:${(100 * o.feitos / o.meta).toFixed(1)}%"></i></div>
+      <div class="enc-sub">${o.feitos}/${o.meta} ${esc(o.itens)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>${E.frenzyState(s).status === 'pronto' ? ' · dica: use o frenesi ⚡' : ''}</div>`;
+    if (ultimo.encomenda !== html) { ultimo.encomenda = html; el.innerHTML = html; }
+  }
+  // Depois que a cena mostrou: avisa o resultado e tira a encomenda
+  function fecharEncomenda() {
+    const o = s.order;
+    if (!o || o.status === 'oferta' || o.status === 'ativa') return;
+    if (o.status === 'concluida') { aviso(`📦 Encomenda de ${o.cliente} entregue! +${R$int(o.recompensa)}`, 'ouro'); Som.tocar('vitoria'); pulsarCaixa(1); }
+    else if (o.status === 'falhou') { aviso(`⌛ Não deu tempo: ${o.cliente} cancelou a encomenda.`); Som.tocar('falha'); }
+    else if (o.status === 'expirada') aviso(`${o.cliente} encomendou em outro lugar.`);
+    E.clearOrder(s);
+    salvar();
   }
 
   // ---------- Bônus de dias seguidos ----------
@@ -213,7 +367,7 @@
     $('meta').classList.toggle('batida', pode);
     $('metaSub').textContent = pode
       ? 'Venda quando quiser: ganha ⭐ e abre uma loja maior. Ou continue faturando aqui.'
-      : `Faturado nesta loja: ${R$int(s.earnedThisRun)}. Ao bater a meta, venda a loja e ganhe uma estrela ⭐.`;
+      : `Faturado nesta loja: ${R$int(s.earnedThisRun)}. Ao bater a meta, venda a loja e ganhe ${C.metas.estrelasPorVenda} estrelas ⭐.`;
     $('btnVender').hidden = !pode;
   }
 
@@ -225,12 +379,13 @@
       <p>A loja nº ${s.run} faturou <b>${R$int(s.earnedThisRun)}</b>. Você conseguiu!</p>
       <div class="resumo">
         <div><span>Vender agora rende</span><span class="pos">+${C.metas.estrelasPorVenda} ⭐</span></div>
-        <div><span>Cada estrela, para sempre</span><span class="pos">+${pct(C.metas.bonusPorEstrela)} vendas e gasto</span></div>
+        <div><span>Estrelas compram</span><span class="pos">talentos para sempre</span></div>
         <div><span>Próxima meta</span><span>${R$int(proxima)}</span></div>
       </div>
-      <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém estrelas, resistências e conquistas.</p>
+      <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém o nome, estrelas, talentos, resistências e conquistas.</p>
       <p><b>Vender e abrir:</b></p>
       ${botoesRamo('vender', 1)}
+      <button class="btn grande claro" data-acao="nome" data-volta="meta">✏️ Trocar o nome da loja</button>
       <button class="btn grande claro" data-acao="fechar">Continuar nesta loja</button>`);
   }
 
@@ -246,6 +401,7 @@
     }).join('');
   }
   const nomeNegocio = () => `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
+  const nomeCompleto = () => (s.nomeLoja ? `${s.nomeLoja} · ` : '') + nomeNegocio();
 
   // ---------- Equipe ----------
   function desenharEquipe() {
@@ -279,10 +435,11 @@
       ['💥 Falências', st.bankruptcies || 0],
       ['🏪 Lojas abertas', s.run],
       ['🏆 Lojas vendidas', s.wins || 0],
+      ['📦 Encomendas entregues', st.orders || 0],
       ['📅 Dias jogados', st.daysPlayed || 0],
       ['📲 Vezes que abriu o jogo', st.sessions || 0],
       ['⏱️ Tempo com o jogo aberto', duracao(st.playMs || 0)],
-      ['⭐ Estrelas', s.stars || 0],
+      ['⭐ Estrelas ganhas', `${s.stars || 0} (${E.starsAvailable(s)} para gastar)`],
     ];
     return `<div class="resumo stats">${linhas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   }
@@ -324,6 +481,7 @@
     $('tutorial').hidden = true;
     passo = -1;
     s.tutorialDone = true;
+    s.settings.novidades = NOVIDADES; // jogador novo não precisa das novidades
     salvar();
     verificarEstado();
   }
@@ -555,6 +713,10 @@
         <button class="btn ${s.settings.som ? '' : 'claro'}" data-acao="som">${s.settings.som ? '🔊 Som ligado' : '🔇 Som desligado'}</button>
         <button class="btn claro" data-acao="tutorial">❓ Ver tutorial</button>
       </div>
+      <div class="linha-btn">
+        <button class="btn claro" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
+        <button class="btn claro" data-acao="talentos">⭐ Talentos</button>
+      </div>
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
       <hr>
       <h3 style="font-size:18px">📊 Estatísticas</h3>
@@ -698,6 +860,25 @@
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
         break;
       case 'menu': abrirMenu(); break;
+      case 'nome': janelaAtual = null; mostrarNome(b.dataset.volta); break;
+      case 'nome-sugestao': $('nomeIn').value = b.dataset.nome; break;
+      case 'salvar-nome': salvarNome(); break;
+      case 'nome-cancelar': voltarDoNome(); break;
+      case 'talentos': talentoAberto = null; janelaAtual = null; mostrarTalentos(); break;
+      case 'talento': comprarTalento(b.dataset.k); break;
+      case 'talentos-refazer':
+        if (confirm('Refazer a árvore? Todas as estrelas voltam para você escolher de novo.')) {
+          const v = E.resetSkills(s);
+          if (v) { aviso(`↺ ${v} estrela(s) devolvidas.`); salvar(); }
+          mostrarTalentos();
+        }
+        break;
+      case 'enc-aceitar':
+        if (E.acceptOrder(s)) { Som.tocar('sino'); aviso(`📋 Combinado com ${s.order.cliente}! Corre que o prazo começou.`); salvar(); }
+        break;
+      case 'enc-recusar':
+        if (E.declineOrder(s)) { aviso('Tudo bem, outras encomendas virão.'); salvar(); }
+        break;
       case 'som':
         s.settings.som = !s.settings.som;
         Som.ligar(s.settings.som);
@@ -729,7 +910,8 @@
         fechar();
         Som.tocar('vitoria');
         cena.festa('🏆');
-        aviso(`Negócio nº ${loja} vendido! ⭐ ${s.stars} estrela(s). Bem-vindo à ${nomeNegocio()}!`, 'ouro');
+        aviso(`Negócio nº ${loja} vendido! Bem-vindo à ${nomeNegocio()}!`, 'ouro');
+        if (E.starsAvailable(s) > 0) mostrarTalentos(`+${C.metas.estrelasPorVenda} ⭐ pela venda! Escolha seus talentos.`);
         break;
       }
       case 'frenesi':
@@ -806,13 +988,17 @@
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
+      nome: s.nomeLoja || (C.ramos[s.ramo] || C.ramos.loja).nome,
+      encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: s.order.meta } : null,
     });
-    $('nomeLoja').textContent = nomeNegocio() + (s.stars ? ` · ${'⭐'.repeat(Math.min(5, s.stars))}${s.stars > 5 ? '×' + s.stars : ''}` : '')
+    $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     desenharMeta();
     desenharMissoes();
     desenharEquipe();
     desenharEvento();
+    desenharEncomenda();
+    desenharTalentos();
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
@@ -822,7 +1008,7 @@
       : `🧍 ${E.clientsPerMin(s).toFixed(1).replace('.', ',')} clientes/min · gastam ${R$(fx.min)}–${R$(fx.max)} · VIP ${pct(E.vipChance(s))}`;
 
     // Pendências
-    const max = C.problemas.maximoPendentes;
+    const max = E.maxPending(s);
     $('contPend').textContent = `${s.problems.length}/${max}`;
     $('dicaPend').textContent = s.problems.length
       ? `Cada pendência corta ${pct(C.problemas.quedaVendasPorPendente)} das vendas. Com ${max} pendentes, a próxima cobra a mais antiga sozinha.`
@@ -898,8 +1084,10 @@
     if (r.crisis && !r.offline) Som.tocar('crise');
     for (const f of r.forced) aviso(`⚠️ ${C.problemas.tipos[f.type].nome} cobrado sozinho: −${R$int(f.total)}`);
     if (r.newProblems && !r.offline) aviso(`Novo problema: ${C.problemas.tipos[s.problems[s.problems.length - 1].type].nome}`);
+    if (r.order === 'oferta') { aviso(`📋 ${s.order.cliente} quer fazer uma encomenda!`, 'ouro'); Som.tocar('sino'); }
     if (r.newProblems || r.forced.length || r.crisis) salvar();
     depoisDeAcaoLeve();
+    fecharEncomenda();
   }
   function depoisDeAcaoLeve() {
     for (const k of E.checkAchievements(s)) { aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro'); cena.evento('conquista'); Som.tocar('conquista'); }

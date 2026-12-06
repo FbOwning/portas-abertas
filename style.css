@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   box-shadow: 0 6px 18px rgba(31, 59, 45, .25);
 }
 .topo-linha { display: flex; justify-content: space-between; align-items: flex-start; }
-.loja { font-size: 14px; opacity: .8; letter-spacing: .02em; }
+.loja { font-size: 14px; opacity: .85; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 96px); }
 .caixa { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .caixa.neg { color: #ffb4a6; }
 .taxas { display: flex; gap: 16px; font-size: 14px; opacity: .9; margin-top: 2px; }
@@ -129,54 +129,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .aviso.ouro { background: var(--ouro); color: var(--tinta); font-weight: 700; }
 @keyframes aviso { 0% { opacity: 0; transform: translateY(-10px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* ================= Cena animada da loja ================= */
-.cena {
-  position: relative; height: 190px; margin: 14px 0 4px; border-radius: 20px; overflow: hidden;
-  border: 1px solid var(--linha); box-shadow: 0 4px 14px rgba(60, 45, 20, .10); isolation: isolate;
-}
-.cena .parede { position: absolute; inset: 0 0 52px 0; background:
-  repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 22px, transparent 22px 44px), #f1dfbd; }
-.cena .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background:
-  repeating-linear-gradient(90deg, #b9875a 0 36px, #c4936a 36px 72px); border-top: 4px solid #9c6f47; }
-.cena .luz { position: absolute; left: 34%; width: 16%; top: 0; height: 100%;
-  background: radial-gradient(ellipse at top, rgba(255, 240, 190, .55), transparent 70%); pointer-events: none; }
-.cena .prateleira { position: absolute; left: 3%; width: 27%; top: 18px; height: 112px;
-  background: #e6cfa6; border-radius: 6px; box-shadow: inset 0 0 0 3px #c9a57a; }
-.cena .tabua { position: absolute; left: 0; right: 0; height: 5px; background: #9c6f47; border-radius: 2px; }
-.cena .t1 { top: 50px; } .cena .t2 { top: 102px; }
-.cena .itens { position: absolute; inset: 8px 6px 10px; display: grid; grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: 42px 42px; align-items: end; justify-items: center; column-gap: 2px; }
-.cena .itens i { width: 80%; max-width: 12px; border-radius: 3px 3px 1px 1px; box-shadow: inset 0 3px 0 rgba(255,255,255,.35); }
-.cena .novo { animation: surge .6s cubic-bezier(.3,1.6,.5,1); }
-@keyframes surge { 0% { transform: scale(0) translateY(-12px); } 100% { transform: none; } }
-
-.cena .cartazes { position: absolute; left: 58%; width: 22%; top: 16px; display: flex; flex-wrap: wrap; gap: 4px; }
-.cena .cartazes b { color: #fff; font-size: 9px; font-weight: 900; padding: 5px 5px; border-radius: 4px;
-  transform: rotate(-4deg); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-.cena .cartazes b:nth-child(even) { transform: rotate(5deg); }
-
-.cena .porta { position: absolute; right: 8px; width: 54px; bottom: 52px; height: 116px; background: #2d5a43;
-  border-radius: 8px 8px 0 0; padding: 6px; }
-.cena .porta .vidro { height: 60%; background: linear-gradient(135deg, #cfeee0, #9fd8bd); border-radius: 4px; }
-.cena .porta .placa { position: absolute; left: 4px; right: 4px; top: 76px; background: #fffdf8; color: #2d5a43;
-  font: 800 8.5px/1 system-ui; text-align: center; padding: 3px 0; border-radius: 3px; }
-.cena.em-crise .porta .placa { color: var(--vermelho); }
-
-.cena .balcao { position: absolute; left: calc(42% - 50px); width: 100px; bottom: 14px; height: 62px; z-index: 2;
-  background: linear-gradient(#8a5a36, #74482a); border-radius: 8px 8px 4px 4px; border-top: 7px solid #a8744a; }
-.cena .caixa-reg { position: absolute; right: 10px; top: -30px; width: 30px; height: 23px; background: #4a4f5c;
-  border-radius: 5px 5px 2px 2px; box-shadow: inset 0 6px 0 #6b7180; }
-.cena .caixa-reg::after { content: ''; position: absolute; left: 5px; right: 5px; top: -8px; height: 8px; background: #7fd1a3; border-radius: 2px; }
-.cena .papeis { position: absolute; left: 8px; top: -14px; width: 22px; height: 14px; }
-.cena .papeis i { position: absolute; inset: 0; background: #fff; border: 1px solid #ddd; border-radius: 2px;
-  box-shadow: 0 1px 0 rgba(0,0,0,.1); animation: surge .4s ease-out; }
-.cena .papeis i::after { content: '!'; position: absolute; inset: 0; color: var(--vermelho); font: 900 10px/14px system-ui; text-align: center; }
-.cena .sino, .cena .planta { position: absolute; top: -21px; font-size: 16px; opacity: 0; transform: scale(0); transition: .4s cubic-bezier(.3,1.6,.5,1); }
-.cena .sino { right: -6px; top: -14px; font-size: 13px; } .cena .planta { left: -26px; top: -2px; font-size: 26px; }
-.cena .sino.on, .cena .planta.on { opacity: 1; transform: none; }
-
-.cena .camada { position: absolute; inset: 0; pointer-events: none; }
-.cena .fundo-bonecos { z-index: 1; } .cena .frente-bonecos { z-index: 3; } .cena .efeitos { z-index: 6; }
+/* ================= Cena animada da loja: ver o fim do arquivo ================= */
 
 /* Bonecos */
 .boneco { position: absolute; left: 0; bottom: 10px; width: 40px; height: 72px; transition: opacity .35s; }
@@ -211,27 +164,17 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   animation: flutua 1.5s ease-out forwards; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; }
 .flutua.ganho { color: #1f7a4a; } .flutua.gasto { color: var(--vermelho); } .flutua.info { color: var(--verde); font-size: 13px; }
 @keyframes flutua { 0% { opacity: 0; transform: translate(-50%, 8px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -38px); } }
-.moeda { position: absolute; top: 100px; width: 14px; height: 14px; border-radius: 50%; background: #d8a937;
+.moeda { position: absolute; top: 134px; width: 14px; height: 14px; border-radius: 50%; background: #d8a937;
   box-shadow: inset 0 0 0 2px #b8891d; animation: moeda .9s cubic-bezier(.3,.7,.5,1) forwards; }
 .moeda.sai { animation-name: moeda-sai; }
 @keyframes moeda { 0% { transform: translateY(0) scale(.6); opacity: 0; } 30% { opacity: 1; transform: translateY(-30px) scale(1); } 100% { transform: translateY(-10px) scale(.4); opacity: 0; } }
 @keyframes moeda-sai { 0% { transform: none; } 100% { transform: translate(90px, -60px) rotate(360deg); opacity: 0; } }
 .confete { position: absolute; top: -10px; width: 7px; height: 11px; border-radius: 2px; animation: confete 1.8s ease-in forwards; }
-@keyframes confete { to { transform: translateY(210px) rotate(var(--gira)); opacity: .6; } }
+@keyframes confete { to { transform: translateY(260px) rotate(var(--gira)); opacity: .6; } }
 .entrega { position: absolute; top: -30px; font-size: 26px; animation: entrega 1.3s cubic-bezier(.4,0,.6,1) forwards; }
-@keyframes entrega { 0% { transform: translateY(0); } 60% { transform: translateY(70px); } 75% { transform: translateY(62px); } 100% { transform: translateY(70px); opacity: 0; } }
+@keyframes entrega { 0% { transform: translateY(0); } 60% { transform: translateY(96px); } 75% { transform: translateY(88px); } 100% { transform: translateY(96px); opacity: 0; } }
 .cena.treme { animation: treme .45s; }
 @keyframes treme { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
-
-/* Crise e falência */
-.cena .escuro { position: absolute; inset: 0; z-index: 5; background: rgba(30, 35, 55, .45); opacity: 0; transition: opacity 1s; pointer-events: none; }
-.cena.em-crise .escuro { opacity: 1; }
-.cena .nuvem { position: absolute; left: 30%; top: 4px; font-size: 34px; animation: nuvem 6s ease-in-out infinite alternate; }
-@keyframes nuvem { to { transform: translateX(80px); } }
-.cena .portao { position: absolute; inset: 0; z-index: 7; transform: translateY(-100%); transition: transform 1.2s cubic-bezier(.5,0,.3,1);
-  background: repeating-linear-gradient(#8e959e 0 9px, #767d86 9px 12px); display: flex; align-items: center; justify-content: center; }
-.cena .portao span { background: var(--vermelho); color: #fff; font: 900 18px/1 system-ui; padding: 8px 14px; border-radius: 6px; transform: rotate(-4deg); }
-.cena.falida .portao { transform: none; }
 
 /* Retorno ao tocar */
 .caixa { transition: transform .15s; }
@@ -272,10 +215,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   font: 900 12px/22px system-ui; letter-spacing: .08em; transform: translateY(-100%); transition: transform .4s; }
 .cena.frenesi .faixa { transform: none; animation: pisca .6s steps(2) infinite; }
 @keyframes pisca { 50% { background: #e8833a; } }
-.cena.frenesi .luz { background: radial-gradient(ellipse at top, rgba(255, 210, 90, .8), transparent 70%); width: 30%; left: 27%; }
 .cena.frenesi .boneco.anda .corpo, .cena.frenesi .boneco.anda .perna { animation-duration: .22s; }
-.cena .parede-itens { position: absolute; left: 33%; top: 26px; font-size: 20px; letter-spacing: 4px; }
-.cena .parede-itens.novo { animation: surge .6s cubic-bezier(.3,1.6,.5,1); }
 
 /* Meta da loja */
 .meta { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px; margin-top: 10px; }
@@ -334,8 +274,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   repeating-linear-gradient(105deg, transparent 0 14px, rgba(120, 150, 200, .45) 14px 15px);
   background-size: 200% 200%; animation: chove .5s linear infinite; }
 @keyframes chove { to { background-position: -30px 60px; } }
-.cena.ev-chuva .chuva { opacity: 1; }
-.cena.ev-chuva .parede { filter: saturate(.6) brightness(.9); }
 .cena .bandeirinhas { position: absolute; left: 0; right: 0; top: 0; height: 26px; background:
   conic-gradient(from 135deg at 50% 0, #e8833a 0 90deg, transparent 0) 0 0 / 24px 20px repeat-x,
   conic-gradient(from 135deg at 50% 0, #4f7cac 0 90deg, transparent 0) 12px 4px / 24px 20px repeat-x; }
@@ -343,9 +281,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena .flash { position: absolute; inset: 0; background: #fff; }
 .cena.ev-influenciador .flash { animation: flash 2.4s infinite; }
 @keyframes flash { 0%, 88%, 100% { opacity: 0; } 90% { opacity: .75; } }
-.cena .caminhao { position: absolute; bottom: 4px; left: -40px; font-size: 30px; }
-.cena.ev-fornecedor .caminhao { opacity: 1; animation: caminhao 6s linear infinite; }
-@keyframes caminhao { to { transform: translateX(480px); } }
 
 /* Crise com escolhas */
 .acao-crise .faixa-valor { font-size: 12.5px; font-weight: 700; color: var(--verde2); margin-top: 3px; }
@@ -382,13 +317,337 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .ramo-opcao.atual:not(:disabled) { box-shadow: 0 0 0 3px rgba(127, 209, 163, .45); }
 .ramo-opcao.trancado { opacity: .5; }
 
+
+/* ================= Cena animada da loja ================= */
+/* Medidas: cena de 250px; chão de 60px (o piso começa em y=190). */
+.cena {
+  --toldo-a: #3c9d77; --toldo-b: #fffdf8; --madeira: #9c6f47; --madeira-escura: #74482a;
+  position: relative; height: 250px; margin: 14px 0 4px; border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--linha); box-shadow: 0 4px 14px rgba(60, 45, 20, .10); isolation: isolate;
+}
+.cena .parede { position: absolute; inset: 0 0 60px 0; background:
+  linear-gradient(rgba(0,0,0,.05), transparent 30%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 24px, transparent 24px 48px), #f1dfbd; transition: filter 2s; }
+.cena .rodape { position: absolute; left: 0; right: 0; bottom: 60px; height: 7px; background: linear-gradient(#b48457, #8a5f3b); }
+.cena .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background:
+  linear-gradient(rgba(0,0,0,.10), transparent 40%),
+  repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 1px, transparent 1px 48px),
+  repeating-linear-gradient(0deg, #c4936a 0 14px, #b9875a 14px 15px); }
+.cena .tapete { position: absolute; left: 29%; width: 36%; bottom: 7px; height: 20px; border-radius: 50%;
+  background: radial-gradient(ellipse, #c8452f 0 38%, #e8b04a 38% 46%, #c8452f 46% 62%, #9e3424 62% 70%, transparent 71%); opacity: .9; }
+
+/* Toldo e letreiro com o nome */
+.cena .toldo { position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 4; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--toldo-a) 0 22px, var(--toldo-b) 22px 44px);
+  box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.cena .toldo::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px;
+  background: radial-gradient(circle at 11px 0, var(--toldo-a) 0 10px, transparent 10.5px) 0 0 / 44px 8px repeat-x,
+    radial-gradient(circle at 11px 0, var(--toldo-b) 0 10px, transparent 10.5px) 22px 0 / 44px 8px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,.08)); }
+.cena .letreiro { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); max-width: 70%;
+  background: linear-gradient(#fffdf8, #f3ead6); border: 2px solid #3a2a20; border-radius: 6px; padding: 2px 10px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.2); font: 900 13px/16px Georgia, 'Times New Roman', serif; color: #2d5a43;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+.cena .letreiro.longo { font-size: 11px; }
+.cena .letreiro:empty, .cena .letreiro span:empty { display: none; }
+.cena .letreiro.novo { animation: letreiro .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes letreiro { 0% { transform: translateX(-50%) scale(.3) rotate(-8deg); } 100% { transform: translateX(-50%); } }
+
+/* Luminárias penduradas */
+.cena .luz { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.cena .lustre { position: absolute; top: 30px; width: 24px; margin-left: -12px; height: 22px; transform-origin: top center;
+  animation: lustre 5s ease-in-out infinite alternate; }
+.cena .lustre::before { content: ''; position: absolute; left: 11px; top: 0; width: 2px; height: 14px; background: #3a2a20; }
+.cena .lustre i { position: absolute; left: 0; top: 13px; width: 24px; height: 10px; border-radius: 12px 12px 3px 3px;
+  background: linear-gradient(#3c9d77, #2d5a43); }
+.cena .lustre i::before { content: ''; position: absolute; left: 7px; top: 8px; width: 10px; height: 5px; border-radius: 0 0 6px 6px; background: #ffe9a8; }
+.cena .lustre::after { content: ''; position: absolute; left: -40px; top: 22px; width: 104px; height: 150px;
+  background: radial-gradient(ellipse at top, rgba(255, 236, 170, .45), transparent 68%); opacity: .7; transition: opacity 2s; }
+.cena .l1 { left: 41%; } .cena .l2 { left: 66%; animation-delay: -2.5s; }
+@keyframes lustre { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.cena.frenesi .lustre::after { opacity: 1; background: radial-gradient(ellipse at top, rgba(255, 210, 90, .8), transparent 70%); }
+.cena.ceu-noite .lustre::after { opacity: 1; }
+.cena.ceu-noite .parede, .cena.ceu-noite .chao { filter: brightness(.9) saturate(.95); }
+
+/* Janela com a rua lá fora */
+.cena .janela { position: absolute; left: 51%; width: 22%; top: 62px; height: 78px; border: 4px solid #8a5a36;
+  border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 2px 0 rgba(0,0,0,.08); background: #8a5a36; }
+.cena .ceu { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; transition: background 3s;
+  background: linear-gradient(#8fd0f0, #d6f0fb); }
+.cena .caixilho { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(50% - 1.5px), #8a5a36 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(transparent 40%, #8a5a36 40% calc(40% + 3px), transparent calc(40% + 3px)); }
+.cena .peitoril { position: absolute; left: -8px; right: -8px; bottom: -10px; height: 6px; background: #a8744a; border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.cena .peitoril .vaso { position: absolute; left: 2px; bottom: 3px; font-size: 13px; line-height: 1; }
+.cena .astro { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; transition: left 3s, top 3s;
+  background: #ffd84a; box-shadow: 0 0 10px 4px rgba(255, 216, 74, .6); }
+.cena .estrelas { position: absolute; inset: 0; opacity: 0; transition: opacity 3s;
+  background: radial-gradient(1px 1px at 20% 20%, #fff, transparent), radial-gradient(1px 1px at 60% 12%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 80% 30%, #fff, transparent), radial-gradient(1px 1px at 40% 38%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 45%, #fff, transparent); }
+.cena .nuvemzinha { position: absolute; width: 22px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.95);
+  animation: nuvemzinha 26s linear infinite; }
+.cena .nuvemzinha::before { content: ''; position: absolute; left: 5px; top: -5px; width: 11px; height: 10px; border-radius: 50%; background: inherit; }
+.cena .n1 { top: 14%; } .cena .n2 { top: 32%; transform: scale(.7); animation-duration: 38s; animation-delay: -20s; }
+@keyframes nuvemzinha { from { left: -30px; } to { left: 110%; } }
+.cena .predios { position: absolute; left: 0; right: 0; bottom: 12px; height: 26px; opacity: .55; background:
+  linear-gradient(#9aa7b6, #9aa7b6) 4% 100% / 18% 70% no-repeat, linear-gradient(#aab5c2, #aab5c2) 26% 100% / 14% 100% no-repeat,
+  linear-gradient(#8f9cab, #8f9cab) 44% 100% / 20% 55% no-repeat, linear-gradient(#a3aebb, #a3aebb) 70% 100% / 12% 85% no-repeat,
+  linear-gradient(#94a1b0, #94a1b0) 92% 100% / 18% 62% no-repeat; }
+.cena .calcada { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(#b9b2a6 0 3px, #9b958b 3px); }
+.cena .passantes { position: absolute; left: 0; right: 0; bottom: 5px; height: 24px; }
+.cena .passante { position: absolute; bottom: 0; left: -14px; width: 9px; height: 21px; animation: passa 6s linear forwards; }
+.cena .passante .pb { position: absolute; left: 1px; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--pele); }
+.cena .passante .pc { position: absolute; left: 0; top: 7px; width: 9px; height: 14px; border-radius: 4px 4px 2px 2px; background: var(--cor);
+  animation: anda-passante .35s ease-in-out infinite alternate; }
+.cena .passante.cachorro { width: 13px; height: 8px; }
+.cena .passante.cachorro .pc { top: 2px; width: 13px; height: 6px; border-radius: 4px; background: #8a5a36; }
+.cena .passante.cachorro .pb { left: 9px; top: 0; width: 5px; height: 5px; background: #8a5a36; }
+.cena .passante.volta { animation-name: passa-volta; }
+@keyframes passa { to { left: calc(100% + 14px); } }
+@keyframes passa-volta { from { left: calc(100% + 14px); } to { left: -14px; } }
+@keyframes anda-passante { to { transform: translateY(-1px); } }
+.cena .chuva-fora { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background:
+  repeating-linear-gradient(105deg, transparent 0 6px, rgba(220, 235, 255, .7) 6px 7px); background-size: 200% 200%; animation: chove .45s linear infinite; }
+@keyframes chove { to { background-position: -14px 30px; } }
+.cena .caminhao, .cena .motoboy { position: absolute; bottom: 1px; left: -36px; font-size: 22px; line-height: 1; opacity: 0; }
+.cena.ev-fornecedor .caminhao { opacity: 1; animation: caminhao 6s linear infinite; }
+.cena .motoboy { opacity: 1; font-size: 17px; transform: scaleX(-1); animation: caminhao 4s linear forwards; }
+@keyframes caminhao { from { left: -36px; } to { left: 110%; } }
+/* céu de acordo com a hora */
+.cena.ceu-tarde .ceu { background: linear-gradient(#f39b6d, #fbd38d); }
+.cena.ceu-tarde .astro { background: #ff9a4a; box-shadow: 0 0 12px 5px rgba(255, 140, 60, .55); }
+.cena.ceu-noite .ceu { background: linear-gradient(#1d2347, #3b4a7a); }
+.cena.ceu-noite .astro { background: #f3f0dc; box-shadow: inset -4px -1px 0 #c9c4a8, 0 0 8px 2px rgba(243, 240, 220, .35); }
+.cena.ceu-noite .estrelas { opacity: 1; }
+.cena.ceu-noite .nuvemzinha { opacity: .25; }
+.cena.ceu-noite .predios { opacity: .9; background-color: transparent; filter: brightness(.45); }
+.cena.ev-chuva .ceu { background: linear-gradient(#7d8a99, #aab4bf); }
+.cena.ev-chuva .astro { opacity: 0; }
+.cena.ev-chuva .nuvemzinha { background: #dfe4ea; }
+.cena.ev-chuva .chuva-fora { opacity: 1; }
+.cena.ev-chuva .parede { filter: saturate(.75) brightness(.95); }
+
+/* Relógio (hora de verdade) e quadro de encomendas */
+.cena .relogio { position: absolute; right: 24px; top: 38px; width: 22px; height: 22px; border-radius: 50%; z-index: 1;
+  background: #fffdf8; border: 2.5px solid #3a2a20; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.cena .relogio::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #c8452f; }
+.cena .relogio i { position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; border-radius: 2px; background: #3a2a20;
+  transform-origin: bottom center; transition: transform 1s; }
+.cena .relogio .ph { height: 5px; } .cena .relogio .pm { height: 7.5px; width: 1.4px; margin-left: -.7px; }
+.cena .quadro-encomenda { position: absolute; right: 66px; width: 30px; top: 74px; height: 46px; z-index: 1;
+  background: #fffdf8; border: 2px solid #8a5a36; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  transform: scale(0); transform-origin: top center; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.cena .quadro-encomenda::before { content: ''; position: absolute; top: -6px; left: 50%; margin-left: -3px; width: 6px; height: 6px; border-radius: 50%; background: #c8452f; }
+.cena .quadro-encomenda.on { transform: none; }
+.cena .quadro-encomenda.oferta { animation: chama-quadro 1s ease-in-out infinite; }
+@keyframes chama-quadro { 50% { box-shadow: 0 0 0 3px rgba(216, 169, 55, .7); } }
+.cena .qe-ico { font-size: 13px; line-height: 1; }
+.cena .qe-txt { font: 800 8.5px/1 system-ui; color: #2d5a43; }
+.cena .qe-barra { width: 22px; height: 4px; border-radius: 2px; background: #eadfc8; overflow: hidden; }
+.cena .qe-barra i { display: block; height: 100%; width: 0; background: #3c9d77; transition: width .3s; }
+
+/* Prateleira: 3 andares, produtos alinhados de baixo para cima */
+.cena .prateleira { position: absolute; left: 3%; width: 25%; top: 72px; height: 118px; border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.06), transparent 20%, transparent 80%, rgba(0,0,0,.06)), #e8d3ad;
+  box-shadow: inset 0 0 0 4px var(--madeira), 3px 0 0 rgba(0,0,0,.06); }
+.cena .tabua { position: absolute; left: 0; right: 0; height: 5px; background: var(--madeira); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.cena .t1 { top: 40px; } .cena .t2 { top: 80px; } .cena .t3 { bottom: 0; height: 6px; }
+.cena .itens { position: absolute; left: 6px; right: 6px; top: 4px; height: 116px; display: flex; flex-wrap: wrap-reverse;
+  align-content: flex-start; row-gap: 4px; }
+.cena .itens i { position: relative; flex: 0 0 20%; min-width: 0; height: 36px; font-style: normal; }
+.cena .itens i::before, .cena .itens i::after { content: ''; position: absolute; left: 50%; bottom: 1px; }
+.cena .itens i.pote::before { width: 12px; height: 15px; margin-left: -6px; border-radius: 3px 3px 2px 2px; background:
+  linear-gradient(transparent 40%, rgba(255,255,255,.55) 40% 65%, transparent 65%), var(--c); box-shadow: inset 0 3px 0 rgba(0,0,0,.18); }
+.cena .itens i.caixa::before { width: 15px; height: 12px; margin-left: -7.5px; border-radius: 2px; background:
+  linear-gradient(90deg, transparent 42%, rgba(255,255,255,.5) 42% 58%, transparent 58%), var(--c); box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+.cena .itens i.garrafa::before { width: 8px; height: 15px; margin-left: -4px; border-radius: 3px 3px 2px 2px; background: var(--c);
+  box-shadow: inset 2px 0 0 rgba(255,255,255,.4); }
+.cena .itens i.garrafa::after { bottom: 16px; width: 4px; height: 6px; margin-left: -2px; border-radius: 1px; background: var(--c); filter: brightness(.8); }
+.cena .itens i.emo { font-size: 14px; line-height: 1; padding-bottom: 2px; display: flex; align-items: flex-end; justify-content: center; letter-spacing: -2px; }
+.cena .novo { animation: surge .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes surge { 0% { transform: scale(0) translateY(-12px); } 100% { transform: none; } }
+
+/* Cartazes da divulgação (2 fileiras alinhadas) e prateleirinha das evoluções */
+.cena .cartazes { position: absolute; left: 30%; width: 19%; top: 70px; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 5px 3px; justify-items: center; }
+.cena .cartazes b { position: relative; width: 100%; max-width: 24px; height: 17px; display: flex; align-items: center; justify-content: center;
+  background: var(--c); color: #fff; font: 900 7.5px/1 system-ui; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,.15); transform: rotate(-3deg); }
+.cena .cartazes b:nth-child(even) { transform: rotate(3deg); }
+.cena .cartazes b::before { content: ''; position: absolute; top: -3px; left: 50%; margin-left: -2px; width: 4px; height: 4px; border-radius: 50%; background: #3a2a20; }
+.cena .parede-itens { position: absolute; left: 30%; width: 19%; top: 113px; height: 22px; display: flex; justify-content: space-around;
+  align-items: flex-end; border-bottom: 4px solid var(--madeira); font-size: 15px; line-height: 1; }
+.cena .parede-itens i { font-style: normal; }
+.cena .parede-itens.vazia { border-bottom-color: transparent; }
+.cena .parede-itens.novo { animation: surge .6s cubic-bezier(.3,1.6,.5,1); }
+
+/* Porta que abre */
+.cena .porta { position: absolute; right: 8px; width: 54px; bottom: 60px; height: 128px; border-radius: 6px 6px 0 0;
+  background: linear-gradient(#cfeee0, #9fd8bd); box-shadow: 0 0 0 4px #5b3a22; perspective: 300px; }
+.cena .porta .folha { position: absolute; inset: 0; background: #2d5a43; border-radius: 6px 6px 0 0; padding: 6px;
+  transform-origin: right center; transition: transform .35s ease-out; box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); }
+.cena .porta.abre .folha { transform: rotateY(-58deg); transition-duration: .25s; }
+.cena .porta .vidro { position: relative; height: 56%; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); }
+.cena .ceu-porta { position: absolute; inset: 0; background: linear-gradient(135deg, #cfeee0, #9fd8bd); transition: background 3s; }
+.cena .ceu-porta::after { content: ''; position: absolute; left: 10%; top: -20%; width: 25%; height: 140%; transform: rotate(25deg); background: rgba(255,255,255,.3); }
+.cena.ceu-tarde .ceu-porta { background: linear-gradient(135deg, #fbd38d, #f39b6d); }
+.cena.ceu-noite .ceu-porta { background: linear-gradient(135deg, #3b4a7a, #1d2347); }
+.cena.ceu-noite .porta { background: linear-gradient(#3b4a7a, #1d2347); }
+.cena .porta .placa { position: absolute; left: 5px; right: 5px; top: 80px; background: #fffdf8; color: #2d5a43;
+  font: 800 8.5px/1 system-ui; text-align: center; padding: 3px 0; border-radius: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.cena.em-crise .porta .placa { color: var(--vermelho); }
+.cena .porta .macaneta { position: absolute; left: 6px; top: 66px; width: 6px; height: 6px; border-radius: 50%; background: #d8a937; }
+.cena .porta .sininho { position: absolute; left: 2px; top: -2px; font-size: 10px; z-index: 1; transform-origin: top center; }
+.cena .porta.abre .sininho { animation: sininho .5s; }
+@keyframes sininho { 25% { transform: rotate(25deg); } 75% { transform: rotate(-25deg); } }
+
+/* Balcão */
+.cena .balcao { position: absolute; left: calc(42% - 52px); width: 104px; bottom: 12px; height: 64px; z-index: 2; }
+.cena .balcao .tampo { position: absolute; left: -4px; right: -4px; top: 0; height: 8px; border-radius: 4px; background: linear-gradient(#b98552, #a0703f);
+  box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.cena .balcao .frente-balcao { position: absolute; left: 0; right: 0; top: 8px; bottom: 0; border-radius: 0 0 4px 4px;
+  background: linear-gradient(rgba(255,255,255,.06), transparent), #7a4c2c;
+  box-shadow: inset 8px 6px 0 -2px #7a4c2c, inset -8px -6px 0 -2px #7a4c2c, inset 0 0 0 10px #6a4024; }
+.cena .balcao .frente-balcao::after { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 3px; margin-left: -1.5px; background: #6a4024; }
+.cena .caixa-reg { position: absolute; right: 10px; top: -24px; width: 32px; height: 24px; border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(#5a606e, #444956); box-shadow: inset 0 -5px 0 #3a3e49; }
+.cena .caixa-reg .visor { position: absolute; left: 6px; right: 6px; top: -8px; height: 9px; border-radius: 2px; background: #7fd1a3;
+  box-shadow: inset 0 0 0 1.5px #2f3440; }
+.cena .caixa-reg::before { content: ''; position: absolute; left: 5px; right: 5px; top: 6px; height: 7px;
+  background: radial-gradient(circle, #d6d9df 1.2px, transparent 1.6px) 0 0 / 5px 3.5px; }
+.cena .caixa-reg.plim { animation: plim .35s; }
+.cena .caixa-reg.plim .visor { animation: visor .5s; }
+@keyframes plim { 40% { transform: translateY(-2px) scale(1.04); } }
+@keyframes visor { 30% { background: #e8ffef; } }
+.cena .papeis { position: absolute; left: 8px; top: -14px; width: 22px; height: 14px; }
+.cena .papeis i { position: absolute; inset: 0; background: #fff; border: 1px solid #ddd; border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.1); animation: surge .4s ease-out; }
+.cena .papeis i::after { content: '!'; position: absolute; inset: 0; color: var(--vermelho); font: 900 10px/14px system-ui; text-align: center; }
+.cena .sino, .cena .planta { position: absolute; top: -21px; font-size: 16px; opacity: 0; transform: scale(0); transition: .4s cubic-bezier(.3,1.6,.5,1); }
+.cena .sino { right: -9px; top: -13px; font-size: 12px; } .cena .planta { left: -26px; top: 6px; font-size: 26px; }
+.cena .sino.on, .cena .planta.on { opacity: 1; transform: none; }
+
+.cena .camada { position: absolute; inset: 0; pointer-events: none; }
+.cena .fundo-bonecos { z-index: 1; } .cena .frente-bonecos { z-index: 3; } .cena .efeitos { z-index: 6; }
+.cena .gato-camada { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+/* Bonecos: sombra, respiração e piscar de olhos */
+.boneco .sombra { position: absolute; left: 7px; bottom: -3px; width: 26px; height: 6px; border-radius: 50%; background: rgba(40, 25, 10, .2); }
+.boneco .corpo { animation: respira 2.8s ease-in-out infinite alternate; animation-delay: var(--atraso, 0s); }
+@keyframes respira { to { transform: scale(1.015, .985); } }
+.boneco .olhos { transform-box: fill-box; transform-origin: center; animation: pisca-olho 4.6s infinite; animation-delay: var(--atraso, 0s); }
+@keyframes pisca-olho { 0%, 93%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+.boneco.anda .corpo { animation: balanca .36s ease-in-out infinite alternate; }
+.boneco.pula .corpo { animation: pulo .45s cubic-bezier(.3,1.5,.5,1); }
+
+/* Gato */
+.gato { position: absolute; left: 0; bottom: 6px; width: 44px; height: 30px; pointer-events: auto; cursor: pointer; }
+.gato svg { display: block; transition: transform .2s; }
+.gato.esq svg { transform: scaleX(-1); }
+.gato .olho-fechado { display: none; }
+.gato.dorme .olho-aberto { display: none; } .gato.dorme .olho-fechado { display: inline; }
+.gato.dorme .cabeca { transform: translate(-1px, 3px); }
+.gato.dorme svg { animation: respira-gato 2.4s ease-in-out infinite alternate; transform-origin: bottom center; }
+.gato.dorme .patas { display: none; }
+@keyframes respira-gato { to { transform: scale(1.04, .96); } }
+.gato .zz { position: absolute; left: 32px; top: -10px; font: italic 800 9px/1 system-ui; color: #6b7a99; opacity: 0; }
+.gato .zz i { font-size: 7px; margin-left: 2px; position: relative; top: -5px; }
+.gato.dorme .zz { animation: zz 3s ease-in-out infinite; }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -8px); } }
+.gato.acorda svg { animation: espreguica 1.2s ease-in-out; transform-origin: bottom center; }
+@keyframes espreguica { 40% { transform: scale(1.15, .8); } }
+.gato.anda .patas rect:first-child { animation: pata .25s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top; }
+.gato.anda .patas rect:last-child { animation: pata .25s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: top; }
+@keyframes pata { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+.gato .rabo { transform-box: fill-box; transform-origin: bottom right; }
+.gato.senta .rabo, .gato.anda .rabo { animation: rabo 1s ease-in-out infinite alternate; }
+@keyframes rabo { to { transform: rotate(14deg); } }
+.gato .balao { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%) scale(0); background: #fff;
+  border-radius: 12px; padding: 1px 5px; font-size: 14px; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.15); opacity: 0; }
+.gato .balao.mostra { animation: balao 1.5s ease forwards; }
+
+/* Crise e falência */
+.cena .escuro { position: absolute; inset: 0; z-index: 5; background: rgba(30, 35, 55, .45); opacity: 0; transition: opacity 1s; pointer-events: none; }
+.cena.em-crise .escuro { opacity: 1; }
+.cena .nuvem { position: absolute; left: 30%; top: 30px; font-size: 34px; animation: nuvem 6s ease-in-out infinite alternate; }
+@keyframes nuvem { to { transform: translateX(80px); } }
+.cena .portao { position: absolute; inset: 0; z-index: 7; transform: translateY(-100%); transition: transform 1.2s cubic-bezier(.5,0,.3,1);
+  background: repeating-linear-gradient(#8e959e 0 9px, #767d86 9px 12px); display: flex; align-items: center; justify-content: center; }
+.cena .portao span { background: var(--vermelho); color: #fff; font: 900 18px/1 system-ui; padding: 8px 14px; border-radius: 6px; transform: rotate(-4deg); }
+.cena.falida .portao { transform: none; }
+.cena .faixa { z-index: 5; }
+.cena .bandeirinhas { top: 36px; }
+
 /* Ramos na cena */
-.cena .itens i.emo { width: auto; max-width: none; background: none; box-shadow: none; font-size: 15px; line-height: 1; }
-.cena.ramo-padaria .parede { background: repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 22px, transparent 22px 44px), #f7d9c4; }
-.cena.ramo-padaria .chao { background: repeating-conic-gradient(#e9e2d4 0 25%, #b7a58a 0 50%) 0 0 / 26px 26px; border-top-color: #8f7a5c; }
-.cena.ramo-oficina .parede { background: repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, transparent 2px 26px), #c9ccd1; }
-.cena.ramo-oficina .chao { background: repeating-linear-gradient(45deg, #6d7178 0 14px, #5f636a 14px 28px); border-top-color: #e0a03a; }
-.cena.ramo-oficina .prateleira { background: #9aa0a8; box-shadow: inset 0 0 0 3px #6d7178; }
-.cena.ramo-salao .parede { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 22px, transparent 22px 44px), #f6d6e3; }
-.cena.ramo-salao .chao { background: repeating-linear-gradient(90deg, #f1f1f1 0 36px, #e2e2e2 36px 72px); border-top-color: #d86a9a; }
-.cena.ramo-salao .prateleira { background: #fbe9f0; box-shadow: inset 0 0 0 3px #e7a9c2; }
+.cena.ramo-padaria { --toldo-a: #c8452f; --toldo-b: #fff3e6; }
+.cena.ramo-padaria .parede { background: linear-gradient(rgba(0,0,0,.05), transparent 30%), repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 24px, transparent 24px 48px), #f7d9c4; }
+.cena.ramo-padaria .chao { background: repeating-conic-gradient(#e9e2d4 0 25%, #b7a58a 0 50%) 0 0 / 26px 26px; }
+.cena.ramo-padaria .letreiro { color: #a0351f; }
+.cena.ramo-oficina { --toldo-a: #e0a03a; --toldo-b: #4a4f5c; --madeira: #6d7178; }
+.cena.ramo-oficina .parede { background: linear-gradient(rgba(0,0,0,.06), transparent 30%), repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, transparent 2px 26px), #c9ccd1; }
+.cena.ramo-oficina .chao { background: repeating-linear-gradient(45deg, #6d7178 0 14px, #5f636a 14px 28px); }
+.cena.ramo-oficina .prateleira { background: #9aa0a8; }
+.cena.ramo-oficina .letreiro { color: #4a4f5c; }
+.cena.ramo-salao { --toldo-a: #d86a9a; --toldo-b: #fff; }
+.cena.ramo-salao .parede { background: linear-gradient(rgba(0,0,0,.04), transparent 30%), repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 24px, transparent 24px 48px), #f6d6e3; }
+.cena.ramo-salao .chao { background: repeating-linear-gradient(90deg, #f1f1f1 0 36px, #e2e2e2 36px 72px); }
+.cena.ramo-salao .prateleira { background: #fbe9f0; }
+.cena.ramo-salao .letreiro { color: #a8306a; }
+@media (prefers-reduced-motion: reduce) { .cena *, .gato * { animation-duration: .01s !important; } }
+
+/* ================= Nome da loja ================= */
+.campo { width: 100%; font: 600 17px/1.2 inherit; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--linha);
+  background: #fff; color: var(--tinta); margin-top: 6px; -webkit-user-select: text; user-select: text; }
+.campo:focus { outline: none; border-color: var(--verde2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { background: var(--cartao); border: 1px solid var(--linha); border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--verde2); }
+.chip:active { transform: scale(.96); }
+
+/* ================= Encomendas ================= */
+.encomenda { margin-top: 8px; padding: 11px 13px; border-radius: 14px; background: #fff7e0; border: 2px solid var(--ouro);
+  animation: chega .35s ease-out; }
+.encomenda[hidden] { display: none; }
+.encomenda.oferta { animation: chega .35s ease-out, chama-enc 1.6s ease-in-out infinite; }
+@keyframes chama-enc { 50% { box-shadow: 0 0 0 4px rgba(216, 169, 55, .3); } }
+.encomenda .enc-topo { font-size: 14.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.encomenda .enc-tempo { font-weight: 800; font-variant-numeric: tabular-nums; color: #8a5a12; }
+.encomenda.urgente .enc-tempo { color: var(--vermelho); animation: pisca .8s steps(2) infinite; }
+.encomenda .enc-sub { font-size: 13px; color: #6b5420; margin-top: 3px; line-height: 1.4; }
+.encomenda .meta-trilho { margin: 7px 0 3px; background: #f1e3b8; }
+.encomenda .meta-trilho i { background: linear-gradient(90deg, #f0c548, #d8a937); }
+.encomenda .linha-btn .btn { min-height: 40px; }
+
+/* ================= Talentos ================= */
+.talentos-cartao.tem-estrela { border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(216, 169, 55, .25); }
+.chips-talento { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.chip-talento { font-size: 11.5px; background: #f3ecdc; border-radius: 999px; padding: 2px 8px; color: var(--tinta); }
+.chip-talento b { color: var(--verde2); }
+.estrelas-disp { color: #a37b1f; }
+.arvore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 6px; }
+.ramo-talento { display: flex; flex-direction: column; align-items: stretch; gap: 14px; position: relative; }
+.ramo-talento::before { content: ''; position: absolute; left: 50%; top: 30px; bottom: 30px; width: 3px; margin-left: -1.5px; background: var(--linha); border-radius: 2px; }
+.rt-topo { text-align: center; font-weight: 800; font-size: 13.5px; color: var(--verde2); background: var(--papel); position: relative; padding: 4px 0; }
+.no-talento { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  background: var(--cartao); border: 2px solid var(--linha); border-radius: 14px; padding: 8px 4px 7px; min-height: 132px; transition: transform .1s; }
+.no-talento:active { transform: scale(.96); }
+.no-talento .nt-ico { font-size: 24px; line-height: 1.1; }
+.no-talento .nt-nome { font-weight: 800; font-size: 12px; line-height: 1.15; }
+.no-talento .nt-nv { display: flex; gap: 2px; margin: 2px 0; }
+.no-talento .nt-nv i { width: 8px; height: 8px; border-radius: 50%; background: var(--linha); }
+.no-talento .nt-nv i.on { background: var(--ouro); }
+.no-talento .nt-efeito { font-size: 10.5px; color: var(--suave); line-height: 1.2; }
+.no-talento .nt-custo { margin-top: auto; padding-top: 3px; font-size: 11px; font-weight: 800; color: var(--suave); line-height: 1.15; }
+.no-talento.tem { border-color: #e7cf8a; }
+.no-talento.pode { border-color: var(--ouro); box-shadow: 0 3px 0 #c49624; }
+.no-talento.pode .nt-custo { color: #fff; background: linear-gradient(90deg, #d8a937, #e9b93c); border-radius: 8px; padding: 3px 6px; }
+.no-talento.max { border-color: var(--menta); background: #f0faf4; }
+.no-talento.max .nt-custo { color: var(--verde2); }
+.no-talento.trancado { opacity: .55; }
+.no-talento.trancado .nt-ico { filter: grayscale(1); }
+.no-talento.aberto { animation: estalo .35s cubic-bezier(.3,1.6,.5,1); }
+
+/* Novidades */
+.novidade { display: flex; flex-direction: column; gap: 2px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.novidade span { font-size: 13.5px; color: var(--suave); line-height: 1.35; }

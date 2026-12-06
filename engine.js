@@ -11,25 +11,34 @@
     const nivel = (s, k) => s.upgrades[k] || 0;
     const efeito = (k, prop) => (C.melhorias[k] && C.melhorias[k][prop]) || 0;
 
-    // Soma um tipo de bônus de todas as conquistas obtidas
-    function bonus(s, prop, achievements) {
-      const a = achievements || s.achievements;
+    // Talentos da árvore, achatados: { id: { ...def, ramo } }
+    const TALENTOS = {};
+    for (const r of Object.keys(C.talentos || {})) {
+      for (const k of Object.keys(C.talentos[r].itens)) TALENTOS[k] = { ...C.talentos[r].itens[k], ramo: r };
+    }
+
+    // Soma um tipo de bônus das conquistas obtidas e dos talentos comprados
+    function bonus(s, prop, achievements, skills) {
+      const a = achievements || s.achievements || {};
+      const sk = skills || (s && s.skills) || {};
       let b = 0;
       for (const k of Object.keys(a)) if (a[k] && C.conquistas[k] && C.conquistas[k][prop]) b += C.conquistas[k][prop];
+      for (const k of Object.keys(sk)) if (TALENTOS[k] && TALENTOS[k][prop]) b += TALENTOS[k][prop] * (sk[k] || 0);
       return b;
     }
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja'];
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
       const achievements = carry.achievements || {};
+      const skills = carry.skills || {};
       const s = {
         v: SAVE_VERSION,
         run: carry.run || 1,
-        cash: C.caixaInicial + bonus(null, 'caixaExtra', achievements),
+        cash: C.caixaInicial + bonus(null, 'caixaExtra', achievements, skills),
         lastTick: now,
         startedAt: now,
         upgrades: Object.fromEntries(MELHORIAS.map((k) => [k, 0])),
@@ -44,16 +53,22 @@
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
         wins: carry.wins || 0,          // lojas vendidas (metas batidas)
-        stars: carry.stars || 0,        // estrelas de prestígio
+        stars: carry.stars || 0,        // estrelas ganhas (gastas na árvore de talentos)
+        skills,                         // talentos comprados { id: nível }
+        nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
         settings: carry.settings || { som: true },
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
         event: null,                    // { type, until }
         debuffs: {},
         staff: {},                      // funcionários contratados nesta loja
-        ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',                    // { parcelas: até, corte: até } (penalidades da crise)
+        ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',
         nextEventAt: now + C.eventos.primeiroEm * MIN,
+        order: null,                    // encomenda { cliente, itens, meta, feitos, status, ate, recompensa }
+        nextOrderAt: now + C.encomendas.primeiraEm * MIN,
       };
+      s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, bonus(s, 'estoqueInicial'));
+      s.startGranted = bonusInicial(s); // talentos de começo já aplicados nesta loja
       return s;
     }
 
@@ -115,23 +130,69 @@
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
       return newGame(now, c);
     }
-    const starBonus = (s) => 1 + (s.stars || 0) * C.metas.bonusPorEstrela;
+
+    // ---------- Nome da loja ----------
+    function cleanStoreName(nome) {
+      return String(nome || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, C.nomeLoja.maximoLetras).trim();
+    }
+    function setStoreName(s, nome) {
+      const n = cleanStoreName(nome);
+      if (!n) return false;
+      s.nomeLoja = n;
+      return true;
+    }
+
+    // ---------- Árvore de talentos ----------
+    function skillLevel(s, k) { return (s.skills && s.skills[k]) || 0; }
+    function starsSpent(s) {
+      let t = 0;
+      for (const k of Object.keys(s.skills || {})) if (TALENTOS[k]) t += TALENTOS[k].custo * s.skills[k];
+      return t;
+    }
+    function starsAvailable(s) { return Math.max(0, (s.stars || 0) - starsSpent(s)); }
+    function skillUnlocked(s, k) {
+      const d = TALENTOS[k];
+      if (!d) return false;
+      return Object.keys(d.requer || {}).every((r) => skillLevel(s, r) >= d.requer[r]);
+    }
+    function canBuySkill(s, k) {
+      const d = TALENTOS[k];
+      return !!d && !s.bankrupt && !s.crisis && skillLevel(s, k) < d.max && skillUnlocked(s, k) && starsAvailable(s) >= d.custo;
+    }
+    // Bônus de começo de loja que vêm dos talentos (sem contar conquistas)
+    function bonusInicial(s) {
+      return { caixa: bonus(s, 'caixaExtra', {}, s.skills || {}), estoque: bonus(s, 'estoqueInicial', {}, s.skills || {}) };
+    }
+    function buySkill(s, k) {
+      if (!canBuySkill(s, k)) return false;
+      s.skills = s.skills || {};
+      s.skills[k] = skillLevel(s, k) + 1;
+      // Talento de começo comprado agora já vale nesta loja (uma vez por loja:
+      // refazer a árvore e comprar de novo não dá o bônus outra vez)
+      const b = bonusInicial(s), g = s.startGranted || (s.startGranted = { caixa: 0, estoque: 0 });
+      if (b.caixa > g.caixa) { s.cash += b.caixa - g.caixa; g.caixa = b.caixa; }
+      if (b.estoque > g.estoque) {
+        s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, s.upgrades.estoque + b.estoque - g.estoque);
+        g.estoque = b.estoque;
+      }
+      return true;
+    }
+    // Devolve todas as estrelas (os bônus de começo de loja só mudam na próxima loja)
+    function resetSkills(s) {
+      if (s.crisis || s.bankrupt || !starsSpent(s)) return 0;
+      const v = starsSpent(s);
+      s.skills = {};
+      return v;
+    }
 
     // ---------- Economia ----------
-    function achievementSalesBonus(s) {
-      let b = 0;
-      for (const k of Object.keys(s.achievements)) {
-        const a = C.conquistas[k];
-        if (a && a.bonusVendas) b += a.bonusVendas;
-      }
-      return b;
-    }
+    const achievementSalesBonus = (s) => bonus(s, 'bonusVendas');
 
     // Vendas sem o efeito dos problemas pendentes
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto;
       for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
-      return m * (1 + achievementSalesBonus(s)) * starBonus(s) * (1 + staffEffect(s, 'bonusVendas')) * ramoMod(s, 'vendas');
+      return m * (1 + achievementSalesBonus(s)) * (1 + staffEffect(s, 'bonusVendas')) * ramoMod(s, 'vendas');
     }
 
     function debuffActive(s, tipo) { return !!(s.debuffs && s.lastTick < (s.debuffs[tipo] || 0)); }
@@ -147,11 +208,14 @@
     }
 
     // ---------- Clientes ----------
+    // Clientes por minuto sem frenesi nem evento
+    function baseClientsPerMin(s) {
+      return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
+        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes');
+    }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
-      return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1)
-        * (1 + staffEffect(s, 'maisClientes')) * ramoMod(s, 'clientes');
+      return baseClientsPerMin(s) * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1);
     }
 
     // ---------- Eventos ----------
@@ -178,7 +242,7 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
-        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s) * debuffFactor(s, 'corte', 'gasto')
+        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * debuffFactor(s, 'corte', 'gasto')
         * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto');
     }
 
@@ -189,7 +253,8 @@
         + bonus(s, 'frenesiSegExtra')) * 1000;
     }
     function frenzyCooldownMs(s) {
-      return C.frenesi.recargaSeg * Math.max(0.2, 1 - nivel(s, 'megafone') * efeito('megafone', 'frenesiRecargaMenor')) * 1000;
+      return C.frenesi.recargaSeg * Math.max(0.2, 1 - nivel(s, 'megafone') * efeito('megafone', 'frenesiRecargaMenor')
+        - bonus(s, 'frenesiRecargaMenor')) * 1000;
     }
     function frenzyActive(s) { return !!s.frenzy && s.lastTick < s.frenzy.until; }
     function frenzyState(s) {
@@ -231,7 +296,66 @@
         s.stats.vips = (s.stats.vips || 0) + 1;
         s.stats.biggestVip = Math.max(s.stats.biggestVip || 0, cliente.valor);
       }
+      // Encomenda em andamento: cada compra conta
+      const o = s.order;
+      if (o && o.status === 'ativa' && s.lastTick < o.ate) {
+        o.feitos = Math.min(o.meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1));
+        if (o.feitos >= o.meta) {
+          o.status = 'concluida';
+          s.cash += o.recompensa;
+          s.earnedThisRun += o.recompensa;
+          s.stats.totalEarned += o.recompensa;
+          s.stats.orders = (s.stats.orders || 0) + 1;
+          s.nextOrderAt = s.lastTick + orderInterval();
+        }
+      }
       return cliente.valor;
+    }
+
+    // ---------- Encomendas ----------
+    function orderInterval() { return between(C.encomendas.intervaloMinimo, C.encomendas.intervaloMaximo) * MIN; }
+    function makeOrder(s, now) {
+      const E = C.encomendas;
+      const meta = Math.max(E.metaMinima, Math.round(baseClientsPerMin(s) * E.prazoSeg / 60 * E.fatorMeta));
+      return {
+        cliente: E.clientes[Math.min(E.clientes.length - 1, Math.floor(rng() * E.clientes.length))],
+        itens: E.itens[s.ramo] || E.itens.loja,
+        meta, feitos: 0, status: 'oferta',
+        ate: now + E.ofertaSeg * 1000,
+        recompensa: Math.round(baseSalesPerMin(s) * E.minutosDeVenda * (1 + bonus(s, 'encomendaExtra'))),
+      };
+    }
+    function acceptOrder(s) {
+      const o = s.order;
+      if (!o || o.status !== 'oferta' || s.crisis || s.bankrupt || s.lastTick >= o.ate) return false;
+      o.status = 'ativa';
+      o.ate = s.lastTick + C.encomendas.prazoSeg * 1000;
+      return true;
+    }
+    function declineOrder(s) {
+      if (!s.order || s.order.status !== 'oferta') return false;
+      s.order = null;
+      s.nextOrderAt = s.lastTick + orderInterval();
+      return true;
+    }
+    // A tela já mostrou o resultado: tira a encomenda encerrada
+    function clearOrder(s) {
+      if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') s.order = null;
+    }
+    function orderTick(s, now, report) {
+      const o = s.order;
+      if (o && (o.status === 'oferta' || o.status === 'ativa') && now >= o.ate) {
+        o.status = o.status === 'oferta' ? 'expirada' : 'falhou';
+        o.fimEm = now;
+        s.nextOrderAt = now + orderInterval();
+        report.order = o.status;
+      } else if (o && o.status !== 'oferta' && o.status !== 'ativa') {
+        if (!o.fimEm) o.fimEm = now;
+        if (now - o.fimEm > 15000) s.order = null; // ninguém viu: limpa sozinho
+      } else if (!o && now >= s.nextOrderAt) {
+        s.order = makeOrder(s, now);
+        report.order = 'oferta';
+      }
     }
 
     function expensesPerMin(s) {
@@ -252,7 +376,7 @@
     // ---------- Problemas ----------
     function problemInterval(s) {
       const p = C.problemas;
-      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros');
+      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros');
       return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * MIN;
     }
 
@@ -263,6 +387,8 @@
       for (const t of TIPOS) { r -= tipos[t].peso; if (r < 0) return t; }
       return TIPOS[TIPOS.length - 1];
     }
+
+    function maxPending(s) { return C.problemas.maximoPendentes + bonus(s, 'pendenciasExtra'); }
 
     function makeProblem(s, t, type) {
       type = type || pickType();
@@ -326,6 +452,8 @@
       if (s.crisis || s.bankrupt) { // empresa parada esperando o jogador
         s.nextProblemAt += dt;
         s.nextEventAt += dt;
+        s.nextOrderAt += dt;
+        if (s.order) s.order.ate += dt;
         s.lastTick = now;
         return report;
       }
@@ -360,7 +488,7 @@
         t = segEnd;
 
         if (t >= s.nextProblemAt) {
-          if (s.problems.length >= C.problemas.maximoPendentes) {
+          if (s.problems.length >= maxPending(s)) {
             if (!report.offline) {
               // Presente e sem espaço: o problema mais antigo cobra sozinho
               const old = s.problems[0];
@@ -382,11 +510,16 @@
       s.nextProblemAt += now - t;
       s.lastTick = now;
 
-      // Eventos: só acontecem com o jogador presente
+      // Eventos e encomendas: só acontecem com o jogador presente
       if (report.offline) {
         s.event = null;
         s.nextEventAt = now + eventInterval();
-      } else if (!s.crisis && !s.bankrupt && now >= s.nextEventAt) {
+        s.order = null;
+        s.nextOrderAt = now + C.encomendas.primeiraEm * MIN;
+      } else if (!s.crisis && !s.bankrupt) {
+        orderTick(s, now, report);
+      }
+      if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
         const type = pickEvent();
         const dur = C.eventos.tipos[type].duracaoSeg * 1000;
         s.event = { type, until: now + dur };
@@ -484,7 +617,7 @@
       if (!s.crisis) return 0;
       const usadas = Object.keys(s.crisis.used).length;
       const disponiveis = Object.keys(C.crise.acoes).filter((k) => !s.crisis.used[k] && crisisPreview(s, k).disponivel).length;
-      return Math.min(C.crise.maximoAcoes - usadas, disponiveis);
+      return Math.min(C.crise.maximoAcoes + bonus(s, 'acoesCriseExtra') - usadas, disponiveis);
     }
 
     function crisisAction(s, key) {
@@ -598,6 +731,7 @@
         voltaPorCima: () => s.run >= A.voltaPorCima.meta,
         cofreCheio: () => s.cash >= A.cofreCheio.meta,
         lojaCompleta: () => MELHORIAS.every((k) => nivel(s, k) >= A.lojaCompleta.meta),
+        sempreNoPrazo: () => (s.stats.orders || 0) >= A.sempreNoPrazo.meta,
       };
       for (const k of Object.keys(test)) {
         if (!s.achievements[k] && A[k] && test[k]()) { s.achievements[k] = true; got.push(k); }
@@ -627,6 +761,16 @@
       if (s.crisis && !s.crisis.used) s.crisis.used = {};
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
+      if (o.skills === undefined && (o.stars || 0) > 0) {
+        // save de antes da árvore: cada estrela antiga valia o que hoje valem 2
+        s.stars = o.stars * C.metas.estrelasPorVenda;
+      }
+      s.skills = {};
+      for (const k of Object.keys(o.skills || {})) if (TALENTOS[k]) s.skills[k] = Math.min(TALENTOS[k].max, Math.max(0, Math.floor(o.skills[k]) || 0));
+      s.nomeLoja = cleanStoreName(o.nomeLoja);
+      if (!o.startGranted) s.startGranted = bonusInicial(s);
+      if (o.order && (typeof o.order !== 'object' || typeof o.order.meta !== 'number')) s.order = null;
+      if (typeof s.nextOrderAt !== 'number' || !isFinite(s.nextOrderAt)) s.nextOrderAt = base.nextOrderAt;
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem
       return s;
@@ -658,6 +802,8 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
+      setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills,
+      acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
     };
   }
 

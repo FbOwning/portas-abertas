@@ -437,15 +437,16 @@ test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é ma
   const n = E.sellStore(s, T0 + HORA);
   assert.equal(n.run, 2);
   assert.equal(n.wins, 1);
-  assert.equal(n.stars, 1);
+  assert.equal(n.stars, CONFIG.metas.estrelasPorVenda);
   assert.equal(n.upgrades.estoque, 0);
   assert.equal(n.earnedThisRun, 0);
   assert.equal(n.punishments.boleto, 2);
   assert.equal(n.achievements.fenix, true);
   assert.equal(n.settings.som, false);
   assert.equal(E.goal(n), Math.round(CONFIG.metas.faturamentoInicial * CONFIG.metas.crescimento));
-  // estrela: +10% de vendas (fenix não dá bônus de vendas)
-  assert.ok(Math.abs(E.salesPerMin(n) - 12 * 1.1) < 1e-9);
+  // estrela não dá bônus sozinha: só quando gasta na árvore
+  assert.ok(Math.abs(E.salesPerMin(n) - 12) < 1e-9);
+  assert.equal(E.starsAvailable(n), CONFIG.metas.estrelasPorVenda);
 });
 
 test('falência não dá estrela, mas mantém as que você já tem', () => {
@@ -766,4 +767,162 @@ test('a contagem continua depois de vender a loja ou quebrar', () => {
   const n = E.restart(s, T0);
   assert.equal(n.stats.daysPlayed, 1);
   assert.equal(n.stats.sessions, 1);
+});
+
+// ---------------- Nome da loja ----------------
+test('nome da loja: limpa, limita o tamanho e continua nas próximas lojas', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(s.nomeLoja, '');
+  assert.equal(E.setStoreName(s, '   '), false);
+  assert.equal(E.setStoreName(s, '  Mercadinho   <b>da</b> Vó  '), true);
+  assert.equal(s.nomeLoja, 'Mercadinho bda/b Vó');
+  E.setStoreName(s, 'x'.repeat(60));
+  assert.equal(s.nomeLoja.length, CONFIG.nomeLoja.maximoLetras);
+  E.setStoreName(s, 'Cantinho');
+  s.earnedThisRun = E.goal(s);
+  assert.equal(E.sellStore(s, T0).nomeLoja, 'Cantinho');
+  s.bankrupt = true;
+  assert.equal(E.restart(s, T0).nomeLoja, 'Cantinho');
+});
+
+// ---------------- Árvore de talentos ----------------
+test('talentos: custam estrelas, pedem o anterior e respeitam o máximo', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.buySkill(s, 'vitrine'), false); // sem estrelas
+  s.stars = 4;
+  assert.equal(E.buySkill(s, 'simpatia'), false); // pede vitrine 1
+  assert.equal(E.buySkill(s, 'vitrine'), true);
+  assert.equal(E.buySkill(s, 'simpatia'), true);
+  assert.equal(E.starsAvailable(s), 2);
+  assert.equal(E.buySkill(s, 'fama'), false); // pede simpatia 2
+  const vit = CONFIG.talentos.vendas.itens.vitrine;
+  assert.ok(Math.abs(E.salesPerMin(s) - 12 * (1 + vit.bonusVendas)) < 1e-9);
+  s.stars = 100;
+  for (let i = 0; i < 10; i++) E.buySkill(s, 'vitrine');
+  assert.equal(E.skillLevel(s, 'vitrine'), vit.max);
+});
+
+test('talentos: refazer devolve as estrelas; continuam na próxima loja', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stars = 3;
+  E.buySkill(s, 'capital'); E.buySkill(s, 'capital'); E.buySkill(s, 'turbo');
+  assert.equal(E.starsAvailable(s), 0);
+  s.earnedThisRun = E.goal(s);
+  const n = E.sellStore(s, T0);
+  assert.equal(n.skills.capital, 2);
+  assert.equal(n.cash, CONFIG.caixaInicial + 2 * CONFIG.talentos.gestao.itens.capital.caixaExtra);
+  assert.equal(E.resetSkills(n), 3);
+  assert.equal(E.starsAvailable(n), 3 + CONFIG.metas.estrelasPorVenda);
+});
+
+test('talentos: começo forte, plano B, jogo de cintura e frenesi', () => {
+  const E = engine();
+  const s = E.newGame(T0, { stars: 30, skills: { capital: 2, economia: 2, estoqueCheio: 2, turbo: 1, folego: 1, labia: 1, planoB: 1, jogoDeCintura: 1 } });
+  assert.equal(s.upgrades.estoque, 2);
+  s.cash = -10; E.advance(s, T0 + 1000);
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.crisisActionsLeft(s), CONFIG.crise.maximoAcoes + 1);
+  s.crisis = null; s.cash = 1000;
+  assert.equal(E.frenzyState(s).status, 'pronto');
+  E.activateFrenzy(s);
+  assert.equal(E.frenzyState(s).totalMs, (CONFIG.frenesi.duracaoSeg + 5) * 1000);
+});
+
+test('save antigo com estrelas: ganha as estrelas no valor novo e árvore vazia', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const o = JSON.parse(E.serialize(s));
+  delete o.skills; delete o.nomeLoja; delete o.order; delete o.nextOrderAt;
+  o.stars = 2;
+  const n = E.deserialize(JSON.stringify(o), T0);
+  assert.equal(n.stars, 2 * CONFIG.metas.estrelasPorVenda);
+  assert.deepEqual(n.skills, {});
+  assert.equal(n.nomeLoja, '');
+  assert.equal(n.order, null);
+  assert.ok(n.nextOrderAt > T0);
+  // e salvar de novo não dobra outra vez
+  assert.equal(E.deserialize(E.serialize(n), T0).stars, n.stars);
+});
+
+// ---------------- Encomendas ----------------
+function comEncomenda(E) {
+  const s = E.newGame(T0);
+  s.nextProblemAt = T0 + 999 * HORA; s.nextEventAt = T0 + 999 * HORA;
+  let t = T0;
+  while (!s.order) { t += 1000; E.advance(s, t); }
+  return { s, t };
+}
+
+test('encomenda aparece com o jogo aberto e pode ser recusada', () => {
+  const E = engine();
+  const { s, t } = comEncomenda(E);
+  assert.equal(t, T0 + CONFIG.encomendas.primeiraEm * MIN);
+  assert.equal(s.order.status, 'oferta');
+  assert.ok(s.order.meta >= CONFIG.encomendas.metaMinima);
+  assert.equal(E.declineOrder(s), true);
+  assert.equal(s.order, null);
+  assert.ok(s.nextOrderAt >= t + CONFIG.encomendas.intervaloMinimo * MIN);
+});
+
+test('encomenda aceita: VIP vale mais e paga ao completar', () => {
+  const E = engine();
+  const { s } = comEncomenda(E);
+  assert.equal(E.acceptOrder(s), true);
+  const o = s.order, antes = s.cash;
+  E.receivePurchase(s, { valor: 10, vip: true });
+  assert.equal(o.feitos, CONFIG.encomendas.vipVale);
+  while (o.status === 'ativa') E.receivePurchase(s, { valor: 1, vip: false });
+  assert.equal(o.status, 'concluida');
+  assert.equal(s.stats.orders, 1);
+  assert.ok(Math.abs(s.cash - (antes + 10 + (o.meta - 3) + o.recompensa)) < 1e-9);
+  E.clearOrder(s);
+  assert.equal(s.order, null);
+});
+
+test('encomenda: oferta expira, prazo estoura e sair do jogo cancela', () => {
+  const E = engine();
+  let { s, t } = comEncomenda(E);
+  let r;
+  for (let i = 0; i < CONFIG.encomendas.ofertaSeg; i++) { t += 1000; r = E.advance(s, t); }
+  assert.equal(r.order, 'expirada');
+  assert.equal(E.acceptOrder(s), false);
+  ({ s, t } = comEncomenda(engine()));
+  E.acceptOrder(s);
+  for (let i = 0; i < CONFIG.encomendas.prazoSeg; i++) { t += 1000; r = E.advance(s, t); }
+  assert.equal(r.order, 'falhou');
+  assert.equal(s.stats.orders || 0, 0);
+  ({ s, t } = comEncomenda(engine()));
+  E.advance(s, t + HORA);
+  assert.equal(s.order, null);
+});
+
+test('conquista Sempre no prazo: encomendas pagam mais', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stats.orders = CONFIG.conquistas.sempreNoPrazo.meta;
+  assert.ok(E.checkAchievements(s).includes('sempreNoPrazo'));
+  const o = E.makeOrder(s, T0);
+  const s2 = E.newGame(T0);
+  assert.equal(o.recompensa, Math.round(E.makeOrder(s2, T0).recompensa * 1.25));
+});
+
+test('talento de começo comprado no meio da loja vale na hora, uma vez só', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stars = 10;
+  const extra = CONFIG.talentos.gestao.itens.capital.caixaExtra;
+  E.buySkill(s, 'capital');
+  assert.equal(s.cash, CONFIG.caixaInicial + extra);
+  E.resetSkills(s);
+  E.buySkill(s, 'capital'); // refez e comprou de novo: não ganha de novo
+  assert.equal(s.cash, CONFIG.caixaInicial + extra);
+  E.buySkill(s, 'capital');
+  assert.equal(s.cash, CONFIG.caixaInicial + 2 * extra);
+  E.buySkill(s, 'estoqueCheio');
+  assert.equal(s.upgrades.estoque, 1);
+  s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.buySkill(s, 'turbo'), false);
 });

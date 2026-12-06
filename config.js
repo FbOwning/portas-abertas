@@ -79,13 +79,65 @@
     },
 
     // ---------- Meta de cada loja ----------
-    // Faturar o valor da meta libera "Vender a loja": você ganha estrelas de
-    // prestígio (bônus permanente) e abre uma loja nova, com meta maior.
+    // Faturar o valor da meta libera "Vender a loja": você ganha estrelas
+    // (gastas na árvore de talentos) e abre uma loja nova, com meta maior.
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
       crescimento: 2.4,             // cada loja vendida multiplica a próxima meta
-      estrelasPorVenda: 1,
-      bonusPorEstrela: 0.10,        // +10% de vendas e de gasto dos clientes por estrela
+      estrelasPorVenda: 2,
+    },
+
+    // ---------- Nome da loja ----------
+    nomeLoja: { maximoLetras: 24 },
+
+    // ---------- Árvore de talentos (comprada com estrelas, vale para sempre) ----------
+    // custo = estrelas por nível · requer = { talento: nível mínimo }
+    // Os bônus somam por nível. Dá para refazer a árvore de graça quando quiser.
+    talentos: {
+      vendas: {
+        nome: 'Vendas', icone: '🛍️',
+        itens: {
+          vitrine:   { nome: 'Vitrine caprichada', icone: '🪟', efeito: '+6% de vendas', custo: 1, max: 5, bonusVendas: 0.06 },
+          simpatia:  { nome: 'Simpatia', icone: '😊', efeito: 'Clientes gastam +10%', custo: 1, max: 5, gastoExtra: 0.10, requer: { vitrine: 1 } },
+          fama:      { nome: 'Fama no bairro', icone: '👑', efeito: '+1% de chance de VIP', custo: 2, max: 3, vipExtra: 0.01, requer: { simpatia: 2 } },
+          bocaABoca: { nome: 'Boca a boca', icone: '🗣️', efeito: '+10% de clientes', custo: 2, max: 3, clientesExtra: 0.10, requer: { fama: 1 } },
+        },
+      },
+      gestao: {
+        nome: 'Gestão', icone: '📊',
+        itens: {
+          capital:      { nome: 'Capital de giro', icone: '💰', efeito: '+R$ 500 no caixa de cada loja', custo: 1, max: 5, caixaExtra: 500 },
+          economia:     { nome: 'Pão-duro', icone: '🐷', efeito: '-5% de despesas', custo: 1, max: 4, reducaoDespesas: 0.05, requer: { capital: 1 } },
+          estoqueCheio: { nome: 'Começo forte', icone: '📦', efeito: '+1 nível de Estoque grátis em cada loja', custo: 2, max: 3, estoqueInicial: 1, requer: { capital: 2 } },
+          jogoDeCintura:{ nome: 'Jogo de cintura', icone: '🧘', efeito: 'Problemas aparecem 15% menos', custo: 2, max: 2, problemasMaisRaros: 0.15, requer: { economia: 2 } },
+        },
+      },
+      habilidade: {
+        nome: 'Habilidade', icone: '⚡',
+        itens: {
+          turbo:  { nome: 'Turbo', icone: '🔥', efeito: 'Frenesi dura +5s', custo: 1, max: 4, frenesiSegExtra: 5 },
+          folego: { nome: 'Fôlego', icone: '⏱️', efeito: 'Frenesi recarrega 8% mais rápido', custo: 1, max: 4, frenesiRecargaMenor: 0.08, requer: { turbo: 1 } },
+          labia:  { nome: 'Lábia', icone: '🤝', efeito: '+8% de desconto nos minigames', custo: 2, max: 3, descontoExtra: 0.08, requer: { folego: 1 } },
+          planoB: { nome: 'Plano B', icone: '🛟', efeito: '+1 tentativa na crise', custo: 3, max: 1, acoesCriseExtra: 1, requer: { labia: 1 } },
+        },
+      },
+    },
+
+    // ---------- Encomendas (só com o jogo aberto) ----------
+    // Um cliente pede uma quantidade de compras num prazo. Aceite e atenda a
+    // tempo para ganhar a recompensa. Recusar ou perder o prazo não custa nada.
+    encomendas: {
+      primeiraEm: 2,                // minutos depois de abrir a loja
+      intervaloMinimo: 6,           // minutos entre encomendas
+      intervaloMaximo: 12,
+      ofertaSeg: 45,                // tempo para aceitar
+      prazoSeg: 150,                // tempo para entregar depois de aceitar
+      fatorMeta: 0.9,                // pede 90% dos clientes que devem chegar no prazo
+      metaMinima: 4,
+      vipVale: 3,                   // cliente VIP conta como 3 compras
+      minutosDeVenda: 25,           // recompensa
+      clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos' },
     },
 
     // ---------- Missões do dia ----------
@@ -99,6 +151,7 @@
         problemas:  { texto: 'Resolva {n} problemas',        stat: 'problemsResolved', meta: 3,  minutosDeVenda: 30 },
         negociar:   { texto: 'Jogue {n} minigames de problema', stat: 'negotiations',  meta: 2,  minutosDeVenda: 30 },
         melhorias:  { texto: 'Compre {n} evoluções',         stat: 'upgradesBought',   meta: 3,  minutosDeVenda: 30 },
+        encomendas: { texto: 'Entregue {n} encomenda',     stat: 'orders',           meta: 1,  minutosDeVenda: 35 },
         faturar:    { texto: 'Fature {n}',                   stat: 'totalEarned',      metaEmMinutosDeVenda: 120, minutosDeVenda: 40 },
       },
     },
@@ -270,6 +323,10 @@
       lojaCompleta: {
         nome: 'Loja completa', descricao: 'Todas as 6 evoluções no nível 5',
         meta: 5, bonus: '+15% de vendas e de gasto dos clientes', bonusVendas: 0.15,
+      },
+      sempreNoPrazo: {
+        nome: 'Sempre no prazo', descricao: 'Entregar 10 encomendas',
+        meta: 10, bonus: 'Encomendas pagam +25%', encomendaExtra: 0.25,
       },
     },
   };

@@ -23,7 +23,7 @@ function jogar(seed) {
   const T0 = Date.UTC(2026, 0, 5, 7, 0);
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0 };
+  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0 };
   let crisesAntes = 0;
 
   const usarDinheiro = (t) => {
@@ -36,6 +36,15 @@ function jogar(seed) {
       if (GASTADOR || s.cash > E.problemCost(s, p, 0.5).total + 100) E.resolveProblem(s, p.id, 0.5);
     }
     if (s.crisis) return;
+    // gasta estrelas na árvore (o talento liberado mais barato, alternando)
+    if (E.buySkill) {
+      for (let n = 0; n < 20; n++) {
+        const k = Object.keys(E.TALENTOS).filter((k) => E.canBuySkill(s, k))
+          .sort((a, b) => E.skillLevel(s, a) - E.skillLevel(s, b))[0];
+        if (!k) break;
+        E.buySkill(s, k);
+      }
+    }
     // vender a loja quando der
     if (E.canSell(s)) {
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1));
@@ -71,6 +80,8 @@ function jogar(seed) {
       if (s.bankrupt) { r.falencias++; s = E.restart(s, t); s.tutorialDone = true; continue; }
       if (rep.event === 'entrega' || (E.eventActive(s) && E.eventActive(s).type === 'entrega')) E.estoqueResult(s, 8);
       if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s);
+      if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
+      if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
       if (rng() < E.clientsPerMin(s) / 60) {
         const c = E.rollCustomer(s);
         E.receivePurchase(s, c);
@@ -78,6 +89,7 @@ function jogar(seed) {
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
     }
+    if (s.order && s.order.status === 'ativa') r.encCortadas++; // fechou o jogo no meio
     if (s.stats.crisesSurvived + s.stats.bankruptcies > crisesAntes) { r.crises += s.stats.crisesSurvived + s.stats.bankruptcies - crisesAntes; crisesAntes = s.stats.crisesSurvived + s.stats.bankruptcies; }
     return t;
   };
@@ -100,6 +112,7 @@ console.log(`Jogadores simulados: ${SEMENTES} · ${DIAS} dias · ${HORARIOS.leng
 console.log(`1ª loja vendida em média no dia: ${primeiras.length ? media(primeiras).toFixed(1) : '—'} (${primeiras.length}/${SEMENTES} conseguiram)`);
 console.log(`Lojas vendidas em ${DIAS} dias: média ${media(res.map((r) => r.vendas)).toFixed(1)} (mín ${Math.min(...res.map((r) => r.vendas))}, máx ${Math.max(...res.map((r) => r.vendas))})`);
 console.log(`Crises por jogador: ${media(res.map((r) => r.crises)).toFixed(1)} · falências: ${media(res.map((r) => r.falencias)).toFixed(2)}`);
+console.log(`Encomendas por jogador: entregues ${media(res.map((r) => r.encomendas)).toFixed(1)} · perdidas no prazo ${media(res.map((r) => r.encFalhas)).toFixed(1)} · largadas ao fechar ${media(res.map((r) => r.encCortadas)).toFixed(1)}`);
 console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(' '));
 console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
