@@ -1,7 +1,7 @@
 // Guarda os arquivos do jogo para abrir sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const VERSAO = 'portas-abertas-v4';
-const ARQUIVOS = ['./', 'index.html', 'style.css', 'config.js', 'engine.js', 'ui.js', 'scene.js',
+const VERSAO = 'portas-abertas-v5';
+const ARQUIVOS = ['./', 'index.html', 'style.css', 'config.js', 'engine.js', 'ui.js', 'scene.js', 'sound.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

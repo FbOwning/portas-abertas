@@ -10,6 +10,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 | `config.js` | **Todos os números do jogo.** Ajuste aqui. |
 | `engine.js` | Regras (tempo fora, problemas, crise, falência, recomeço). |
 | `ui.js`, `index.html`, `style.css` | Tela. |
+| `sound.js` | Sons gerados na hora (liga/desliga no menu). |
 | `scene.js` | Lojinha animada (funcionário, clientes, efeitos). Pronta para vários funcionários: `cena.definirFuncionarios(n)`. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalação e modo offline. |
 | `tests/` | Testes das regras: `npm test` (precisa de Node 18+). |
@@ -28,6 +29,9 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   Megafone aumenta a duração e encurta a recarga.
 - Evoluções: Estoque, Divulgação, Atendimento, Contador (despesas), Loja online
   (+1h de rendimento fora por nível) e Megafone (frenesi).
+- Meta por loja: faturar R$ 5.000 (x2,5 a cada loja vendida). Batida a meta, dá para
+  vender a loja: +1 estrela (+10% de vendas e gasto, para sempre) e abre uma loja nova.
+- Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
 - 12 conquistas, cada uma com um bônus permanente.
 - Boleto pode ser negociado no minigame (toque no centro = sem juros).
 - Caixa em zero ou menos = crise: a loja para e você tem 3 ações (cada uma uma vez).

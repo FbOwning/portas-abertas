@@ -31,13 +31,15 @@
       const ganho = E.receivePurchase(s, cliente);
       if (ganho > 0) {
         pulsarCaixa(ganho);
+        Som.tocar(cliente.vip ? 'vip' : 'moeda');
         if (cliente.vip) { aviso(`👑 Cliente VIP comprou ${R$(ganho)}!`, 'ouro'); salvar(); }
         depoisDeAcaoLeve();
       }
       return ganho;
     },
   });
-  $('cena').addEventListener('click', () => cena.evento('toque'));
+  cena.aoVip = () => Som.tocar('sino');
+  $('cena').addEventListener('click', () => { cena.evento('toque'); Som.tocar('pop'); });
 
   // ---------- Carregar / salvar ----------
   let s;
@@ -47,6 +49,7 @@
   } catch (e) {
     s = E.newGame(Date.now());
   }
+  Som.ligar(s.settings.som);
   function salvar() {
     try { localStorage.setItem(SAVE_KEY, E.serialize(s)); } catch (e) { /* sem espaço */ }
   }
@@ -136,6 +139,102 @@
     if (janelaAtual) return;
     if (s.bankrupt) mostrarFalencia();
     else if (s.crisis) mostrarCrise();
+    else if (E.canSell(s) && !s.goalNotified) {
+      s.goalNotified = true;
+      salvar();
+      Som.tocar('vitoria');
+      cena.festa('🏆');
+      mostrarMeta();
+    }
+  }
+
+  // ---------- Meta da loja ----------
+  function desenharMeta() {
+    const g = E.goal(s), p = E.goalProgress(s), pode = E.canSell(s);
+    $('metaTitulo').textContent = pode ? '🏆 Meta batida!' : `🎯 Meta da loja nº ${s.run}: faturar ${R$int(g)}`;
+    $('metaPct').textContent = pct(p);
+    $('metaBarra').style.width = (p * 100) + '%';
+    $('meta').classList.toggle('batida', pode);
+    $('metaSub').textContent = pode
+      ? 'Venda quando quiser: ganha ⭐ e abre uma loja maior. Ou continue faturando aqui.'
+      : `Faturado nesta loja: ${R$int(s.earnedThisRun)}. Ao bater a meta, venda a loja e ganhe uma estrela ⭐.`;
+    $('btnVender').hidden = !pode;
+  }
+
+  function mostrarMeta() {
+    if (!E.canSell(s)) return;
+    const proxima = Math.round(C.metas.faturamentoInicial * Math.pow(C.metas.crescimento, (s.wins || 0) + 1));
+    abrir('meta', `
+      <h3>🏆 Meta batida!</h3>
+      <p>A loja nº ${s.run} faturou <b>${R$int(s.earnedThisRun)}</b>. Você conseguiu!</p>
+      <div class="resumo">
+        <div><span>Vender agora rende</span><span class="pos">+${C.metas.estrelasPorVenda} ⭐</span></div>
+        <div><span>Cada estrela, para sempre</span><span class="pos">+${pct(C.metas.bonusPorEstrela)} vendas e gasto</span></div>
+        <div><span>Próxima meta</span><span>${R$int(proxima)}</span></div>
+      </div>
+      <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém estrelas, resistências e conquistas.</p>
+      <button class="btn grande ouro" data-acao="vender">Vender a loja ⭐</button>
+      <button class="btn grande claro" data-acao="fechar">Continuar nesta loja</button>`);
+  }
+
+  // ---------- Estatísticas ----------
+  function tabelaEstatisticas() {
+    const st = s.stats;
+    const linhas = [
+      ['💰 Faturamento total', R$int(st.totalEarned || 0)],
+      ['🧍 Clientes atendidos', st.customers || 0],
+      ['👑 Clientes VIP', st.vips || 0],
+      ['💎 Maior compra VIP', R$(st.biggestVip || 0)],
+      ['⚡ Frenesis usados', st.frenzies || 0],
+      ['📋 Problemas resolvidos', st.problemsResolved || 0],
+      ['🎯 Negociações perfeitas', st.perfects || 0],
+      ['💪 Crises superadas', st.crisesSurvived || 0],
+      ['💥 Falências', st.bankruptcies || 0],
+      ['🏪 Lojas abertas', s.run],
+      ['🏆 Lojas vendidas', s.wins || 0],
+      ['⭐ Estrelas', s.stars || 0],
+    ];
+    return `<div class="resumo stats">${linhas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+  }
+
+  // ---------- Tutorial ----------
+  const PASSOS = [
+    ['caixa', 'Este é o <b>caixa</b> da sua loja. Ele sobe sozinho com as vendas, até com o jogo fechado (por algumas horas).'],
+    ['cena', 'Esta é a sua <b>loja</b>. Com o jogo aberto, entram clientes e cada compra cai no caixa. Às vezes chega um <b>VIP 👑</b> que gasta muito!'],
+    ['btnFrenesi', 'O <b>Frenesi ⚡</b> lota a loja por alguns segundos. Depois ele recarrega. Use sempre que puder!'],
+    ['meta', 'Esta é a <b>meta</b> da loja. Bata a meta, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior.'],
+    ['secPendencias', 'Aqui aparecem os <b>problemas</b>. Cada um corta suas vendas, então resolva logo. Se o caixa zerar, vem a crise!'],
+    ['melhorias', 'Use o dinheiro para <b>evoluir</b>. Um bom começo é o <b>Estoque</b>. Boa sorte! 🍀'],
+  ];
+  let passo = -1;
+  function iniciarTutorial() { passo = -1; $('tutorial').hidden = false; passoTutorial(+1); }
+  function passoTutorial(d) {
+    passo += d;
+    if (passo >= PASSOS.length) return terminarTutorial();
+    const [id, txt] = PASSOS[passo];
+    const alvo = $(id);
+    $('tutTexto').innerHTML = txt;
+    $('tutPasso').textContent = `${passo + 1} de ${PASSOS.length}`;
+    $('tutProximo').textContent = passo === PASSOS.length - 1 ? 'Começar!' : 'Próximo';
+    if (id !== 'caixa') alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => posicionarTutorial(alvo), 380);
+  }
+  function posicionarTutorial(alvo) {
+    const r = alvo.getBoundingClientRect(), m = 8;
+    const b = $('tutBuraco');
+    b.style.left = (r.left - m) + 'px'; b.style.top = (r.top - m) + 'px';
+    b.style.width = (r.width + 2 * m) + 'px'; b.style.height = (r.height + 2 * m) + 'px';
+    const balao = $('tutBalao');
+    const embaixo = r.bottom + 14 + 170 < window.innerHeight;
+    balao.style.top = embaixo ? (r.bottom + m + 10) + 'px' : '';
+    balao.style.bottom = embaixo ? '' : (window.innerHeight - r.top + m + 10) + 'px';
+  }
+  function terminarTutorial() {
+    $('tutorial').hidden = true;
+    passo = -1;
+    s.tutorialDone = true;
+    salvar();
   }
 
   // ---------- Minigame ----------
@@ -178,6 +277,7 @@
     const r = E.minigameResult(s, mg.pos);
     const c = E.resolveProblem(s, p.id, r.discount);
     cena.evento('negociou', { perfeito: r.perfect, desconto: r.discount });
+    Som.tocar(r.perfect ? 'vip' : r.discount > 0 ? 'sucesso' : 'falha');
     if (c) cena.evento('pagar', { tipo: 'boleto', valor: c.total });
     const txt = r.perfect ? '🎯 Perfeito! Sem juros.' :
       r.discount > 0 ? `Desconto de ${pct(r.discount)} nos juros` : 'Não rolou. Juros cheios.';
@@ -195,7 +295,17 @@
   function abrirMenu() {
     const codigo = E.exportBackup(s);
     abrir('menu', `
-      <h3>Backup</h3>
+      <h3>Menu</h3>
+      <div class="linha-btn">
+        <button class="btn ${s.settings.som ? '' : 'claro'}" data-acao="som">${s.settings.som ? '🔊 Som ligado' : '🔇 Som desligado'}</button>
+        <button class="btn claro" data-acao="tutorial">❓ Ver tutorial</button>
+      </div>
+      <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
+      <hr>
+      <h3 style="font-size:18px">📊 Estatísticas</h3>
+      ${tabelaEstatisticas()}
+      <hr>
+      <h3 style="font-size:18px">💾 Backup</h3>
       <p class="dica" style="margin:0">O jogo salva sozinho neste aparelho. Guarde um backup se for limpar o Safari ou trocar de celular.</p>
       <p><b>Exportar</b>: copie o código abaixo e guarde (Notas, WhatsApp para você mesmo…).</p>
       <textarea readonly id="bkpOut">${codigo}</textarea>
@@ -212,7 +322,6 @@
           <input type="file" id="bkpArquivo" accept=".txt,.json,text/plain,application/json" hidden></label>
       </div>
       <hr>
-      <p class="dica" style="margin:0">Loja nº ${s.run} · ${s.stats.bankruptcies} falência(s) · ${s.stats.crisesSurvived} crise(s) superada(s) · ${s.stats.problemsResolved} problema(s) resolvido(s)</p>
       <div class="linha-btn">
         <button class="btn vermelho" data-acao="apagar">Apagar tudo</button>
         <button class="btn claro" data-acao="fechar">Fechar</button>
@@ -227,6 +336,7 @@
     try {
       const novo = E.importBackup(texto, Date.now());
       s = novo;
+      Som.ligar(s.settings.som);
       salvar();
       fechar();
       aviso('Backup importado!');
@@ -258,6 +368,7 @@
     const id = Number(b.dataset.id);
     const caixaAntes = s.cash;
     if (b.classList.contains('btn')) { b.classList.remove('estalo'); void b.offsetWidth; b.classList.add('estalo'); }
+    Som.tocar('clique');
     switch (acao) {
       case 'fechar': fechar(); break;
       case 'pagar': {
@@ -266,6 +377,7 @@
         if (c) {
           aviso(`${C.problemas.tipos[p.type].nome}: −${R$int(c.total)}`);
           cena.evento('pagar', { tipo: p.type, valor: c.total });
+          Som.tocar('perda');
         }
         depoisDeAcao();
         break;
@@ -278,6 +390,7 @@
         if (E.buyUpgrade(s, k)) {
           aviso(`${C.melhorias[k].nome} nível ${s.upgrades[k]}!`);
           cena.evento('melhoria', { chave: k, custo });
+          Som.tocar('melhoria');
         }
         depoisDeAcao();
         break;
@@ -287,6 +400,7 @@
         const r = E.crisisAction(s, k);
         if (!r) break;
         cena.evento('crise-acao', { sucesso: r.success, valor: r.amount });
+        Som.tocar(r.recovered ? 'conquista' : r.bankrupt ? 'erro' : r.success ? 'sucesso' : 'falha');
         ultimoResultadoCrise = r.success ? `<span class="pos">+${R$int(r.amount)}</span>` : '<span class="neg">O banco negou.</span>';
         if (r.recovered) { ultimoResultadoCrise = ''; janelaAtual = null; fechar(); aviso('Ufa! A loja saiu da crise. 💪', 'ouro'); }
         else if (r.bankrupt) { ultimoResultadoCrise = ''; janelaAtual = null; mostrarFalencia(); }
@@ -296,15 +410,40 @@
       }
       case 'recomecar':
         s = E.restart(s, Date.now());
+        Som.tocar('sucesso');
         salvar();
         fechar();
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
         break;
       case 'menu': abrirMenu(); break;
+      case 'som':
+        s.settings.som = !s.settings.som;
+        Som.ligar(s.settings.som);
+        salvar();
+        abrirMenu();
+        if (s.settings.som) Som.tocar('sucesso');
+        break;
+      case 'tutorial': fechar(); iniciarTutorial(); break;
+      case 'tut-proximo': passoTutorial(+1); break;
+      case 'tut-pular': terminarTutorial(); break;
+      case 'abrir-venda': mostrarMeta(); break;
+      case 'vender': {
+        const novo = E.sellStore(s, Date.now());
+        if (!novo) break;
+        const loja = s.run;
+        s = novo;
+        salvar();
+        fechar();
+        Som.tocar('vitoria');
+        cena.festa('🏆');
+        aviso(`Loja nº ${loja} vendida! ⭐ ${s.stars} estrela(s). Bem-vindo à loja nº ${s.run}!`, 'ouro');
+        break;
+      }
       case 'frenesi':
         if (E.activateFrenzy(s)) {
           aviso('⚡ Frenesi! Corre que a loja vai lotar!', 'ouro');
           cena.evento('frenesi');
+          Som.tocar('frenesi');
           salvar();
         }
         break;
@@ -342,6 +481,7 @@
       const a = C.conquistas[k];
       aviso(`🏆 ${a.nome} · ${a.bonus}`, 'ouro');
       cena.evento('conquista');
+      Som.tocar('conquista');
     }
     salvar();
     desenhar();
@@ -370,7 +510,9 @@
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
     });
-    $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
+    $('nomeLoja').textContent = `Loja nº ${s.run}` + (s.stars ? ` · ${'⭐'.repeat(Math.min(5, s.stars))}${s.stars > 5 ? '×' + s.stars : ''}` : '')
+      + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
+    desenharMeta();
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
@@ -437,20 +579,25 @@
     if (r.offline && r.elapsedMs > 0 && !s.bankrupt && (r.simulatedMs > 0 || s.crisis)) {
       if (r.simulatedMs > 0 && !janelaAtual) mostrarResumo(r);
     }
-    if (r.forced.length) { cena.evento('cobrado'); pulsarCaixa(-1); }
-    if (r.newProblems && !r.offline) cena.evento('problema');
+    if (r.forced.length) { cena.evento('cobrado'); pulsarCaixa(-1); Som.tocar('erro'); }
+    if (r.newProblems && !r.offline) { cena.evento('problema'); if (!r.forced.length) Som.tocar('alerta'); }
+    if (r.crisis && !r.offline) Som.tocar('crise');
     for (const f of r.forced) aviso(`⚠️ ${C.problemas.tipos[f.type].nome} cobrado sozinho: −${R$int(f.total)}`);
     if (r.newProblems && !r.offline) aviso(`Novo problema: ${C.problemas.tipos[s.problems[s.problems.length - 1].type].nome}`);
     if (r.newProblems || r.forced.length || r.crisis) salvar();
     depoisDeAcaoLeve();
   }
   function depoisDeAcaoLeve() {
-    for (const k of E.checkAchievements(s)) { aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro'); cena.evento('conquista'); }
+    for (const k of E.checkAchievements(s)) { aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro'); cena.evento('conquista'); Som.tocar('conquista'); }
     desenhar();
     if (!janelaAtual) verificarEstado();
   }
 
-  function iniciarSessao() { tique(); salvar(); }
+  function iniciarSessao() {
+    tique();
+    salvar();
+    if (!s.tutorialDone && !janelaAtual) setTimeout(iniciarTutorial, 600);
+  }
 
   iniciarSessao();
   setInterval(tique, 250);

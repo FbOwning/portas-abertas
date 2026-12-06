@@ -20,8 +20,11 @@
     }
 
     // ---------- Estado ----------
+    // O que continua de uma loja para a outra
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone'];
+
     function newGame(now, carry) {
-      carry = carry || {};
+      carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
       const achievements = carry.achievements || {};
       const s = {
         v: SAVE_VERSION,
@@ -40,18 +43,38 @@
         punishments: carry.punishments || { boleto: 0, calote: 0, fiscal: 0 },
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
+        wins: carry.wins || 0,          // lojas vendidas (metas batidas)
+        stars: carry.stars || 0,        // estrelas de prestígio
+        settings: carry.settings || { som: true },
+        tutorialDone: !!carry.tutorialDone,
       };
       return s;
     }
 
-    function restart(s, now) {
-      return newGame(now, {
-        run: s.run + 1,
-        punishments: { ...s.punishments },
-        achievements: { ...s.achievements },
-        stats: { ...s.stats },
-      });
+    function carryOf(s) {
+      const c = { run: s.run + 1 };
+      for (const k of PERSISTENTE) c[k] = s[k];
+      return c;
     }
+
+    // Recomeço depois da falência
+    function restart(s, now) { return newGame(now, carryOf(s)); }
+
+    // ---------- Meta da loja ----------
+    function goal(s) {
+      return Math.round(C.metas.faturamentoInicial * Math.pow(C.metas.crescimento, s.wins || 0));
+    }
+    function goalProgress(s) { return Math.min(1, s.earnedThisRun / goal(s)); }
+    function canSell(s) { return !s.crisis && !s.bankrupt && s.earnedThisRun >= goal(s); }
+    // Vender a loja: ganha estrelas e abre outra, com meta maior
+    function sellStore(s, now) {
+      if (!canSell(s)) return null;
+      const c = carryOf(s);
+      c.wins = (s.wins || 0) + 1;
+      c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
+      return newGame(now, c);
+    }
+    const starBonus = (s) => 1 + (s.stars || 0) * C.metas.bonusPorEstrela;
 
     // ---------- Economia ----------
     function achievementSalesBonus(s) {
@@ -67,7 +90,7 @@
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto;
       for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
-      return m * (1 + achievementSalesBonus(s));
+      return m * (1 + achievementSalesBonus(s)) * starBonus(s);
     }
 
     function salesPerMin(s) {
@@ -91,7 +114,7 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
-        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1);
+        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * starBonus(s);
     }
 
     // ---------- Frenesi ----------
@@ -139,7 +162,10 @@
       s.earnedThisRun += cliente.valor;
       s.stats.totalEarned += cliente.valor;
       s.stats.customers = (s.stats.customers || 0) + 1;
-      if (cliente.vip) s.stats.vips = (s.stats.vips || 0) + 1;
+      if (cliente.vip) {
+        s.stats.vips = (s.stats.vips || 0) + 1;
+        s.stats.biggestVip = Math.max(s.stats.biggestVip || 0, cliente.valor);
+      }
       return cliente.valor;
     }
 
@@ -387,6 +413,8 @@
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.achievements = { ...(o.achievements || {}) };
+      s.settings = { ...base.settings, ...(o.settings || {}) };
+      if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       return s;
     }
 
@@ -410,7 +438,7 @@
     }
 
     return {
-      newGame, restart, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
+      newGame, restart, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
       clientsPerMin, vipChance, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
       minigameResult, crisisAction, checkAchievements, serialize, deserialize,

@@ -411,3 +411,71 @@ test('novas conquistas e seus bônus', () => {
   s.achievements.fenix = true;
   assert.equal(E.restart(s, T0).cash, 1000 + 300 + 200);
 });
+
+// ---------------- Meta da loja ----------------
+test('meta: faturar a meta libera vender a loja', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(E.goal(s), 5000);
+  assert.equal(E.canSell(s), false);
+  assert.equal(E.sellStore(s, T0), null);
+  s.earnedThisRun = 5000;
+  assert.equal(E.goalProgress(s), 1);
+  assert.equal(E.canSell(s), true);
+});
+
+test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é maior', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.earnedThisRun = 6000;
+  s.upgrades.estoque = 4;
+  s.punishments.boleto = 2;
+  s.achievements.fenix = true;
+  s.settings.som = false;
+  const n = E.sellStore(s, T0 + HORA);
+  assert.equal(n.run, 2);
+  assert.equal(n.wins, 1);
+  assert.equal(n.stars, 1);
+  assert.equal(n.upgrades.estoque, 0);
+  assert.equal(n.earnedThisRun, 0);
+  assert.equal(n.punishments.boleto, 2);
+  assert.equal(n.achievements.fenix, true);
+  assert.equal(n.settings.som, false);
+  assert.equal(E.goal(n), 12500);
+  // estrela: +10% de vendas (fenix não dá bônus de vendas)
+  assert.ok(Math.abs(E.salesPerMin(n) - 12 * 1.1) < 1e-9);
+});
+
+test('falência não dá estrela, mas mantém as que você já tem', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stars = 2; s.wins = 2; s.bankrupt = true;
+  const n = E.restart(s, T0);
+  assert.equal(n.stars, 2);
+  assert.equal(n.wins, 2);
+});
+
+test('recomeço não compartilha objetos com a loja antiga', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const n = E.restart(s, T0);
+  n.punishments.calote = 9;
+  assert.equal(s.punishments.calote, 0);
+});
+
+test('maior compra VIP vai para as estatísticas', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  E.receivePurchase(s, { valor: 50, vip: true });
+  E.receivePurchase(s, { valor: 30, vip: true });
+  assert.equal(s.stats.biggestVip, 50);
+});
+
+test('save antigo não mostra tutorial; jogo novo mostra', () => {
+  const E = engine();
+  const novo = E.newGame(T0);
+  assert.equal(novo.tutorialDone, false);
+  const velho = { ...novo };
+  delete velho.tutorialDone;
+  assert.equal(E.deserialize(JSON.stringify(velho), T0).tutorialDone, true);
+});

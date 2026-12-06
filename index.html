@@ -34,7 +34,14 @@
     <div class="cena" id="cena" aria-label="Sua loja"></div>
     <button class="frenesi-btn" id="btnFrenesi" data-acao="frenesi"><span class="barra" id="frenesiBarra"></span><span class="txt" id="frenesiTxt">⚡ Frenesi de vendas</span></button>
 
-    <section>
+    <div class="meta" id="meta">
+      <div class="meta-topo"><span id="metaTitulo">🎯 Meta</span><b id="metaPct">0%</b></div>
+      <div class="meta-trilho"><i id="metaBarra"></i></div>
+      <div class="meta-sub" id="metaSub"></div>
+      <button class="btn grande ouro" id="btnVender" data-acao="abrir-venda" hidden>🏆 Vender a loja e ganhar ⭐</button>
+    </div>
+
+    <section id="secPendencias">
       <h2>Pendências <small id="contPend"></small></h2>
       <p class="dica" id="dicaPend"></p>
       <div id="problemas"></div>
@@ -64,9 +71,22 @@
 
   <div id="avisos" aria-live="polite"></div>
 
+  <div id="tutorial" hidden>
+    <div class="tut-buraco" id="tutBuraco"></div>
+    <div class="tut-balao" id="tutBalao">
+      <div class="tut-passo" id="tutPasso"></div>
+      <p id="tutTexto"></p>
+      <div class="linha-btn">
+        <button class="btn claro" data-acao="tut-pular">Pular</button>
+        <button class="btn" data-acao="tut-proximo" id="tutProximo">Próximo</button>
+      </div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="engine.js"></script>
   <script src="scene.js"></script>
+  <script src="sound.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>
