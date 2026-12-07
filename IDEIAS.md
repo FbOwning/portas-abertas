@@ -32,6 +32,26 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   cosméticos em vez de %; rever Loja completa (15%→10%) e Cofre cheio (10%→5%), mirando
   ~+25% no total; conferir no simulador que a 1ª loja segue sendo vendida no ~1º dia.
 
+## 2c. Funcionários em ação (desenho aprovado)
+- **Caminho do cliente:** porta (Vendedora recebe: "Bom dia!", VIP "Seja muito
+  bem-vindo!") → prateleira (pega 1 produto, prateleira diminui; às vezes "Esse tá em
+  promoção!") → caixa (Caixa parado cobra: "Débito ou crédito?", plim + moedinha) → sai
+  com a sacola.
+- **Prateleira com efeito leve:** 10 itens (+ por nível de "Estoque"); cada venda com o
+  jogo aberto tira 1. Até a metade: nada muda. 3 a 1 item: ~1 em 4 clientes vai embora
+  ("Não tem o que eu queria…"). Vazia: ninguém compra ("Ih, acabou!"). Jogo fechado conta
+  como cheia (sem perda).
+- **Reposição:** Estoquista repõe sozinho ao chegar na metade (caixa 📦, item a item com
+  pop, "Repondo!"); sem ele, o dono repõe mais tarde e devagar; o jogador pode tocar na
+  prateleira (1 item por toque) a qualquer momento.
+- **Dono:** sem equipe faz tudo correndo; cada contratação tira uma tarefa; com equipe
+  completa supervisiona/passeia.
+- **Balões:** frases por função, sorteadas; cada pessoa no máximo 1 vez a cada ~5 s;
+  até 2 balões na tela; no frenesi: "Calma, gente!", "Um de cada vez!".
+- **Técnico:** conta da prateleira no motor (testes antes), migração do save (começa
+  cheia), simulador mirando 5–10% de perda sem Estoquista e sem tocar / ~0% com ele;
+  conferir que a vazão da cena não cai com o caminho maior (talvez acelerar a caminhada).
+
 ## 3. Pacote "Dinheiro e dívidas" (suas ideias 1, 2, 3 e 8 juntas)
 A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tudo.
 - **Empréstimo do banco a qualquer hora** (3): escolhe o valor (limite pelo
