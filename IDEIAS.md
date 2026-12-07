@@ -95,6 +95,19 @@ A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tud
 - Notificações e vibração (precisam do app nas lojas, via Capacitor).
 - Ranking, salvar na nuvem e anúncios/compras (precisam de servidor).
 
+## 6. Portas Abertas 2 (caderno para o futuro)
+Só começa quando o 1 tiver público que volta, a fila estiver quase vazia e as ideias
+novas exigirem mudar a base (quebrar saves). Estimativa: 3 a 6 meses.
+- Grandes ideias (escolher 2 ou 3): a rua inteira com várias lojas ao mesmo tempo;
+  bairro com moradores de nome e rotina; fornecedores e entregas; épocas (anos 70 até
+  o online); amigos e nuvem desde o começo; calendário brasileiro (Natal, Black Friday,
+  Carnaval); vida do dono (casa, carro, família).
+- Levar do 1: tom brasileiro, tocar no balcão, frenesi, crise, encomendas, funcionários
+  em ação; presente para quem jogou o 1 (selo "Fundador").
+- Decidir antes: HTML/JS ou motor (Phaser/Godot), estilo visual, monetização desde o
+  início, servidor + LGPD + security-review.
+Detalhes no documento de ideias, seção 7.
+
 ## Como trabalhar na próxima rodada (pedido do dono do jogo)
 Usar as skills: superpowers:brainstorming (fechar o desenho), superpowers:writing-plans
 (etapas), superpowers:test-driven-development (testes antes do código) e code-review
