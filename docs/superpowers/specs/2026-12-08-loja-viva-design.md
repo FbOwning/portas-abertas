@@ -1,6 +1,6 @@
 # Loja viva: funcionários em ação + peças de cada ramo (desenho)
 
-Status: aguardando aprovação do dono do jogo (08/12/2026).
+Status: aprovado pelo dono do jogo (08/12/2026).
 
 ## Por quê
 Os funcionários ficam parados e todos os ramos usam o mesmo cenário (só muda a pintura).
