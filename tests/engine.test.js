@@ -1016,3 +1016,25 @@ test('pizzaria libera com 4 lojas vendidas e farmácia com 5', () => {
   s.wins = 5;
   assert.equal(E.ramoLiberado(s, 'farmacia'), true);
 });
+
+test('pizzaria: encomenda perto da meia-noite usa o movimento mais fraco do prazo', () => {
+  const E = engine();
+  const tarde = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(14)), naHora(14)).meta;
+  const virada = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(23, 58)), naHora(23, 58)).meta;
+  assert.ok(virada <= Math.max(CONFIG.encomendas.metaMinima, Math.round(tarde * 0.4) + 1));
+  const noite = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(20)), naHora(20)).meta;
+  assert.ok(noite > tarde);
+});
+
+test('farmácia: problemas 40% mais raros também com Atendimento alto', () => {
+  const E = engine();
+  const loja = lojaDoRamo(E, 'loja', T0), farm = lojaDoRamo(E, 'farmacia', T0);
+  loja.upgrades.atendimento = farm.upgrades.atendimento = 5;
+  assert.ok(Math.abs(E.problemInterval(farm) - E.problemInterval(loja) * 1.4) < 1e-6);
+});
+
+test('frenesi: multiplicador de clientes mostrado segue o ramo', () => {
+  const E = engine();
+  assert.equal(E.frenzyClientsMultiplier(lojaDoRamo(E, 'loja', T0)), CONFIG.frenesi.multiplicadorClientes);
+  assert.ok(Math.abs(E.frenzyClientsMultiplier(lojaDoRamo(E, 'farmacia', T0)) - (1 + (CONFIG.frenesi.multiplicadorClientes - 1) * 0.7)) < 1e-9);
+});

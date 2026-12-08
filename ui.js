@@ -366,7 +366,8 @@
     if (pico) {
       el.className = 'evento-ativo ev-pico';
       delete el.dataset.acao;
-      el.textContent = `🌙 Horário de pico! A ${(C.ramos[s.ramo] || C.ramos.loja).nome.toLowerCase()} enche à noite (até 0h)`;
+      const faixa = E.ramoHourBand(s);
+      el.textContent = `🌙 Horário de pico! ${String(faixa.x).replace('.', ',')}× clientes até ${faixa.ate % 24}h`;
       return;
     }
     if (!e) return;
@@ -995,7 +996,7 @@
     $('frenesiTxt').textContent = fr.status === 'ativo' ? `⚡ FRENESI! ${mmss(fr.restanteMs)}`
       : fr.status === 'recarregando' ? `Frenesi recarregando · ${mmss(fr.restanteMs)}`
       : s.crisis || s.bankrupt ? 'Frenesi indisponível na crise'
-      : `⚡ Frenesi de vendas · ${String(C.frenesi.multiplicadorClientes).replace('.', ',')}× clientes por ${durSeg}s`;
+      : `⚡ Frenesi de vendas · ${String(Math.round(E.frenzyClientsMultiplier(s) * 100) / 100).replace('.', ',')}× clientes por ${durSeg}s`;
     $('frenesiBarra').style.width = fr.status === 'pronto' ? '100%'
       : fr.status === 'ativo' ? (100 * fr.restanteMs / fr.totalMs) + '%'
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';

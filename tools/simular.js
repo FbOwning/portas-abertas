@@ -20,7 +20,7 @@ const dia = (t) => new Date(t).toISOString().slice(0, 10);
 function jogar(seed) {
   const rng = rngDe(seed);
   const E = createEngine(CONFIG, rng);
-  const T0 = Date.UTC(2026, 0, 5, 7, 0);
+  const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
   const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0 };
@@ -50,7 +50,9 @@ function jogar(seed) {
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1));
       // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
-      s = E.sellStore(s, t, forcado || ramos[ramos.length - 1]);
+      // padrão: o Salão quando liberado (base estável para comparar com versões antigas)
+      const padrao = ramos.includes('salao') ? 'salao' : ramos[ramos.length - 1];
+      s = E.sellStore(s, t, forcado || padrao);
       s.tutorialDone = true;
       r.vendas++;
       if (r.primeiraVendaDias == null) r.primeiraVendaDias = (t - T0) / (24 * HORA);

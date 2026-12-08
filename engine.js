@@ -91,20 +91,27 @@
     }
     const ramoMod = (s, prop) => { const r = C.ramos[s.ramo] || C.ramos.loja; return r[prop] == null ? 1 : r[prop]; };
     // Regra da hora (pizzaria): multiplicador de clientes pela hora local do celular
-    function ramoHourFactor(s) {
+    function ramoHourBand(s, t) {
       const faixas = (C.ramos[s.ramo] || C.ramos.loja).picoPorHora;
-      if (!faixas) return 1;
-      const h = new Date(s.lastTick).getHours();
-      const f = faixas.find((x) => h >= x.de && h < x.ate);
-      return f ? f.x : 1;
+      if (!faixas) return null;
+      const h = new Date(t == null ? s.lastTick : t).getHours();
+      return faixas.find((x) => h >= x.de && h < x.ate) || null;
     }
+    function ramoHourFactor(s, t) { const f = ramoHourBand(s, t); return f ? f.x : 1; }
     const isPeakHour = (s) => ramoHourFactor(s) > 1;
+    // Menor movimento entre agora e o fim de um prazo (encomenda não fica impossível na virada da hora)
+    function minHourFactor(s, de, ate) {
+      let m = ramoHourFactor(s, de);
+      for (let t = de + MIN; t < ate; t += MIN) m = Math.min(m, ramoHourFactor(s, t));
+      return Math.min(m, ramoHourFactor(s, ate));
+    }
     // Frenesi do ramo: a farmácia aproveita só parte do ganho extra
-    function frenzyMult(s, m) {
-      if (!frenzyActive(s)) return 1;
+    function frenzyRamoMult(s, m) {
       const r = C.ramos[s.ramo] || C.ramos.loja;
       return 1 + (m - 1) * (r.frenesiRende == null ? 1 : r.frenesiRende);
     }
+    const frenzyMult = (s, m) => (frenzyActive(s) ? frenzyRamoMult(s, m) : 1);
+    const frenzyClientsMultiplier = (s) => frenzyRamoMult(s, C.frenesi.multiplicadorClientes);
 
     // ---------- Funcionários ----------
     const FUNC = Object.keys(C.funcionarios || {});
@@ -337,7 +344,9 @@
     function orderInterval() { return between(C.encomendas.intervaloMinimo, C.encomendas.intervaloMaximo) * MIN; }
     function makeOrder(s, now) {
       const E = C.encomendas;
-      const meta = Math.max(E.metaMinima, Math.round(baseClientsPerMin(s) * E.prazoSeg / 60 * E.fatorMeta));
+      const fim = now + (E.ofertaSeg + E.prazoSeg) * 1000;
+      const ritmo = baseClientsPerMin(s) / ramoHourFactor(s, s.lastTick) * minHourFactor(s, now, fim);
+      const meta = Math.max(E.metaMinima, Math.round(ritmo * E.prazoSeg / 60 * E.fatorMeta));
       return {
         cliente: E.clientes[Math.min(E.clientes.length - 1, Math.floor(rng() * E.clientes.length))],
         itens: E.itens[s.ramo] || E.itens.loja,
@@ -397,9 +406,9 @@
     // ---------- Problemas ----------
     function problemInterval(s) {
       const p = C.problemas;
-      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros')
-        + ((C.ramos[s.ramo] || C.ramos.loja).problemasMaisRaros || 0);
-      return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * MIN;
+      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros');
+      const ramoRaro = 1 + ((C.ramos[s.ramo] || C.ramos.loja).problemasMaisRaros || 0);
+      return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * ramoRaro * MIN;
     }
 
     function pickType() {
@@ -826,7 +835,7 @@
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
-      ramoHourFactor, isPeakHour, problemInterval,
+      ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
   }
 
