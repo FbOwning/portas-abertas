@@ -1038,3 +1038,94 @@ test('frenesi: multiplicador de clientes mostrado segue o ramo', () => {
   assert.equal(E.frenzyClientsMultiplier(lojaDoRamo(E, 'loja', T0)), CONFIG.frenesi.multiplicadorClientes);
   assert.ok(Math.abs(E.frenzyClientsMultiplier(lojaDoRamo(E, 'farmacia', T0)) - (1 + (CONFIG.frenesi.multiplicadorClientes - 1) * 0.7)) < 1e-9);
 });
+
+// ---------- Prateleira (Loja viva) ----------
+const P = CONFIG.prateleira;
+function avancarPresente(E, s, seg) { for (let i = 0; i < seg; i++) E.advance(s, s.lastTick + 1000); }
+
+test('prateleira: começa cheia e cresce com o Estoque', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  assert.equal(s.prateleira, P.capacidade);
+  assert.equal(E.shelfCapacity(s), P.capacidade);
+  s.cash = 1e9;
+  for (let i = 0; i < 3; i++) E.buyUpgrade(s, 'estoque');
+  assert.equal(E.shelfCapacity(s), P.capacidade + 3 * P.porNivelEstoque);
+  assert.equal(s.prateleira, P.capacidade);
+});
+
+test('prateleira: pegar tira 1; baixa às vezes desiste; vazia nunca vende', () => {
+  let r = 0.5;
+  const E = createEngine(CONFIG, () => r);
+  const s = E.newGame(T0);
+  s.prateleira = 5;
+  assert.equal(E.shelfTake(s), 'pegou');
+  assert.equal(s.prateleira, 4);
+  s.prateleira = 3; r = 0.1;
+  assert.equal(E.shelfTake(s), 'desistiu');
+  assert.equal(s.prateleira, 3);
+  r = 0.9;
+  assert.equal(E.shelfTake(s), 'pegou');
+  assert.equal(s.prateleira, 2);
+  s.prateleira = 0;
+  assert.equal(E.shelfTake(s), 'vazia');
+  assert.equal(s.prateleira, 0);
+});
+
+test('prateleira: estoquista repõe a partir da metade', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.staff.estoquista = true; s.cash = 1e6; s.nextProblemAt = T0 + 1e9;
+  s.prateleira = 6;
+  avancarPresente(E, s, 3);
+  assert.equal(s.prateleira, 6);
+  s.prateleira = 5;
+  assert.equal(E.shelfRefiller(s), null);
+  avancarPresente(E, s, 1);
+  assert.equal(E.shelfRefiller(s), 'estoquista');
+  avancarPresente(E, s, 6);
+  assert.equal(s.prateleira, P.capacidade);
+  assert.equal(E.shelfRefiller(s), null);
+});
+
+test('prateleira: sem estoquista o dono repõe a partir de 3, mais devagar', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.cash = 1e6; s.nextProblemAt = T0 + 1e9;
+  s.prateleira = 4;
+  avancarPresente(E, s, 10);
+  assert.equal(s.prateleira, 4);
+  s.prateleira = 3;
+  avancarPresente(E, s, 1 + Math.ceil(3 * P.donoSegPorItem));
+  assert.ok(s.prateleira >= 6 && s.prateleira < P.capacidade);
+  assert.equal(E.shelfRefiller(s), 'dono');
+  avancarPresente(E, s, Math.ceil(P.capacidade * P.donoSegPorItem));
+  assert.equal(s.prateleira, P.capacidade);
+});
+
+test('prateleira: toque põe 1 e nunca passa da capacidade', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.prateleira = P.capacidade - 1;
+  assert.equal(E.shelfRestock(s), 1);
+  assert.equal(E.shelfRestock(s), 0);
+  assert.equal(s.prateleira, P.capacidade);
+});
+
+test('prateleira: fora do jogo volta cheia', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.prateleira = 2;
+  E.advance(s, T0 + 2 * HORA);
+  assert.equal(s.prateleira, E.shelfCapacity(s));
+});
+
+test('prateleira: save antigo começa cheia', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.upgrades.estoque = 2;
+  const o = JSON.parse(E.serialize(s));
+  delete o.prateleira; delete o.prateleiraRepondo; delete o.prateleiraAcc;
+  const n = E.deserialize(JSON.stringify(o), T0);
+  assert.equal(n.prateleira, E.shelfCapacity(n));
+});

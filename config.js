@@ -84,6 +84,18 @@
         problemasMaisRaros: 0.4, frenesiRende: 0.7 },
     },
 
+    // ---------- Prateleira (só com o jogo aberto) ----------
+    // Cada cliente pega 1 item; quase vazia alguns desistem; vazia ninguém compra.
+    // Fora do jogo ela conta como cheia.
+    prateleira: {
+      capacidade: 10, porNivelEstoque: 2,
+      baixa: 3, chanceDesistirBaixa: 0.25,  // de 1 a "baixa" itens: chance de o cliente desistir
+      estoquistaApartirDe: 0.5,             // estoquista começa a repor com metade da capacidade
+      estoquistaSegPorItem: 1.2,
+      donoApartirDe: 3,                     // sem estoquista o dono só repõe quando está quase vazia
+      donoSegPorItem: 3,
+    },
+
     // ---------- Meta de cada loja ----------
     // Faturar o valor da meta libera "Vender a loja": você ganha estrelas
     // (gastas na árvore de talentos) e abre uma loja nova, com meta maior.

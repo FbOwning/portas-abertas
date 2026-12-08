@@ -69,6 +69,7 @@
       };
       s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, bonus(s, 'estoqueInicial'));
       s.startGranted = bonusInicial(s); // talentos de começo já aplicados nesta loja
+      s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
       return s;
     }
 
@@ -340,6 +341,35 @@
       return cliente.valor;
     }
 
+    // ---------- Prateleira (só com o jogo aberto) ----------
+    const shelfCapacity = (s) => C.prateleira.capacidade + nivel(s, 'estoque') * C.prateleira.porNivelEstoque;
+    function shelfTake(s) {
+      if (s.crisis || s.bankrupt) return 'pegou';
+      if (s.prateleira <= 0) return 'vazia';
+      if (s.prateleira <= C.prateleira.baixa && rng() < C.prateleira.chanceDesistirBaixa) return 'desistiu';
+      s.prateleira -= 1;
+      return 'pegou';
+    }
+    function shelfRestock(s, n = 1) {
+      const add = Math.max(0, Math.min(n, shelfCapacity(s) - s.prateleira));
+      s.prateleira += add;
+      return add;
+    }
+    const shelfRefiller = (s) => (s.prateleiraRepondo ? (s.staff.estoquista ? 'estoquista' : 'dono') : null);
+    function shelfTick(s, dt) {
+      const P = C.prateleira, cap = shelfCapacity(s), est = !!s.staff.estoquista;
+      if (!s.prateleiraRepondo && s.prateleira < cap
+        && (est ? s.prateleira <= cap * P.estoquistaApartirDe : s.prateleira <= P.donoApartirDe)) {
+        s.prateleiraRepondo = true;
+        s.prateleiraAcc = 0;
+      }
+      if (!s.prateleiraRepondo) return;
+      const por = (est ? P.estoquistaSegPorItem : P.donoSegPorItem) * 1000;
+      s.prateleiraAcc += dt;
+      while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; }
+      if (s.prateleira >= cap) { s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
+    }
+
     // ---------- Encomendas ----------
     function orderInterval() { return between(C.encomendas.intervaloMinimo, C.encomendas.intervaloMaximo) * MIN; }
     function makeOrder(s, now) {
@@ -543,12 +573,14 @@
 
       // Eventos e encomendas: só acontecem com o jogador presente
       if (report.offline) {
+        s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
         s.event = null;
         s.nextEventAt = now + eventInterval();
         s.order = null;
         s.nextOrderAt = now + C.encomendas.primeiraEm * MIN;
       } else if (!s.crisis && !s.bankrupt) {
         orderTick(s, now, report);
+        shelfTick(s, dt);
       }
       if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
         const type = pickEvent();
@@ -802,6 +834,9 @@
       if (!o.startGranted) s.startGranted = bonusInicial(s);
       if (o.order && (typeof o.order !== 'object' || typeof o.order.meta !== 'number')) s.order = null;
       if (typeof s.nextOrderAt !== 'number' || !isFinite(s.nextOrderAt)) s.nextOrderAt = base.nextOrderAt;
+      if (typeof o.prateleira !== 'number' || !isFinite(o.prateleira)) { s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
+      else s.prateleira = Math.max(0, Math.min(shelfCapacity(s), Math.floor(o.prateleira)));
+      s.prateleiraRepondo = !!s.prateleiraRepondo; s.prateleiraAcc = Number(s.prateleiraAcc) || 0;
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem
       return s;
@@ -835,6 +870,7 @@
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
+      shelfCapacity, shelfTake, shelfRestock, shelfRefiller,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
   }
