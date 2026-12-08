@@ -10,7 +10,7 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   Gente real sente isso já na 3ª.
 - **Correção rápida já no main (08/12):** meta x1,7 por loja (era x2,4) e estrela +20%
   (era +10%); simulador: 11 lojas em 30 dias (antes 7). Ao juntar a `atualizacao-2`
-  no main, refazer esse ajuste nela (lá a estrela/talentos são diferentes) e usar sw v11.
+  no main, refazer esse ajuste nela (lá a estrela/talentos são diferentes) e usar sw v12 (main já tem aviso de novidades nº 1; o da atualizacao-2 é o nº 2).
 - **Proposta (fechar em brainstorming):**
   - Cada loja nova é maior: "ponto melhor" (mais clientes e gasto, ex. ×1,8 por loja),
     então a meta maior vem com renda maior.
