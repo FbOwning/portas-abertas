@@ -48,7 +48,9 @@ function jogar(seed) {
     // vender a loja quando der
     if (E.canSell(s)) {
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1));
-      s = E.sellStore(s, t, ramos[ramos.length - 1]);
+      // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
+      const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
+      s = E.sellStore(s, t, forcado || ramos[ramos.length - 1]);
       s.tutorialDone = true;
       r.vendas++;
       if (r.primeiraVendaDias == null) r.primeiraVendaDias = (t - T0) / (24 * HORA);
@@ -101,6 +103,7 @@ function jogar(seed) {
   }
   r.estrelas = s.stars;
   r.lojaFinal = `${s.ramo} nº ${s.run}`;
+  r.faturado = s.stats.totalEarned || 0;
   return r;
 }
 
@@ -115,4 +118,5 @@ console.log(`Crises por jogador: ${media(res.map((r) => r.crises)).toFixed(1)} �
 console.log(`Encomendas por jogador: entregues ${media(res.map((r) => r.encomendas)).toFixed(1)} · perdidas no prazo ${media(res.map((r) => r.encFalhas)).toFixed(1)} · largadas ao fechar ${media(res.map((r) => r.encCortadas)).toFixed(1)}`);
 console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(' '));
 console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
+console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));

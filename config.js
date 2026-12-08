@@ -77,10 +77,10 @@
       oficina: { nome: 'Oficina', icone: '🔧', lojasVendidasParaLiberar: 2, descricao: 'Poucos clientes, serviços caros', clientes: 0.45, gasto: 2.6, vip: 0.7, vendas: 1.1 },
       salao:   { nome: 'Salão de beleza', icone: '💇', lojasVendidasParaLiberar: 3, descricao: 'VIP 2,5x mais comum', clientes: 0.9, gasto: 1, vip: 2.5, vendas: 1 },
       // Movimento segue a hora do celular (só com o jogo aberto): fraco de manhã, pico à noite
-      pizzaria: { nome: 'Pizzaria', icone: '🍕', lojasVendidasParaLiberar: 4, descricao: 'Pico de clientes à noite (18h–0h)', clientes: 1, gasto: 1.25, vip: 1, vendas: 1.05,
+      pizzaria: { nome: 'Pizzaria', icone: '🍕', lojasVendidasParaLiberar: 4, descricao: 'Pico de clientes à noite (18h–0h)', clientes: 1, gasto: 1.35, vip: 1, vendas: 1.25,
         picoPorHora: [{ de: 0, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 18, x: 1 }, { de: 18, ate: 24, x: 1.8 }] },
       // Tranquila: problemas mais raros, mas o frenesi rende menos
-      farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.15, vip: 0.6, vendas: 1.1,
+      farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.3, vip: 0.6, vendas: 1.4,
         problemasMaisRaros: 0.4, frenesiRende: 0.7 },
     },
 
