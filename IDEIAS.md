@@ -2,6 +2,20 @@
 
 Ordem sugerida: das mais rápidas e seguras para as maiores.
 
+## 0. Feedback do teste com amigos (prioridade)
+- **"Cheguei na 3ª loja e empaquei"** (amigo + dono do jogo concordam): o lucro quase não
+  cresce de uma loja para outra, mas a meta multiplica por 2,4. Diagnóstico: a estrela dá
+  só +10% (2 estrelas/+talentos no branch), os ramos rendem parecido (~1,1x) e as
+  evoluções zeram e têm teto. Simulador (bot ótimo): dias por loja 1, 1, 2, 3, 5, 11, 12+.
+  Gente real sente isso já na 3ª.
+- **Proposta (fechar em brainstorming):**
+  - Cada loja nova é maior: "ponto melhor" (mais clientes e gasto, ex. ×1,8 por loja),
+    então a meta maior vem com renda maior.
+  - **Rede de lojas:** loja vendida vira franquia e paga uma renda pequena para sempre
+    ("depende de quantas lojas tu tem", como o amigo esperava).
+  - Calibrar no simulador: tempo por loja crescendo devagar (ex. 1, 1,5, 2, 2,5, 3 dias),
+    nunca um muro; dificuldade vem de escolhas, não de espera.
+
 ## 1. Ajustes rápidos
 - **Notas de atualização no menu:** item "📝 Novidades" no menu ⚙︎ com todas as versões,
   da mais nova para a mais antiga (data + o que mudou). Pontinho no ⚙︎ quando há versão
