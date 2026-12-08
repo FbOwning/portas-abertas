@@ -814,8 +814,11 @@ test('talentos: refazer devolve as estrelas; continuam na próxima loja', () => 
   const n = E.sellStore(s, T0);
   assert.equal(n.skills.capital, 2);
   assert.equal(n.cash, CONFIG.caixaInicial + 2 * CONFIG.talentos.gestao.itens.capital.caixaExtra);
-  assert.equal(E.resetSkills(n), 3);
-  assert.equal(E.starsAvailable(n), 3 + CONFIG.metas.estrelasPorVenda);
+  // refazer devolve o turbo; talentos de começo de loja (capital) ficam
+  assert.equal(E.resetSkills(n), 1);
+  assert.equal(n.skills.capital, 2);
+  assert.equal(E.skillLevel(n, 'turbo'), 0);
+  assert.equal(E.starsAvailable(n), 1 + CONFIG.metas.estrelasPorVenda);
 });
 
 test('talentos: começo forte, plano B, jogo de cintura e frenesi', () => {
@@ -918,13 +921,27 @@ test('talento de começo comprado no meio da loja vale na hora, uma vez só', ()
   const extra = CONFIG.talentos.gestao.itens.capital.caixaExtra;
   E.buySkill(s, 'capital');
   assert.equal(s.cash, CONFIG.caixaInicial + extra);
-  E.resetSkills(s);
-  E.buySkill(s, 'capital'); // refez e comprou de novo: não ganha de novo
+  // refazer não devolve talentos de começo: não dá para pegar o bônus e trocar as estrelas
+  E.buySkill(s, 'turbo');
+  const antes = E.starsAvailable(s);
+  assert.equal(E.resetSkills(s), CONFIG.talentos.habilidade.itens.turbo.custo);
+  assert.equal(E.skillLevel(s, 'capital'), 1);
+  assert.equal(E.starsAvailable(s), antes + CONFIG.talentos.habilidade.itens.turbo.custo);
   assert.equal(s.cash, CONFIG.caixaInicial + extra);
   E.buySkill(s, 'capital');
   assert.equal(s.cash, CONFIG.caixaInicial + 2 * extra);
   E.buySkill(s, 'estoqueCheio');
   assert.equal(s.upgrades.estoque, 1);
   s.crisis = { used: {}, startedAt: T0 };
-  assert.equal(E.buySkill(s, 'turbo'), false);
+  assert.equal(E.buySkill(s, 'vitrine'), false);
+});
+
+test('refazer só com talentos de começo não devolve nada', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stars = 5;
+  E.buySkill(s, 'capital'); E.buySkill(s, 'capital'); E.buySkill(s, 'estoqueCheio');
+  assert.equal(E.resetSkills(s), 0);
+  assert.equal(E.starsAvailable(s), 1);
+  assert.equal(E.skillLevel(s, 'estoqueCheio'), 1);
 });

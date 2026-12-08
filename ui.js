@@ -212,7 +212,7 @@
       <h3>🆕 Novidades no jogo!</h3>
       <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar no menu ⚙︎.</span></div>
       <div class="novidade"><b>🌳 Árvore de talentos</b><span>Estrelas ⭐ agora compram talentos que valem para sempre.
-        ${s.stars ? `Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b> para gastar!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
+        ${s.stars ? `O bônus das estrelas agora vem dos talentos. Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b>. Gaste para não perder força!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
       ${viuMetas ? '' : '<div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.</span></div>'}
       <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
@@ -247,7 +247,7 @@
       Ganhe estrelas vendendo lojas. Os talentos valem para sempre, em todas as lojas.</p>
       <div class="arvore">${ramos}</div>
       <div class="linha-btn">
-        <button class="btn claro" data-acao="talentos-refazer" ${E.starsSpent(s) && !s.crisis ? '' : 'disabled'}>↺ Refazer (devolve tudo)</button>
+        <button class="btn claro" data-acao="talentos-refazer" ${E.canResetSkills(s) ? '' : 'disabled'}>↺ Refazer</button>
         <button class="btn" data-acao="fechar">Fechar</button>
       </div>`, { classe: 'larga' });
     j.scrollTop = rolagem;
@@ -385,6 +385,7 @@
         <div><span>Próxima meta</span><span>${R$int(proxima)}</span></div>
       </div>
       <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém o nome, estrelas, talentos, resistências e conquistas.</p>
+      ${s.order && s.order.status === 'ativa' ? `<p class="dica" style="margin:0">⚠️ A encomenda de ${esc(s.order.cliente)} (${s.order.feitos}/${s.order.meta}) fica para trás e o prêmio se perde. Termine antes de vender!</p>` : ''}
       <p><b>Vender e abrir:</b></p>
       ${botoesRamo('vender', 1)}
       <button class="btn grande claro" data-acao="nome" data-volta="meta">✏️ Trocar o nome da loja</button>
@@ -441,7 +442,7 @@
       ['📅 Dias jogados', st.daysPlayed || 0],
       ['📲 Vezes que abriu o jogo', st.sessions || 0],
       ['⏱️ Tempo com o jogo aberto', duracao(st.playMs || 0)],
-      ['⭐ Estrelas ganhas', `${s.stars || 0} (${E.starsAvailable(s)} para gastar)`],
+      ['⭐ Estrelas', `${s.stars || 0} (${E.starsAvailable(s)} para gastar)`],
     ];
     return `<div class="resumo stats">${linhas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   }
@@ -869,7 +870,7 @@
       case 'talentos': talentoAberto = null; janelaAtual = null; mostrarTalentos(); break;
       case 'talento': comprarTalento(b.dataset.k); break;
       case 'talentos-refazer':
-        if (confirm('Refazer a árvore? Todas as estrelas voltam para você escolher de novo.')) {
+        if (confirm('Refazer a árvore? As estrelas voltam para você escolher de novo. Talentos de começo de loja (Capital de giro e Começo forte) ficam, porque o bônus já foi pago.')) {
           const v = E.resetSkills(s);
           if (v) { aviso(`↺ ${v} estrela(s) devolvidas.`); salvar(); }
           mostrarTalentos();

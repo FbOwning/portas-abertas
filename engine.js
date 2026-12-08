@@ -177,13 +177,19 @@
       }
       return true;
     }
-    // Devolve todas as estrelas (os bônus de começo de loja só mudam na próxima loja)
+    // Talento de começo de loja (caixa ou estoque): o bônus já foi pago, então não volta no refazer
+    const ehDeComeco = (k) => !!(TALENTOS[k] && (TALENTOS[k].caixaExtra || TALENTOS[k].estoqueInicial));
+    // Devolve as estrelas dos outros talentos; os de começo de loja ficam
     function resetSkills(s) {
-      if (s.crisis || s.bankrupt || !starsSpent(s)) return 0;
-      const v = starsSpent(s);
-      s.skills = {};
+      if (s.crisis || s.bankrupt) return 0;
+      const fica = {};
+      for (const k of Object.keys(s.skills || {})) if (ehDeComeco(k) && s.skills[k] > 0) fica[k] = s.skills[k];
+      const v = starsSpent(s) - starsSpent({ skills: fica });
+      if (!v) return 0;
+      s.skills = fica;
       return v;
     }
+    const canResetSkills = (s) => !s.crisis && !s.bankrupt && Object.keys(s.skills || {}).some((k) => !ehDeComeco(k) && s.skills[k] > 0);
 
     // ---------- Economia ----------
     const achievementSalesBonus = (s) => bonus(s, 'bonusVendas');
@@ -802,7 +808,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills,
+      setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
     };
   }
