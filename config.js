@@ -92,8 +92,8 @@
       baixa: 3, chanceDesistirBaixa: 0.25,  // de 1 a "baixa" itens: chance de o cliente desistir
       estoquistaApartirDe: 0.5,             // estoquista começa a repor com metade da capacidade
       estoquistaSegPorItem: 1.2,
-      donoApartirDe: 3,                     // sem estoquista o dono só repõe quando está quase vazia
-      donoSegPorItem: 3,
+      donoApartirDe: 4,                     // sem estoquista o dono só repõe quando está quase vazia
+      donoSegPorItem: 2.2,
     },
 
     // ---------- Meta de cada loja ----------

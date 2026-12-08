@@ -23,7 +23,7 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0 };
+  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0 };
   let crisesAntes = 0;
 
   const usarDinheiro = (t) => {
@@ -65,7 +65,10 @@ function jogar(seed) {
       if (!k || s.cash < (GASTADOR ? E.upgradeCost(s, k) : E.upgradeCost(s, k) * 1.3 + 150)) break;
       E.buyUpgrade(s, k);
     }
-    for (const k of Object.keys(CONFIG.funcionarios)) if (s.cash > CONFIG.funcionarios[k].custo * 2.5) E.hire(s, k);
+    for (const k of Object.keys(CONFIG.funcionarios)) {
+      if (k === 'estoquista' && process.env.SEM_ESTOQUISTA) continue;
+      if (s.cash > CONFIG.funcionarios[k].custo * 2.5) E.hire(s, k);
+    }
   };
 
   const sessao = (inicio) => {
@@ -87,8 +90,10 @@ function jogar(seed) {
       if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
       if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
       if (rng() < E.clientsPerMin(s) / 60) {
-        const c = E.rollCustomer(s);
-        E.receivePurchase(s, c);
+        r.clientes++;
+        // passa na prateleira antes do caixa (Loja viva)
+        if (!E.shelfTake || E.shelfTake(s) === 'pegou') E.receivePurchase(s, E.rollCustomer(s));
+        else r.perdidos++;
       }
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
@@ -120,5 +125,6 @@ console.log(`Crises por jogador: ${media(res.map((r) => r.crises)).toFixed(1)} �
 console.log(`Encomendas por jogador: entregues ${media(res.map((r) => r.encomendas)).toFixed(1)} · perdidas no prazo ${media(res.map((r) => r.encFalhas)).toFixed(1)} · largadas ao fechar ${media(res.map((r) => r.encCortadas)).toFixed(1)}`);
 console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(' '));
 console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
+console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));

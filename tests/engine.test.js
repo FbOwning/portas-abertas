@@ -1088,16 +1088,17 @@ test('prateleira: estoquista repõe a partir da metade', () => {
   assert.equal(E.shelfRefiller(s), null);
 });
 
-test('prateleira: sem estoquista o dono repõe a partir de 3, mais devagar', () => {
+test('prateleira: sem estoquista o dono repõe quando está quase vazia, mais devagar', () => {
   const E = engine();
   const s = E.newGame(T0);
   s.cash = 1e6; s.nextProblemAt = T0 + 1e9;
-  s.prateleira = 4;
+  s.prateleira = P.donoApartirDe + 1;
   avancarPresente(E, s, 10);
-  assert.equal(s.prateleira, 4);
-  s.prateleira = 3;
+  assert.equal(s.prateleira, P.donoApartirDe + 1);
+  s.prateleira = P.donoApartirDe;
   avancarPresente(E, s, 1 + Math.ceil(3 * P.donoSegPorItem));
-  assert.ok(s.prateleira >= 6 && s.prateleira < P.capacidade);
+  assert.ok(s.prateleira >= P.donoApartirDe + 3 && s.prateleira < P.capacidade);
+  assert.ok(P.donoSegPorItem > P.estoquistaSegPorItem);
   assert.equal(E.shelfRefiller(s), 'dono');
   avancarPresente(E, s, Math.ceil(P.capacidade * P.donoSegPorItem));
   assert.equal(s.prateleira, P.capacidade);
