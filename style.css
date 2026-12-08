@@ -595,6 +595,17 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.ramo-salao .chao { background: repeating-linear-gradient(90deg, #f1f1f1 0 36px, #e2e2e2 36px 72px); }
 .cena.ramo-salao .prateleira { background: #fbe9f0; }
 .cena.ramo-salao .letreiro { color: #a8306a; }
+.cena.ramo-pizzaria { --toldo-a: #c8302a; --toldo-b: #fff; }
+.cena.ramo-pizzaria .parede { background: linear-gradient(rgba(0,0,0,.05), transparent 30%), repeating-linear-gradient(0deg, rgba(160,60,40,.10) 0 2px, transparent 2px 22px), #f6e6cf; }
+.cena.ramo-pizzaria .chao { background: repeating-conic-gradient(#f4efe6 0 25%, #b8322c 0 50%) 0 0 / 26px 26px; }
+.cena.ramo-pizzaria .prateleira { background: #8a5a35; }
+.cena.ramo-pizzaria .letreiro { color: #2f7d3a; }
+.cena.ramo-farmacia { --toldo-a: #2f9e5b; --toldo-b: #fff; }
+.cena.ramo-farmacia .parede { background: linear-gradient(rgba(0,0,0,.03), transparent 30%), repeating-linear-gradient(90deg, rgba(47,158,91,.06) 0 24px, transparent 24px 48px), #f7fbf8; }
+.cena.ramo-farmacia .chao { background: repeating-linear-gradient(90deg, #eef3f0 0 36px, #e1e9e4 36px 72px); }
+.cena.ramo-farmacia .prateleira { background: #e6efe9; }
+.cena.ramo-farmacia .letreiro { color: #1f7a45; }
+.cena.ramo-farmacia .letreiro span::before { content: '✚ '; color: #2f9e5b; }
 @media (prefers-reduced-motion: reduce) { .cena *, .gato * { animation-duration: .01s !important; } }
 
 /* ================= Nome da loja ================= */
@@ -651,3 +662,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 /* Novidades */
 .novidade { display: flex; flex-direction: column; gap: 2px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
 .novidade span { font-size: 13.5px; color: var(--suave); line-height: 1.35; }
+
+/* Pizzaria: aviso de horário de pico */
+.evento-ativo.ev-pico { background: #2b2350; color: #ffe9a8; }

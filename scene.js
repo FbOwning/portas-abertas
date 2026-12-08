@@ -15,6 +15,8 @@
     padaria: ['🥖', '🥐', '🍞', '🧁', '🍩', '🥨'],
     oficina: ['🔧', '🔩', '🛞', '⚙️', '🪛', '🛢️'],
     salao: ['💅', '🧴', '💄', '✂️', '🪮', '🧼'],
+    pizzaria: ['🍕', '🧀', '🍅', '🌿', '🥤', '🍷'],
+    farmacia: ['💊', '🧴', '🩹', '🌡️', '🧼', '🪥'],
   };
 
   // Cabelo: o que fica atrás da cabeça e o que fica por cima

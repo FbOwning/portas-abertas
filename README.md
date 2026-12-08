@@ -43,8 +43,9 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
 - Equipe: Caixa ágil, Vendedora e Estoquista (custam para contratar e têm salário).
-- Ramos: Lojinha, Padaria, Oficina e Salão, liberados vendendo lojas; cada um com
-  clientes, gastos e visual próprios.
+- Ramos: Lojinha, Padaria, Oficina, Salão, Pizzaria e Farmácia, liberados vendendo lojas;
+  cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (18h–0h, pela hora
+  do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.
 - 13 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.

@@ -203,11 +203,19 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 2;
+  const NOVIDADES = 3;
+  const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
+    A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 18h à 0h, e fica fraca de manhã.
+    A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
   function mostrarNovidades() {
-    const viuMetas = (s.settings.novidades || 0) >= 1; // aviso nº 1 (metas mais justas) já saiu no main
+    const antes = s.settings.novidades || 0;
+    const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
+    if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${RAMOS_NOVOS}<button class="btn grande" data-acao="fechar">Bora!</button>`);
+      return;
+    }
     abrir('novidades', `
       <h3>🆕 Novidades no jogo!</h3>
       <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar no menu ⚙︎.</span></div>
@@ -215,6 +223,7 @@
         ${s.stars ? `O bônus das estrelas agora vem dos talentos. Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b>. Gaste para não perder força!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
       ${viuMetas ? '' : '<div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.</span></div>'}
       <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
+      ${RAMOS_NOVOS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`);
@@ -352,7 +361,14 @@
   function desenharEvento() {
     const e = E.eventActive(s);
     const el = $('eventoAtivo');
-    el.hidden = !e;
+    const pico = !e && !s.crisis && !s.bankrupt && E.isPeakHour(s);
+    el.hidden = !e && !pico;
+    if (pico) {
+      el.className = 'evento-ativo ev-pico';
+      delete el.dataset.acao;
+      el.textContent = `🌙 Horário de pico! A ${(C.ramos[s.ramo] || C.ramos.loja).nome.toLowerCase()} enche à noite (até 0h)`;
+      return;
+    }
     if (!e) return;
     const ev = C.eventos.tipos[e.type];
     el.className = 'evento-ativo ev-' + e.type;
