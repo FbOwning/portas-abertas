@@ -69,6 +69,20 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   cheia), simulador mirando 5–10% de perda sem Estoquista e sem tocar / ~0% com ele;
   conferir que a vazão da cena não cai com o caminho maior (talvez acelerar a caminhada).
 
+## 2d. Novos ramos (2 por atualização)
+Hoje são 4 ramos (Lojinha, Padaria, Oficina, Salão) e da 5ª loja em diante tudo repete.
+Pedido do dono do jogo: mais variação, **cerca de 2 ramos novos a cada atualização**.
+Cada ramo novo libera com mais lojas vendidas e muda o jeito de jogar, não só os números.
+- 🍕 **Pizzaria:** movimento forte à noite (usa a hora real), pedidos por entrega.
+- 💊 **Farmácia:** clientes constantes, pouca variação, menos problemas.
+- 👗 **Loja de roupas:** vende muito em datas especiais e liquidações.
+- 🛒 **Mercadinho:** prateleira grande, combina com o Estoquista dos "funcionários em ação".
+- 🏬 **Shopping:** ramo final, mais difícil e com o maior lucro.
+- Cada ramo tem visual próprio na cena (tema, produtos, frases dos funcionários) e itens
+  de encomenda próprios.
+- Fechar em brainstorming: ordem de liberação, a mecânica especial de cada um e quais 2
+  entram primeiro (sugestão: Mercadinho + Pizzaria).
+
 ## 3. Pacote "Dinheiro e dívidas" (suas ideias 1, 2, 3 e 8 juntas)
 A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tudo.
 - **Empréstimo do banco a qualquer hora** (3): escolhe o valor (limite pelo
