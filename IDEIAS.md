@@ -8,6 +8,9 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   só +10% (2 estrelas/+talentos no branch), os ramos rendem parecido (~1,1x) e as
   evoluções zeram e têm teto. Simulador (bot ótimo): dias por loja 1, 1, 2, 3, 5, 11, 12+.
   Gente real sente isso já na 3ª.
+- **Correção rápida já no main (08/12):** meta x1,7 por loja (era x2,4) e estrela +20%
+  (era +10%); simulador: 11 lojas em 30 dias (antes 7). Ao juntar a `atualizacao-2`
+  no main, refazer esse ajuste nela (lá a estrela/talentos são diferentes) e usar sw v11.
 - **Proposta (fechar em brainstorming):**
   - Cada loja nova é maior: "ponto melhor" (mais clientes e gasto, ex. ×1,8 por loja),
     então a meta maior vem com renda maior.
