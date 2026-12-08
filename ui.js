@@ -143,10 +143,26 @@
       ${botoesRamo('recomecar', 0)}`, { classe: 'crise' });
   }
 
+  // ---------- Novidades da atualização (só para quem já jogava) ----------
+  const NOVIDADES = 1;
+  function mostrarNovidades() {
+    s.settings.novidades = NOVIDADES;
+    salvar();
+    abrir('novidades', `
+      <h3>🆕 Jogo atualizado!</h3>
+      <div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.
+        ${s.wins ? `A meta da sua loja atual caiu para <b>${R$(E.goal(s))}</b>.` : ''}</span></div>
+      <div class="novidade"><b>⭐ Estrelas valem o dobro</b><span>Cada estrela agora dá <b>+${pct(C.metas.bonusPorEstrela)}</b> de vendas e de gasto dos clientes, para sempre.
+        ${s.stars ? `Suas ${s.stars} estrela${s.stars > 1 ? 's' : ''} já valem mais!` : ''}</span></div>
+      <div class="novidade"><b>💬 Valeu pelo feedback!</b><span>Quem estava travado na 3ª loja deve sentir a diferença agora. Continue contando o que achar.</span></div>
+      <button class="btn grande" data-acao="fechar">Bora!</button>`);
+  }
+
   function verificarEstado() {
     if (janelaAtual) return;
     if (s.bankrupt) mostrarFalencia();
     else if (s.crisis) mostrarCrise();
+    else if (s.tutorialDone && (s.settings.novidades || 0) < NOVIDADES) mostrarNovidades();
     else if (s.daily.bonusPendente > 0 && s.tutorialDone) mostrarBonusDiario();
     else if (E.canSell(s) && !s.goalNotified) {
       s.goalNotified = true;
@@ -324,6 +340,7 @@
     $('tutorial').hidden = true;
     passo = -1;
     s.tutorialDone = true;
+    s.settings.novidades = NOVIDADES; // jogador novo não precisa das novidades
     salvar();
     verificarEstado();
   }

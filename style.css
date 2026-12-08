@@ -392,3 +392,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.ramo-salao .parede { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 22px, transparent 22px 44px), #f6d6e3; }
 .cena.ramo-salao .chao { background: repeating-linear-gradient(90deg, #f1f1f1 0 36px, #e2e2e2 36px 72px); border-top-color: #d86a9a; }
 .cena.ramo-salao .prateleira { background: #fbe9f0; box-shadow: inset 0 0 0 3px #e7a9c2; }
+
+/* Novidades da atualização */
+.novidade { display: flex; flex-direction: column; gap: 2px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.novidade span { font-size: 13.5px; color: var(--suave); line-height: 1.35; }
