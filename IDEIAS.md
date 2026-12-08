@@ -19,6 +19,20 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   - Calibrar no simulador: tempo por loja crescendo devagar (ex. 1, 1,5, 2, 2,5, 3 dias),
     nunca um muro; dificuldade vem de escolhas, não de espera.
 
+- **Crise sem limite entre uma crise e outra** (dúvida do dono do jogo, 08/12): dentro da
+  crise cada opção vale 1 vez (máx. 3), mas na próxima tudo volta. Pior: o empréstimo dá
+  40–60 min de vendas e o corte de 20% por 60 min custa só ~12 min (e não pega o toque),
+  então ele dá lucro; um novo empréstimo só reinicia o tempo (não acumula). Cortar custos
+  também dá lucro (10–25 min contra ~6); família é grátis (50%). Simulador gastador: ~6
+  crises em 30 dias e nenhuma falência. Para o próximo update:
+  1. Empréstimo vira dívida: pega R$ X, deve X × 1,3; parte das vendas paga até quitar.
+  2. Banco nega novo empréstimo enquanto houver dívida.
+  3. Família 1 vez por dia; cortar custos com corte maior a cada uso seguido.
+  4. Crises seguidas na mesma loja rendem ~20% menos cada (volta ao normal ao vender a
+     loja ou ficar um tempo sem crise).
+  5. Depois liga no score de crédito do pacote "Dinheiro e dívidas" (nome sujo → agiota).
+  Testes antes; simulador deve mostrar crise rara e falência possível para o gastador.
+
 ## 1. Ajustes rápidos
 - **Notas de atualização no menu:** item "📝 Novidades" no menu ⚙︎ com todas as versões,
   da mais nova para a mais antiga (data + o que mudou). Pontinho no ⚙︎ quando há versão
