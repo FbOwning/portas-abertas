@@ -84,6 +84,8 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   conferir que a vazão da cena não cai com o caminho maior (talvez acelerar a caminhada).
 
 ## 2d. Novos ramos (2 por atualização)
+**Feito em 08/12:** 🍕 Pizzaria (4 lojas, pico 18h–0h) e 💊 Farmácia (5 lojas, menos
+problemas, frenesi mais fraco). Próximos: Mercadinho (com a prateleira), Loja de roupas, Shopping.
 Hoje são 4 ramos (Lojinha, Padaria, Oficina, Salão) e da 5ª loja em diante tudo repete.
 Pedido do dono do jogo: mais variação, **cerca de 2 ramos novos a cada atualização**.
 Cada ramo novo libera com mais lojas vendidas e muda o jeito de jogar, não só os números.
