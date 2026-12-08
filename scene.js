@@ -270,7 +270,7 @@
       this.pratX = this.W * 0.155;             // frente da prateleira
       this.portaX = this.W - 36;               // entrada
       this.filaX = this.balcaoX + 54;          // onde o cliente para
-      this.alturaPrateleira = 172;             // topo da prateleira (y=72), medido de onde o gato pisa no chão
+      this.alturaPrateleira = 186;             // topo da prateleira (y=58), medido de onde o gato pisa no chão
     }
 
     // Hora de verdade: céu da janela, relógio e luz
