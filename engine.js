@@ -90,6 +90,21 @@
       return !!C.ramos[k] && ((s.wins || 0) + (winsExtra || 0)) >= C.ramos[k].lojasVendidasParaLiberar;
     }
     const ramoMod = (s, prop) => { const r = C.ramos[s.ramo] || C.ramos.loja; return r[prop] == null ? 1 : r[prop]; };
+    // Regra da hora (pizzaria): multiplicador de clientes pela hora local do celular
+    function ramoHourFactor(s) {
+      const faixas = (C.ramos[s.ramo] || C.ramos.loja).picoPorHora;
+      if (!faixas) return 1;
+      const h = new Date(s.lastTick).getHours();
+      const f = faixas.find((x) => h >= x.de && h < x.ate);
+      return f ? f.x : 1;
+    }
+    const isPeakHour = (s) => ramoHourFactor(s) > 1;
+    // Frenesi do ramo: a farmácia aproveita só parte do ganho extra
+    function frenzyMult(s, m) {
+      if (!frenzyActive(s)) return 1;
+      const r = C.ramos[s.ramo] || C.ramos.loja;
+      return 1 + (m - 1) * (r.frenesiRende == null ? 1 : r.frenesiRende);
+    }
 
     // ---------- Funcionários ----------
     const FUNC = Object.keys(C.funcionarios || {});
@@ -217,11 +232,11 @@
     // Clientes por minuto sem frenesi nem evento
     function baseClientsPerMin(s) {
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes');
+        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s);
     }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
-      return baseClientsPerMin(s) * (frenzyActive(s) ? C.frenesi.multiplicadorClientes : 1) * (eventEffect(s, 'clientes') || 1);
+      return baseClientsPerMin(s) * frenzyMult(s, C.frenesi.multiplicadorClientes) * (eventEffect(s, 'clientes') || 1);
     }
 
     // ---------- Eventos ----------
@@ -248,7 +263,7 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
-        * (frenzyActive(s) ? C.frenesi.multiplicadorGasto : 1) * debuffFactor(s, 'corte', 'gasto')
+        * frenzyMult(s, C.frenesi.multiplicadorGasto) * debuffFactor(s, 'corte', 'gasto')
         * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto');
     }
 
@@ -382,7 +397,8 @@
     // ---------- Problemas ----------
     function problemInterval(s) {
       const p = C.problemas;
-      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros');
+      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros')
+        + ((C.ramos[s.ramo] || C.ramos.loja).problemasMaisRaros || 0);
       return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * MIN;
     }
 
@@ -810,6 +826,7 @@
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
+      ramoHourFactor, isPeakHour, problemInterval,
     };
   }
 

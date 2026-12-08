@@ -945,3 +945,74 @@ test('refazer só com talentos de começo não devolve nada', () => {
   assert.equal(E.starsAvailable(s), 1);
   assert.equal(E.skillLevel(s, 'estoqueCheio'), 1);
 });
+
+// ---------- Ramos novos: Pizzaria e Farmácia ----------
+const naHora = (h, m = 0) => new Date(2026, 0, 5, h, m).getTime();
+function lojaDoRamo(E, ramo, t) {
+  const s = E.newGame(t);
+  s.ramo = ramo;
+  s.lastTick = t;
+  return s;
+}
+
+test('pizzaria: clientes seguem a hora do dia', () => {
+  const E = engine();
+  const cpm = (h) => E.clientsPerMin(lojaDoRamo(E, 'pizzaria', naHora(h)));
+  const tarde = cpm(14);
+  assert.ok(Math.abs(cpm(3) - tarde * 0.4) < 1e-9);
+  assert.ok(Math.abs(cpm(8) - tarde * 0.6) < 1e-9);
+  assert.ok(Math.abs(cpm(20) - tarde * 1.8) < 1e-9);
+  assert.equal(E.isPeakHour(lojaDoRamo(E, 'pizzaria', naHora(20))), true);
+  assert.equal(E.isPeakHour(lojaDoRamo(E, 'pizzaria', naHora(14))), false);
+});
+
+test('pizzaria: virada das 18h muda o movimento na hora', () => {
+  const E = engine();
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(17, 59))), 1);
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(18, 0))), 1.8);
+});
+
+test('pizzaria: encomenda de madrugada acompanha o movimento', () => {
+  const E = engine();
+  const madrugada = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(3)), naHora(3)).meta;
+  const tarde = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(14)), naHora(14)).meta;
+  assert.ok(madrugada <= Math.max(CONFIG.encomendas.metaMinima, Math.round(tarde * 0.4) + 1));
+  assert.equal(E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(3)), naHora(3)).itens, 'pizzas');
+});
+
+test('ramos sem pico: a hora não muda nada', () => {
+  const E = engine();
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'loja', naHora(3))), 1);
+  assert.equal(E.isPeakHour(lojaDoRamo(E, 'loja', naHora(20))), false);
+  assert.equal(E.clientsPerMin(lojaDoRamo(E, 'loja', naHora(3))), E.clientsPerMin(lojaDoRamo(E, 'loja', naHora(20))));
+});
+
+test('farmácia: problemas 40% mais raros', () => {
+  const E = engine();
+  const loja = E.problemInterval(lojaDoRamo(E, 'loja', T0));
+  assert.ok(Math.abs(E.problemInterval(lojaDoRamo(E, 'farmacia', T0)) - loja * 1.4) < 1e-6);
+  assert.equal(E.makeOrder(lojaDoRamo(E, 'farmacia', T0), T0).itens, 'receitas');
+});
+
+test('farmácia: frenesi rende menos, mas nunca menos que sem frenesi', () => {
+  const E = engine();
+  const s = lojaDoRamo(E, 'farmacia', T0);
+  const semC = E.clientsPerMin(s), semG = E.spendRange(s).min;
+  s.frenzy = { until: T0 + 30000 };
+  const F = CONFIG.frenesi;
+  assert.ok(Math.abs(E.clientsPerMin(s) - semC * (1 + (F.multiplicadorClientes - 1) * 0.7)) < 1e-9);
+  assert.ok(Math.abs(E.spendRange(s).min - semG * (1 + (F.multiplicadorGasto - 1) * 0.7)) < 1e-9);
+  assert.ok(E.clientsPerMin(s) > semC && E.spendRange(s).min > semG);
+});
+
+test('pizzaria libera com 4 lojas vendidas e farmácia com 5', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.wins = 3;
+  assert.equal(E.ramoLiberado(s, 'pizzaria'), false);
+  s.wins = 4;
+  assert.equal(E.ramoLiberado(s, 'pizzaria'), true);
+  assert.equal(E.ramoLiberado(s, 'farmacia'), false);
+  s.wins = 5;
+  assert.equal(E.ramoLiberado(s, 'farmacia'), true);
+});
