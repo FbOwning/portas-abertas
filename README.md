@@ -43,6 +43,10 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
 - Equipe: Caixa ágil, Vendedora e Estoquista (custam para contratar e têm salário).
+- Loja viva: cada funcionário faz a sua função na cena (Caixa cobra, Vendedora recebe na
+  porta, Estoquista repõe). A prateleira esvazia a cada venda; vazia, o cliente vai embora.
+  O Estoquista repõe da metade para baixo; sem ele, o dono repõe quando está quase acabando.
+  Toque na prateleira para repor 1 item.
 - Ramos: Lojinha, Padaria, Oficina, Salão, Pizzaria e Farmácia, liberados vendendo lojas;
   cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (18h–0h, pela hora
   do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.

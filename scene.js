@@ -19,6 +19,26 @@
     farmacia: ['💊', '🧴', '🩹', '🌡️', '🧼', '🪥'],
   };
 
+  // Falas de cada função (balõezinhos)
+  const FALAS = {
+    recebe: ['Posso ajudar?', 'Fique à vontade!', 'Opa, tudo bem?', 'Seja bem-vindo!'],
+    recebeVip: ['Seja muito bem-vindo!', 'Que honra!', 'Por aqui, por favor!'],
+    promo: ['Esse tá em promoção!', 'Leva dois!', 'Chegou hoje!'],
+    cobra: ['Débito ou crédito?', 'Vai querer sacola?', 'Obrigado, volte sempre!', 'CPF na nota?'],
+    repoe: ['Repondo!', 'Chegou mercadoria!', 'Já vai!'],
+    acabou: ['Acabou! Já vai!', 'Tá acabando!'],
+    desiste: ['Não tem o que eu queria…', 'Hmm, depois eu volto.'],
+    vazia: ['Ih, acabou!', 'Cadê as coisas?'],
+    frenesi: ['Calma, gente!', 'Um de cada vez!', 'Que movimento!'],
+    cheia: ['Tá cheia!', 'Já tá lotada!'],
+  };
+
+  // Cumprimento conforme a hora do relógio
+  function saudacao() {
+    const h = new Date().getHours();
+    return h >= 5 && h < 12 ? 'Bom dia!' : h >= 12 && h < 18 ? 'Boa tarde!' : 'Boa noite!';
+  }
+
   // Cabelo: o que fica atrás da cabeça e o que fica por cima
   function cabelo(c) {
     const k = c.cabelo;
@@ -128,12 +148,22 @@
     emote(txt, ms) {
       const b = this.el.querySelector('.balao');
       b.textContent = txt;
+      b.classList.toggle('fala', [...txt].length > 2); // frase: letra menor que a dos emojis
       b.classList.remove('mostra'); void b.offsetWidth; b.classList.add('mostra');
       clearTimeout(this.tEmote);
       this.tEmote = setTimeout(() => b.classList.remove('mostra'), ms || 1500);
     }
+    // Fala com limite: cada um no máximo 1 vez a cada 5 s, e no máximo 2 balões na cena
+    falar(lista, forcar) {
+      const agora = performance.now();
+      if (!forcar && agora - (this.ultimaFala || -1e9) < 5000) return false;
+      if (!forcar && this.cena.el.querySelectorAll('.boneco .balao.mostra').length >= 2) return false;
+      this.ultimaFala = agora;
+      this.emote(Array.isArray(lista) ? sorteia(lista) : lista, 1600);
+      return true;
+    }
     pular() { this.el.classList.remove('pula'); void this.el.offsetWidth; this.el.classList.add('pula'); }
-    remover() { this.el.remove(); }
+    remover() { clearTimeout(this.tTrab); clearTimeout(this.tEmote); this.el.remove(); }
   }
 
   // Gato da loja: dorme em cima da prateleira e às vezes dá uma volta
@@ -155,6 +185,7 @@
     emote(txt, ms) {
       const b = this.el.querySelector('.balao');
       b.textContent = txt;
+      b.classList.toggle('fala', [...txt].length > 2); // frase: letra menor que a dos emojis
       b.classList.remove('mostra'); void b.offsetWidth; b.classList.add('mostra');
       clearTimeout(this.tEmote);
       this.tEmote = setTimeout(() => b.classList.remove('mostra'), ms || 1500);
@@ -211,7 +242,8 @@
       this.formatar = opts.formatar || ((v) => 'R$ ' + Math.round(v));
       this.gerarCliente = opts.gerarCliente || (() => ({ valor: 1, vip: false }));
       this.aoComprar = opts.aoComprar || ((c) => c.valor);
-      this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0 };
+      this.aoPegar = opts.aoPegar || (() => 'pegou');
+      this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0, prateleira: null };
       el.innerHTML = `
         <div class="parede"></div><div class="rodape"></div><div class="chao"></div>
         <div class="tapete"></div>
@@ -293,19 +325,28 @@
     }
 
     // Equipe: o dono (sempre) + um boneco por funcionário contratado.
-    definirEquipe(roupas) {
-      const chave = roupas.join(',');
+    // equipe: [{ papel: 'caixa'|'vendedor'|'estoquista', roupa }]
+    definirEquipe(equipe) {
+      const lista = equipe.map((e) => (typeof e === 'string' ? { papel: 'ajudante', roupa: e } : e));
+      const chave = lista.map((e) => e.papel + e.roupa).join(',');
       if (chave === this.chaveEquipe) return;
       this.chaveEquipe = chave;
-      this.roupas = roupas;
+      this.roupas = lista.map((e) => e.roupa);
+      this.papeis = lista.map((e) => e.papel);
       while (this.funcionarios.length > 1) this.funcionarios.pop().remover();
       const antes = this.funcionarios.length;
-      this.definirFuncionarios(1 + roupas.length);
+      this.definirFuncionarios(1 + lista.length);
+      this.funcionarios.forEach((f, i) => { f.papel = i === 0 ? 'dono' : this.papeis[i - 1]; f.el.dataset.papel = f.papel; });
       for (let i = Math.max(1, antes); i < this.funcionarios.length; i++) {
         const f = this.funcionarios[i];
         f.el.classList.add('chega'); f.pular(); f.emote('👋', 1500);
       }
+      this.reposicionar();
     }
+    papel(p) { return this.funcionarios.find((f) => f.papel === p) || null; }
+    // Quem atende o caixa: o Caixa, ou o dono se não houver
+    quemCobra() { return this.papel('caixa') || this.funcionarios[0]; }
+    quemRecebe() { return this.papel('vendedor'); }
 
     definirFuncionarios(n) {
       const penteados = ['curto', 'coque', 'cacheado', 'longo'];
@@ -317,15 +358,22 @@
             roupa: i === 0 ? '#2d5a43' : (this.roupas && this.roupas[i - 1]) || sorteia(ROUPAS), calca: '#3b3b4a',
             avental: true, bone: i === 0 ? '#e8833a' : null, penteado: penteados[i % penteados.length] },
         });
-        f.indice = i; f.ocupado = false;
+        f.indice = i; f.ocupado = false; f.papel = i === 0 ? 'dono' : (this.papeis && this.papeis[i - 1]) || 'ajudante';
         this.funcionarios.push(f);
       }
       while (this.funcionarios.length > n) this.funcionarios.pop().remover();
     }
     // Onde cada um fica parado: dono e 1º funcionário atrás do balcão, os outros perto da prateleira
+    // Onde cada um fica: Caixa no balcão, Vendedor perto da porta, Estoquista na prateleira.
+    // O dono fica no balcão se não houver Caixa; com Caixa, fica ao lado.
     casa(i) {
-      const lugares = [this.balcaoX - 2, this.balcaoX - 34, this.pratX + 30, this.pratX - 20];
-      return lugares[i] != null ? lugares[i] : this.balcaoX - 8 - i * 12;
+      const f = this.funcionarios[i];
+      const papel = f ? f.papel : (i === 0 ? 'dono' : null);
+      if (papel === 'caixa') return this.balcaoX - 2;
+      if (papel === 'vendedor') return this.portaX - 46;
+      if (papel === 'estoquista') return this.pratX + 34;
+      if (papel === 'dono') return this.papel('caixa') ? this.balcaoX - 34 : this.balcaoX - 2;
+      return this.balcaoX - 8 - i * 12;
     }
     reposicionar() {
       this.funcionarios.forEach((f, i) => { if (!f.ocupado) { f.x = this.casa(i); f.desenhar(); } });
@@ -378,7 +426,9 @@
       this.el.querySelector('.placa').textContent = info.crise ? 'CRISE' : info.falida ? 'FECHADO' : 'ABERTO';
 
       // Prateleira: mais estoque, mais produtos (3 andares, arrumados da esquerda para a direita)
-      const nItens = Math.min(15, 5 + (u.estoque || 0));
+      const pr = info.prateleira;
+      const nItens = pr ? (pr.itens <= 0 ? 0 : Math.max(1, Math.round(15 * pr.itens / Math.max(1, pr.capacidade)))) : Math.min(15, 5 + (u.estoque || 0));
+      this.el.querySelector('.prateleira').classList.toggle('vazia', !!pr && pr.itens <= 0);
       const itens = this.el.querySelector('.itens');
       const ramo = info.ramo || 'loja';
       if (ramo !== this.ramoAtual) {
@@ -388,6 +438,7 @@
       }
       if (itens.children.length !== nItens) {
         const tinha = itens.children.length;
+        if (nItens > tinha && tinha > 0) this.popPrateleira();
         const emojis = PRODUTOS[ramo];
         itens.innerHTML = Array.from({ length: nItens }, (_, i) => {
           const novo = i >= tinha && tinha > 0 ? 'novo' : '';
@@ -464,7 +515,7 @@
         this.proximoCliente -= dt;
         if (this.proximoCliente <= 0) {
           const intervalo = 60 / Math.max(0.5, info.clientesPorMin || 6);
-          if (this.clientes.length < (info.frenesi ? 6 : 4)) {
+          if (this.clientes.length < (info.frenesi ? 8 : 6)) {
             this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
             this.novoCliente();
           } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
@@ -477,27 +528,28 @@
         this.passante();
       }
 
-      // Fila
-      const naFila = this.clientes.filter((c) => c.estado !== 'saindo');
+      // Fila do caixa: só quem já passou na prateleira
+      const naFila = this.clientes.filter((c) => c.estado === 'entrando' || c.estado === 'esperando');
       naFila.forEach((c, i) => {
         const lugar = Math.min(this.portaX - 6, this.filaX + i * (this.info.frenesi ? 22 : 30));
-        if (c.estado === 'entrando' || c.estado === 'esperando') {
-          if (Math.abs(c.x - lugar) > 1 && c.alvo !== lugar) {
-            c.estado = 'entrando';
-            c.irPara(lugar, () => { c.estado = 'esperando'; c.olharPara('esq'); });
-          }
+        if (Math.abs(c.x - lugar) > 1 && c.alvo !== lugar) {
+          c.estado = 'entrando';
+          c.irPara(lugar, () => { c.estado = 'esperando'; c.olharPara('esq'); });
         }
       });
 
-      // Funcionários: atendem quem está na frente; se ninguém, vão repor estoque
-      for (const f of this.funcionarios) {
-        if (f.ocupado) continue;
-        const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
-        if (aberta && primeiro) {
+      // Caixa (ou o dono, se não houver Caixa) cobra quem está na frente
+      const caixa = this.quemCobra();
+      const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
+      if (aberta && primeiro && caixa && !caixa.ocupado) {
+        if (Math.abs(caixa.x - this.casa(caixa.indice)) < 2) {
           primeiro.atendido = true;
-          f.ocupado = true;
-          f.olharPara('dir');
-          f.trabalhar(primeiro.vip ? 1100 : info.frenesi ? 350 : 650, () => {
+          caixa.ocupado = true;
+          caixa.olharPara('dir');
+          if (Math.random() < 0.35) caixa.falar(info.frenesi ? FALAS.frenesi : FALAS.cobra);
+          caixa.trabalhar(primeiro.vip ? 1100 : info.frenesi ? 350 : 650, () => {
+            caixa.ocupado = false;
+            if (primeiro.estado === 'saindo') return;
             const ganho = this.aoComprar(primeiro);
             if (ganho > 0) {
               const reg = this.el.querySelector('.caixa-reg');
@@ -511,19 +563,43 @@
                 this.moeda();
               }
             }
+            primeiro.el.classList.remove('com-item');
             primeiro.el.classList.add('com-sacola');
             primeiro.emote(primeiro.vip ? '😍' : Math.random() < 0.5 ? '😊' : '🛍️', 900);
             this.mandarEmbora(primeiro);
-            f.ocupado = false;
           });
-          continue;
         }
       }
+
+      // Reposição: o motor diz quem está repondo (Estoquista ou, sem ele, o dono)
+      const repondo = aberta && info.prateleira ? info.prateleira.repondo : null;
+      const repositor = repondo === 'estoquista' ? this.papel('estoquista') : repondo === 'dono' ? this.funcionarios[0] : null;
+      for (const f of this.funcionarios) {
+        if (f === repositor) {
+          if (!f.repondo && !f.ocupado) {
+            f.repondo = true;
+            f.irPara(this.pratX + (f.papel === 'dono' ? -8 : 22), () => {
+              f.olharPara('esq'); f.el.classList.add('trabalha');
+              f.falar(info.prateleira && info.prateleira.itens <= 0 ? FALAS.acabou : FALAS.repoe);
+            });
+          }
+        } else if (f.repondo) {
+          f.repondo = false;
+          f.el.classList.remove('trabalha');
+          f.irPara(this.casa(f.indice), () => f.olharPara('dir'));
+        }
+      }
+
+      // Dono com a equipe completa: supervisiona dando uma volta pela loja
+      const dono = this.funcionarios[0];
       this.ocioso -= dt;
       if (this.ocioso <= 0) {
-        this.ocioso = 6 + Math.random() * 7;
-        const f = this.funcionarios.find((x) => !x.ocupado);
-        if (f && aberta && !naFila.some((c) => c.estado === 'esperando')) this.reporEstoque(f);
+        this.ocioso = 8 + Math.random() * 7;
+        const completa = ['caixa', 'vendedor', 'estoquista'].every((p) => this.papel(p));
+        if (dono && aberta && completa && !dono.ocupado && !dono.repondo && dono.alvo == null) {
+          const ponto = this.pratX + 50 + Math.random() * (this.balcaoX - this.pratX);
+          dono.irPara(ponto, () => { dono.emote(sorteia(['👀', '👍', '🙂', '📋']), 1200); setTimeout(() => { if (!dono.repondo) dono.irPara(this.casa(0), () => dono.olharPara('dir')); }, 1600); });
+        }
       }
 
       this.funcionarios.forEach((f) => f.passo(dt));
@@ -552,7 +628,7 @@
           : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
             penteado: sorteia(PENTEADOS), bone: Math.random() < 0.15 ? sorteia(ROUPAS) : null, oculos: Math.random() < 0.15 },
       });
-      c.estado = 'entrando';
+      c.estado = 'prateleira';
       c.valor = compra.valor;
       c.vip = vip;
       c.el.classList.add('chega');
@@ -564,6 +640,33 @@
         if (this.aoVip) this.aoVip(c);
       }
       this.clientes.push(c);
+      // Vendedor recebe na porta
+      const v = this.quemRecebe();
+      if (v && !v.ocupado) { v.olharPara('dir'); setTimeout(() => v.falar(vip ? FALAS.recebeVip : FALAS.recebe.concat(saudacao()), vip), 250); }
+      // Primeiro a prateleira: pega 1 produto (ou desiste se estiver vazia)
+      const lugar = this.pratX + 12 + Math.random() * 34;
+      c.irPara(lugar, () => {
+        if (c.estado !== 'prateleira') return;
+        c.olharPara('esq');
+        if (v && Math.random() < 0.15) v.falar(FALAS.promo);
+        c.trabalhar(this.info.frenesi ? 250 : 450, () => {
+          if (c.estado !== 'prateleira') return;
+          const r = this.aoPegar(c);
+          if (r === 'pegou') {
+            c.el.classList.add('com-item');
+            c.estado = 'entrando';
+          } else {
+            c.falar(r === 'vazia' ? FALAS.vazia : FALAS.desiste, true);
+            c.el.classList.add('desistiu');
+            this.mandarEmbora(c);
+          }
+        });
+      });
+    }
+    // Item novo na prateleira: pop
+    popPrateleira() {
+      const p = this.el.querySelector('.prateleira');
+      p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
     }
 
     mandarEmbora(c) {
@@ -675,6 +778,13 @@
         case 'talento':
           this.festa('⭐');
           break;
+        case 'repor': {
+          // toque do jogador na prateleira
+          const quem = this.papel('estoquista') || f;
+          if (dados.ok) { this.popPrateleira(); this.flutuar('+1', 'info', this.pratX + 20, 70); }
+          else if (quem) quem.falar(FALAS.cheia, true);
+          break;
+        }
         case 'toque':
           if (f) f.emote(sorteia(['👋', '😄', '🙌', '💼', '👍']), 1000);
           if (f) f.pular();

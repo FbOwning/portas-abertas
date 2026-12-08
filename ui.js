@@ -29,6 +29,7 @@
   const cena = new window.Cena($('cena'), {
     formatar: (v) => (v < 100 ? R$(v) : R$int(v)),
     gerarCliente: () => E.rollCustomer(s),
+    aoPegar: () => E.shelfTake(s),
     aoComprar: (cliente) => {
       const ganho = E.receivePurchase(s, cliente);
       if (ganho > 0) {
@@ -42,7 +43,16 @@
   });
   cena.aoVip = () => Som.tocar('sino');
   cena.aoGato = () => Som.tocar('pop');
-  $('cena').addEventListener('click', () => { cena.evento('toque'); Som.tocar('pop'); });
+  $('cena').addEventListener('click', (ev) => {
+    // Tocar na prateleira repõe 1 item
+    if (ev.target.closest('.prateleira') && !s.crisis && !s.bankrupt) {
+      const ok = E.shelfRestock(s, 1) > 0;
+      cena.evento('repor', { ok });
+      Som.tocar(ok ? 'pop' : 'erro');
+      return;
+    }
+    cena.evento('toque'); Som.tocar('pop');
+  });
 
   // ---------- Carregar / salvar ----------
   let s;
@@ -203,17 +213,20 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 3;
+  const NOVIDADES = 4;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 18h à 0h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
+  const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Cada um faz a sua função: o Caixa cobra,
+    a Vendedora recebe na porta e o Estoquista repõe a prateleira. A prateleira agora esvazia com as vendas:
+    vazia, o cliente vai embora! <b>Toque nela para repor.</b></span></div>`;
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
     const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${RAMOS_NOVOS}<button class="btn grande" data-acao="fechar">Bora!</button>`);
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${LOJA_VIVA}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`);
       return;
     }
     abrir('novidades', `
@@ -224,6 +237,7 @@
       ${viuMetas ? '' : '<div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.</span></div>'}
       <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
       ${RAMOS_NOVOS}
+      ${LOJA_VIVA}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`);
@@ -1004,7 +1018,8 @@
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
       ramo: s.ramo,
-      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k]).map((k) => C.funcionarios[k].roupa),
+      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k]).map((k) => ({ papel: k, roupa: C.funcionarios[k].roupa })),
+      prateleira: { itens: s.prateleira, capacidade: E.shelfCapacity(s), repondo: E.shelfRefiller(s) },
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
