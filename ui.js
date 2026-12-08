@@ -30,6 +30,7 @@
     formatar: (v) => (v < 100 ? R$(v) : R$int(v)),
     gerarCliente: () => E.rollCustomer(s),
     aoPegar: () => E.shelfTake(s),
+    aoDevolver: () => E.shelfRestock(s, 1),
     aoComprar: (cliente) => {
       const ganho = E.receivePurchase(s, cliente);
       if (ganho > 0) {

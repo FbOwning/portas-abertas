@@ -243,6 +243,7 @@
       this.gerarCliente = opts.gerarCliente || (() => ({ valor: 1, vip: false }));
       this.aoComprar = opts.aoComprar || ((c) => c.valor);
       this.aoPegar = opts.aoPegar || (() => 'pegou');
+      this.aoDevolver = opts.aoDevolver || (() => {});
       this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0, prateleira: null };
       el.innerHTML = `
         <div class="parede"></div><div class="rodape"></div><div class="chao"></div>
@@ -333,7 +334,11 @@
       this.chaveEquipe = chave;
       this.roupas = lista.map((e) => e.roupa);
       this.papeis = lista.map((e) => e.papel);
-      while (this.funcionarios.length > 1) this.funcionarios.pop().remover();
+      while (this.funcionarios.length > 1) {
+        const f = this.funcionarios.pop();
+        if (f.atendendo) f.atendendo.atendido = false; // estava cobrando: o cliente volta a esperar
+        f.remover();
+      }
       const antes = this.funcionarios.length;
       this.definirFuncionarios(1 + lista.length);
       this.funcionarios.forEach((f, i) => { f.papel = i === 0 ? 'dono' : this.papeis[i - 1]; f.el.dataset.papel = f.papel; });
@@ -471,7 +476,10 @@
       this.funcionarios.forEach((f) => f.el.classList.toggle('triste', triste));
       if (info.crise && !antes.crise) {
         this.funcionarios.forEach((f) => f.emote('😰', 2500));
-        this.clientes.forEach((c) => this.mandarEmbora(c));
+        this.clientes.forEach((c) => {
+          if (c.el.classList.contains('com-item')) { c.el.classList.remove('com-item'); this.aoDevolver(); } // não pagou: o produto volta
+          this.mandarEmbora(c);
+        });
       }
       if (!info.crise && antes.crise && !info.falida) this.festa('💪');
       if (antes.falida && !info.falida) this.funcionarios.forEach((f) => { f.pular(); f.emote('🎉', 2000); });
@@ -538,17 +546,23 @@
         }
       });
 
-      // Caixa (ou o dono, se não houver Caixa) cobra quem está na frente
-      const caixa = this.quemCobra();
-      const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
-      if (aberta && primeiro && caixa && !caixa.ocupado) {
+      // Caixa (ou o dono, se não houver Caixa) cobra quem está na frente; com fila, o dono ajuda no caixa
+      const dono = this.funcionarios[0];
+      const cobradores = [this.quemCobra()];
+      if (dono && cobradores[0] !== dono && !dono.repondo && dono.alvo == null) cobradores.push(dono);
+      for (const caixa of cobradores) {
+        const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
+        if (!aberta || !primeiro || !caixa || caixa.ocupado || caixa.repondo) continue;
+        if (caixa !== cobradores[0] && naFila.filter((c) => !c.atendido).length < 2) continue;
         if (Math.abs(caixa.x - this.casa(caixa.indice)) < 2) {
           primeiro.atendido = true;
           caixa.ocupado = true;
+          caixa.atendendo = primeiro;
           caixa.olharPara('dir');
           if (Math.random() < 0.35) caixa.falar(info.frenesi ? FALAS.frenesi : FALAS.cobra);
           caixa.trabalhar(primeiro.vip ? 1100 : info.frenesi ? 350 : 650, () => {
             caixa.ocupado = false;
+            caixa.atendendo = null;
             if (primeiro.estado === 'saindo') return;
             const ganho = this.aoComprar(primeiro);
             if (ganho > 0) {
@@ -573,7 +587,9 @@
 
       // Reposição: o motor diz quem está repondo (Estoquista ou, sem ele, o dono)
       const repondo = aberta && info.prateleira ? info.prateleira.repondo : null;
-      const repositor = repondo === 'estoquista' ? this.papel('estoquista') : repondo === 'dono' ? this.funcionarios[0] : null;
+      let repositor = repondo === 'estoquista' ? this.papel('estoquista') : repondo === 'dono' ? dono : null;
+      // Sozinho na loja, o dono atende a fila primeiro e repõe depois
+      if (repositor === dono && this.quemCobra() === dono && naFila.some((c) => !c.atendido)) repositor = null;
       for (const f of this.funcionarios) {
         if (f === repositor) {
           if (!f.repondo && !f.ocupado) {
@@ -591,7 +607,6 @@
       }
 
       // Dono com a equipe completa: supervisiona dando uma volta pela loja
-      const dono = this.funcionarios[0];
       this.ocioso -= dt;
       if (this.ocioso <= 0) {
         this.ocioso = 8 + Math.random() * 7;
@@ -679,7 +694,7 @@
     }
 
     reporEstoque(f, emoji) {
-      if (f.ocupado) return;
+      if (f.ocupado || f.repondo) { if (emoji) f.emote(emoji, 1200); return; }
       f.ocupado = true;
       if (emoji) f.emote(emoji, 1200);
       f.irPara(this.pratX + ((f.indice || 0) % 2 ? 22 : -8), () => {
@@ -737,7 +752,7 @@
           } else if (dados.chave === 'divulgacao') {
             if (f) { f.pular(); f.emote('📣', 1500); }
             this.proximoCliente = 0.2; // chega gente logo
-            setTimeout(() => { if (this.clientes.length < 4 && !this.info.crise && !this.info.falida) this.novoCliente(); }, 900);
+            setTimeout(() => { if (this.clientes.length < (this.info.frenesi ? 8 : 6) && !this.info.crise && !this.info.falida) this.novoCliente(); }, 900);
           } else {
             if (f) { f.pular(); f.emote('⭐', 1500); }
             this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 60);
