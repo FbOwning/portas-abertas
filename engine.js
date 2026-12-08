@@ -762,8 +762,8 @@
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
       if (o.skills === undefined && (o.stars || 0) > 0) {
-        // save de antes da árvore: cada estrela antiga valia o que hoje valem 2
-        s.stars = o.stars * C.metas.estrelasPorVenda;
+        // save de antes da árvore: a estrela antiga valia bem mais que uma estrela de talento
+        s.stars = o.stars * C.metas.estrelasPorEstrelaAntiga;
       }
       s.skills = {};
       for (const k of Object.keys(o.skills || {})) if (TALENTOS[k]) s.skills[k] = Math.min(TALENTOS[k].max, Math.max(0, Math.floor(o.skills[k]) || 0));

@@ -83,8 +83,11 @@
     // (gastas na árvore de talentos) e abre uma loja nova, com meta maior.
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
-      crescimento: 2.4,             // cada loja vendida multiplica a próxima meta
+      crescimento: 1.7,             // cada loja vendida multiplica a próxima meta (era 2,4: muro na 3ª loja)
       estrelasPorVenda: 2,
+      // save de antes da árvore: cada estrela antiga (+20% de vendas e gasto) vira 4,
+      // o bastante para comprar talentos que valham o mesmo (ex.: Vitrine 4 + Simpatia 4 com 2 antigas)
+      estrelasPorEstrelaAntiga: 4,
     },
 
     // ---------- Nome da loja ----------

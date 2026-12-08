@@ -30,7 +30,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   Megafone aumenta a duração e encurta a recarga.
 - Evoluções: Estoque, Divulgação, Atendimento, Contador (despesas), Loja online
   (+1h de rendimento fora por nível) e Megafone (frenesi).
-- Meta por loja: faturar R$ 25.000 (x2,4 a cada loja vendida). Batida a meta, dá para
+- Meta por loja: faturar R$ 25.000 (x1,7 a cada loja vendida). Batida a meta, dá para
   vender a loja: +2 estrelas e abre uma loja nova.
 - Árvore de talentos: estrelas compram talentos permanentes em 3 ramos (Vendas, Gestão,
   Habilidade). Dá para refazer de graça. Talentos de começo (caixa e estoque) valem na

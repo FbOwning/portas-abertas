@@ -838,7 +838,9 @@ test('save antigo com estrelas: ganha as estrelas no valor novo e árvore vazia'
   delete o.skills; delete o.nomeLoja; delete o.order; delete o.nextOrderAt;
   o.stars = 2;
   const n = E.deserialize(JSON.stringify(o), T0);
-  assert.equal(n.stars, 2 * CONFIG.metas.estrelasPorVenda);
+  // cada estrela antiga (+20% de vendas e gasto) vira estrelas suficientes para não perder força
+  assert.equal(n.stars, 2 * CONFIG.metas.estrelasPorEstrelaAntiga);
+  assert.ok(CONFIG.metas.estrelasPorEstrelaAntiga >= 4);
   assert.deepEqual(n.skills, {});
   assert.equal(n.nomeLoja, '');
   assert.equal(n.order, null);

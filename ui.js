@@ -205,6 +205,7 @@
   // ---------- Novidades da atualização (só para quem já jogava) ----------
   const NOVIDADES = 2;
   function mostrarNovidades() {
+    const viuMetas = (s.settings.novidades || 0) >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     abrir('novidades', `
@@ -212,6 +213,7 @@
       <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar no menu ⚙︎.</span></div>
       <div class="novidade"><b>🌳 Árvore de talentos</b><span>Estrelas ⭐ agora compram talentos que valem para sempre.
         ${s.stars ? `Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b> para gastar!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
+      ${viuMetas ? '' : '<div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.</span></div>'}
       <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
