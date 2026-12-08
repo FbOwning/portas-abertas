@@ -83,9 +83,9 @@
     // prestígio (bônus permanente) e abre uma loja nova, com meta maior.
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
-      crescimento: 2.4,             // cada loja vendida multiplica a próxima meta
+      crescimento: 1.7,             // cada loja vendida multiplica a próxima meta (era 2,4: muro na 3ª loja)
       estrelasPorVenda: 1,
-      bonusPorEstrela: 0.10,        // +10% de vendas e de gasto dos clientes por estrela
+      bonusPorEstrela: 0.20,        // +20% de vendas e de gasto dos clientes por estrela
     },
 
     // ---------- Missões do dia ----------

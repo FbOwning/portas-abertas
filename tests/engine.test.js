@@ -444,8 +444,8 @@ test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é ma
   assert.equal(n.achievements.fenix, true);
   assert.equal(n.settings.som, false);
   assert.equal(E.goal(n), Math.round(CONFIG.metas.faturamentoInicial * CONFIG.metas.crescimento));
-  // estrela: +10% de vendas (fenix não dá bônus de vendas)
-  assert.ok(Math.abs(E.salesPerMin(n) - 12 * 1.1) < 1e-9);
+  // estrela: +bonusPorEstrela de vendas (fenix não dá bônus de vendas)
+  assert.ok(Math.abs(E.salesPerMin(n) - 12 * (1 + CONFIG.metas.bonusPorEstrela)) < 1e-9);
 });
 
 test('falência não dá estrela, mas mantém as que você já tem', () => {
