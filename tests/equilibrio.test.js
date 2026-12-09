@@ -120,7 +120,7 @@ test('crise: crises seguidas rendem 20% menos e esquecem depois de 2 h', () => {
   E.crisisAction(s, 'liquidacao');
   emCrise(E, s);
   assert.equal(E.crisisPreview(s, 'liquidacao').min, Math.round(cheio * 0.8));
-  s.lastTick = s.ultimaCriseFim + 2 * HORA;
+  s.lastTick = s.ultimaCriseFim + 2 * HORA; s.crisis.startedAt = s.lastTick; // a crise nova começou 2 h depois
   assert.equal(E.crisisPreview(s, 'liquidacao').min, cheio);
 });
 
@@ -215,4 +215,31 @@ test('crise: dívida pequena numa loja gigante não trava o tempo', () => {
   s.wins = 60; s.cash = 1e20; s.divida = 1; // paga em menos de um "tique" do relógio
   E.advance(s, T0 + HORA);
   assert.equal(s.divida, 0); assert.equal(s.lastTick, T0 + HORA);
+});
+
+// ---------- Correções da revisão final ----------
+test('revisão: chuva que baixa o pedido até o que já foi feito conclui a encomenda', () => {
+  const E = engine(); const s = E.newGame(T0); const o = comEncomenda(E, s);
+  o.meta = 12; o.feitos = 11; o.ritmo = 6;
+  s.event = { type: 'chuva', until: T0 + 90000 };
+  for (let t = 1; t <= 30; t++) E.advance(s, T0 + t * 1000); // perde ~1,5 cliente: pedido 11 (feito)
+  assert.equal(o.status, 'concluida');
+});
+test('revisão: esperar parado na crise não apaga as crises seguidas', () => {
+  const E = engine(); const s = emCrise(E, E.newGame(T0));
+  const cheio = E.crisisPreview(s, 'liquidacao').min;
+  E.crisisAction(s, 'liquidacao');
+  s.lastTick += 30 * MIN; emCrise(E, s);           // nova crise 30 min depois
+  E.advance(s, s.lastTick + 3 * HORA);              // fica 3 h parado na crise
+  assert.equal(E.crisisPreview(s, 'liquidacao').min, Math.round(cheio * 0.8));
+});
+test('revisão: vender a loja não perdoa a dívida', () => {
+  const E = engine(); const s = E.newGame(T0); s.divida = 500; s.earnedThisRun = E.goal(s);
+  const n = E.sellStore(s, T0, 'loja');
+  assert.equal(n.divida, 500);
+  assert.equal(E.restart(n, T0).divida, 0); // a falência zera tudo
+});
+test('revisão: saldo por minuto conta rede e dívida', () => {
+  const E = engine(); const s = E.newGame(T0); s.rede = [{ nome: 'X', ramo: 'loja', porMin: 3 }]; s.divida = 1000;
+  assert.ok(Math.abs(E.netPerMin(s) - (E.salesPerMin(s) + 3 - E.expensesPerMin(s) - E.debtPerMin(s))) < 1e-9);
 });

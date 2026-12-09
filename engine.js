@@ -57,7 +57,7 @@
         skills,                         // talentos comprados { id: nível }
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
         rede: carry.rede || [], // lojas vendidas que viraram filiais
-        divida: 0,          // saldo do empréstimo, pago com parte das vendas
+        divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: carry.settings || { som: true },
@@ -157,6 +157,7 @@
       c.wins = (s.wins || 0) + 1;
       c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
       const nome = s.nomeLoja || `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
+      c.divida = s.divida || 0; // vender não perdoa a dívida
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
       return newGame(now, c);
@@ -371,14 +372,7 @@
       if (o && o.status === 'ativa' && s.lastTick < o.ate) {
         const meta = orderMeta(s, o);
         o.feitos = Math.min(meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1));
-        if (o.feitos >= meta) {
-          o.status = 'concluida';
-          s.cash += o.recompensa;
-          s.earnedThisRun += o.recompensa;
-          s.stats.totalEarned += o.recompensa;
-          s.stats.orders = (s.stats.orders || 0) + 1;
-          s.nextOrderAt = s.lastTick + orderInterval();
-        }
+        if (o.feitos >= meta) concluirEncomenda(s, o);
       }
       return cliente.valor;
     }
@@ -427,6 +421,14 @@
         recompensa: Math.round(baseSalesPerMin(s) * E.minutosDeVenda * (1 + bonus(s, 'encomendaExtra'))),
       };
     }
+    function concluirEncomenda(s, o) {
+      o.status = 'concluida';
+      s.cash += o.recompensa;
+      s.earnedThisRun += o.recompensa;
+      s.stats.totalEarned += o.recompensa;
+      s.stats.orders = (s.stats.orders || 0) + 1;
+      s.nextOrderAt = s.lastTick + orderInterval();
+    }
     // Pedido atual: eventos que tiram clientes (Chuva) descontam o que se perdeu
     function orderMeta(s, o) {
       if (!o) return 0;
@@ -441,6 +443,7 @@
       const ini = Math.max(de, e.until - C.eventos.tipos[e.type].duracaoSeg * 1000);
       const fim = Math.min(ate, e.until, o.ate);
       if (fim > ini) o.desconto = (o.desconto || 0) + o.ritmo * (1 - ef) * (fim - ini) / MIN;
+      if (o.feitos >= orderMeta(s, o) && s.lastTick < o.ate) concluirEncomenda(s, o); // a chuva baixou o pedido até o já feito
     }
     function acceptOrder(s) {
       const o = s.order;
@@ -490,7 +493,7 @@
       return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra');
     }
 
-    function netPerMin(s) { return salesPerMin(s) - expensesPerMin(s); }
+    function netPerMin(s) { return salesPerMin(s) + networkPerMin(s) - expensesPerMin(s) - debtPerMin(s); }
 
     function resistance(s, type) {
       return Math.min(C.resistenciaMaxima, s.punishments[type] * C.resistenciaPorPunicao);
@@ -746,7 +749,8 @@
     // Quantas crises seguidas (sem a folga de esqueceHoras entre elas)
     function crisesSeguidas(s) {
       const S = C.crise.seguidas;
-      if (!(s.crisesSeguidas > 0) || s.lastTick - (s.ultimaCriseFim || 0) >= S.esqueceHoras * 60 * MIN) return 0;
+      const agora = s.crisis && s.crisis.startedAt ? s.crisis.startedAt : s.lastTick; // tempo parado na crise não conta como folga
+      if (!(s.crisesSeguidas > 0) || agora - (s.ultimaCriseFim || 0) >= S.esqueceHoras * 60 * MIN) return 0;
       return s.crisesSeguidas;
     }
     function crisisPreview(s, key, dayKey) {
