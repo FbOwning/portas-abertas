@@ -5,15 +5,30 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
 ## Ordem das próximas atualizações (aprovada em 09/12)
 1. **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
    despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
-   junto no simulador; sem ramo novo nesta.
-2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas.**
-3. **Ajustes rápidos + missões** (seções 1 e 2).
+   junto no simulador; sem ramo novo nesta. **+ missões diárias que se renovam** (pedido do
+   Victor no formulário, trazido da 3). Despesa e crise mais duras só da 3ª loja em diante.
+2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas.** Liberar um ramo a mais já na 1ª venda
+   (ex.: Mercadinho), porque hoje todo mundo vai para a Padaria.
+3. **Ajustes rápidos + missões semanais** (seções 1 e 2).
 4. **Conquistas e resistências** (seção 2b).
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
-Antes da 1: ler as respostas do formulário dos testadores (pode trocar a ordem de 1 e 2).
+Formulário lido em 09/12: ordem mantida (resumo na seção 0).
+
 
 ## 0. Feedback do teste com amigos (prioridade)
+- **Formulário dos testadores (09/12, 4 respostas de 6):** diversão 5, 4, 5, 5 (média 4,75);
+  recomendaria 10, 8, 10, 9 (média 9,25); nenhum erro relatado.
+  - Dificuldade: os 3 que jogaram ~1,5 h (1 a 2 lojas vendidas) acham "no ponto"; o ioxi (PC,
+    32 h, 4 vendidas, na 5ª) acha "um pouco difícil": "parece que o faturamento dá uma empacada".
+    Save dele: meta da 5ª R$ 208 mil, faturou R$ 28 mil com equipe completa e melhorias quase no
+    máximo; 10 crises, nenhuma falência; as 16 estrelas foram em talentos de começo e de frenesi.
+  - Mais gostam: Frenesi 4/4, ver a loja e os bonecos 3, minigames 3, encomendas 2, crise 2.
+  - Mais querem: ramos novos 4/4, mais conquistas 3, missões semanais 3, dívidas 2, amigos 2,
+    modo escuro 1.
+  - Victor: missões que recarregam a cada 8–10 h. Os 4 estão na Padaria (único ramo da 1ª venda).
+  - Conclusão: Equilíbrio primeiro (ramo novo libera na 4ª/5ª loja e quase ninguém chega lá);
+    não endurecer o começo.
 - **"Cheguei na 3ª loja e empaquei"** (amigo + dono do jogo concordam): o lucro quase não
   cresce de uma loja para outra, mas a meta multiplica por 2,4. Diagnóstico: a estrela dá
   só +10% (2 estrelas/+talentos no branch), os ramos rendem parecido (~1,1x) e as
