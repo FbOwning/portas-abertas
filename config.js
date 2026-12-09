@@ -100,6 +100,11 @@
     // ---------- Meta de cada loja ----------
     // Faturar o valor da meta libera "Vender a loja": você ganha estrelas
     // (gastas na árvore de talentos) e abre uma loja nova, com meta maior.
+    // ---------- Tamanho do ponto (Atualização Equilíbrio) ----------
+    // Cada loja vendida abre num ponto maior: vendas, gasto dos clientes e custos crescem juntos.
+    // Fator da venda nº i = crescimento[i]; depois da lista, "depois" (igual à meta: o tempo por loja para de subir).
+    ponto: { crescimento: [1.45, 1.5, 1.55, 1.6], depois: 1.7 },
+
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
       crescimento: 1.7,             // cada loja vendida multiplica a próxima meta (era 2,4: muro na 3ª loja)

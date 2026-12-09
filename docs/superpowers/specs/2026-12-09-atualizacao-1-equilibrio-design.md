@@ -57,8 +57,9 @@ quase nunca é perdida (94–100%), menos quando chove.
 
 ### 1. Ponto melhor (tamanho da loja)
 - Cada loja tem um **tamanho** que depende de quantas lojas já foram vendidas (`wins`). O tamanho
-  multiplica clientes por minuto e gasto dos clientes (portanto as vendas, inclusive as com o jogo
-  fechado e o valor das ações da crise, que já são em "minutos de vendas").
+  multiplica as vendas e o gasto de cada cliente (inclusive as vendas com o jogo fechado e o valor
+  das ações da crise, que já são em "minutos de vendas"). O número de clientes **não** muda, para
+  não lotar a cena e a prateleira nem mudar a conta da encomenda.
 - A meta continua `25.000 × 1,7^wins`. O crescimento do tamanho é calibrado para o tempo por loja
   subir até ~2 dias por volta da 5ª loja e ficar estável depois (no longo prazo, renda e meta
   crescem no mesmo ritmo).

@@ -122,13 +122,14 @@
       for (const k of FUNC) if (s.staff && s.staff[k]) b += C.funcionarios[k][prop] || 0;
       return b;
     }
+    const hireCost = (s, k) => Math.round(C.funcionarios[k].custo * storeSize(s));
     function staffCount(s) { return FUNC.filter((k) => s.staff && s.staff[k]).length; }
     function canHire(s, k) {
-      return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && s.cash >= C.funcionarios[k].custo;
+      return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && s.cash >= hireCost(s, k);
     }
     function hire(s, k) {
       if (!canHire(s, k)) return false;
-      s.cash -= C.funcionarios[k].custo;
+      s.cash -= hireCost(s, k);
       s.staff[k] = true;
       s.stats.hires = (s.stats.hires || 0) + 1;
       return true;
@@ -230,8 +231,15 @@
     const achievementSalesBonus = (s) => bonus(s, 'bonusVendas');
 
     // Vendas sem o efeito dos problemas pendentes
+    // Tamanho do ponto: 1 na 1ª loja; cada venda multiplica pelo fator da config
+    function storeSize(s) {
+      const P = C.ponto;
+      let t = 1;
+      for (let i = 0; i < (s.wins || 0); i++) t *= P.crescimento[i] != null ? P.crescimento[i] : P.depois;
+      return t;
+    }
     function baseSalesPerMin(s) {
-      let m = C.vendasPorMinuto;
+      let m = C.vendasPorMinuto * storeSize(s);
       for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
       return m * (1 + achievementSalesBonus(s)) * (1 + staffEffect(s, 'bonusVendas')) * ramoMod(s, 'vendas');
     }
@@ -284,7 +292,7 @@
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
         * frenzyMult(s, C.frenesi.multiplicadorGasto) * debuffFactor(s, 'corte', 'gasto')
-        * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto');
+        * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto') * storeSize(s);
     }
 
     // ---------- Frenesi ----------
@@ -607,7 +615,7 @@
     // ---------- Melhorias ----------
     function upgradeCost(s, key) {
       const m = C.melhorias[key];
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]) * (1 - eventEffect(s, 'descontoMelhorias')));
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]) * storeSize(s) * (1 - eventEffect(s, 'descontoMelhorias')));
     }
 
     function canBuy(s, key) {
@@ -673,7 +681,7 @@
     }
     function custoPago(s, k) { // quanto custou o último nível comprado
       const m = C.melhorias[k];
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, nivel(s, k) - 1));
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, nivel(s, k) - 1) * storeSize(s));
     }
 
     // O que cada ação pode render (para mostrar antes de escolher)
@@ -876,7 +884,7 @@
     return {
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
-      resistance, problemCost, resolveProblem, upgradeCost, canBuy, buyUpgrade,
+      resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,

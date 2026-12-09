@@ -445,7 +445,7 @@ test('vender a loja: ganha estrela, mantém o permanente e a próxima meta é ma
   assert.equal(n.settings.som, false);
   assert.equal(E.goal(n), Math.round(CONFIG.metas.faturamentoInicial * CONFIG.metas.crescimento));
   // estrela não dá bônus sozinha: só quando gasta na árvore
-  assert.ok(Math.abs(E.salesPerMin(n) - 12) < 1e-9);
+  assert.ok(Math.abs(E.salesPerMin(n) - 12 * E.storeSize(n)) < 1e-9); // a loja nova é um ponto maior
   assert.equal(E.starsAvailable(n), CONFIG.metas.estrelasPorVenda);
 });
 
