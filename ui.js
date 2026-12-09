@@ -184,20 +184,20 @@
     nomeVolta = volta || null;
     const primeira = !s.nomeLoja;
     const ramo = (C.ramos[s.ramo] || C.ramos.loja).nome;
-    const valor = nova || primeira ? E.storeNameIdea(s.ramo) : s.nomeLoja;
+    const valor = primeira ? E.storeNameIdea(s.ramo) : s.nomeLoja; // Enter não troca o nome sem querer
     const titulo = nova ? '🏪 Loja nova, nome novo!' : primeira ? '🏪 Como vai se chamar a sua loja?' : '✏️ Novo nome da loja';
-    const texto = nova ? `Seu novo negócio: <b>${ramo}</b>. Escreva o nome ou toque no 🎲 para sortear um.`
+    const texto = nova ? `Seu novo negócio: <b>${ramo}</b>. Mantenha o nome, escreva outro ou toque no 🎲 para sortear um do ramo.`
       : `${primeira ? 'Todo negócio de sucesso começa com um nome na fachada. ' : ''}Escreva o nome ou toque no 🎲 para sortear.`;
     abrir('nome', `
       <h3>${titulo}</h3>
       <p>${texto}</p>
       <div class="nome-linha">
-        <input class="campo" id="nomeIn" maxlength="${C.nomeLoja.maximoLetras}" autocomplete="off" value="${esc(valor)}">
+        <input class="campo" id="nomeIn" maxlength="${C.nomeLoja.maximoLetras}" autocomplete="off" value="${esc(valor)}" placeholder="Ex.: ${esc(E.storeNameIdea(s.ramo))}">
         <button class="btn claro dado" data-acao="nome-dado" aria-label="Sortear um nome">🎲</button>
       </div>
       <button class="btn grande" data-acao="salvar-nome">Pendurar o letreiro</button>
-      ${primeira ? '' : `<button class="btn grande claro" data-acao="nome-cancelar">${nova ? `Manter "${esc(s.nomeLoja)}"` : 'Cancelar'}</button>`}`);
-    setTimeout(() => { const i = $('nomeIn'); if (i && !primeira && !nova) i.select(); }, 50);
+      ${primeira || nova ? '' : '<button class="btn grande claro" data-acao="nome-cancelar">Cancelar</button>'}`);
+    setTimeout(() => { const i = $('nomeIn'); if (i && !primeira) i.select(); }, 50); // digitar já substitui
   }
   function sortearNome() {
     const i = $('nomeIn'), d = document.querySelector('.dado');
@@ -957,7 +957,6 @@
         const loja = s.run;
         s = novo;
         salvar();
-        fechar();
         Som.tocar('vitoria');
         cena.festa('🏆');
         aviso(`Negócio nº ${loja} vendido! Agora você tem: ${nomeNegocio()}!`, 'ouro');

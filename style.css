@@ -617,9 +617,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .campo { width: 100%; font: 600 17px/1.2 inherit; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--linha);
   background: #fff; color: var(--tinta); margin-top: 6px; -webkit-user-select: text; user-select: text; }
 .campo:focus { outline: none; border-color: var(--verde2); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { background: var(--cartao); border: 1px solid var(--linha); border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--verde2); }
-.chip:active { transform: scale(.96); }
 
 /* ================= Encomendas ================= */
 .encomenda { margin-top: 8px; padding: 11px 13px; border-radius: 14px; background: #fff7e0; border: 2px solid var(--ouro);

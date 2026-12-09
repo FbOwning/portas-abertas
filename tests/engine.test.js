@@ -1138,7 +1138,10 @@ test('prateleira: save antigo começa cheia', () => {
 });
 
 // sorteio previsível para os testes do dado
-function sorteio(seed = 7) { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+function sorteio(seed = 7) { // mulberry32
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
 test('nome da loja: o dado sorteia nomes do ramo, curtos e variados', () => {
   const E = engine(sorteio());
@@ -1151,6 +1154,7 @@ test('nome da loja: o dado sorteia nomes do ramo, curtos e variados', () => {
       assert.ok(n.length > 0 && n.length <= CONFIG.nomeLoja.maximoLetras, n);
       assert.equal(E.cleanStoreName(n), n);
       assert.ok(R.especiais.includes(n) || R.tipos.some((t) => n.startsWith(t + ' ')), `${n} não é de ${ramo}`);
+      const p = n.split(' '); assert.ok(new Set(p).size === p.length, 'palavra repetida: ' + n);
       vistos.add(n);
     }
     assert.ok(vistos.size >= 40, `${ramo}: só ${vistos.size} nomes diferentes`);
