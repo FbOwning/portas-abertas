@@ -257,3 +257,16 @@ test('despesa: Contador reduz também o imposto', () => {
 | Loja | Dias (comum) | Rede % | Despesa % |
 |---|---|---|---|
 | … | … | … | … |
+
+## Resultado da simulação de encomendas (Task 5, `node tools/simular-encomenda.js`, fatorMeta 1,0)
+
+| Situação | Cumpre |
+|---|---|
+| Começo, dono sozinho | 66% |
+| Divulgação 3 + Caixa | 70% |
+| Pizzaria de manhã | 74% |
+| Com Frenesi | 100% |
+| Chuva 30 s / 60 s / 90 s | 63% / 47% / 47% |
+| Chuva 60 s ou 90 s + Frenesi | 100% |
+
+Sem Frenesi fica em 66–74% (alvo 50–70%, no limite de cima); a Chuva deixou de ser perda certa (era 2–17%). Mantido fatorMeta 1,0.
