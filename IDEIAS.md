@@ -3,7 +3,7 @@
 Ordem sugerida: das mais rápidas e seguras para as maiores.
 
 ## Ordem das próximas atualizações (aprovada em 09/12)
-1. **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
+1. ✅ *(feita em 09/12, branch atualizacao-1)* **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
    despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
    junto no simulador; sem ramo novo nesta. **+ missões diárias que se renovam** (pedido do
    Victor no formulário, trazido da 3). Despesa e crise mais duras só da 3ª loja em diante.
