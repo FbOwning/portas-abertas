@@ -2,6 +2,17 @@
 
 Ordem sugerida: das mais rápidas e seguras para as maiores.
 
+## Ordem das próximas atualizações (aprovada em 09/12)
+1. **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
+   despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
+   junto no simulador; sem ramo novo nesta.
+2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas.**
+3. **Ajustes rápidos + missões** (seções 1 e 2).
+4. **Conquistas e resistências** (seção 2b).
+5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
+Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
+Antes da 1: ler as respostas do formulário dos testadores (pode trocar a ordem de 1 e 2).
+
 ## 0. Feedback do teste com amigos (prioridade)
 - **"Cheguei na 3ª loja e empaquei"** (amigo + dono do jogo concordam): o lucro quase não
   cresce de uma loja para outra, mas a meta multiplica por 2,4. Diagnóstico: a estrela dá
