@@ -1168,6 +1168,7 @@
   }
 
   function tique() {
+    E.setShelfWorking(cena.repositorNaPrateleira()); // só enche a prateleira com alguém de fato repondo
     const r = E.advance(s, Date.now());
     if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
     if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now())) salvar();

@@ -595,12 +595,12 @@
           if (!f.repondo && !f.ocupado) {
             f.repondo = true;
             f.irPara(this.pratX + (f.papel === 'dono' ? -8 : 22), () => {
-              f.olharPara('esq'); f.el.classList.add('trabalha');
+              f.olharPara('esq'); f.el.classList.add('trabalha'); f.naPrateleira = true;
               f.falar(info.prateleira && info.prateleira.itens <= 0 ? FALAS.acabou : FALAS.repoe);
             });
           }
         } else if (f.repondo) {
-          f.repondo = false;
+          f.repondo = false; f.naPrateleira = false;
           f.el.classList.remove('trabalha');
           f.irPara(this.casa(f.indice), () => f.olharPara('dir'));
         }
@@ -692,6 +692,9 @@
         setTimeout(() => { c.remover(); this.clientes = this.clientes.filter((x) => x !== c); }, 350);
       });
     }
+
+    // Alguém já chegou na prateleira e está repondo? (o motor só enche a prateleira assim)
+    repositorNaPrateleira() { return this.funcionarios.some((f) => f.repondo && f.naPrateleira); }
 
     reporEstoque(f, emoji) {
       if (f.ocupado || f.repondo) { if (emoji) f.emote(emoji, 1200); return; }

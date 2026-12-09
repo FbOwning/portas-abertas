@@ -392,6 +392,10 @@
       return add;
     }
     const shelfRefiller = (s) => (s.prateleiraRepondo ? (s.staff.estoquista ? 'estoquista' : 'dono') : null);
+    // A cena avisa se quem repõe já está na prateleira (sem cena, como no simulador, conta como sim).
+    // Não fica no save: é só o estado da tela agora.
+    let repositorNaPrateleira = true;
+    function setShelfWorking(sim) { repositorNaPrateleira = !!sim; }
     function shelfTick(s, dt) {
       const P = C.prateleira, cap = shelfCapacity(s), est = !!s.staff.estoquista;
       if (!s.prateleiraRepondo && s.prateleira < cap
@@ -399,7 +403,7 @@
         s.prateleiraRepondo = true;
         s.prateleiraAcc = 0;
       }
-      if (!s.prateleiraRepondo) return;
+      if (!s.prateleiraRepondo || !repositorNaPrateleira) return; // quem repõe ainda está no caixa ou a caminho
       const por = (est ? P.estoquistaSegPorItem : P.donoSegPorItem) * 1000;
       s.prateleiraAcc += dt;
       while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; }
@@ -994,7 +998,7 @@
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
-      shelfCapacity, shelfTake, shelfRestock, shelfRefiller,
+      shelfCapacity, shelfTake, shelfRestock, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
   }

@@ -243,3 +243,15 @@ test('revisão: saldo por minuto conta rede e dívida', () => {
   const E = engine(); const s = E.newGame(T0); s.rede = [{ nome: 'X', ramo: 'loja', porMin: 3 }]; s.divida = 1000;
   assert.ok(Math.abs(E.netPerMin(s) - (E.salesPerMin(s) + 3 - E.expensesPerMin(s) - E.debtPerMin(s))) < 1e-9);
 });
+
+test('prateleira: só enche enquanto alguém está de fato repondo', () => {
+  const E = engine(); const s = E.newGame(T0); s.nextProblemAt = s.nextEventAt = s.nextOrderAt = T0 + 1e12;
+  s.prateleira = 2; // abaixo do ponto em que o dono começa a repor
+  E.setShelfWorking(false); // a cena diz: o dono está no caixa, longe da prateleira
+  for (let t = 1; t <= 20; t++) E.advance(s, T0 + t * 1000);
+  assert.equal(s.prateleira, 2);
+  assert.equal(E.shelfRefiller(s), 'dono'); // continua devendo a reposição
+  E.setShelfWorking(true); // chegou na prateleira
+  for (let t = 21; t <= 40; t++) E.advance(s, T0 + t * 1000);
+  assert.ok(s.prateleira > 2);
+});
