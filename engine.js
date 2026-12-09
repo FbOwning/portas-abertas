@@ -449,7 +449,13 @@
 
     function expensesPerMin(s) {
       const red = bonus(s, 'reducaoDespesas') + nivel(s, 'contador') * efeito('contador', 'menosDespesas');
-      return (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.max(0.1, 1 - red);
+      const fixa = (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.pow(storeSize(s), C.despesa.aluguelExpoente);
+      return (fixa + taxPerMin(s)) * Math.max(0.1, 1 - red);
+    }
+    // Impostos e taxas: parte das vendas da loja atual (não da rede), da 3ª loja em diante
+    function taxPerMin(s) {
+      if ((s.wins || 0) < C.despesa.impostoAPartirDeWins) return 0;
+      return salesPerMin(s) * C.despesa.imposto;
     }
 
     function maxOfflineHours(s) {
@@ -902,7 +908,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, netPerMin,
+      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,

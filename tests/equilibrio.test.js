@@ -61,3 +61,18 @@ test('rede: save antigo com lojas vendidas ganha filiais genéricas', () => {
   assert.ok(t.rede.every((f) => f.porMin > 0 && f.ramo === 'loja' && /nº/.test(f.nome)));
   assert.equal(t.cash, s.cash); assert.equal(E.goal(t), E.goal(s));
 });
+
+test('despesa: 1ª e 2ª loja iguais a hoje', () => {
+  const E = engine(); const s = E.newGame(T0);
+  for (const w of [0, 1]) { s.wins = w; assert.equal(E.taxPerMin(s), 0); }
+  s.wins = 0; assert.equal(E.expensesPerMin(s), CONFIG.despesasPorMinuto);
+});
+test('despesa: da 3ª loja em diante tem aluguel maior e imposto sobre as vendas', () => {
+  const E = engine(); const s = E.newGame(T0); s.wins = 2;
+  assert.ok(Math.abs(E.taxPerMin(s) - E.salesPerMin(s) * CONFIG.despesa.imposto) < 1e-9);
+  assert.ok(E.expensesPerMin(s) > CONFIG.despesasPorMinuto * E.storeSize(s));
+});
+test('despesa: Contador reduz também o imposto', () => {
+  const E = engine(); const s = E.newGame(T0); s.wins = 3; const sem = E.expensesPerMin(s);
+  s.upgrades.contador = 2; assert.ok(Math.abs(E.expensesPerMin(s) - sem * (1 - 2 * CONFIG.melhorias.contador.menosDespesas)) < 1e-6);
+});

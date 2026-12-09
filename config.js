@@ -106,6 +106,8 @@
     ponto: { crescimento: [1.45, 1.5, 1.55, 1.6], depois: 1.7 },
     // ---------- Rede de lojas: cada loja vendida vira filial e paga esta fração das vendas dela ----------
     rede: { fracao: 0.05 },
+    // ---------- Despesa que acompanha a loja: aluguel cresce com o ponto; imposto da 3ª loja em diante ----------
+    despesa: { impostoAPartirDeWins: 2, imposto: 0.10, aluguelExpoente: 1 },
 
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
