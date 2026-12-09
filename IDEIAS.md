@@ -33,6 +33,18 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   5. Depois liga no score de crédito do pacote "Dinheiro e dívidas" (nome sujo → agiota).
   Testes antes; simulador deve mostrar crise rara e falência possível para o gastador.
 
+- **Encomenda fácil demais, só a Chuva derruba** (dúvida do dono do jogo, 09/12). Simulação
+  de 4.000 encomendas por cenário, com o jogo aberto: sem evento, 94–100% de acerto (com
+  Frenesi, 100%). O pedido é 90% dos clientes esperados e quase todos chegam. Com Chuva no
+  meio do prazo: 30 s → 64%, 60 s → 17%, 90 s → 2% (com Frenesi: 100%, 91%, 42%). Para o
+  próximo update:
+  1. Pedir 100% dos clientes esperados (era 90%): sem Frenesi a chance cai para uns 50–70%,
+     e usar o Frenesi na hora certa vira a jogada. Recalibrar a recompensa se precisar.
+  2. A Chuva reduz o pedido de quem já aceitou (na proporção dos clientes perdidos), para
+     não virar perda certa sem o jogador ter culpa.
+  Script da simulação: imitar a chegada da cena (intervalo ×0,7–1,3) e ~6 s da porta até
+  pagar; conferir de novo depois da mudança.
+
 ## 1. Ajustes rápidos
 - **Notas de atualização no menu:** item "📝 Novidades" no menu ⚙︎ com todas as versões,
   da mais nova para a mais antiga (data + o que mudou). Pontinho no ⚙︎ quando há versão
