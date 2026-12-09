@@ -96,7 +96,8 @@
       const faixas = (C.ramos[s.ramo] || C.ramos.loja).picoPorHora;
       if (!faixas) return null;
       const h = new Date(t == null ? s.lastTick : t).getHours();
-      return faixas.find((x) => h >= x.de && h < x.ate) || null;
+      // de > ate: a faixa atravessa a meia-noite (ex.: 17h às 3h)
+      return faixas.find((x) => (x.de < x.ate ? h >= x.de && h < x.ate : h >= x.de || h < x.ate)) || null;
     }
     function ramoHourFactor(s, t) { const f = ramoHourBand(s, t); return f ? f.x : 1; }
     const isPeakHour = (s) => ramoHourFactor(s) > 1;
@@ -157,6 +158,17 @@
     // ---------- Nome da loja ----------
     function cleanStoreName(nome) {
       return String(nome || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, C.nomeLoja.maximoLetras).trim();
+    }
+    // Dado do nome: sorteia um nome do ramo (nunca igual a "evitar")
+    function storeNameIdea(ramo, evitar) {
+      const N = C.nomes, R = N.porRamo[ramo] || N.porRamo.loja;
+      const pega = (l) => l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
+      for (let i = 0; i < 30; i++) {
+        const r = rng();
+        const n = r < 0.2 ? pega(R.especiais) : `${pega(R.tipos)} ${pega(r < 0.6 ? R.estilos : N.donos)}`;
+        if (n.length <= C.nomeLoja.maximoLetras && n !== evitar) return n;
+      }
+      return R.especiais.find((n) => n !== evitar) || R.especiais[0];
     }
     function setStoreName(s, nome) {
       const n = cleanStoreName(nome);
@@ -868,7 +880,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfRestock, shelfRefiller,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,

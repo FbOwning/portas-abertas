@@ -688,3 +688,10 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena .prateleira.vazia::before { content: 'VAZIA!\A toque p/ repor'; position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-6deg);
   white-space: pre; text-align: center; font: 700 8px/1.25 system-ui, sans-serif; color: #fff; background: #c8452f; padding: 3px 5px; border-radius: 4px; z-index: 1; }
 @keyframes prat-pop { 40% { transform: scale(1.03); } }
+
+/* Nome da loja: campo + dado */
+.nome-linha { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
+.nome-linha .campo { flex: 1; min-width: 0; }
+.btn.dado { flex: 0 0 auto; width: 52px; padding: 0; font-size: 24px; }
+.btn.dado.rola { animation: dado-rola .45s ease-out; }
+@keyframes dado-rola { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }

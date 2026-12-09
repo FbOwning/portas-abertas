@@ -178,21 +178,33 @@
   }
 
   // ---------- Nome da loja ----------
-  const SUGESTOES = ['Cantinho da Esquina', 'Empório Boa Vista', 'Mercadinho do Bairro', 'Bazar Sol Nascente',
-    'Casa da Vó', 'Ponto Certo', 'Armazém Primavera', 'Vende Tudo', 'Loja da Praça', 'Recanto Feliz'];
-  let nomeVolta = null;
-  function mostrarNome(volta) {
+  let nomeVolta = null, notaTalentos = null;
+  // nova = acabou de vender: loja nova, nome novo (dá para manter o antigo)
+  function mostrarNome(volta, nova) {
     nomeVolta = volta || null;
     const primeira = !s.nomeLoja;
-    const sug = SUGESTOES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    const ramo = (C.ramos[s.ramo] || C.ramos.loja).nome;
+    const valor = nova || primeira ? E.storeNameIdea(s.ramo) : s.nomeLoja;
+    const titulo = nova ? '🏪 Loja nova, nome novo!' : primeira ? '🏪 Como vai se chamar a sua loja?' : '✏️ Novo nome da loja';
+    const texto = nova ? `Seu novo negócio: <b>${ramo}</b>. Escreva o nome ou toque no 🎲 para sortear um.`
+      : `${primeira ? 'Todo negócio de sucesso começa com um nome na fachada. ' : ''}Escreva o nome ou toque no 🎲 para sortear.`;
     abrir('nome', `
-      <h3>${primeira ? '🏪 Como vai se chamar a sua loja?' : '✏️ Novo nome da loja'}</h3>
-      <p>${primeira ? 'Todo negócio de sucesso começa com um nome na fachada. ' : ''}O nome aparece no letreiro e continua nas próximas lojas.</p>
-      <input class="campo" id="nomeIn" maxlength="${C.nomeLoja.maximoLetras}" autocomplete="off" placeholder="Ex.: Mercadinho da Vó" value="${esc(s.nomeLoja)}">
-      <div class="chips">${sug.map((n) => `<button class="chip" data-acao="nome-sugestao" data-nome="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <h3>${titulo}</h3>
+      <p>${texto}</p>
+      <div class="nome-linha">
+        <input class="campo" id="nomeIn" maxlength="${C.nomeLoja.maximoLetras}" autocomplete="off" value="${esc(valor)}">
+        <button class="btn claro dado" data-acao="nome-dado" aria-label="Sortear um nome">🎲</button>
+      </div>
       <button class="btn grande" data-acao="salvar-nome">Pendurar o letreiro</button>
-      ${primeira ? '' : '<button class="btn grande claro" data-acao="nome-cancelar">Cancelar</button>'}`);
-    setTimeout(() => { const i = $('nomeIn'); if (i && !primeira) i.select(); }, 50);
+      ${primeira ? '' : `<button class="btn grande claro" data-acao="nome-cancelar">${nova ? `Manter "${esc(s.nomeLoja)}"` : 'Cancelar'}</button>`}`);
+    setTimeout(() => { const i = $('nomeIn'); if (i && !primeira && !nova) i.select(); }, 50);
+  }
+  function sortearNome() {
+    const i = $('nomeIn'), d = document.querySelector('.dado');
+    if (!i) return;
+    i.value = E.storeNameIdea(s.ramo, i.value.trim());
+    if (d) { d.classList.remove('rola'); void d.offsetWidth; d.classList.add('rola'); }
+    Som.tocar('pop');
   }
   function salvarNome() {
     const antes = s.nomeLoja;
@@ -210,14 +222,17 @@
     if (v === 'meta') mostrarMeta();
     else if (v === 'falencia') mostrarFalencia();
     else if (v === 'menu') abrirMenu();
+    else if (v === 'talentos') { const n = notaTalentos; notaTalentos = null; mostrarTalentos(n); }
     else fechar();
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 4;
+  const NOVIDADES = 5;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
-    A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 18h à 0h, e fica fraca de manhã.
+    A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
+  const NOME_DADO = `<div class="novidade"><b>🎲 Loja nova, nome novo</b><span>Ao vender a loja, você dá nome à próxima.
+    O 🎲 sorteia nomes do ramo: de salão no Salão, de pizzaria na Pizzaria… E a Pizzaria agora lota das <b>17h às 3h</b>.</span></div>`;
   const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Caixa cobra, Vendedora recebe e Estoquista repõe.
     A prateleira esvazia com as vendas e, vazia, o cliente vai embora. <b>Toque nela para repor.</b></span></div>`;
   function mostrarNovidades() {
@@ -226,7 +241,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${LOJA_VIVA}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${NOME_DADO}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -238,6 +253,7 @@
       <div class="novidade"><b>📋 Encomendas</b><span>Com o jogo aberto, clientes pedem encomendas com prazo. Aceite, atenda a tempo e ganhe um prêmio.</span></div>
       ${RAMOS_NOVOS}
       ${LOJA_VIVA}
+      ${NOME_DADO}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
@@ -895,7 +911,7 @@
         break;
       case 'menu': abrirMenu(); break;
       case 'nome': janelaAtual = null; mostrarNome(b.dataset.volta); break;
-      case 'nome-sugestao': $('nomeIn').value = b.dataset.nome; break;
+      case 'nome-dado': sortearNome(); break;
       case 'salvar-nome': salvarNome(); break;
       case 'nome-cancelar': voltarDoNome(); break;
       case 'talentos': talentoAberto = null; janelaAtual = null; mostrarTalentos(); break;
@@ -944,8 +960,10 @@
         fechar();
         Som.tocar('vitoria');
         cena.festa('🏆');
-        aviso(`Negócio nº ${loja} vendido! Bem-vindo à ${nomeNegocio()}!`, 'ouro');
-        if (E.starsAvailable(s) > 0) mostrarTalentos(`+${C.metas.estrelasPorVenda} ⭐ pela venda! Escolha seus talentos.`);
+        aviso(`Negócio nº ${loja} vendido! Agora você tem: ${nomeNegocio()}!`, 'ouro');
+        // loja nova: pede o nome (e depois mostra os talentos, se ganhou estrelas)
+        notaTalentos = E.starsAvailable(s) > 0 ? `+${C.metas.estrelasPorVenda} ⭐ pela venda! Escolha seus talentos.` : null;
+        mostrarNome(notaTalentos ? 'talentos' : null, true);
         break;
       }
       case 'frenesi':

@@ -55,6 +55,20 @@ Antes da 1: ler as respostas do formulário dos testadores (pode trocar a ordem 
   3. Meta: despesa em ~20–30% das vendas em todas as lojas; Contador e Pão-duro passam a valer mais.
   Calibrar no simulador: mais crises, mas ninguém sem rumo nem falindo toda hora. Não mexer no começo.
 
+- **Melhorias fracas: Contador e Loja online** (dono do jogo não usa nenhuma das duas, 09/12).
+  Contador: nível 1 custa R$ 400 e economiza ~R$ 0,50/min (se paga em ~14 h de jogo); o Estoque
+  custa R$ 150 e se paga em ~1 h, umas 10x melhor. Loja online: +1 h fora do jogo além das 8 h,
+  só ajuda quem fica mais de 8 h fora, e o ganho nunca aparece. Na Atualização 1:
+  1. Contador melhora sozinho com a despesa maior; reforçar com "boletos e multas 10% mais baratos".
+  2. Loja online: mostrar na volta "📦 A Loja online vendeu R$ X enquanto você estava fora" e dar
+     efeito com o jogo aberto (encomendas online ou +5% de vendas por nível).
+  Não criar mais melhorias de "+X% de vendas": o jogador só compra a mais barata sem pensar.
+  - **Melhoria própria de cada ramo** (Atualização 2, junto das peças vivas da Loja viva entrega 2):
+    forno da Pizzaria assa mais rápido no pico, cadeira do Salão atende VIP mais rápido, balcão da
+    Farmácia dá mais receitas nas encomendas…
+  - **Ramo de talentos "Equipe"** (Atualização 3 ou 4): contratar mais barato, salário menor,
+    Estoquista repõe mais rápido, Caixa cobra mais rápido. Depois, talentos de encomendas e de dívidas.
+
 - **Encomenda fácil demais, só a Chuva derruba** (dúvida do dono do jogo, 09/12). Simulação
   de 4.000 encomendas por cenário, com o jogo aberto: sem evento, 94–100% de acerto (com
   Frenesi, 100%). O pedido é 90% dos clientes esperados e quase todos chegam. Com Chuva no

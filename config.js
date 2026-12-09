@@ -77,8 +77,9 @@
       oficina: { nome: 'Oficina', icone: '🔧', lojasVendidasParaLiberar: 2, descricao: 'Poucos clientes, serviços caros', clientes: 0.45, gasto: 2.6, vip: 0.7, vendas: 1.1 },
       salao:   { nome: 'Salão de beleza', icone: '💇', lojasVendidasParaLiberar: 3, descricao: 'VIP 2,5x mais comum', clientes: 0.9, gasto: 1, vip: 2.5, vendas: 1 },
       // Movimento segue a hora do celular (só com o jogo aberto): fraco de manhã, pico à noite
-      pizzaria: { nome: 'Pizzaria', icone: '🍕', lojasVendidasParaLiberar: 4, descricao: 'Pico de clientes à noite (18h–0h)', clientes: 1, gasto: 1.35, vip: 1, vendas: 1.25,
-        picoPorHora: [{ de: 0, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 18, x: 1 }, { de: 18, ate: 24, x: 1.8 }] },
+      pizzaria: { nome: 'Pizzaria', icone: '🍕', lojasVendidasParaLiberar: 4, descricao: 'Pico de clientes à noite (17h–3h)', clientes: 1, gasto: 1.35, vip: 1, vendas: 1.25,
+        // faixa com de > ate atravessa a meia-noite
+        picoPorHora: [{ de: 17, ate: 3, x: 1.8 }, { de: 3, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 17, x: 1 }] },
       // Tranquila: problemas mais raros, mas o frenesi rende menos
       farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.3, vip: 0.6, vendas: 1.4,
         problemasMaisRaros: 0.4, frenesiRende: 0.7 },
@@ -110,6 +111,32 @@
 
     // ---------- Nome da loja ----------
     nomeLoja: { maximoLetras: 24 },
+
+    // ---------- Nomes sorteados no dado (por ramo) ----------
+    // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto
+    nomes: {
+      donos: ['da Cida', 'do Zé', 'da Vó', 'do Bairro', 'da Esquina', 'do Tião', 'da Lurdes', 'do Jorge', 'da Praça', 'do Centro', 'da Bia', 'do Rafa'],
+      porRamo: {
+        loja: { tipos: ['Mercadinho', 'Empório', 'Bazar', 'Armazém', 'Lojinha', 'Comercial'],
+          estilos: ['Boa Vista', 'Sol Nascente', 'Primavera', 'Esperança', 'Bom Preço', 'Estrela', 'Ponto Certo', 'Vitória', 'Progresso', 'Arco-Íris'],
+          especiais: ['Cantinho da Esquina', 'Vende Tudo', 'Casa da Vó', 'Tem de Tudo', 'Achados & Cia', 'Loja da Praça'] },
+        padaria: { tipos: ['Padaria', 'Panificadora', 'Confeitaria', 'Casa do Pão'],
+          estilos: ['Pão Dourado', 'Trigo de Ouro', 'Forno Quente', 'Doce Manhã', 'Bom Dia', 'Fornalha', 'Pão Quentinho', 'Sabor da Terra', 'Massa Fina', 'Primavera'],
+          especiais: ['Pão Nosso', 'Sonho de Padaria', 'Café com Pão', 'Pão & Prosa', 'Quentinho Sempre', 'Fornada Feliz'] },
+        oficina: { tipos: ['Oficina', 'Auto Center', 'Mecânica', 'Auto Peças'],
+          estilos: ['Chave de Ouro', 'Motor Forte', 'Pé na Estrada', 'Turbo', 'Rota Certa', 'Roda Viva', 'Pit Stop', 'Pistão', 'Engrenagem', 'Arranque'],
+          especiais: ['Graxa & Cia', 'Conserta Tudo', 'Box do Bairro', 'Parafuso Solto', 'Garagem 77', 'Freio de Mão'] },
+        salao: { tipos: ['Salão', 'Studio', 'Espaço', 'Ateliê'],
+          estilos: ['Bela Vista', 'Charme', 'Glamour', 'Estilo', 'Divas', 'Beleza Pura', 'Tesoura de Ouro', 'Cachos', 'Bem-Me-Quer', 'Brilho'],
+          especiais: ['Corte & Cia', 'Cabelo & Arte', 'Unha & Tal', 'Escova Mágica', 'Navalha de Ouro', 'Tô Bonita'] },
+        pizzaria: { tipos: ['Pizzaria', 'Cantina', 'Forno', 'Pizza'],
+          estilos: ['Bella Napoli', 'Forno a Lenha', 'Mamma Mia', 'Bom Sabor', 'Toscana', 'Dom Giuseppe', 'Brasa Viva', 'Calabresa', 'Fatia de Ouro', 'Massa Nobre'],
+          especiais: ['Pizza na Brasa', 'Borda Recheada', 'Fatia & Cia', 'Pizza Express', 'Disk Pizza', 'Forninho Feliz'] },
+        farmacia: { tipos: ['Farmácia', 'Drogaria', 'Farma', 'Botica'],
+          estilos: ['Saúde', 'Bem-Estar', 'Vida', 'Popular', 'São João', 'Santa Luzia', 'Cuidar', 'Nova Esperança', 'Pague Pouco', 'do Povo'],
+          especiais: ['Remédio Certo', 'Saúde em Dia', 'Farmácia 24h', 'Cuidado & Cia', 'Bem Cuidar', 'Drogaria Vida Boa'] },
+      },
+    },
 
     // ---------- Árvore de talentos (comprada com estrelas, vale para sempre) ----------
     // custo = estrelas por nível · requer = { talento: nível mínimo }

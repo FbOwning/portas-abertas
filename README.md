@@ -48,7 +48,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   O Estoquista repõe da metade para baixo; sem ele, o dono repõe quando está quase acabando.
   Toque na prateleira para repor 1 item.
 - Ramos: Lojinha, Padaria, Oficina, Salão, Pizzaria e Farmácia, liberados vendendo lojas;
-  cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (18h–0h, pela hora
+  cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (17h–3h, pela hora
   do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.
 - 13 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente

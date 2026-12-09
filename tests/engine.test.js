@@ -964,12 +964,18 @@ test('pizzaria: clientes seguem a hora do dia', () => {
   assert.ok(Math.abs(cpm(20) - tarde * 1.8) < 1e-9);
   assert.equal(E.isPeakHour(lojaDoRamo(E, 'pizzaria', naHora(20))), true);
   assert.equal(E.isPeakHour(lojaDoRamo(E, 'pizzaria', naHora(14))), false);
+  // o pico atravessa a meia-noite: 17h às 3h
+  assert.ok(Math.abs(cpm(1) - tarde * 1.8) < 1e-9);
+  assert.equal(E.isPeakHour(lojaDoRamo(E, 'pizzaria', naHora(0))), true);
+  assert.equal(E.ramoHourBand(lojaDoRamo(E, 'pizzaria', naHora(22))).ate, 3);
 });
 
-test('pizzaria: virada das 18h muda o movimento na hora', () => {
+test('pizzaria: pico começa às 17h e acaba às 3h', () => {
   const E = engine();
-  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(17, 59))), 1);
-  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(18, 0))), 1.8);
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(16, 59))), 1);
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(17, 0))), 1.8);
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(2, 59))), 1.8);
+  assert.equal(E.ramoHourFactor(lojaDoRamo(E, 'pizzaria', naHora(3, 0))), 0.4);
 });
 
 test('pizzaria: encomenda de madrugada acompanha o movimento', () => {
@@ -1017,10 +1023,10 @@ test('pizzaria libera com 4 lojas vendidas e farmácia com 5', () => {
   assert.equal(E.ramoLiberado(s, 'farmacia'), true);
 });
 
-test('pizzaria: encomenda perto da meia-noite usa o movimento mais fraco do prazo', () => {
+test('pizzaria: encomenda perto do fim do pico usa o movimento mais fraco do prazo', () => {
   const E = engine();
   const tarde = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(14)), naHora(14)).meta;
-  const virada = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(23, 58)), naHora(23, 58)).meta;
+  const virada = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(2, 58)), naHora(2, 58)).meta;
   assert.ok(virada <= Math.max(CONFIG.encomendas.metaMinima, Math.round(tarde * 0.4) + 1));
   const noite = E.makeOrder(lojaDoRamo(E, 'pizzaria', naHora(20)), naHora(20)).meta;
   assert.ok(noite > tarde);
@@ -1129,4 +1135,33 @@ test('prateleira: save antigo começa cheia', () => {
   delete o.prateleira; delete o.prateleiraRepondo; delete o.prateleiraAcc;
   const n = E.deserialize(JSON.stringify(o), T0);
   assert.equal(n.prateleira, E.shelfCapacity(n));
+});
+
+// sorteio previsível para os testes do dado
+function sorteio(seed = 7) { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+
+test('nome da loja: o dado sorteia nomes do ramo, curtos e variados', () => {
+  const E = engine(sorteio());
+  for (const ramo of Object.keys(CONFIG.ramos)) {
+    const R = CONFIG.nomes.porRamo[ramo];
+    assert.ok(R, 'falta lista de nomes para ' + ramo);
+    const vistos = new Set();
+    for (let i = 0; i < 400; i++) {
+      const n = E.storeNameIdea(ramo);
+      assert.ok(n.length > 0 && n.length <= CONFIG.nomeLoja.maximoLetras, n);
+      assert.equal(E.cleanStoreName(n), n);
+      assert.ok(R.especiais.includes(n) || R.tipos.some((t) => n.startsWith(t + ' ')), `${n} não é de ${ramo}`);
+      vistos.add(n);
+    }
+    assert.ok(vistos.size >= 40, `${ramo}: só ${vistos.size} nomes diferentes`);
+  }
+});
+
+test('nome da loja: o dado não repete o nome que já está escrito', () => {
+  const E = engine(sorteio(3));
+  for (let i = 0; i < 200; i++) {
+    const a = E.storeNameIdea('salao');
+    assert.notEqual(E.storeNameIdea('salao', a), a);
+  }
+  assert.ok(E.storeNameIdea('ramo-que-nao-existe').length > 0); // ramo novo sem lista usa a da lojinha
 });
