@@ -510,6 +510,7 @@ test('missões: 3 diferentes por dia, progresso e recompensa', () => {
   const E = engine(Math.random);
   const s = E.newGame(T0);
   E.startDay(s, '2026-12-01');
+  E.refreshMissions(s, T0);
   const ms = s.daily.missions;
   assert.equal(ms.length, 3);
   assert.equal(new Set(ms.map((m) => m.tipo)).size, 3);
@@ -529,6 +530,7 @@ test('missões e sequência continuam depois de vender a loja', () => {
   const E = engine();
   const s = E.newGame(T0);
   E.startDay(s, '2026-12-01');
+  E.refreshMissions(s, T0);
   s.earnedThisRun = 1e6;
   const n = E.sellStore(s, T0);
   assert.equal(n.daily.day, '2026-12-01');

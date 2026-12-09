@@ -62,7 +62,7 @@
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: carry.settings || { som: true },
         tutorialDone: !!carry.tutorialDone,
-        daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
+        daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [], missionsAt: 0 },
         event: null,                    // { type, until }
         debuffs: {},
         staff: {},                      // funcionários contratados nesta loja
@@ -830,7 +830,14 @@
       d.day = dayKey;
       const tabela = C.bonusDiario;
       d.bonusPendente = minutosDeVenda(s, tabela[Math.min(d.streak, tabela.length) - 1]);
-      // missões novas
+      return { streak: d.streak, bonus: d.bonusPendente };
+    }
+
+    // Missões: rodada nova a cada renovaHoras (a nova substitui a anterior, terminada ou não)
+    function nextMissionsAt(s) { return (s.daily.missionsAt || 0) + C.missoes.renovaHoras * 60 * MIN; }
+    function refreshMissions(s, now) {
+      const d = s.daily;
+      if (d.missions && d.missions.length && typeof d.missionsAt === 'number' && now < nextMissionsAt(s)) return false;
       const resto = Object.keys(C.missoes.tipos);
       const escolhidas = [];
       while (escolhidas.length < C.missoes.porDia && resto.length) {
@@ -841,7 +848,8 @@
         const meta = def.metaEmMinutosDeVenda ? minutosDeVenda(s, def.metaEmMinutosDeVenda) : def.meta;
         return { tipo: k, meta, base: s.stats[def.stat] || 0, recompensa: minutosDeVenda(s, def.minutosDeVenda), claimed: false };
       });
-      return { streak: d.streak, bonus: d.bonusPendente };
+      d.missionsAt = now;
+      return true;
     }
 
     // Cada vez que o jogador abre (ou volta para) o jogo
@@ -910,6 +918,8 @@
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
+      const ma = o.daily && o.daily.missionsAt;
+      if (typeof ma !== 'number' || !isFinite(ma)) s.daily.missionsAt = now; // save de antes da renovação
       s.debuffs = { ...(o.debuffs || {}) };
       delete s.debuffs.parcelas; // as parcelas viraram dívida
       s.divida = Math.max(0, Number(o.divida) || 0);
@@ -971,7 +981,7 @@
 
     return {
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
-      clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,

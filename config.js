@@ -200,16 +200,17 @@
     // ---------- Missões do dia ----------
     // 3 por dia. "minutosDeVenda" = recompensa em minutos de vendas atuais.
     missoes: {
-      porDia: 3,
+      porDia: 3,                    // missões por rodada
+      renovaHoras: 8,               // rodada nova a cada 8 h (até 3 por dia)
       tipos: {
-        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',        meta: 40, minutosDeVenda: 30 },
-        vip:        { texto: 'Atenda {n} cliente VIP',       stat: 'vips',             meta: 1,  minutosDeVenda: 35 },
-        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',         meta: 2,  minutosDeVenda: 30 },
-        problemas:  { texto: 'Resolva {n} problemas',        stat: 'problemsResolved', meta: 3,  minutosDeVenda: 30 },
-        negociar:   { texto: 'Jogue {n} minigames de problema', stat: 'negotiations',  meta: 2,  minutosDeVenda: 30 },
-        melhorias:  { texto: 'Compre {n} evoluções',         stat: 'upgradesBought',   meta: 3,  minutosDeVenda: 30 },
-        encomendas: { texto: 'Entregue {n} encomenda',     stat: 'orders',           meta: 1,  minutosDeVenda: 35 },
-        faturar:    { texto: 'Fature {n}',                   stat: 'totalEarned',      metaEmMinutosDeVenda: 120, minutosDeVenda: 40 },
+        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',        meta: 40, minutosDeVenda: 15 },
+        vip:        { texto: 'Atenda {n} cliente VIP',       stat: 'vips',             meta: 1,  minutosDeVenda: 18 },
+        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',         meta: 2,  minutosDeVenda: 15 },
+        problemas:  { texto: 'Resolva {n} problemas',        stat: 'problemsResolved', meta: 3,  minutosDeVenda: 15 },
+        negociar:   { texto: 'Jogue {n} minigames de problema', stat: 'negotiations',  meta: 2,  minutosDeVenda: 15 },
+        melhorias:  { texto: 'Compre {n} evoluções',         stat: 'upgradesBought',   meta: 3,  minutosDeVenda: 15 },
+        encomendas: { texto: 'Entregue {n} encomenda',     stat: 'orders',           meta: 1,  minutosDeVenda: 18 },
+        faturar:    { texto: 'Fature {n}',                   stat: 'totalEarned',      metaEmMinutosDeVenda: 120, minutosDeVenda: 20 },
       },
     },
 

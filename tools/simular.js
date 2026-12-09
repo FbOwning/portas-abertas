@@ -75,6 +75,7 @@ function jogar(seed) {
     let t = inicio;
     E.advance(s, t);
     E.startDay(s, dia(t));
+    E.refreshMissions(s, t);
     for (let seg = 0; seg < MINUTOS_POR_SESSAO * 60; seg++) {
       t += 1000;
       const rep = E.advance(s, t);

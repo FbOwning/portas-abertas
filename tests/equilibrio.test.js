@@ -179,3 +179,33 @@ test('loja online: mostra o que vendeu nas horas extras', () => {
   r = E.advance(s, T0 + 5 * HORA);
   assert.equal(r.lojaOnline, 0);
 });
+
+test('missões: renovam depois de 8 h, mesmo sem terminar', () => {
+  const E = engine(); const s = E.newGame(T0);
+  assert.equal(E.refreshMissions(s, T0), true);
+  assert.equal(s.daily.missions.length, CONFIG.missoes.porDia);
+  s.daily.missions[0].claimed = true;
+  assert.equal(E.refreshMissions(s, T0 + 8 * HORA - MIN), false);
+  assert.equal(E.nextMissionsAt(s), T0 + 8 * HORA);
+  assert.equal(E.refreshMissions(s, T0 + 8 * HORA), true);
+  assert.ok(s.daily.missions.every((m) => m.claimed === false));
+});
+test('missões: 20 h fora rendem só uma rodada nova', () => {
+  const E = engine(); const s = E.newGame(T0);
+  assert.equal(E.refreshMissions(s, T0), true);
+  assert.equal(E.refreshMissions(s, T0 + 20 * HORA), true);
+  assert.equal(E.refreshMissions(s, T0 + 20 * HORA), false);
+  assert.equal(s.daily.missionsAt, T0 + 20 * HORA);
+});
+test('missões: save antigo sem missionsAt mantém as missões do dia até 8 h depois de abrir', () => {
+  const E = engine(); const s = E.newGame(T0); E.refreshMissions(s, T0);
+  const antigas = JSON.stringify(s.daily.missions);
+  delete s.daily.missionsAt;
+  const t = E.deserialize(JSON.stringify(s), T0 + HORA);
+  assert.equal(t.daily.missionsAt, T0 + HORA);
+  assert.equal(E.refreshMissions(t, T0 + HORA), false);
+  assert.equal(JSON.stringify(t.daily.missions), antigas);
+});
+test('missões: recompensa pela metade', () => {
+  for (const def of Object.values(CONFIG.missoes.tipos)) assert.ok(def.minutosDeVenda <= 20);
+});

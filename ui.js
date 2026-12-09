@@ -1121,7 +1121,7 @@
   function tique() {
     const r = E.advance(s, Date.now());
     if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
-    if (E.startDay(s, hoje())) salvar();
+    if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now())) salvar();
     if (r.event) {
       const ev = C.eventos.tipos[r.event];
       aviso(`${ev.icone} ${ev.nome}! ${ev.descricao}`, 'ouro');
