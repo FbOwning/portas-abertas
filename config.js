@@ -189,7 +189,7 @@
       intervaloMaximo: 12,
       ofertaSeg: 45,                // tempo para aceitar
       prazoSeg: 150,                // tempo para entregar depois de aceitar
-      fatorMeta: 0.9,                // pede 90% dos clientes que devem chegar no prazo
+      fatorMeta: 1.0,               // pede 100% dos clientes que devem chegar no prazo (eventos que tiram clientes descontam)
       metaMinima: 4,
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa

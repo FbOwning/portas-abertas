@@ -369,8 +369,9 @@
       // Encomenda em andamento: cada compra conta
       const o = s.order;
       if (o && o.status === 'ativa' && s.lastTick < o.ate) {
-        o.feitos = Math.min(o.meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1));
-        if (o.feitos >= o.meta) {
+        const meta = orderMeta(s, o);
+        o.feitos = Math.min(meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1));
+        if (o.feitos >= meta) {
           o.status = 'concluida';
           s.cash += o.recompensa;
           s.earnedThisRun += o.recompensa;
@@ -421,10 +422,25 @@
       return {
         cliente: E.clientes[Math.min(E.clientes.length - 1, Math.floor(rng() * E.clientes.length))],
         itens: E.itens[s.ramo] || E.itens.loja,
-        meta, feitos: 0, status: 'oferta',
+        meta, ritmo, desconto: 0, feitos: 0, status: 'oferta',
         ate: now + E.ofertaSeg * 1000,
         recompensa: Math.round(baseSalesPerMin(s) * E.minutosDeVenda * (1 + bonus(s, 'encomendaExtra'))),
       };
+    }
+    // Pedido atual: eventos que tiram clientes (Chuva) descontam o que se perdeu
+    function orderMeta(s, o) {
+      if (!o) return 0;
+      return Math.max(Math.min(C.encomendas.metaMinima, o.meta), Math.round(o.meta - (o.desconto || 0)));
+    }
+    // Desconta da encomenda ativa os clientes perdidos para eventos entre "de" e "ate"
+    function orderRainTick(s, de, ate) {
+      const o = s.order, e = s.event;
+      if (!o || o.status !== 'ativa' || !e || !(o.ritmo > 0)) return;
+      const ef = C.eventos.tipos[e.type] && C.eventos.tipos[e.type].clientes;
+      if (!(ef > 0 && ef < 1)) return;
+      const ini = Math.max(de, e.until - C.eventos.tipos[e.type].duracaoSeg * 1000);
+      const fim = Math.min(ate, e.until, o.ate);
+      if (fim > ini) o.desconto = (o.desconto || 0) + o.ritmo * (1 - ef) * (fim - ini) / MIN;
     }
     function acceptOrder(s) {
       const o = s.order;
@@ -634,6 +650,7 @@
         s.order = null;
         s.nextOrderAt = now + C.encomendas.primeiraEm * MIN;
       } else if (!s.crisis && !s.bankrupt) {
+        orderRainTick(s, now - dt, now);
         orderTick(s, now, report);
         shelfTick(s, dt);
       }
@@ -956,7 +973,7 @@
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
-      acceptOrder, declineOrder, clearOrder, makeOrder, maxPending, baseClientsPerMin,
+      acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfRestock, shelfRefiller,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };

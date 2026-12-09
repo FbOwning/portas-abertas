@@ -123,3 +123,36 @@ test('crise: crises seguidas rendem 20% menos e esquecem depois de 2 h', () => {
   s.lastTick = s.ultimaCriseFim + 2 * HORA;
   assert.equal(E.crisisPreview(s, 'liquidacao').min, cheio);
 });
+
+function comEncomenda(E, s) {
+  s.order = E.makeOrder(s, s.lastTick); E.acceptOrder(s); s.nextProblemAt = T0 + 1e12; s.nextEventAt = T0 + 1e12;
+  return s.order;
+}
+test('encomenda: pede 100% dos clientes esperados', () => {
+  const E = engine(); const s = E.newGame(T0);
+  const o = E.makeOrder(s, T0);
+  assert.equal(o.ritmo, 6);
+  assert.equal(o.meta, 15);
+  assert.equal(E.orderMeta(s, o), 15);
+});
+test('encomenda: chuva reduz o pedido pelo tempo de chuva', () => {
+  const E = engine(); const s = E.newGame(T0); const o = comEncomenda(E, s);
+  s.event = { type: 'chuva', until: T0 + 60000 };
+  for (let t = 1; t <= 90; t++) E.advance(s, T0 + t * 1000); // 60 s de chuva, depois 30 s sem
+  assert.equal(E.orderMeta(s, o), 12);
+});
+test('encomenda: nunca abaixo do mínimo', () => {
+  const E = engine(); const s = E.newGame(T0); const o = comEncomenda(E, s);
+  o.meta = 5; o.ritmo = 4; // 90 s de chuva perdem 3 clientes: 5 − 3 = 2, mas o mínimo é 4
+  s.event = { type: 'chuva', until: T0 + 90000 };
+  for (let t = 1; t <= 149; t++) E.advance(s, T0 + t * 1000);
+  assert.equal(E.orderMeta(s, o), CONFIG.encomendas.metaMinima);
+});
+test('encomenda: chegar ao pedido descontado conclui', () => {
+  const E = engine(); const s = E.newGame(T0); const o = comEncomenda(E, s);
+  o.desconto = 5; // pedido 10
+  for (let i = 0; i < 9; i++) E.receivePurchase(s, { valor: 1, vip: false });
+  assert.equal(o.status, 'ativa');
+  E.receivePurchase(s, { valor: 1, vip: false });
+  assert.equal(o.status, 'concluida');
+});
