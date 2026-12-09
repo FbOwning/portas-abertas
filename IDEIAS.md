@@ -33,6 +33,17 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
   5. Depois liga no score de crédito do pacote "Dinheiro e dívidas" (nome sujo → agiota).
   Testes antes; simulador deve mostrar crise rara e falência possível para o gastador.
 
+- **Despesa vira troco** (dúvida do dono do jogo, 09/12): despesa é fixa (R$ 6/min + salários
+  até R$ 7,50/min) e não cresce por loja; vendas crescem com estrelas/talentos e Contador/Pão-duro
+  ainda cortam. Simulador (30 dias, na hora de vender cada loja): 1ª 13% das vendas, 2ª 14%,
+  3ª 9%, 5ª 5%, 8ª em diante 3%. Quem nunca gasta tudo nunca chega perto da crise. Para o
+  próximo update (junto com os limites da crise acima):
+  1. Aluguel cresce a cada loja nova (ex. ×1,5 por loja): ponto melhor, aluguel mais caro
+     (casa com o "ponto melhor" do feedback).
+  2. Impostos e taxas: parte do que vende (ex. 10%), para nunca virar troco.
+  3. Meta: despesa em ~20–30% das vendas em todas as lojas; Contador e Pão-duro passam a valer mais.
+  Calibrar no simulador: mais crises, mas ninguém sem rumo nem falindo toda hora. Não mexer no começo.
+
 - **Encomenda fácil demais, só a Chuva derruba** (dúvida do dono do jogo, 09/12). Simulação
   de 4.000 encomendas por cenário, com o jogo aberto: sem evento, 94–100% de acerto (com
   Frenesi, 100%). O pedido é 90% dos clientes esperados e quase todos chegam. Com Chuva no
