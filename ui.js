@@ -103,15 +103,17 @@
 
   // ---------- Resumo do tempo fora ----------
   function mostrarResumo(r) {
-    const saldo = r.sales - r.expenses;
+    const saldo = r.sales - r.expenses - (r.divida || 0);
     const limitado = r.elapsedMs > r.simulatedMs && !s.crisis;
     abrir('resumo', `
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
-      ${limitado ? `A loja rendeu só as primeiras ${E.maxOfflineHours(s)}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}</p>
+      ${limitado ? `A loja rendeu só as primeiras ${E.maxOfflineHours(s)}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
+      ${r.lojaOnline > 0 ? `<br>📦 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
       <div class="resumo">
         <div><span>Vendas</span><span class="pos">+ ${R$(r.sales)}</span></div>
         <div><span>Despesas</span><span class="neg">− ${R$(r.expenses)}</span></div>
+        ${r.divida > 0 ? `<div><span>🏦 Para a dívida</span><span class="neg">− ${R$(r.divida)}</span></div>` : ''}
         <div><span>Saldo</span><span class="${saldo >= 0 ? 'pos' : 'neg'}">${saldo >= 0 ? '+' : '−'} ${R$(Math.abs(saldo))}</span></div>
       </div>
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
@@ -123,11 +125,11 @@
   // ---------- Crise e falência ----------
   let ultimoResultadoCrise = '';
   function mostrarCrise() {
-    const restantes = E.crisisActionsLeft(s);
+    const restantes = E.crisisActionsLeft(s, hoje());
     const acoes = Object.entries(C.crise.acoes).map(([k, a]) => {
       const usado = s.crisis.used[k];
-      const pv = E.crisisPreview(s, k);
-      const faixa = !pv.disponivel ? 'Indisponível (nenhuma evolução para vender)'
+      const pv = E.crisisPreview(s, k, hoje());
+      const faixa = !pv.disponivel ? `<span class="indisp">🚫 ${pv.motivo || 'Nenhuma evolução para vender'}</span>`
         : pv.min === pv.max ? `+${R$int(pv.min)}` : `+${R$int(pv.min)} a ${R$int(pv.max)}`;
       const chance = pv.chance < 1 ? ` · ${pct(pv.chance)} de chance` : '';
       const pode = !usado && pv.disponivel && restantes > 0;
@@ -328,17 +330,18 @@
     el.hidden = !vivo;
     if (!vivo) { ultimo.encomenda = null; return; }
     const restante = mmss(Math.max(0, o.ate - s.lastTick));
+    const meta = E.orderMeta(s, o), chuva = (o.desconto || 0) >= 0.5;
     const urgente = o.ate - s.lastTick < 30000;
     el.className = 'encomenda ' + o.status + (urgente ? ' urgente' : '');
     const html = o.status === 'oferta' ? `
       <div class="enc-topo"><span>📋 <b>${esc(o.cliente)}</b> quer uma encomenda!</span></div>
-      <div class="enc-sub">Atenda <b>${o.meta} ${esc(o.itens)}</b> em ${mmss(C.encomendas.prazoSeg * 1000)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>
+      <div class="enc-sub">Atenda <b>${meta} ${esc(o.itens)}</b> em ${mmss(C.encomendas.prazoSeg * 1000)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>
         <br><small>VIP conta como ${C.encomendas.vipVale} · a oferta some em ${restante}</small></div>
       <div class="linha-btn"><button class="btn ouro" data-acao="enc-aceitar">Aceitar</button><button class="btn claro" data-acao="enc-recusar">Agora não</button></div>`
       : `
       <div class="enc-topo"><span>📋 Encomenda de <b>${esc(o.cliente)}</b></span><span class="enc-tempo">⏱ ${restante}</span></div>
-      <div class="meta-trilho"><i style="width:${(100 * o.feitos / o.meta).toFixed(1)}%"></i></div>
-      <div class="enc-sub">${o.feitos}/${o.meta} ${esc(o.itens)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>${E.frenzyState(s).status === 'pronto' ? ' · dica: use o frenesi ⚡' : ''}</div>`;
+      <div class="meta-trilho"><i style="width:${(100 * o.feitos / meta).toFixed(1)}%"></i></div>
+      <div class="enc-sub">${o.feitos}/${meta} ${esc(o.itens)}${chuva ? ' (pedido reduzido pela chuva ☔)' : ''} · prêmio <b class="pos">${R$int(o.recompensa)}</b>${E.frenzyState(s).status === 'pronto' ? ' · dica: use o frenesi ⚡' : ''}</div>`;
     if (ultimo.encomenda !== html) { ultimo.encomenda = html; el.innerHTML = html; }
   }
   // Depois que a cena mostrou: avisa o resultado e tira a encomenda
@@ -384,7 +387,7 @@
           <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${feito} · prêmio ${R$int(m.recompensa)}`}</div></div>
         ${!m.claimed && pr.pronto ? `<div class="acoes"><button class="btn ouro" data-acao="missao" data-i="${i}" ${travado ? 'disabled' : ''}>Pegar</button></div>` : ''}
       </div>`;
-    }).join('') + '<p class="dica">Novas missões todo dia.</p>' : '<div class="vazio">As missões chegam ao abrir o jogo.</div>');
+    }).join('') + `<p class="dica">Novas missões em ${duracao(Math.max(60000, E.nextMissionsAt(s) - Date.now()))}.</p>` : '<div class="vazio">As missões chegam ao abrir o jogo.</div>');
   }
 
   // ---------- Evento ativo ----------
@@ -430,9 +433,11 @@
         <div><span>Vender agora rende</span><span class="pos">+${C.metas.estrelasPorVenda} ⭐</span></div>
         <div><span>Estrelas compram</span><span class="pos">talentos para sempre</span></div>
         <div><span>Próxima meta</span><span>${R$int(proxima)}</span></div>
+        <div><span>Tamanho do próximo ponto</span><span class="pos">${tamanhoTxt(E.sizeForWins((s.wins || 0) + 1))} <small>(a 1ª loja é ×1)</small></span></div>
+        <div><span>Esta loja vira filial</span><span class="pos">+${R$(E.baseSalesPerMin(s) * C.rede.fracao)}/min</span></div>
       </div>
       <p class="dica" style="margin:0">Ao vender, você abre uma loja nova do zero e mantém o nome, estrelas, talentos, resistências e conquistas.</p>
-      ${s.order && s.order.status === 'ativa' ? `<p class="dica" style="margin:0">⚠️ A encomenda de ${esc(s.order.cliente)} (${s.order.feitos}/${s.order.meta}) fica para trás e o prêmio se perde. Termine antes de vender!</p>` : ''}
+      ${s.order && s.order.status === 'ativa' ? `<p class="dica" style="margin:0">⚠️ A encomenda de ${esc(s.order.cliente)} (${s.order.feitos}/${E.orderMeta(s, s.order)}) fica para trás e o prêmio se perde. Termine antes de vender!</p>` : ''}
       <p><b>Vender e abrir:</b></p>
       ${botoesRamo('vender', 1)}
       <button class="btn grande claro" data-acao="nome" data-volta="meta">✏️ Trocar o nome da loja</button>
@@ -450,6 +455,7 @@
       </button>`;
     }).join('');
   }
+  const tamanhoTxt = (t) => '×' + (Math.round(t * 100) / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   const nomeNegocio = () => `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
   const nomeCompleto = () => (s.nomeLoja ? `${s.nomeLoja} · ` : '') + nomeNegocio();
 
@@ -465,7 +471,7 @@
           <div class="sub">${f.descricao} · salário ${R$(f.salarioPorMinuto)}/min</div></div>
         <div class="acoes">${tem
           ? `<button class="btn claro" data-acao="dispensar" data-k="${k}">Dispensar</button>`
-          : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(f.custo)}</button>`}</div>
+          : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(E.hireCost(s, k))}</button>`}</div>
       </div>`;
     }).join(''));
   }
@@ -769,6 +775,10 @@
       </div>
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
       <hr>
+      ${(s.rede || []).length ? `<h3 style="font-size:18px">🏪 Minha rede</h3>
+      <div class="resumo">${s.rede.slice().reverse().map((f) => `<div><span>${(C.ramos[f.ramo] || C.ramos.loja).icone} ${esc(f.nome)}</span><span class="pos">+${R$(f.porMin)}/min</span></div>`).join('')}</div>
+      <p class="dica" style="margin:4px 0 0">As filiais rendem com o jogo aberto ou fechado, e param junto com a loja na crise.</p>
+      <hr>` : ''}
       <h3 style="font-size:18px">📊 Estatísticas</h3>
       ${tabelaEstatisticas()}
       <hr>
@@ -874,7 +884,7 @@
       }
       case 'crise': {
         const k = b.dataset.k;
-        const r = E.crisisAction(s, k);
+        const r = E.crisisAction(s, k, hoje());
         if (!r) break;
         cena.evento('crise-acao', { sucesso: r.success, valor: r.amount });
         Som.tocar(r.recovered ? 'conquista' : r.bankrupt ? 'erro' : r.success ? 'sucesso' : 'falha');
@@ -959,7 +969,7 @@
         salvar();
         Som.tocar('vitoria');
         cena.festa('🏆');
-        aviso(`Negócio nº ${loja} vendido! Agora você tem: ${nomeNegocio()}!`, 'ouro');
+        aviso(`Negócio nº ${loja} vendido e virou filial! Agora você tem: ${nomeNegocio()} (ponto ${tamanhoTxt(E.storeSize(s))})!`, 'ouro');
         // loja nova: pede o nome (e depois mostra os talentos, se ganhou estrelas)
         notaTalentos = E.starsAvailable(s) > 0 ? `+${C.metas.estrelasPorVenda} ⭐ pela venda! Escolha seus talentos.` : null;
         mostrarNome(notaTalentos ? 'talentos' : null, true);
@@ -1041,7 +1051,7 @@
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
       upgrades: s.upgrades, pendentes: s.problems.length,
       nome: s.nomeLoja || (C.ramos[s.ramo] || C.ramos.loja).nome,
-      encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: s.order.meta } : null,
+      encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: E.orderMeta(s, s.order) } : null,
     });
     $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
@@ -1055,6 +1065,12 @@
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
     $('despesas').textContent = R$(E.expensesPerMin(s));
+    const extras = [];
+    if ((s.rede || []).length) extras.push(`🏪 Rede: ${s.rede.length} loja${s.rede.length > 1 ? 's' : ''} · ${s.crisis || s.bankrupt ? 'parada na crise' : `+${R$(E.networkPerMin(s))}/min`}`);
+    if (s.divida > 0) extras.push(`🏦 Dívida: ${R$int(s.divida)} (20% das vendas pagam)`);
+    const txtExtras = extras.join(' · ');
+    $('infoRede').hidden = !txtExtras;
+    if ($('infoRede').textContent !== txtExtras) $('infoRede').textContent = txtExtras;
     const fx = E.spendRange(s);
     $('infoClientes').textContent = s.crisis || s.bankrupt ? 'Sem clientes enquanto a loja está parada'
       : `🧍 ${E.clientsPerMin(s).toFixed(1).replace('.', ',')} clientes/min · gastam ${R$(fx.min)}–${R$(fx.max)} · VIP ${pct(E.vipChance(s))}`;
