@@ -29,7 +29,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede'];
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -56,6 +56,7 @@
         stars: carry.stars || 0,        // estrelas ganhas (gastas na árvore de talentos)
         skills,                         // talentos comprados { id: nível }
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
+        rede: carry.rede || [], // lojas vendidas que viraram filiais
         settings: carry.settings || { som: true },
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
@@ -152,6 +153,8 @@
       const c = carryOf(s);
       c.wins = (s.wins || 0) + 1;
       c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
+      const nome = s.nomeLoja || `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
+      c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
       return newGame(now, c);
     }
@@ -232,11 +235,17 @@
 
     // Vendas sem o efeito dos problemas pendentes
     // Tamanho do ponto: 1 na 1ª loja; cada venda multiplica pelo fator da config
-    function storeSize(s) {
+    function sizeForWins(wins) {
       const P = C.ponto;
       let t = 1;
-      for (let i = 0; i < (s.wins || 0); i++) t *= P.crescimento[i] != null ? P.crescimento[i] : P.depois;
+      for (let i = 0; i < (wins || 0); i++) t *= P.crescimento[i] != null ? P.crescimento[i] : P.depois;
       return t;
+    }
+    const storeSize = (s) => sizeForWins(s.wins);
+    // Rede de lojas: as filiais rendem um pouco (param junto com a loja na crise e na falência)
+    function networkPerMin(s) {
+      if (s.crisis || s.bankrupt) return 0;
+      return (s.rede || []).reduce((t, f) => t + (Number(f.porMin) || 0), 0);
     }
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto * storeSize(s);
@@ -547,7 +556,7 @@
       while (t < end) {
         const segEnd = Math.min(end, s.nextProblemAt);
         const mins = (segEnd - t) / MIN;
-        const sales = salesPerMin(s), exp = expensesPerMin(s), net = sales - exp;
+        const sales = salesPerMin(s) + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp;
 
         if (net < 0 && s.cash + net * mins <= 0) { // caixa zera no meio do trecho
           const minsToZero = Math.max(0, s.cash / -net);
@@ -851,6 +860,17 @@
       s.skills = {};
       for (const k of Object.keys(o.skills || {})) if (TALENTOS[k]) s.skills[k] = Math.min(TALENTOS[k].max, Math.max(0, Math.floor(o.skills[k]) || 0));
       s.nomeLoja = cleanStoreName(o.nomeLoja);
+      if (Array.isArray(o.rede)) {
+        s.rede = o.rede.filter((f) => f && typeof f === 'object').map((f) => ({
+          nome: cleanStoreName(f.nome) || 'Filial', ramo: C.ramos[f.ramo] ? f.ramo : 'loja',
+          porMin: Math.max(0, Number(f.porMin) || 0) }));
+      } else {
+        // save de antes da rede: as lojas já vendidas viram filiais genéricas
+        s.rede = [];
+        for (let i = 1; i <= (s.wins || 0); i++) {
+          s.rede.push({ nome: 'Loja nº ' + i, ramo: 'loja', porMin: C.vendasPorMinuto * sizeForWins(i - 1) * C.rede.fracao });
+        }
+      }
       if (!o.startGranted) s.startGranted = bonusInicial(s);
       if (o.order && (typeof o.order !== 'object' || typeof o.order.meta !== 'number')) s.order = null;
       if (typeof s.nextOrderAt !== 'number' || !isFinite(s.nextOrderAt)) s.nextOrderAt = base.nextOrderAt;
@@ -882,7 +902,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, expensesPerMin, netPerMin,
+      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,

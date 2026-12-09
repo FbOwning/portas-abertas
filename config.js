@@ -104,6 +104,8 @@
     // Cada loja vendida abre num ponto maior: vendas, gasto dos clientes e custos crescem juntos.
     // Fator da venda nº i = crescimento[i]; depois da lista, "depois" (igual à meta: o tempo por loja para de subir).
     ponto: { crescimento: [1.45, 1.5, 1.55, 1.6], depois: 1.7 },
+    // ---------- Rede de lojas: cada loja vendida vira filial e paga esta fração das vendas dela ----------
+    rede: { fracao: 0.05 },
 
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida

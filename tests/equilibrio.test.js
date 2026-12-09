@@ -34,3 +34,30 @@ test('ponto: vendas, gasto e custos crescem com o tamanho; clientes não', () =>
   assert.equal(E.upgradeCost(b, 'estoque'), Math.round(CONFIG.melhorias.estoque.custoBase * k));
   assert.equal(E.hireCost(b, 'caixa'), Math.round(CONFIG.funcionarios.caixa.custo * k));
 });
+
+test('rede: loja vendida vira filial e paga um pouco por minuto', () => {
+  const E = engine(); let s = E.newGame(T0); s.nomeLoja = 'Cantinho'; s.earnedThisRun = E.goal(s);
+  const antes = E.baseSalesPerMin(s);
+  s = E.sellStore(s, T0, 'loja');
+  assert.equal(s.rede.length, 1);
+  assert.deepEqual(s.rede[0], { nome: 'Cantinho', ramo: 'loja', porMin: antes * CONFIG.rede.fracao });
+  assert.ok(Math.abs(E.networkPerMin(s) - antes * CONFIG.rede.fracao) < 1e-9);
+  const sem = JSON.parse(JSON.stringify(s)); sem.rede = [];
+  for (const x of [s, sem]) x.nextProblemAt = T0 + 1e9;
+  const r1 = E.advance(s, T0 + 10 * 60000), r2 = E.advance(sem, T0 + 10 * 60000);
+  assert.ok(Math.abs((r1.sales - r2.sales) - 10 * E.networkPerMin(s)) < 1e-6);
+  assert.ok(Math.abs((s.cash - sem.cash) - 10 * E.networkPerMin(s)) < 1e-6);
+});
+test('rede: não paga durante a crise', () => {
+  const E = engine(); const s = E.newGame(T0); s.rede = [{ nome: 'X', ramo: 'loja', porMin: 100 }];
+  s.cash = 0; s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.networkPerMin(s), 0);
+  E.advance(s, T0 + 60 * 60000); assert.equal(s.cash, 0);
+});
+test('rede: save antigo com lojas vendidas ganha filiais genéricas', () => {
+  const E = engine(); const s = E.newGame(T0); s.wins = 3; delete s.rede;
+  const t = E.deserialize(JSON.stringify(s), T0);
+  assert.equal(t.rede.length, 3);
+  assert.ok(t.rede.every((f) => f.porMin > 0 && f.ramo === 'loja' && /nº/.test(f.nome)));
+  assert.equal(t.cash, s.cash); assert.equal(E.goal(t), E.goal(s));
+});
