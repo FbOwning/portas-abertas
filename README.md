@@ -28,10 +28,16 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   (+1% por nível de Atendimento), que gasta 15x a 30x.
 - Frenesi de vendas (botão ⚡): 30s com 2,5x clientes gastando +30%; recarrega em 5 min.
   Megafone aumenta a duração e encurta a recarga.
-- Evoluções: Estoque, Divulgação, Atendimento, Contador (despesas), Loja online
-  (+1h de rendimento fora por nível) e Megafone (frenesi).
+- Evoluções: Estoque, Divulgação, Atendimento, Contador (−8% de despesas e −2% em boletos
+  e multas por nível), Loja online (+1h fora e +5% de vendas por nível) e Megafone (frenesi).
 - Meta por loja: faturar R$ 25.000 (x1,7 a cada loja vendida). Batida a meta, dá para
   vender a loja: +2 estrelas e abre uma loja nova.
+- Ponto melhor: cada loja nova é maior (vendas, gasto dos clientes, custos e aluguel
+  crescem: ×1,02, ×1,05, ×1,10, ×1,15 e depois ×1,68 por loja). O número de clientes não muda.
+- Rede de lojas: a loja vendida vira filial e rende 10% do que vendia, com o jogo aberto ou
+  fechado. Para junto com a loja na crise. Lista no menu ⚙︎.
+- Despesa: da 3ª loja em diante entra imposto de 35% sobre as vendas da loja (não da rede);
+  o Contador e o Pão-duro reduzem a despesa toda.
 - Árvore de talentos: estrelas compram talentos permanentes em 3 ramos (Vendas, Gestão,
   Habilidade). Dá para refazer de graça. Talentos de começo (caixa e estoque) valem na
   hora em que você compra, uma vez por loja.
@@ -39,8 +45,10 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   próximas lojas. Trocar pelo menu ⚙︎.
 - Encomendas (com o jogo aberto): um cliente pede N compras em 2min30; VIP conta 3.
   Aceite, atenda a tempo e ganhe ~25 min de vendas. Recusar ou perder não custa nada.
+  O pedido é 100% dos clientes esperados; Chuva durante o prazo diminui o pedido.
 - Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
-- Missões do dia (3 por dia) e presente por dias seguidos (cresce até o 7º dia).
+- Missões: 3 por rodada, rodada nova a cada 8 horas (a nova substitui a anterior), e
+  presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
 - Equipe: Caixa ágil, Vendedora e Estoquista (custam para contratar e têm salário).
 - Loja viva: cada funcionário faz a sua função na cena (Caixa cobra, Vendedora recebe na
@@ -54,10 +62,30 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.
 - Caixa em zero ou menos = crise: a loja para e você escolhe até 3 de 5 saídas; algumas
-  cobram um preço depois (parcelas, menos estoque, clientes gastando menos).
+  cobram um preço depois. O empréstimo vira dívida de 1,3× paga com 20% das vendas, e o
+  banco não empresta de novo com dívida aberta. A família ajuda 1 vez por dia. Em crises
+  seguidas (sem 2 h de folga), as saídas rendem 20% menos a cada vez e cortar custos corta
+  mais (20%, 30%, 40%).
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com
   você presente: fora do jogo a loja no máximo entra em crise e espera.
 - No recomeço você mantém nome, estrelas, talentos, resistências e conquistas.
+
+## Ritmo (simulador, Atualização Equilíbrio)
+
+`node tools/simular.js 40 20`, jogador comum (6 sessões de 4 min por dia):
+
+| Loja | Dias para vender | Rede na renda | Despesa ÷ vendas |
+|---|---|---|---|
+| 1ª | 0,9 | 0% | 13% |
+| 2ª | 0,7 | 6% | 13% |
+| 3ª | 1,0 | 11% | 28% |
+| 5ª | 1,1 | 16% | 21% |
+| 10ª | 0,9 | 12% | 20% |
+| 20ª | 0,8 | 13% | 17% |
+| 40ª | 0,8 | 13% | 13% |
+
+Nenhuma loja passa de 1,4 dia no simulador (o jogador real costuma ser 2 a 3 vezes mais
+lento). Gastador (`PERFIL=gastador`): ~19 crises em 40 dias, nenhuma falência.
 
 ## Publicar uma atualização
 

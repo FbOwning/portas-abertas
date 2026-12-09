@@ -23,7 +23,8 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0 };
+  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
+  let inicioLoja = T0;
   let crisesAntes = 0;
 
   const usarDinheiro = (t) => {
@@ -52,6 +53,9 @@ function jogar(seed) {
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
       // padrão: o Salão quando liberado (base estável para comparar com versões antigas)
       const padrao = ramos.includes('salao') ? 'salao' : ramos[ramos.length - 1];
+      const vend = E.salesPerMin(s), rede = E.networkPerMin ? E.networkPerMin(s) : 0;
+      r.lojas.push({ dias: (t - inicioLoja) / (24 * HORA), rede: rede / (vend + rede), despesa: E.expensesPerMin(s) / vend });
+      inicioLoja = t;
       s = E.sellStore(s, t, forcado || padrao);
       s.tutorialDone = true;
       r.vendas++;
@@ -67,7 +71,7 @@ function jogar(seed) {
     }
     for (const k of Object.keys(CONFIG.funcionarios)) {
       if (k === 'estoquista' && process.env.SEM_ESTOQUISTA) continue;
-      if (s.cash > CONFIG.funcionarios[k].custo * 2.5) E.hire(s, k);
+      if (s.cash > (E.hireCost ? E.hireCost(s, k) : CONFIG.funcionarios[k].custo) * 2.5) E.hire(s, k);
     }
   };
 
@@ -82,7 +86,7 @@ function jogar(seed) {
       if (s.crisis) { // escolhe saídas em ordem
         for (const k of ['emprestimo', 'liquidacao', 'familia', 'cortarCustos', 'equipamento']) {
           if (!s.crisis) break;
-          E.crisisAction(s, k);
+          E.crisisAction(s, k, dia(t));
         }
       }
       if (s.bankrupt) { r.falencias++; s = E.restart(s, t); s.tutorialDone = true; continue; }
@@ -129,3 +133,12 @@ console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' ')
 console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
+
+// Por loja: dias para vender, % da rede na renda e despesa ÷ vendas na hora da venda
+console.log('Loja | dias (média, máx) | rede % | despesa % | jogadores');
+for (let i = 0; i < 40; i++) {
+  const l = res.map((r) => r.lojas[i]).filter(Boolean);
+  if (!l.length) break;
+  const d = l.map((x) => x.dias);
+  console.log(`${String(i + 1).padStart(4)}ª | ${media(d).toFixed(2)} (${Math.max(...d).toFixed(2)}) | ${(100 * media(l.map((x) => x.rede))).toFixed(0)}% | ${(100 * media(l.map((x) => x.despesa))).toFixed(0)}% | ${l.length}`);
+}

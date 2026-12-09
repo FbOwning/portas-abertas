@@ -22,7 +22,7 @@ test('ponto: cada venda aumenta o tamanho e, lá na frente, acompanha a meta', (
   const E = engine(); const s = E.newGame(T0);
   const tam = (w) => { s.wins = w; return E.storeSize(s); };
   for (let w = 0; w < 12; w++) assert.ok(tam(w + 1) > tam(w));
-  assert.ok(Math.abs(tam(11) / tam(10) - CONFIG.metas.crescimento) < 1e-9);
+  assert.ok(Math.abs(tam(11) / tam(10) / CONFIG.metas.crescimento - 1) < 0.02); // quase o ritmo da meta
 });
 
 test('ponto: vendas, gasto e custos crescem com o tamanho; clientes não', () => {
@@ -208,4 +208,11 @@ test('missões: save antigo sem missionsAt mantém as missões do dia até 8 h d
 });
 test('missões: recompensa pela metade', () => {
   for (const def of Object.values(CONFIG.missoes.tipos)) assert.ok(def.minutosDeVenda <= 20);
+});
+
+test('crise: dívida pequena numa loja gigante não trava o tempo', () => {
+  const E = engine(); const s = E.newGame(T0); s.nextProblemAt = T0 + 1e12;
+  s.wins = 60; s.cash = 1e20; s.divida = 1; // paga em menos de um "tique" do relógio
+  E.advance(s, T0 + HORA);
+  assert.equal(s.divida, 0); assert.equal(s.lastTick, T0 + HORA);
 });

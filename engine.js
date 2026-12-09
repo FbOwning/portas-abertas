@@ -591,7 +591,8 @@
       while (t < end) {
         const debt = debtPerMin(s);
         // a dívida acaba no meio do trecho: corta o trecho ali
-        const segEnd = Math.min(end, s.nextProblemAt, debt > 0 ? t + (s.divida / debt) * MIN : Infinity);
+        const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
+        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida));
         const mins = (segEnd - t) / MIN;
         const sales = salesPerMin(s) + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
@@ -614,8 +615,9 @@
         s.stats.totalEarned += sales * mins;
         s.cash += net * mins;
         if (debt > 0) {
-          const pago = Math.min(s.divida, debt * mins);
-          s.divida = s.divida - pago < 1e-6 ? 0 : s.divida - pago;
+          // chegou ao fim da dívida: zera de vez (evita resto de arredondamento que trava o tempo)
+          const pago = segEnd >= fimDivida ? s.divida : Math.min(s.divida, debt * mins);
+          s.divida = segEnd >= fimDivida ? 0 : s.divida - pago;
           report.divida = (report.divida || 0) + pago;
         }
         t = segEnd;
@@ -982,7 +984,7 @@
     return {
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
-      resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
+      resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,

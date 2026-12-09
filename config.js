@@ -103,11 +103,11 @@
     // ---------- Tamanho do ponto (Atualização Equilíbrio) ----------
     // Cada loja vendida abre num ponto maior: vendas, gasto dos clientes e custos crescem juntos.
     // Fator da venda nº i = crescimento[i]; depois da lista, "depois" (igual à meta: o tempo por loja para de subir).
-    ponto: { crescimento: [1.45, 1.5, 1.55, 1.6], depois: 1.7 },
+    ponto: { crescimento: [1.02, 1.05, 1.1, 1.15], depois: 1.68 }, // calibrado no simulador: ~1 dia por loja
     // ---------- Rede de lojas: cada loja vendida vira filial e paga esta fração das vendas dela ----------
-    rede: { fracao: 0.05 },
+    rede: { fracao: 0.10 },
     // ---------- Despesa que acompanha a loja: aluguel cresce com o ponto; imposto da 3ª loja em diante ----------
-    despesa: { impostoAPartirDeWins: 2, imposto: 0.10, aluguelExpoente: 1 },
+    despesa: { impostoAPartirDeWins: 2, imposto: 0.35, aluguelExpoente: 1 },
 
     metas: {
       faturamentoInicial: 25000,    // meta da 1ª loja vendida

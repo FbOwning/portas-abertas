@@ -270,3 +270,22 @@ test('despesa: Contador reduz também o imposto', () => {
 | Chuva 60 s ou 90 s + Frenesi | 100% |
 
 Sem Frenesi fica em 66–74% (alvo 50–70%, no limite de cima); a Chuva deixou de ser perda certa (era 2–17%). Mantido fatorMeta 1,0.
+
+## Resultado da calibração (Task 8)
+
+Valores: `ponto.crescimento [1.02, 1.05, 1.1, 1.15]`, `depois 1.68`; `rede.fracao 0.10`; `despesa.imposto 0.35`, `aluguelExpoente 1`.
+
+| Loja | Dias (comum) | Rede | Despesa ÷ vendas |
+|---|---|---|---|
+| 1ª | 0,91 | 0% | 13% |
+| 2ª | 0,72 | 6% | 13% |
+| 3ª | 0,95 | 11% | 28% |
+| 4ª | 0,91 | 15% | 24% |
+| 5ª | 1,09 | 16% | 21% |
+| 10ª | 0,93 | 12% | 20% |
+| 20ª | 0,80 | 13% | 17% |
+| 40ª | 0,78 | 13% | 13% |
+
+- Máximo em 90 dias: 1,38 dia (5ª loja). Pizzaria e Farmácia iguais (±0,1).
+- Comum: 0 crises. Gastador (40 dias × 20): 18,8 crises, 0 falências.
+- Linha de base (main, mesmo simulador): 0,87 · 0,88 · 1,21 · 1,23 · 1,74 · 1,95 · 2,51 · 3,46 · 4,97 · 7,64 · 12,2 dias.
