@@ -76,3 +76,50 @@ test('despesa: Contador reduz também o imposto', () => {
   const E = engine(); const s = E.newGame(T0); s.wins = 3; const sem = E.expensesPerMin(s);
   s.upgrades.contador = 2; assert.ok(Math.abs(E.expensesPerMin(s) - sem * (1 - 2 * CONFIG.melhorias.contador.menosDespesas)) < 1e-6);
 });
+
+function emCrise(E, s) { s.cash = 0; s.crisis = { used: {}, startedAt: s.lastTick }; return s; }
+test('crise: empréstimo vira dívida de 1,3× e o banco nega outro', () => {
+  const E = engine(); const s = emCrise(E, E.newGame(T0));
+  const r = E.crisisAction(s, 'emprestimo');
+  assert.ok(r.success && r.recovered);
+  assert.equal(s.divida, Math.round(r.amount * 1.3));
+  emCrise(E, s);
+  assert.deepEqual(E.crisisPreview(s, 'emprestimo').disponivel, false);
+  assert.equal(E.crisisPreview(s, 'emprestimo').motivo, 'O banco não empresta com dívida aberta');
+});
+test('crise: dívida é paga com 20% das vendas e nunca fica negativa', () => {
+  const E = engine(); const s = E.newGame(T0); s.divida = 100; s.nextProblemAt = T0 + 1e12;
+  const ref = JSON.parse(JSON.stringify(s)); ref.divida = 0;
+  E.advance(s, T0 + 2 * HORA); E.advance(ref, T0 + 2 * HORA);
+  assert.equal(s.divida, 0);
+  assert.ok(Math.abs(s.cash - (ref.cash - 100)) < 1e-6);
+  assert.ok(Math.abs(s.earnedThisRun - ref.earnedThisRun) < 1e-6); // a dívida não tira da meta
+});
+test('crise: família só uma vez por dia', () => {
+  const E = engine(() => 0.1); const s = emCrise(E, E.newGame(T0)); s.daily.day = '2026-12-09';
+  assert.ok(E.crisisAction(s, 'familia', '2026-12-09').recovered);
+  emCrise(E, s);
+  assert.equal(E.crisisPreview(s, 'familia', '2026-12-09').disponivel, false);
+  assert.equal(E.crisisPreview(s, 'familia', '2026-12-09').motivo, 'A família já ajudou hoje');
+  assert.equal(E.crisisPreview(s, 'familia').disponivel, false); // sem dia: usa o dia do jogo
+  assert.equal(E.crisisPreview(s, 'familia', '2026-12-10').disponivel, true);
+});
+test('crise: cortar custos corta mais a cada crise seguida', () => {
+  const E = engine(); const s = E.newGame(T0); s.nextProblemAt = T0 + 1e12;
+  const fatores = [];
+  for (let i = 0; i < 4; i++) {
+    emCrise(E, s);
+    E.crisisAction(s, 'cortarCustos');
+    fatores.push(E.debuffFactor(s, 'corte', 'gasto'));
+  }
+  assert.deepEqual(fatores, [0.80, 0.70, 0.60, 0.60]);
+});
+test('crise: crises seguidas rendem 20% menos e esquecem depois de 2 h', () => {
+  const E = engine(); const s = emCrise(E, E.newGame(T0));
+  const cheio = E.crisisPreview(s, 'liquidacao').min;
+  E.crisisAction(s, 'liquidacao');
+  emCrise(E, s);
+  assert.equal(E.crisisPreview(s, 'liquidacao').min, Math.round(cheio * 0.8));
+  s.lastTick = s.ultimaCriseFim + 2 * HORA;
+  assert.equal(E.crisisPreview(s, 'liquidacao').min, cheio);
+});

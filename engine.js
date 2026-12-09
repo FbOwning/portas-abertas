@@ -29,7 +29,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia'];
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -57,6 +57,9 @@
         skills,                         // talentos comprados { id: nível }
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
         rede: carry.rede || [], // lojas vendidas que viraram filiais
+        divida: 0,          // saldo do empréstimo, pago com parte das vendas
+        familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
+        crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: carry.settings || { som: true },
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [] },
@@ -257,12 +260,21 @@
     function debuffFactor(s, tipo, prop) {
       if (!debuffActive(s, tipo)) return 1;
       const a = Object.values(C.crise.acoes).find((x) => x.penalidade && x.penalidade.tipo === tipo);
-      return a ? a.penalidade[prop] : 1;
+      if (!a) return 1;
+      const v = a.penalidade[prop];
+      if (!Array.isArray(v)) return v;
+      const i = Number(s.debuffs[tipo + 'Nivel']) || 0;
+      return v[Math.max(0, Math.min(v.length - 1, i))];
     }
 
     function salesPerMin(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
-      return baseSalesPerMin(s) * (1 - cut) * debuffFactor(s, 'parcelas', 'vendas');
+      return baseSalesPerMin(s) * (1 - cut);
+    }
+    // Parte das vendas que vai para a dívida do empréstimo (por minuto)
+    function debtPerMin(s) {
+      if (!(s.divida > 0)) return 0;
+      return salesPerMin(s) * C.crise.acoes.emprestimo.divida.parteDasVendas;
     }
 
     // ---------- Clientes ----------
@@ -560,12 +572,15 @@
       const end = s.lastTick + sim;
 
       while (t < end) {
-        const segEnd = Math.min(end, s.nextProblemAt);
+        const debt = debtPerMin(s);
+        // a dívida acaba no meio do trecho: corta o trecho ali
+        const segEnd = Math.min(end, s.nextProblemAt, debt > 0 ? t + (s.divida / debt) * MIN : Infinity);
         const mins = (segEnd - t) / MIN;
-        const sales = salesPerMin(s) + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp;
+        const sales = salesPerMin(s) + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
         if (net < 0 && s.cash + net * mins <= 0) { // caixa zera no meio do trecho
           const minsToZero = Math.max(0, s.cash / -net);
+          if (debt > 0) { s.divida = Math.max(0, s.divida - debt * minsToZero); report.divida = (report.divida || 0) + debt * minsToZero; }
           report.sales += sales * minsToZero;
           report.expenses += exp * minsToZero;
           s.earnedThisRun += sales * minsToZero;
@@ -581,6 +596,11 @@
         s.earnedThisRun += sales * mins;
         s.stats.totalEarned += sales * mins;
         s.cash += net * mins;
+        if (debt > 0) {
+          const pago = Math.min(s.divida, debt * mins);
+          s.divida = s.divida - pago < 1e-6 ? 0 : s.divida - pago;
+          report.divida = (report.divida || 0) + pago;
+        }
         t = segEnd;
 
         if (t >= s.nextProblemAt) {
@@ -700,30 +720,42 @@
     }
 
     // O que cada ação pode render (para mostrar antes de escolher)
-    function crisisPreview(s, key) {
+    // Quantas crises seguidas (sem a folga de esqueceHoras entre elas)
+    function crisesSeguidas(s) {
+      const S = C.crise.seguidas;
+      if (!(s.crisesSeguidas > 0) || s.lastTick - (s.ultimaCriseFim || 0) >= S.esqueceHoras * 60 * MIN) return 0;
+      return s.crisesSeguidas;
+    }
+    function crisisPreview(s, key, dayKey) {
       const a = C.crise.acoes[key];
       if (a.vendeEquipamento) {
         const k = maiorEvolucao(s);
         const v = k ? Math.round(custoPago(s, k) * a.fracaoDoCusto) : 0;
         return { min: v, max: v, chance: 1, disponivel: !!k, evolucao: k };
       }
-      const b = baseSalesPerMin(s);
-      return { min: Math.round(b * a.minimo), max: Math.round(b * a.maximo), chance: a.chanceSucesso, disponivel: true };
+      const b = baseSalesPerMin(s) * Math.pow(1 - C.crise.seguidas.perda, crisesSeguidas(s));
+      const r = { min: Math.round(b * a.minimo), max: Math.round(b * a.maximo), chance: a.chanceSucesso, disponivel: true };
+      const dia = dayKey || (s.daily && s.daily.day);
+      if (a.divida && s.divida > 0) { r.disponivel = false; r.motivo = 'O banco não empresta com dívida aberta'; }
+      else if (a.umaVezPorDia && dia && s.familiaDia === dia) { r.disponivel = false; r.motivo = 'A família já ajudou hoje'; }
+      return r;
     }
 
-    function crisisActionsLeft(s) {
+    function crisisActionsLeft(s, dayKey) {
       if (!s.crisis) return 0;
       const usadas = Object.keys(s.crisis.used).length;
-      const disponiveis = Object.keys(C.crise.acoes).filter((k) => !s.crisis.used[k] && crisisPreview(s, k).disponivel).length;
+      const disponiveis = Object.keys(C.crise.acoes).filter((k) => !s.crisis.used[k] && crisisPreview(s, k, dayKey).disponivel).length;
       return Math.min(C.crise.maximoAcoes + bonus(s, 'acoesCriseExtra') - usadas, disponiveis);
     }
 
-    function crisisAction(s, key) {
-      if (!s.crisis || s.crisis.used[key] || crisisActionsLeft(s) <= 0) return null;
+    function crisisAction(s, key, dayKey) {
+      if (!s.crisis || s.crisis.used[key] || crisisActionsLeft(s, dayKey) <= 0) return null;
       const a = C.crise.acoes[key];
-      const prev = crisisPreview(s, key);
+      const prev = crisisPreview(s, key, dayKey);
       if (!prev.disponivel) return null;
       s.crisis.used[key] = true;
+      const dia = dayKey || (s.daily && s.daily.day);
+      if (a.umaVezPorDia && dia) s.familiaDia = dia; // pediu: conta o dia mesmo se não der certo
       const success = rng() < a.chanceSucesso;
       let amount = 0;
       if (success) {
@@ -731,19 +763,23 @@
           amount = prev.min;
           s.upgrades[prev.evolucao] -= 1;
         } else {
-          amount = Math.round(baseSalesPerMin(s) * between(a.minimo, a.maximo));
+          amount = Math.round(baseSalesPerMin(s) * Math.pow(1 - C.crise.seguidas.perda, crisesSeguidas(s)) * between(a.minimo, a.maximo));
           if (a.perdeNivelEstoque && s.upgrades.estoque > 0) s.upgrades.estoque -= 1;
         }
         s.cash += amount;
+        if (a.divida) s.divida = (s.divida || 0) + Math.round(amount * a.divida.fator);
         if (a.penalidade) {
           s.debuffs = s.debuffs || {};
           s.debuffs[a.penalidade.tipo] = s.lastTick + a.penalidade.minutos * MIN;
+          s.debuffs[a.penalidade.tipo + 'Nivel'] = crisesSeguidas(s);
         }
       }
       const result = { success, amount, recovered: false, bankrupt: false };
       if (s.cash > 0) {
         s.crisis = null;
         s.stats.crisesSurvived += 1;
+        s.crisesSeguidas = crisesSeguidas(s) + 1;
+        s.ultimaCriseFim = s.lastTick;
         result.recovered = true;
       } else if (crisisActionsLeft(s) <= 0) {
         s.crisis = null;
@@ -854,6 +890,11 @@
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
       s.debuffs = { ...(o.debuffs || {}) };
+      delete s.debuffs.parcelas; // as parcelas viraram dívida
+      s.divida = Math.max(0, Number(o.divida) || 0);
+      s.familiaDia = typeof o.familiaDia === 'string' ? o.familiaDia : '';
+      s.crisesSeguidas = Math.max(0, Math.floor(Number(o.crisesSeguidas) || 0));
+      s.ultimaCriseFim = Number(o.ultimaCriseFim) || 0;
       s.staff = { ...(o.staff || {}) };
       if (!C.ramos[s.ramo]) s.ramo = 'loja';
       if (s.crisis && !s.crisis.used) s.crisis.used = {};
@@ -908,7 +949,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, netPerMin,
+      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,

@@ -286,12 +286,14 @@
     // Valores em minutos de venda. Algumas cobram um preço depois.
     crise: {
       maximoAcoes: 3,
+      // crises em seguida (sem 2 h de folga entre elas) rendem 20% menos a cada vez
+      seguidas: { perda: 0.20, esqueceHoras: 2 },
       acoes: {
         emprestimo: {
           nome: 'Pedir empréstimo', icone: '🏦',
-          descricao: 'Dinheiro garantido, mas as parcelas cortam 20% das vendas por 60 min.',
+          descricao: 'Dinheiro garantido, mas vira dívida de 1,3×, paga com 20% das vendas.',
           chanceSucesso: 1.0, minimo: 40, maximo: 60,
-          penalidade: { tipo: 'parcelas', vendas: 0.80, minutos: 60 },
+          divida: { fator: 1.3, parteDasVendas: 0.20 },
         },
         liquidacao: {
           nome: 'Fazer liquidação', icone: '🏷️',
@@ -300,14 +302,14 @@
         },
         cortarCustos: {
           nome: 'Cortar custos', icone: '✂️',
-          descricao: 'Clientes gastam 20% menos por 30 min.',
+          descricao: 'Clientes gastam 20% menos por 30 min (mais, se usar em crises seguidas).',
           chanceSucesso: 1.0, minimo: 10, maximo: 25,
-          penalidade: { tipo: 'corte', gasto: 0.80, minutos: 30 },
+          penalidade: { tipo: 'corte', gasto: [0.80, 0.70, 0.60], minutos: 30 },
         },
         familia: {
           nome: 'Pedir ajuda à família', icone: '👵',
-          descricao: 'Sem custo nenhum, mas só dá certo metade das vezes.',
-          chanceSucesso: 0.5, minimo: 15, maximo: 40,
+          descricao: 'Sem custo nenhum, mas só dá certo metade das vezes. Uma vez por dia.',
+          chanceSucesso: 0.5, minimo: 15, maximo: 40, umaVezPorDia: true,
         },
         equipamento: {
           nome: 'Vender equipamento', icone: '🔧',

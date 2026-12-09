@@ -595,17 +595,19 @@ test('crise: no máximo 3 ações entre 5 opções', () => {
   assert.equal(E.crisisAction(s, 'liquidacao'), null);
 });
 
-test('empréstimo: cobra parcelas cortando vendas por 60 min', () => {
+test('empréstimo: vira dívida paga com 20% das vendas, sem cortar a venda em si', () => {
   const E = engine();
   const s = E.newGame(T0);
   s.cash = -10;
   s.crisis = { used: {}, startedAt: T0 };
   const r = E.crisisAction(s, 'emprestimo');
   assert.equal(r.recovered, true);
-  assert.ok(E.debuffActive(s, 'parcelas'));
-  assert.ok(Math.abs(E.salesPerMin(s) - 12 * 0.8) < 1e-9);
-  E.advance(s, T0 + 61 * MIN);
-  assert.equal(E.debuffActive(s, 'parcelas'), false);
+  assert.ok(s.divida > 0);
+  assert.ok(Math.abs(E.salesPerMin(s) - 12) < 1e-9);
+  assert.ok(Math.abs(E.debtPerMin(s) - 12 * 0.2) < 1e-9);
+  s.nextProblemAt = T0 + 1e12;
+  E.advance(s, T0 + 10 * HORA);
+  assert.equal(s.divida, 0);
 });
 
 test('cortar custos: clientes gastam 20% menos por 30 min', () => {
