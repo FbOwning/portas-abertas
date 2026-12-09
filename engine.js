@@ -528,11 +528,12 @@
       discount = discount || 0;
       const res = resistance(s, p.type);
       const leve = 1 - bonus(s, 'danoMenor');
+      const contador = 1 - nivel(s, 'contador') * (efeito('contador', 'multasMenores') || 0);
       if (p.type === 'boleto') {
         const juros = p.juros * (1 - res) * (1 - discount) * leve;
-        return { total: p.amount + juros, punishment: juros };
+        return { total: (p.amount + juros) * contador, punishment: juros * contador };
       }
-      const dano = p.amount * (1 - res) * leve * (1 - discount);
+      const dano = p.amount * (1 - res) * leve * (1 - discount) * contador;
       return { total: dano, punishment: dano };
     }
 
@@ -638,6 +639,9 @@
           if (checkCrisis(s)) { report.crisis = true; break; }
         }
       }
+      // Loja online: o que se vendeu nas horas além do limite normal
+      const vendeuMs = t - s.lastTick, alemMs = vendeuMs - C.horasMaximasFora * 60 * MIN;
+      report.lojaOnline = report.offline && alemMs > 0 ? report.sales * alemMs / vendeuMs : 0;
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;

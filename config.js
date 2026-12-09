@@ -42,15 +42,15 @@
       },
       contador: {
         nome: 'Contador',
-        descricao: '-8% de despesas por nível',
+        descricao: '-8% de despesas e -2% em boletos e multas por nível',
         custoBase: 400, multiplicadorCusto: 2.1, nivelMaximo: 5,
-        menosDespesas: 0.08,
+        menosDespesas: 0.08, multasMenores: 0.02,
       },
       lojaOnline: {
         nome: 'Loja online',
-        descricao: '+1h de rendimento fora do jogo por nível',
+        descricao: '+1h fora do jogo e +5% de vendas por nível',
         custoBase: 600, multiplicadorCusto: 2.2, nivelMaximo: 8,
-        horasForaExtra: 1,
+        horasForaExtra: 1, bonusVendas: 0.05,
       },
       megafone: {
         nome: 'Megafone',

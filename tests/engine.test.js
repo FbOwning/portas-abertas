@@ -405,9 +405,9 @@ test('novas conquistas e seus bônus', () => {
   for (const k of ['tapeteVermelho', 'freguesia', 'blackFriday', 'cascaGrossa', 'voltaPorCima', 'cofreCheio', 'lojaCompleta']) {
     assert.ok(got.includes(k), k);
   }
-  // Casca grossa: problemas 10% mais leves
+  // Casca grossa: problemas 10% mais leves (e o Contador nível 5 tira mais 10%)
   const p = E.makeProblem(s, T0, 'fiscal');
-  assert.ok(Math.abs(E.problemCost(s, p).total - p.amount * 0.9) < 1e-9);
+  assert.ok(Math.abs(E.problemCost(s, p).total - p.amount * 0.9 * 0.9) < 1e-9);
   // Volta por cima + Fênix somam caixa inicial
   s.achievements.fenix = true;
   assert.equal(E.restart(s, T0).cash, 1000 + 300 + 200);

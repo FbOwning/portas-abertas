@@ -156,3 +156,26 @@ test('encomenda: chegar ao pedido descontado conclui', () => {
   E.receivePurchase(s, { valor: 1, vip: false });
   assert.equal(o.status, 'concluida');
 });
+
+test('contador: boletos e multas mais baratos', () => {
+  const E = engine(); const s = E.newGame(T0);
+  for (const tipo of ['boleto', 'calote', 'fiscal']) {
+    const p = E.makeProblem(s, T0); p.type = tipo; if (tipo === 'boleto') p.juros = p.juros || 10;
+    const sem = E.problemCost(s, p).total;
+    s.upgrades.contador = 5; const com = E.problemCost(s, p).total; s.upgrades.contador = 0;
+    assert.ok(Math.abs(com - sem * 0.90) < 1e-6, tipo);
+  }
+});
+test('loja online: +5% de vendas por nível', () => {
+  const E = engine(); const s = E.newGame(T0); const sem = E.baseSalesPerMin(s);
+  s.upgrades.lojaOnline = 2; assert.ok(Math.abs(E.baseSalesPerMin(s) - sem * 1.10) < 1e-9);
+});
+test('loja online: mostra o que vendeu nas horas extras', () => {
+  const E = engine(); let s = E.newGame(T0); s.upgrades.lojaOnline = 2; s.nextProblemAt = T0 + 1e12;
+  const vpm = E.salesPerMin(s);
+  let r = E.advance(s, T0 + 12 * HORA);
+  assert.ok(Math.abs(r.lojaOnline - vpm * 120) < 1e-6);
+  s = E.newGame(T0); s.upgrades.lojaOnline = 2; s.nextProblemAt = T0 + 1e12;
+  r = E.advance(s, T0 + 5 * HORA);
+  assert.equal(r.lojaOnline, 0);
+});
