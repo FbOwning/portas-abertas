@@ -229,12 +229,13 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 6;
+  const NOVIDADES = 7;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
   const NOME_DADO = `<div class="novidade"><b>🎲 Loja nova, nome novo</b><span>Ao vender a loja, você dá nome à próxima.
     O 🎲 sorteia nomes do ramo: de salão no Salão, de pizzaria na Pizzaria… E a Pizzaria agora lota das <b>17h às 3h</b>.</span></div>`;
+  const DUVIDAS = `<div class="novidade"><b>❓ Dúvidas</b><span>Ficou com alguma dúvida? Agora o menu ⚙︎ tem as <b>perguntas frequentes</b>, com busca.</span></div>`;
   const EQUILIBRIO = `<div class="novidade"><b>⚖️ Atualização Equilíbrio</b><span>Cada loja nova é um <b>ponto maior</b>, e a vendida vira <b>filial</b> que rende um pouco (veja no menu ⚙︎).
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
   const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Caixa cobra, Vendedora recebe e Estoquista repõe.
@@ -245,7 +246,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${EQUILIBRIO}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${DUVIDAS}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -259,6 +260,7 @@
       ${LOJA_VIVA}
       ${NOME_DADO}
       ${EQUILIBRIO}
+      ${DUVIDAS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
@@ -763,6 +765,32 @@
     depoisDeAcao();
   }
 
+  // ---------- Dúvidas (FAQ) ----------
+  const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function abrirFaq() {
+    const temas = window.FAQ.faq(C);
+    abrir('faq', `
+      <h3>❓ Dúvidas</h3>
+      <input type="search" id="faqBusca" class="faq-busca" placeholder="Procurar: dívida, encomenda, filial…" autocomplete="off">
+      <div id="faqLista">${temas.map((t) => `<section class="faq-tema"><h4>${t.icone} ${t.titulo}</h4>
+        ${t.perguntas.map((q) => `<details class="faq-q"><summary>${q.p}</summary><div class="faq-r">${q.r}</div></details>`).join('')}</section>`).join('')}</div>
+      <p class="vazio" id="faqNada" hidden>Nada encontrado. Tente outra palavra ou pergunte no grupo.</p>
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'faq' });
+    $('faqBusca').addEventListener('input', (ev) => {
+      const q = semAcento(ev.target.value.trim());
+      let achou = 0;
+      document.querySelectorAll('#faqLista .faq-tema').forEach((sec) => {
+        let n = 0;
+        sec.querySelectorAll('.faq-q').forEach((d) => {
+          const ok = !q || semAcento(d.textContent).includes(q);
+          d.hidden = !ok; d.open = !!q && ok; if (ok) n++;
+        });
+        sec.hidden = n === 0; achou += n;
+      });
+      $('faqNada').hidden = achou > 0;
+    });
+  }
+
   // ---------- Menu: backup ----------
   function abrirMenu() {
     const codigo = E.exportBackup(s);
@@ -770,8 +798,9 @@
       <h3>Menu</h3>
       <div class="linha-btn">
         <button class="btn ${s.settings.som ? '' : 'claro'}" data-acao="som">${s.settings.som ? '🔊 Som ligado' : '🔇 Som desligado'}</button>
-        <button class="btn claro" data-acao="tutorial">❓ Ver tutorial</button>
+        <button class="btn claro" data-acao="tutorial">🎓 Ver tutorial</button>
       </div>
+      <button class="btn grande" data-acao="faq">❓ Dúvidas (perguntas frequentes)</button>
       <div class="linha-btn">
         <button class="btn claro" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
         <button class="btn claro" data-acao="talentos">⭐ Talentos</button>
@@ -950,6 +979,7 @@
         if (s.settings.som) Som.tocar('sucesso');
         break;
       case 'tutorial': fechar(); iniciarTutorial(); break;
+      case 'faq': abrirFaq(); break;
       case 'tut-proximo': passoTutorial(+1); break;
       case 'tut-pular': terminarTutorial(); break;
       case 'abrir-venda': mostrarMeta(); break;

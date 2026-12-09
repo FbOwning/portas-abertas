@@ -1,0 +1,169 @@
+// Perguntas frequentes (menu ⚙︎ → ❓ Dúvidas).
+// Os números vêm do config.js: calibrou o jogo, o FAQ acompanha sozinho.
+(function (root) {
+  'use strict';
+
+  function faq(C) {
+    const pct = (x) => `${Math.round(x * 100)}%`;
+    const R$ = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+    const tempo = (seg) => {
+      const m = Math.floor(seg / 60), s = Math.round(seg % 60);
+      return m && s ? `${m} min ${s} s` : m ? `${m} min` : `${s} s`;
+    };
+    const M = C.melhorias, F = C.funcionarios, E = C.encomendas, cr = C.crise, A = cr.acoes;
+    const ramos = Object.values(C.ramos);
+    const conquistas = Object.keys(C.conquistas).length;
+
+    return [
+      {
+        icone: '🚀', titulo: 'Começando',
+        perguntas: [
+          { p: 'Qual é o objetivo do jogo?',
+            r: `Fazer sua loja crescer. Cada loja tem uma <b>meta de faturamento</b> (a 1ª é ${R$(C.metas.faturamentoInicial)}). Batida a meta, você vende a loja, ganha estrelas ⭐ e abre uma loja nova, maior.` },
+          { p: 'A loja vende sozinha?',
+            r: `Sim. Ela vende e paga as despesas sozinha, até com o jogo fechado (por até ${C.horasMaximasFora} horas). Com o jogo aberto, entram clientes de verdade na cena, e cada um paga a mais.` },
+          { p: 'O que eu faço quando abro o jogo?',
+            r: 'Resolva os problemas pendentes, compre evoluções, use o Frenesi ⚡, aceite encomendas e pegue as missões cumpridas. Poucos minutos já fazem diferença.' },
+          { p: 'Como vejo o tutorial de novo?',
+            r: 'No menu ⚙︎, toque em <b>❓ Ver tutorial</b>.' },
+        ],
+      },
+      {
+        icone: '💰', titulo: 'Dinheiro e despesas',
+        perguntas: [
+          { p: 'O que são as despesas por minuto?',
+            r: `Aluguel, luz e salários. Elas crescem junto com o tamanho do ponto. Da ${C.despesa.impostoAPartirDeWins + 1}ª loja em diante, entra também um imposto de <b>${pct(C.despesa.imposto)}</b> sobre as vendas da loja (a rede não paga imposto).` },
+          { p: 'Como faço as despesas caírem?',
+            r: `Com o <b>Contador</b> (−${pct(M.contador.menosDespesas)} de despesas por nível, imposto incluído) e com o talento Pão-duro.` },
+          { p: 'Quanto a loja rende com o jogo fechado?',
+            r: `Vende e gasta normalmente por até ${C.horasMaximasFora} horas. Cada nível da <b>Loja online</b> soma +${M.lojaOnline.horasForaExtra}h. Depois disso, a loja espera você voltar.` },
+          { p: 'O que são as evoluções?',
+            r: Object.values(M).map((m) => `<b>${m.nome}</b>: ${m.descricao}.`).join('<br>') },
+        ],
+      },
+      {
+        icone: '⚠️', titulo: 'Problemas',
+        perguntas: [
+          { p: 'De onde vêm os problemas?',
+            r: `A cada ${C.problemas.intervaloMinimo} a ${C.problemas.intervaloMaximo} minutos chega um: ${Object.values(C.problemas.tipos).map((t) => t.nome.toLowerCase()).join(', ')}. Cada problema pendente corta <b>${pct(C.problemas.quedaVendasPorPendente)}</b> das vendas.` },
+          { p: 'O que acontece se eu deixar acumular?',
+            r: `Fora do jogo acumulam até ${C.problemas.maximoPendentes}. Com o jogo aberto e ${C.problemas.maximoPendentes} pendentes, o próximo faz o mais antigo ser cobrado sozinho, com punição cheia.` },
+          { p: 'Pagar ou jogar o minigame?',
+            r: 'Pagar resolve na hora pelo valor cheio. O minigame dá desconto: negociar o boleto (toque quando o ponteiro estiver no centro), cobrar o cliente (toques rápidos) e mostrar os papéis ao fiscal. Quanto melhor você joga, menos paga.' },
+          { p: 'O que é a resistência?',
+            r: `Cada punição que você sofre deixa a loja ${pct(C.resistenciaPorPunicao)} mais resistente àquele tipo de problema, até ${pct(C.resistenciaMaxima)}. Vale para sempre, inclusive nas lojas novas.` },
+        ],
+      },
+      {
+        icone: '🚨', titulo: 'Crise e dívida',
+        perguntas: [
+          { p: 'Quando a loja entra em crise?',
+            r: 'Quando o caixa chega a zero ou menos. A loja para de vender (a rede também) até você escolher uma saída. Fora do jogo ela só espera; a falência só acontece com você presente.' },
+          { p: 'Quais são as saídas da crise?',
+            r: `Você escolhe até ${cr.maximoAcoes}, cada uma uma vez por crise:<br>${Object.values(A).map((a) => `${a.icone} <b>${a.nome}</b>: ${a.descricao}`).join('<br>')}` },
+          { p: 'Como funciona a dívida do empréstimo?',
+            r: `Você recebe o dinheiro e passa a dever <b>${String(A.emprestimo.divida.fator).replace('.', ',')}×</b> o valor. <b>${pct(A.emprestimo.divida.parteDasVendas)}</b> das vendas vão para a dívida até quitar. Com dívida aberta o banco não empresta de novo, e vender a loja não apaga a dívida.` },
+          { p: 'Por que a família não ajudou?',
+            r: `A família ajuda uma vez por dia, e só dá certo em ${pct(A.familia.chanceSucesso)} das vezes. Mesmo quando não dá certo, o pedido do dia já foi usado.` },
+          { p: 'O que são crises seguidas?',
+            r: `Se a nova crise começa menos de ${cr.seguidas.esqueceHoras} horas depois da anterior, as saídas rendem ${pct(cr.seguidas.perda)} menos a cada vez, e cortar custos corta mais (${A.cortarCustos.penalidade.gasto.map((g) => pct(1 - g)).join(', ')}).` },
+          { p: 'E se eu falir?',
+            r: 'Você abre uma loja nova do zero, sem dívida, e leva nome, estrelas, talentos, resistências e conquistas.' },
+        ],
+      },
+      {
+        icone: '📋', titulo: 'Encomendas',
+        perguntas: [
+          { p: 'Como funcionam as encomendas?',
+            r: `Com o jogo aberto, de vez em quando um cliente pede uma encomenda. Você tem ${tempo(E.ofertaSeg)} para aceitar e, depois, <b>${tempo(E.prazoSeg)}</b> para atender a quantidade pedida. Cada cliente que compra conta 1, e o VIP conta ${E.vipVale}.` },
+          { p: 'Quanto ganho entregando?',
+            r: `Um prêmio igual a ${E.minutosDeVenda} minutos de vendas da sua loja. Não deu tempo? Você não perde nada.` },
+          { p: 'Por que o pedido diminuiu?',
+            r: 'Chuva durante o prazo tira clientes da rua, e o pedido diminui na mesma medida. Se ele cair até o que você já entregou, a encomenda é concluída.' },
+          { p: 'Como faço para não perder o prazo?',
+            r: 'Use o Frenesi ⚡ durante a encomenda, mantenha a prateleira cheia e não feche o jogo no meio: com o jogo fechado, as vendas não contam.' },
+        ],
+      },
+      {
+        icone: '⚡', titulo: 'Frenesi, eventos e clientes',
+        perguntas: [
+          { p: 'O que é o Frenesi?',
+            r: `Por ${C.frenesi.duracaoSeg} s entram ${String(C.frenesi.multiplicadorClientes).replace('.', ',')}× mais clientes, gastando +${pct(C.frenesi.multiplicadorGasto - 1)}. Depois ele recarrega em ${tempo(C.frenesi.recargaSeg)}. O Megafone faz durar mais e recarregar mais rápido.` },
+          { p: 'O que é o cliente VIP?',
+            r: `Um cliente raro (${pct(C.clientes.chanceVip)} de chance no começo) que gasta ${C.clientes.vipMultiplicadorMin}× a ${C.clientes.vipMultiplicadorMax}× uma compra normal. Atendimento e alguns talentos deixam o VIP mais comum.` },
+          { p: 'Que eventos podem acontecer?',
+            r: Object.values(C.eventos.tipos).map((e) => `${e.icone} <b>${e.nome}</b>: ${e.descricao}.`).join('<br>') + '<br>Eventos só acontecem com o jogo aberto.' },
+        ],
+      },
+      {
+        icone: '🧑‍🤝‍🧑', titulo: 'Funcionários e prateleira',
+        perguntas: [
+          { p: 'O que cada funcionário faz?',
+            r: Object.values(F).map((f) => `${f.icone} <b>${f.nome}</b>: ${f.descricao}.`).join('<br>') + '<br>Eles custam para contratar e têm salário, que entra nas despesas. Na cena, o Caixa cobra, a Vendedora recebe na porta e o Estoquista repõe.' },
+          { p: 'Por que o cliente foi embora sem comprar?',
+            r: 'A prateleira estava vazia (ou quase). Cada venda tira um item. Toque na prateleira para repor um item na hora.' },
+          { p: 'Quem repõe a prateleira?',
+            r: `O Estoquista repõe a partir da metade. Sem ele, o dono só repõe quando sobram ${C.prateleira.donoApartirDe} itens. Cada nível de Estoque aumenta a prateleira em ${C.prateleira.porNivelEstoque} itens. Com o jogo fechado, ela conta como cheia.` },
+        ],
+      },
+      {
+        icone: '🏆', titulo: 'Vender a loja e a rede',
+        perguntas: [
+          { p: 'Quando posso vender a loja?',
+            r: `Quando bater a meta de faturamento da loja. A meta cresce ${String(C.metas.crescimento).replace('.', ',')}× a cada loja vendida. Vender rende +${C.metas.estrelasPorVenda} ⭐.` },
+          { p: 'O que eu levo para a loja nova?',
+            r: 'Nome (dá para trocar na hora), estrelas, talentos, resistências, conquistas e a rede. Dinheiro, evoluções e funcionários ficam na loja vendida.' },
+          { p: 'O que é o ponto maior?',
+            r: 'Cada loja nova abre num ponto maior: vende mais e os clientes gastam mais. Os custos, o aluguel e as evoluções também ficam mais caros. O número de clientes não muda.' },
+          { p: 'O que é a rede de lojas?',
+            r: `A loja vendida vira filial e rende ${pct(C.rede.fracao)} do que vendia, com o jogo aberto ou fechado. A rede para junto com a loja na crise. Veja suas filiais no menu ⚙︎.` },
+        ],
+      },
+      {
+        icone: '🏬', titulo: 'Ramos de negócio',
+        perguntas: [
+          { p: 'Quais ramos existem e quando liberam?',
+            r: ramos.map((r) => `${r.icone} <b>${r.nome}</b>: ${r.descricao}${r.lojasVendidasParaLiberar ? ` (libera com ${r.lojasVendidasParaLiberar} loja${r.lojasVendidasParaLiberar > 1 ? 's' : ''} vendida${r.lojasVendidasParaLiberar > 1 ? 's' : ''})` : ' (desde o começo)'}.`).join('<br>') },
+          { p: 'Como funciona o horário de pico da Pizzaria?',
+            r: 'Segue a hora do seu celular, com o jogo aberto. À noite lota; de manhã e de madrugada o movimento é fraco.' },
+        ],
+      },
+      {
+        icone: '⭐', titulo: 'Talentos e conquistas',
+        perguntas: [
+          { p: 'Para que servem as estrelas?',
+            r: 'Elas compram talentos na árvore (⭐ no menu ⚙︎), que valem para sempre, em todas as lojas.' },
+          { p: 'Escolhi errado. Dá para trocar os talentos?',
+            r: 'Sim. Na árvore de talentos, toque em <b>↺ Refazer</b>: as estrelas voltam, de graça. Os talentos de começo de loja (caixa e estoque) valem quando você compra, uma vez por loja.' },
+          { p: 'Que talentos ajudam a vender a loja mais rápido?',
+            r: 'Os do ramo Vendas (vitrine, simpatia, fama, boca a boca), porque aumentam o faturamento em todas as lojas. Talentos de começo ajudam só no início de cada loja.' },
+          { p: 'O que as conquistas dão?',
+            r: `Há ${conquistas} conquistas, e cada uma dá um bônus permanente. A lista, com o bônus de cada uma, fica na seção Conquistas, mais abaixo na tela.` },
+        ],
+      },
+      {
+        icone: '✅', titulo: 'Missões e presente diário',
+        perguntas: [
+          { p: 'Como funcionam as missões?',
+            r: `Você recebe ${C.missoes.porDia} missões, e uma rodada nova chega a cada <b>${C.missoes.renovaHoras} horas</b>. A rodada nova substitui a anterior, terminada ou não. Cumpriu? Toque em Pegar.` },
+          { p: 'O que é o presente diário?',
+            r: `Um bônus por abrir o jogo em dias seguidos. Ele cresce até o ${C.bonusDiario.length}º dia seguido; se pular um dia, recomeça.` },
+        ],
+      },
+      {
+        icone: '💾', titulo: 'Salvar e trocar de celular',
+        perguntas: [
+          { p: 'O jogo salva sozinho?',
+            r: 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, guarde um backup.' },
+          { p: 'Como passo o jogo para outro celular?',
+            r: 'No menu ⚙︎ → Backup, toque em <b>Copiar</b> e guarde o código (no WhatsApp, por exemplo). No outro aparelho, cole em <b>Importar código</b>. Também dá para salvar e abrir como arquivo.' },
+          { p: 'O jogo não atualizou. E agora?',
+            r: 'Feche o jogo e abra de novo. No computador, recarregue com Ctrl+F5.' },
+        ],
+      },
+    ];
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = { faq };
+  else root.FAQ = { faq };
+})(typeof window !== 'undefined' ? window : globalThis);
