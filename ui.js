@@ -254,13 +254,14 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 8;
+  const NOVIDADES = 9;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
   const NOME_DADO = `<div class="novidade"><b>🎲 Loja nova, nome novo</b><span>Ao vender a loja, você dá nome à próxima.
     O 🎲 sorteia nomes do ramo: de salão no Salão, de pizzaria na Pizzaria… E a Pizzaria agora lota das <b>17h às 3h</b>.</span></div>`;
   const PECAS = `<div class="novidade"><b>🪄 Peças dos ramos + 2 ramos novos</b><span>Lojinha, Padaria, Mercadinho e Loja de roupas ganharam uma <b>peça</b>: toque quando ela pedir e ligue o <b>poder</b> no botão verde, ao lado do Frenesi. Chegaram o <b>🛒 Mercadinho</b> (já na 1ª venda) e a <b>👗 Loja de roupas</b>, com datas especiais.</span></div>`;
+  const PECAS_2B = `<div class="novidade"><b>🛵 Peças em todos os ramos</b><span>Agora todo ramo tem a sua peça: <b>🚗 Elevador</b> na Oficina, <b>💺 Cadeira com espelho</b> no Salão (o cliente vira VIP!), <b>🛵 Moto de entrega</b> na Pizzaria (venda sem cliente na loja) e <b>📋 Balcão de receitas</b> na Farmácia. As melhorias das peças ficaram bem mais baratas.</span></div>`;
   const DUVIDAS = `<div class="novidade"><b>❓ Dúvidas</b><span>Ficou com alguma dúvida? Agora o menu ⚙︎ tem as <b>perguntas frequentes</b>, com busca.</span></div>`;
   const EQUILIBRIO = `<div class="novidade"><b>⚖️ Atualização Equilíbrio</b><span>Cada loja nova é um <b>ponto maior</b>, e a vendida vira <b>filial</b> que rende um pouco (veja no menu ⚙︎).
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
@@ -272,7 +273,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${PECAS}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${PECAS_2B}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `

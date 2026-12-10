@@ -63,10 +63,11 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   com datas especiais inventadas (2 min, +80% de clientes) que valem mais nas datas reais
   (Dia das Mães, Namorados, Pais, Black Friday e 18 a 24/12).
 - Peças dos ramos (Lojinha: Vitrine · Padaria: Forno · Mercadinho: Ilha de ofertas · Loja de roupas:
-  Provador): a peça pede toque de vez em quando (bônus para os próximos clientes) e tem um poder
+  Provador · Oficina: Elevador de carro · Salão: Cadeira com espelho, o toque faz o cliente virar VIP ·
+  Pizzaria: Moto de entrega, venda sem cliente na loja · Farmácia: Balcão de receitas): a peça pede toque de vez em quando (bônus para os próximos clientes) e tem um poder
   no botão verde, com recarga. Tudo opcional e só com o jogo aberto: quem não toca vende igual;
   quem toca ganha uns 10 a 16% a mais (`node tools/simular-pecas.js`). Cada peça tem uma melhoria
-  própria, que só aparece no ramo dela. Oficina, Salão, Pizzaria e Farmácia ganham peça na 2b.
+  própria, que só aparece no ramo dela (custo baixo: com o custo antigo, comprar deixava o jogo mais lento).
 - 13 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.
@@ -99,6 +100,8 @@ lento). Gastador (`PERFIL=gastador`): ~19 crises em 40 dias, nenhuma falência.
 Atualização 2: quem não toca nas peças joga no mesmo ritmo (45,4 lojas em 40 dias, contra 45,8
 antes). Ramo forçado a vida toda: Lojinha 36,0 · Padaria 37,0 · Mercadinho 37,3 · Loja de roupas
 42,3 lojas; nenhuma loja passa de 1,7 dia. Detalhes no plano da Atualização 2.
+Atualização 2b: sem tocar, 45,5 lojas (main 45,4); tocando, todos os 8 ramos ficam iguais ou acima
+de quem não toca, e nenhuma loja passa de 1,5 dia. Detalhes no plano da 2b.
 
 ## Publicar uma atualização
 
