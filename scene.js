@@ -17,6 +17,8 @@
     salao: ['💅', '🧴', '💄', '✂️', '🪮', '🧼'],
     pizzaria: ['🍕', '🧀', '🍅', '🌿', '🥤', '🍷'],
     farmacia: ['💊', '🧴', '🩹', '🌡️', '🧼', '🪥'],
+    mercadinho: ['🥫', '🧃', '🍎', '🧻', '🥛', '🍫'],
+    roupas: ['👕', '👗', '👖', '👟', '🧣', '👜'],
   };
 
   // Falas de cada função (balõezinhos)
@@ -31,6 +33,23 @@
     vazia: ['Ih, acabou!', 'Cadê as coisas?'],
     frenesi: ['Calma, gente!', 'Um de cada vez!', 'Que movimento!'],
     cheia: ['Tá cheia!', 'Já tá lotada!'],
+  };
+  // Frases a mais em alguns ramos (somadas às de cima quando a loja é daquele ramo)
+  const FALAS_RAMO = {
+    mercadinho: { promo: ['Leve 3, pague 2!', 'Tudo fresquinho!'], cobra: ['Quer sacolinha?', 'Vai no débito?'], repoe: ['Chegou o caminhão!'] },
+    roupas: { promo: ['Ficou lindo!', 'Tem no seu tamanho!'], recebe: ['Quer provar alguma peça?'], cobra: ['Quer embrulhar pra presente?'] },
+  };
+  const FALAS_BASE = JSON.parse(JSON.stringify(FALAS));
+  function falasDoRamo(ramo) {
+    const extra = FALAS_RAMO[ramo] || {};
+    for (const k of Object.keys(FALAS_BASE)) FALAS[k] = FALAS_BASE[k].concat(extra[k] || []);
+  }
+  // Peça de cada ramo: o desenho dentro da caixinha .peca (o motor decide quando ela pede toque)
+  const PECAS_ARTE = {
+    vitrine: '<div class="manequim">👗</div><div class="olhando">🧍</div>',
+    forno: '<div class="boca"><i class="fogo"></i><span class="paes">🍞🍞</span></div><div class="chamine"></div>',
+    ilha: '<div class="cestos"><span>🏷️</span><span>🍎</span><span>🥫</span><span>🧃</span></div><div class="base"></div>',
+    provador: '<div class="cortina c1"></div><div class="cortina c2"></div><div class="pes">👟</div><div class="placa-prov">PROVADOR</div>',
   };
 
   // Cumprimento conforme a hora do relógio
@@ -253,6 +272,7 @@
           <div class="predios"></div><div class="calcada"></div><div class="passantes"></div>
           <div class="chuva-fora"></div><div class="caminhao">🚚</div></div>
           <div class="caixilho"></div><div class="peitoril"><span class="vaso">🌵</span></div></div>
+        <div class="peca" hidden><div class="peca-arte"></div><div class="peca-balao"></div></div>
         <div class="relogio"><i class="ph"></i><i class="pm"></i></div>
         <div class="quadro-encomenda"><b class="qe-ico">📋</b><span class="qe-txt"></span><i class="qe-barra"><i></i></i></div>
         <div class="luz"><div class="lustre l1"><i></i></div><div class="lustre l2"><i></i></div></div>
@@ -440,7 +460,9 @@
         Object.keys(PRODUTOS).forEach((r) => this.el.classList.toggle('ramo-' + r, r === ramo));
         this.ramoAtual = ramo;
         itens.innerHTML = '';
+        falasDoRamo(ramo);
       }
+      this.atualizarPeca(info.peca);
       if (itens.children.length !== nItens) {
         const tinha = itens.children.length;
         if (nItens > tinha && tinha > 0) this.popPrateleira();
@@ -633,6 +655,23 @@
       setTimeout(() => p.remove(), 8500);
     }
 
+    // info.peca = { id, frase, pedindo, poderAtivo } ou null (ramo sem peça)
+    atualizarPeca(p) {
+      const el = this.el.querySelector('.peca');
+      const id = p ? p.id : '';
+      if (id !== this.pecaAtual) {
+        Object.keys(PECAS_ARTE).forEach((k) => this.el.classList.toggle('peca-' + k, k === id));
+        el.hidden = !p;
+        el.querySelector('.peca-arte').innerHTML = p ? PECAS_ARTE[p.id] || '' : '';
+        this.pecaAtual = id;
+      }
+      if (!p) return;
+      el.classList.toggle('pedindo', !!p.pedindo);
+      el.classList.toggle('ativo', !!p.poderAtivo);
+      const b = el.querySelector('.peca-balao');
+      if (b.textContent !== (p.frase || '')) b.textContent = p.frase || '';
+    }
+
     novoCliente() {
       const compra = this.gerarCliente();
       const vip = !!compra.vip;
@@ -646,6 +685,7 @@
       c.estado = 'prateleira';
       c.valor = compra.valor;
       c.itens = compra.itens || 1;
+      if (c.itens > 1) c.el.classList.add('leva-mais');
       c.vip = vip;
       c.el.classList.add('chega');
       this.abrirPorta();

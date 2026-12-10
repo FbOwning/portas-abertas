@@ -705,3 +705,59 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .faq-q summary::after { content: '+'; position: absolute; right: 12px; top: 8px; font-size: 18px; color: var(--suave); }
 .faq-q[open] summary::after { content: '−'; }
 .faq-r { padding: 0 12px 12px; font-size: 14px; line-height: 1.45; color: #3b372f; }
+
+/* ---------- Peças dos ramos (Atualização 2) ---------- */
+.cena .peca { position: absolute; left: 51%; width: 22%; top: 62px; height: 78px; z-index: 3; cursor: pointer; }
+.cena .peca-arte { position: absolute; inset: 0; }
+.cena .peca-balao { display: none; position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%);
+  white-space: nowrap; font: 700 8px/1.2 system-ui, sans-serif; color: #fff; background: #c8452f; padding: 3px 6px; border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.18); z-index: 3; animation: peca-pula .7s ease-in-out infinite alternate; }
+.cena .peca-balao::after { content: ''; position: absolute; left: 50%; bottom: 100%; margin-left: -4px; border: 4px solid transparent; border-bottom-color: #c8452f; }
+.cena .peca.pedindo .peca-balao { display: block; }
+.cena .peca.ativo .peca-arte { animation: peca-brilho 1s ease-in-out infinite alternate; }
+@keyframes peca-pula { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -3px); } }
+@keyframes peca-brilho { from { filter: drop-shadow(0 0 0 rgba(255,210,80,0)); } to { filter: drop-shadow(0 0 6px rgba(255,210,80,.95)); } }
+
+/* Vitrine (Lojinha): a própria janela; manequim e alguém olhando quando pede toque */
+.cena.peca-vitrine .peca .manequim { position: absolute; left: 6px; bottom: 2px; font-size: 18px; }
+.cena.peca-vitrine .peca .olhando { position: absolute; right: 8px; bottom: 2px; font-size: 22px; opacity: 0; transition: opacity .4s; }
+.cena .peca.pedindo .olhando { opacity: 1; }
+
+/* Forno (Padaria) e Provador (Loja de roupas): ficam no lugar da janela */
+.cena.peca-forno .janela, .cena.peca-provador .janela { display: none; }
+.cena.peca-forno .peca .peca-arte { border-radius: 40px 40px 6px 6px; background:
+  repeating-linear-gradient(0deg, #9c4a2e 0 9px, #b85c3a 9px 10px), #a5502f; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }
+.cena.peca-forno .peca .boca { position: absolute; left: 22%; right: 22%; bottom: 8px; height: 34px; border-radius: 22px 22px 3px 3px;
+  background: radial-gradient(ellipse at 50% 100%, #ffb347 0, #e0572a 35%, #3a1a10 75%); overflow: hidden; }
+.cena.peca-forno .peca .paes { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 12px; filter: saturate(.6) brightness(1.1); }
+.cena.peca-forno .peca.pedindo .paes { filter: saturate(1.4) brightness(1); animation: peca-pula .5s ease-in-out infinite alternate; }
+.cena.peca-forno .peca .chamine { position: absolute; left: 50%; top: -16px; width: 16px; height: 18px; margin-left: -8px; background: #8a3f26; border-radius: 2px; }
+.cena.peca-provador .peca .peca-arte { background: #7a5a8c; border: 4px solid #5b4068; border-radius: 6px 6px 0 0; }
+.cena.peca-provador .peca .cortina { position: absolute; top: 10px; bottom: 0; width: 50%; background: repeating-linear-gradient(90deg, #d86a9a 0 6px, #c0578a 6px 9px); transition: width .4s; }
+.cena.peca-provador .peca .c1 { left: 0; } .cena.peca-provador .peca .c2 { right: 0; }
+.cena.peca-provador .peca .pes { position: absolute; left: 50%; bottom: -3px; margin-left: -9px; font-size: 13px; opacity: 0; }
+.cena.peca-provador .peca.pedindo .pes { opacity: 1; }
+.cena.peca-provador .peca .placa-prov { position: absolute; left: 0; right: 0; top: 0; height: 10px; text-align: center; font: 800 7px/10px system-ui, sans-serif; color: #fff; background: #5b4068; letter-spacing: .5px; }
+
+/* Ilha de ofertas (Mercadinho): no chão, no caminho dos clientes */
+.cena.peca-ilha .peca { left: 58%; width: 64px; top: auto; bottom: 22px; height: 34px; }
+.cena.peca-ilha .peca .base { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; border-radius: 4px; background: #3c9d77; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+.cena.peca-ilha .peca .cestos { position: absolute; left: 2px; right: 2px; bottom: 14px; display: flex; justify-content: space-around; font-size: 13px; transition: opacity .3s; }
+.cena.peca-ilha .peca.pedindo .cestos { opacity: .15; }
+
+.cena.peca-ilha .peca .peca-balao { top: auto; bottom: calc(100% + 5px); }
+.cena.peca-ilha .peca .peca-balao::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #c8452f; }
+.cena.peca-ilha .peca { z-index: 1; }
+/* Cliente levando mais de um item */
+.boneco.leva-mais.com-item .corpo::after { transform: scale(1.5); transform-origin: bottom left; }
+
+/* Ramos novos: cores */
+.cena.ramo-mercadinho { --toldo-a: #2f8f5b; --toldo-b: #fff8e6; }
+.cena.ramo-mercadinho .parede { background: linear-gradient(rgba(0,0,0,.05), transparent 30%), repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 30px, transparent 30px 60px), #e6f2dc; }
+.cena.ramo-mercadinho .chao { background: repeating-conic-gradient(#f2f2ea 0 25%, #9fc79a 0 50%) 0 0 / 26px 26px; }
+.cena.ramo-mercadinho .letreiro { color: #2f6f4b; }
+.cena.ramo-roupas { --toldo-a: #222; --toldo-b: #f4d6e4; }
+.cena.ramo-roupas .parede { background: linear-gradient(rgba(0,0,0,.04), transparent 30%), repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 18px, transparent 18px 36px), #f3e3ea; }
+.cena.ramo-roupas .chao { background: repeating-linear-gradient(90deg, #d9c2a7 0 30px, #cdb497 30px 60px); }
+.cena.ramo-roupas .prateleira { background: #f1f1f1; }
+.cena.ramo-roupas .letreiro { color: #6b2b4a; }

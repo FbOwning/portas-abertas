@@ -45,6 +45,8 @@
   cena.aoVip = () => Som.tocar('sino');
   cena.aoGato = () => Som.tocar('pop');
   $('cena').addEventListener('click', (ev) => {
+    // Tocar na peça do ramo (quando ela pede)
+    if (ev.target.closest('.peca') && tocarPeca()) return;
     // Tocar na prateleira repõe 1 item
     if (ev.target.closest('.prateleira') && !s.crisis && !s.bankrupt) {
       const ok = E.shelfRestock(s, 1) > 0;
@@ -54,6 +56,25 @@
     }
     cena.evento('toque'); Som.tocar('pop');
   });
+
+  // Peça do ramo para a cena: qual é, se pede toque e se o poder está ligado
+  function infoPeca() {
+    const p = E.pieceOf(s), st = p && E.pieceState(s);
+    if (!p) return null;
+    return { id: p.id, frase: p.frasePedido, pedindo: st.pedindo && !s.crisis && !s.bankrupt, poderAtivo: st.poder.status === 'ativo' };
+  }
+  // Tocar na peça: o motor decide se valia (janela aberta) e dá o bônus
+  function tocarPeca() {
+    const r = E.tapPiece(s);
+    if (!r.ok) return false;
+    Som.tocar('moeda');
+    for (let i = 0; i < r.clientesNovos; i++) cena.novoCliente();
+    const p = E.pieceOf(s), b = p.toque.bonus;
+    cena.evento('toque');
+    aviso(r.clientesNovos ? `${p.icone} Entrou um cliente pela vitrine!` : `${p.icone} ${p.nome}: os próximos ${E.pieceState(s).bonusRestam} clientes ${b.itens > 1 ? 'levam a mais' : 'gastam mais'}!`, 'ouro');
+    salvar();
+    return true;
+  }
 
   // ---------- Carregar / salvar ----------
   let s;
@@ -1085,6 +1106,7 @@
       upgrades: s.upgrades, pendentes: s.problems.length,
       nome: s.nomeLoja || (C.ramos[s.ramo] || C.ramos.loja).nome,
       encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: E.orderMeta(s, s.order) } : null,
+      peca: infoPeca(),
     });
     $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
