@@ -118,16 +118,13 @@ test('save de antes das peças ganha peça limpa', () => {
   assert.equal(E.pieceState(s2).bonusRestam, 0);
 });
 
-test('as 4 peças estão no config e os ramos da 2b ainda não têm', () => {
-  for (const r of ['loja', 'padaria', 'mercadinho', 'roupas']) {
+test('os 8 ramos têm peça', () => {
+  for (const r of Object.keys(CONFIG.ramos)) {
     const p = CONFIG.ramos[r].peca;
     assert.ok(p && p.nome && p.toque && p.poder && p.poder.duracaoSeg > 0 && p.poder.recargaSeg > 0, r);
   }
-  for (const r of ['oficina', 'salao', 'pizzaria', 'farmacia']) assert.equal(CONFIG.ramos[r].peca, undefined);
   const E = engine(); const s = E.newGame(T0, { ramo: 'oficina', wins: 2 });
-  assert.equal(E.pieceState(s), null);
-  assert.equal(E.activatePiecePower(s), false);
-  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0, venda: 0 });
+  assert.ok(E.pieceState(s));
 });
 
 // ---------------- Melhorias das peças ----------------

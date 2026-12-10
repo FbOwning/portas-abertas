@@ -81,6 +81,26 @@
         descricao: '+3% no bônus do Provador e da Liquidação por nível',
         custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.03,
       },
+      ferramentasNovas: {
+        nome: 'Ferramentas novas', ramo: 'oficina',
+        descricao: '+8% no bônus do Elevador e da Revisão completa por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
+      cadeiraPremium: {
+        nome: 'Cadeira premium', ramo: 'salao',
+        descricao: 'A cadeira fica pronta 5% mais rápido por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.05,
+      },
+      motoRapida: {
+        nome: 'Moto mais rápida', ramo: 'pizzaria',
+        descricao: 'Entregas saem 6% mais vezes por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
+      balcaoOrganizado: {
+        nome: 'Balcão organizado', ramo: 'farmacia',
+        descricao: '+8% no bônus do Balcão e do Plantão 24h por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
     },
 
     // ---------- Funcionários ----------
@@ -103,15 +123,29 @@
         peca: { id: 'forno', nome: 'Forno', icone: '🔥', frasePedido: 'Dourou! toque',
           toque: { intervaloSeg: [40, 60], janelaSeg: 12, bonus: { restam: 4, gasto: 1.25 } },
           poder: { nome: 'Pão saindo!', icone: '🥖', duracaoSeg: 60, recargaSeg: 240, clientes: 1.3 } } },
-      oficina: { nome: 'Oficina', icone: '🔧', lojasVendidasParaLiberar: 2, descricao: 'Poucos clientes, serviços caros', clientes: 0.45, gasto: 2.6, vip: 0.7, vendas: 1.1 },
-      salao:   { nome: 'Salão de beleza', icone: '💇', lojasVendidasParaLiberar: 3, descricao: 'VIP 2,5x mais comum', clientes: 0.9, gasto: 1, vip: 2.5, vendas: 1 },
+      oficina: { nome: 'Oficina', icone: '🔧', lojasVendidasParaLiberar: 2, descricao: 'Poucos clientes, serviços caros', clientes: 0.45, gasto: 2.6, vip: 0.7, vendas: 1.1,
+        peca: { id: 'elevador', nome: 'Elevador de carro', icone: '🚗', frasePedido: 'Carro pronto! toque',
+          toque: { intervaloSeg: [60, 90], janelaSeg: 12, bonus: { restam: 1, gasto: 1.5 } },
+          poder: { nome: 'Revisão completa', icone: '🔩', duracaoSeg: 60, recargaSeg: 240, gasto: 1.25 } } },
+      salao:   { nome: 'Salão de beleza', icone: '💇', lojasVendidasParaLiberar: 3, descricao: 'VIP 2,5x mais comum', clientes: 0.9, gasto: 1, vip: 2.5, vendas: 1,
+        // toque raro: um VIP vale 15 a 30 compras
+        peca: { id: 'cadeira', nome: 'Cadeira com espelho', icone: '💺', frasePedido: 'Escova pronta! toque',
+          toque: { intervaloSeg: [240, 360], janelaSeg: 15, bonus: { restam: 1, vip: true } },
+          poder: { nome: 'Dia de noiva', icone: '👰', duracaoSeg: 90, recargaSeg: 300, vip: 2 } } },
       // Movimento segue a hora do celular (só com o jogo aberto): fraco de manhã, pico à noite
       pizzaria: { nome: 'Pizzaria', icone: '🍕', lojasVendidasParaLiberar: 4, descricao: 'Pico de clientes à noite (17h–3h)', clientes: 1, gasto: 1.35, vip: 1, vendas: 1.25,
         // faixa com de > ate atravessa a meia-noite
-        picoPorHora: [{ de: 17, ate: 3, x: 1.8 }, { de: 3, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 17, x: 1 }] },
+        picoPorHora: [{ de: 17, ate: 3, x: 1.8 }, { de: 3, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 17, x: 1 }],
+        // vendaDireta: a moto entrega e o dinheiro entra sem cliente na loja
+        peca: { id: 'moto', nome: 'Moto de entrega', icone: '🛵', frasePedido: 'Entrega pronta! toque',
+          toque: { intervaloSeg: [45, 75], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 1 } },
+          poder: { nome: 'Noite da pizza', icone: '🍕', duracaoSeg: 60, recargaSeg: 240, clientes: 1.3 } } },
       // Tranquila: problemas mais raros, mas o frenesi rende menos
       farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.3, vip: 0.6, vendas: 1.4,
-        problemasMaisRaros: 0.4, frenesiRende: 0.7 },
+        problemasMaisRaros: 0.4, frenesiRende: 0.7,
+        peca: { id: 'balcao', nome: 'Balcão de receitas', icone: '📋', frasePedido: 'Receita na mão! toque',
+          toque: { intervaloSeg: [45, 70], janelaSeg: 12, bonus: { restam: 3, gasto: 1.25 } },
+          poder: { nome: 'Plantão 24h', icone: '🏥', duracaoSeg: 60, recargaSeg: 240, clientes: 1.3 } } },
       // prateleira: multiplica a capacidade da prateleira
       mercadinho: { nome: 'Mercadinho', icone: '🛒', lojasVendidasParaLiberar: 1, descricao: 'Muito movimento, prateleira grande', clientes: 1.3, gasto: 0.85, vip: 1, vendas: 1.05,
         prateleira: 2, itensPorCliente: 2,

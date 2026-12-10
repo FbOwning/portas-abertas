@@ -35,3 +35,14 @@ test('faq: uma pergunta por peça e os ramos novos, com números do config', () 
   const ramosQ = temas.find((t) => /Ramos/.test(t.titulo)).perguntas[0].r;
   assert.ok(ramosQ.indexOf('Mercadinho') < ramosQ.indexOf('Oficina'));
 });
+
+test('faq: peças da 2b com efeito certo (VIP e entrega)', () => {
+  const temas = faq(CONFIG);
+  const pecas = temas.find((t) => /Peças/.test(t.titulo));
+  for (const nome of ['Elevador de carro', 'Cadeira com espelho', 'Moto de entrega', 'Balcão de receitas']) assert.ok(pecas.perguntas.some((q) => q.p.includes(nome)), nome);
+  const r = (nome) => pecas.perguntas.find((q) => q.p.includes(nome)).r;
+  assert.match(r('Cadeira'), /VIP/); assert.match(r('Cadeira'), /2x mais VIP|VIP 2x/);
+  assert.match(r('Moto'), /entrega/i);
+  assert.doesNotMatch(JSON.stringify(temas), /NaN|undefined|\(\)/);
+  assert.ok(pecas.perguntas.some((q) => q.p === 'Como funciona a Moto de entrega?'));
+});

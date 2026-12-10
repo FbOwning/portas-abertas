@@ -95,3 +95,29 @@ test('vip do toque sobrevive a fechar e abrir a página (save)', () => {
   const s2 = E.deserialize(E.serialize(s), s.lastTick);
   assert.equal(E.rollCustomer(s2).vip, true);
 });
+
+test('save antigo de Salão (sem peça) abre com peça limpa', () => {
+  const E = createEngine(CONFIG, meio);
+  const s = E.newGame(T0, { ramo: 'salao', wins: 3 });
+  const o = JSON.parse(E.serialize(s)); delete o.peca;
+  const s2 = E.deserialize(JSON.stringify(o), T0);
+  assert.equal(E.pieceState(s2).pedindo, false);
+  assert.equal(E.pieceState(s2).bonusRestam, 0);
+});
+
+test('melhorias da 2b só no ramo delas', () => {
+  const E = createEngine(CONFIG, meio);
+  for (const [k, r] of [['ferramentasNovas', 'oficina'], ['cadeiraPremium', 'salao'], ['motoRapida', 'pizzaria'], ['balcaoOrganizado', 'farmacia']]) {
+    assert.equal(CONFIG.melhorias[k].ramo, r);
+    const s = E.newGame(T0, { ramo: r, wins: 6 }); s.cash = 1e9;
+    assert.ok(E.upgradesForRamo(s).includes(k), k);
+    const outro = E.newGame(T0, { ramo: r === 'oficina' ? 'salao' : 'oficina', wins: 6 }); outro.cash = 1e9;
+    assert.equal(E.canBuy(outro, k), false, k);
+  }
+});
+
+test('peças reais da 2b usam os efeitos novos', () => {
+  assert.equal(CONFIG.ramos.salao.peca.toque.bonus.vip, true);
+  assert.ok(CONFIG.ramos.salao.peca.poder.vip > 1);
+  assert.ok(CONFIG.ramos.pizzaria.peca.toque.bonus.vendaDireta >= 1);
+});

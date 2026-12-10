@@ -15,11 +15,14 @@
     const comPeca = ramos.filter((r) => r.peca);
     const DE = C.eventos.tipos.dataEspecial;
     const efeitoToque = (b) => (b.clientesNovos ? 'entra um cliente na hora'
+      : b.vendaDireta ? `a moto sai para a entrega e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`
+      : b.vip ? `${b.restam > 1 ? `os próximos ${b.restam} clientes viram` : 'o próximo cliente vira'} VIP`
       : b.itens > 1 ? `os próximos ${b.restam} clientes levam ${b.itens} itens cada`
       : `${b.restam > 1 ? `os próximos ${b.restam} clientes gastam` : 'o cliente gasta'} ${pct(b.gasto - 1)} a mais`);
     const efeitoPoder = (p) => [p.clientes > 1 ? `${pct(p.clientes - 1)} mais clientes` : '',
       p.gasto && p.gasto < 1 ? `cada um gastando ${pct(1 - p.gasto)} menos` : p.gasto > 1 ? `gasto ${pct(p.gasto - 1)} maior` : '',
-      p.itens > 1 ? `cada cliente leva ${p.itens} itens` : ''].filter(Boolean).join(', ');
+      p.itens > 1 ? `cada cliente leva ${p.itens} itens` : '',
+      p.vip > 1 ? `${String(p.vip).replace('.', ',')}x mais VIP` : ''].filter(Boolean).join(', ');
     const conquistas = Object.keys(C.conquistas).length;
 
     return [
@@ -145,10 +148,10 @@
         perguntas: [
           { p: 'O que é a peça do ramo?',
             r: `Alguns ramos têm uma peça que funciona: ${comPeca.map((r) => `${r.peca.icone} ${r.peca.nome} (${r.nome})`).join(', ')}. Ela pede um toque de vez em quando e tem um poder para ligar no botão verde, ao lado do Frenesi. Tocar é opcional: quem não toca vende igual, quem toca ganha mais.` },
-          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
+          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
             r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
           { p: 'A peça funciona com o jogo fechado?',
-            r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. O poder volta pronto quando você abre o jogo.' },
+            r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. A recarga do poder continua contando com o jogo fechado.' },
         ],
       },
       {
