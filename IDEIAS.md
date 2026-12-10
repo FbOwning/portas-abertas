@@ -10,21 +10,27 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
 - ❓ Dúvidas no menu: perguntas frequentes com busca (`faq.js`, números lidos do config).
 - Prateleira só enche com alguém repondo (o dono no caixa não repõe).
 - Fileira de baixo da prateleira apoiada na tábua.
+- Atualização 2 (item 2 abaixo): peças da Lojinha, Padaria, Mercadinho e Loja de roupas + os dois ramos novos.
 
 Pequenos ajustes que ficaram para depois: linha "Loja online vendeu" conta a rede junto; painel
 da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com crise a cada ~2 dias.
+Da Atualização 2: cliente que desiste na prateleira vazia gasta o bônus do toque; cliente extra
+da Vitrine pode passar do limite da cena; no Mercadinho, com 1 item na prateleira, o cliente
+paga o item inteiro; texto "em dobro" das datas reais é solto.
 
 ## Ordem das próximas atualizações (aprovada em 09/12)
 1. ✅ *(feita em 09/12, branch atualizacao-1)* **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
    despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
    junto no simulador; sem ramo novo nesta. **+ missões diárias que se renovam** (pedido do
    Victor no formulário, trazido da 3). Despesa e crise mais duras só da 3ª loja em diante.
-2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas** *(desenho aprovado em 10/12:
+2. ✅ *(publicada em 10/12)* **Loja viva, entrega 2 + Mercadinho e Loja de roupas** *(desenho:
    docs/superpowers/specs/2026-12-10-atualizacao-2-pecas-e-ramos-design.md)*. Peça com toque
    opcional + poder para ativar + melhoria própria: Vitrine (Lojinha), Forno (Padaria), Ilha de
    ofertas (Mercadinho), Provador (Loja de roupas). Mercadinho libera na 1ª venda junto com a
    Padaria; Loja de roupas na 6ª, com datas especiais inventadas (bônus maior nas datas reais).
-   **2b:** peças de Oficina, Salão, Pizzaria e Farmácia, logo em seguida, no mesmo molde.
+   Ajustes da calibração: Provador = cliente gasta +60%; Liquidação só traz +40% de clientes;
+   Mercadinho: cada cliente leva 2 itens; Ofertão recarrega em 10 min.
+   **2b (próxima):** peças de Oficina, Salão, Pizzaria e Farmácia, no mesmo molde.
 3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
