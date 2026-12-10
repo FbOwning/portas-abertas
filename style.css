@@ -499,9 +499,12 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena .porta.abre .folha { transform: rotateY(-58deg); transition-duration: .25s; }
 .cena .porta .vidro { position: relative; height: 56%; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); }
 .cena .ceu-porta { position: absolute; inset: 0; background: linear-gradient(135deg, #cfeee0, #9fd8bd); transition: background 3s; }
-.cena .ceu-porta::after { content: ''; position: absolute; left: 10%; top: -20%; width: 25%; height: 140%; transform: rotate(25deg); background: rgba(255,255,255,.3); }
-.cena.ceu-tarde .ceu-porta { background: linear-gradient(135deg, #fbd38d, #f39b6d); }
-.cena.ceu-noite .ceu-porta { background: linear-gradient(135deg, #3b4a7a, #1d2347); }
+.cena .ceu-porta { background: linear-gradient(#8fd0f0, #d6f0fb); }
+.cena .porta .vidro .predios { bottom: 7px; height: 22px; }
+.cena .porta .vidro .calcada { height: 7px; }
+.cena .porta .vidro .reflexo { position: absolute; left: 10%; top: -20%; width: 25%; height: 140%; transform: rotate(25deg); background: rgba(255,255,255,.28); pointer-events: none; }
+.cena.ceu-tarde .ceu-porta { background: linear-gradient(#f39b6d, #fbd38d); }
+.cena.ceu-noite .ceu-porta { background: linear-gradient(#1d2347, #3b4a7a); }
 .cena.ceu-noite .porta { background: linear-gradient(#3b4a7a, #1d2347); }
 .cena .porta .placa { position: absolute; left: 5px; right: 5px; top: 80px; background: #fffdf8; color: #2d5a43;
   font: 800 8.5px/1 system-ui; text-align: center; padding: 3px 0; border-radius: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.2); }
@@ -719,8 +722,12 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 @keyframes peca-brilho { from { filter: drop-shadow(0 0 0 rgba(255,210,80,0)); } to { filter: drop-shadow(0 0 6px rgba(255,210,80,.95)); } }
 
 /* Vitrine (Lojinha): a própria janela; manequim e alguém olhando quando pede toque */
-.cena.peca-vitrine .peca .manequim { position: absolute; left: 6px; bottom: 2px; font-size: 18px; }
-.cena.peca-vitrine .peca .olhando { position: absolute; right: 8px; bottom: 2px; font-size: 22px; opacity: 0; transition: opacity .4s; }
+.cena.peca-vitrine .peca .estrado { position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: #c99a63; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.18); }
+.cena.peca-vitrine .peca .manequim { position: absolute; left: 10px; bottom: 7px; width: 22px; height: 40px; }
+.cena.peca-vitrine .peca .manequim span { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 20px; line-height: 1; z-index: 1; }
+.cena.peca-vitrine .peca .manequim .haste { position: absolute; left: 50%; top: 16px; bottom: 2px; width: 3px; margin-left: -1.5px; background: #5b4636; }
+.cena.peca-vitrine .peca .manequim .pe { position: absolute; left: 3px; right: 3px; bottom: 0; height: 3px; border-radius: 3px; background: #5b4636; }
+.cena.peca-vitrine .peca .olhando { position: absolute; right: 8px; bottom: 9px; font-size: 22px; opacity: 0; transition: opacity .4s; }
 .cena .peca.pedindo .olhando { opacity: 1; }
 
 /* Forno (Padaria) e Provador (Loja de roupas): ficam no lugar da janela */
@@ -732,17 +739,22 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.peca-forno .peca .paes { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 12px; filter: saturate(.6) brightness(1.1); }
 .cena.peca-forno .peca.pedindo .paes { filter: saturate(1.4) brightness(1); animation: peca-pula .5s ease-in-out infinite alternate; }
 .cena.peca-forno .peca .chamine { position: absolute; left: 50%; top: -16px; width: 16px; height: 18px; margin-left: -8px; background: #8a3f26; border-radius: 2px; }
+.cena.peca-provador .peca { height: auto; bottom: 54px; z-index: 1; }
+.cena.peca-provador .peca .peca-balao { top: 40%; z-index: 2; }
+.cena.peca-provador .peca .peca-balao::after { display: none; }
 .cena.peca-provador .peca .peca-arte { background: #7a5a8c; border: 4px solid #5b4068; border-radius: 6px 6px 0 0; }
 .cena.peca-provador .peca .cortina { position: absolute; top: 10px; bottom: 0; width: 50%; background: repeating-linear-gradient(90deg, #d86a9a 0 6px, #c0578a 6px 9px); transition: width .4s; }
 .cena.peca-provador .peca .c1 { left: 0; } .cena.peca-provador .peca .c2 { right: 0; }
-.cena.peca-provador .peca .pes { position: absolute; left: 50%; bottom: -3px; margin-left: -9px; font-size: 13px; opacity: 0; }
+.cena.peca-provador .peca .pes { position: absolute; left: 50%; bottom: 0; margin-left: -9px; font-size: 13px; opacity: 0; }
 .cena.peca-provador .peca.pedindo .pes { opacity: 1; }
 .cena.peca-provador .peca .placa-prov { position: absolute; left: 0; right: 0; top: 0; height: 10px; text-align: center; font: 800 7px/10px system-ui, sans-serif; color: #fff; background: #5b4068; letter-spacing: .5px; }
 
 /* Ilha de ofertas (Mercadinho): no chão, no caminho dos clientes */
-.cena.peca-ilha .peca { left: 58%; width: 64px; top: auto; bottom: 22px; height: 34px; }
-.cena.peca-ilha .peca .base { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; border-radius: 4px; background: #3c9d77; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
-.cena.peca-ilha .peca .cestos { position: absolute; left: 2px; right: 2px; bottom: 14px; display: flex; justify-content: space-around; font-size: 13px; transition: opacity .3s; }
+.cena.peca-ilha .peca { left: 57%; width: 76px; top: auto; bottom: 20px; height: 40px; }
+.cena.peca-ilha .peca .pezinho { position: absolute; bottom: 0; width: 5px; height: 8px; background: #2d6e55; border-radius: 0 0 2px 2px; }
+.cena.peca-ilha .peca .p1 { left: 8px; } .cena.peca-ilha .peca .p2 { right: 8px; }
+.cena.peca-ilha .peca .base { position: absolute; left: 0; right: 0; bottom: 7px; height: 18px; border-radius: 4px; background: #3c9d77; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+.cena.peca-ilha .peca .cestos { position: absolute; left: 3px; right: 3px; bottom: 21px; display: flex; justify-content: space-between; font-size: 12px; line-height: 1; overflow: hidden; transition: opacity .3s; }
 .cena.peca-ilha .peca.pedindo .cestos { opacity: .15; }
 
 .cena.peca-ilha .peca .peca-balao { top: auto; bottom: calc(100% + 5px); }
@@ -763,7 +775,18 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.peca-cadeira .peca .espelho { position: absolute; left: 22%; right: 22%; top: 0; height: 52px; border-radius: 50% 50% 8px 8px;
   background: linear-gradient(135deg, #d9f1fb 0 45%, #b5dff0 45% 60%, #d9f1fb 60%); border: 4px solid #c9a24a; }
 .cena.peca-cadeira .peca .espelho .brilho { right: 4px; top: 4px; }
-.cena.peca-cadeira .peca .assento { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 26px; line-height: 1; }
+.cena.peca-cadeira .peca { height: auto; bottom: 54px; z-index: 1; }
+.cena.peca-cadeira .peca .espelho { height: 50px; }
+.cena.peca-cadeira .peca .bancada { position: absolute; left: 14%; right: 14%; top: 56px; height: 6px; border-radius: 2px; background: #c9a24a; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.cena.peca-cadeira .peca .cadeira-salao { position: absolute; left: 50%; bottom: 0; width: 40px; height: 58px; margin-left: -20px; }
+.cena.peca-cadeira .cadeira-salao i { position: absolute; display: block; }
+.cena.peca-cadeira .cadeira-salao .encosto { left: 6px; right: 6px; top: 0; height: 30px; border-radius: 9px 9px 3px 3px; background: #b23a5a; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }
+.cena.peca-cadeira .cadeira-salao .assento { left: 2px; right: 2px; top: 26px; height: 10px; border-radius: 4px; background: #c84a6a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.cena.peca-cadeira .cadeira-salao .braco { left: 0; right: 0; top: 20px; height: 5px; border-radius: 3px; background: #3a3a3a; }
+.cena.peca-cadeira .cadeira-salao .haste { left: 50%; top: 36px; height: 16px; width: 5px; margin-left: -2.5px; background: linear-gradient(90deg, #9aa0a6, #e3e6e8, #9aa0a6); }
+.cena.peca-cadeira .cadeira-salao .base { left: 6px; right: 6px; bottom: 0; height: 6px; border-radius: 50%; background: #6d7378; }
+.cena.peca-cadeira .peca .peca-balao { top: 26px; z-index: 2; }
+.cena.peca-cadeira .peca .peca-balao::after { display: none; }
 
 .cena.peca-balcao .peca .tampo { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #f3f6f4; border: 3px solid #2f8f6b; border-radius: 4px 4px 0 0; }
 .cena.peca-balcao .peca .placa-rec { position: absolute; left: 0; right: 0; top: 0; height: 14px; text-align: center; font: 800 8px/14px system-ui, sans-serif; color: #fff; background: #2f8f6b; border-radius: 3px; letter-spacing: .5px; }
@@ -772,8 +795,8 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.peca-balcao .peca.pedindo .receita { opacity: 1; animation: peca-pisca .6s ease-in-out infinite alternate; }
 
 /* Moto de entrega (Pizzaria): parada no chão perto da porta; sai quando entrega */
-.cena.peca-moto .peca { left: auto; right: 72px; width: 48px; top: auto; bottom: 26px; height: 36px; z-index: 1; }
-.cena.peca-moto .peca .moto-corpo { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 30px; line-height: 1; transform: scaleX(-1); }
+.cena.peca-moto .peca { left: auto; right: 70px; width: 56px; top: auto; bottom: 24px; height: 42px; z-index: 1; }
+.cena.peca-moto .peca .moto-corpo { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 36px; line-height: 1; transform: scaleX(-1); }
 .cena.peca-moto .peca .caixa-pizza { position: absolute; left: 50%; top: -10px; margin-left: -8px; font-size: 14px; opacity: 0; transition: opacity .3s; }
 .cena.peca-moto .peca.pedindo .caixa-pizza { opacity: 1; animation: peca-pisca .6s ease-in-out infinite alternate; }
 .cena.peca-moto .peca.saindo .peca-arte { animation: moto-sai 2.6s ease-in-out; }

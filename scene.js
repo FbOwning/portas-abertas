@@ -46,12 +46,12 @@
   }
   // Peça de cada ramo: o desenho dentro da caixinha .peca (o motor decide quando ela pede toque)
   const PECAS_ARTE = {
-    vitrine: '<div class="manequim">👗</div><div class="olhando">🧍</div>',
+    vitrine: '<div class="olhando">🧍</div><div class="estrado"></div><div class="manequim"><span>👗</span><i class="haste"></i><i class="pe"></i></div>',
     forno: '<div class="boca"><i class="fogo"></i><span class="paes">🍞🍞</span></div><div class="chamine"></div>',
-    ilha: '<div class="cestos"><span>🏷️</span><span>🍎</span><span>🥫</span><span>🧃</span></div><div class="base"></div>',
+    ilha: '<div class="cestos"><span>🏷️</span><span>🍎</span><span>🥫</span><span>🧃</span></div><div class="base"></div><i class="pezinho p1"></i><i class="pezinho p2"></i>',
     provador: '<div class="cortina c1"></div><div class="cortina c2"></div><div class="pes">👟</div><div class="placa-prov">PROVADOR</div>',
     elevador: '<div class="coluna k1"></div><div class="coluna k2"></div><div class="plataforma"></div><div class="carro">🚗</div><div class="brilho">✨</div>',
-    cadeira: '<div class="espelho"><span class="brilho">✨</span></div><div class="assento">💺</div>',
+    cadeira: '<div class="espelho"><span class="brilho">✨</span></div><div class="bancada"></div><div class="cadeira-salao"><i class="encosto"></i><i class="assento"></i><i class="braco"></i><i class="haste"></i><i class="base"></i></div>',
     moto: '<div class="moto-corpo">🛵</div><div class="caixa-pizza">🍕</div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
@@ -286,7 +286,7 @@
         <div class="toldo"><div class="letreiro"><span></span></div></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
         <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div></div>
-        <div class="porta"><div class="sininho">🔔</div><div class="folha"><div class="vidro"><div class="ceu-porta"></div></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
+        <div class="porta"><div class="sininho">🔔</div><div class="folha"><div class="vidro"><div class="ceu-porta"></div><div class="predios"></div><div class="calcada"></div><i class="reflexo"></i></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
         <div class="gato-camada"></div>
         <div class="camada fundo-bonecos"></div>
         <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
