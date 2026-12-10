@@ -6,7 +6,8 @@
   const $ = (id) => document.getElementById(id);
 
   const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️' };
-  const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢' };
+  const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢',
+    vitrineDecorada: '🪟', fornoMaior: '🔥', ilhaMaior: '🧺', espelhoGrande: '🪞', ferramentasNovas: '🧰', cadeiraPremium: '💺', motoRapida: '🛵', balcaoOrganizado: '📋' };
   const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬',
     tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟', sempreNoPrazo: '📦' };
   // Texto do jogador vai para a tela sempre escapado
