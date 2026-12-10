@@ -416,6 +416,50 @@
     }).join('') + `<p class="dica">Novas missões em ${duracao(Math.max(60000, E.nextMissionsAt(s) - Date.now()))}.</p>` : '<div class="vazio">As missões chegam ao abrir o jogo.</div>');
   }
 
+  // ---------- Poder da peça (botão ao lado do Frenesi) ----------
+  function desenharBotaoPeca(fr) {
+    const p = E.pieceOf(s), bp = $('btnPeca');
+    bp.hidden = !p;
+    $('poderes').classList.toggle('dois', !!p);
+    if (!p) return;
+    const st = E.pieceState(s).poder, parado = !!s.crisis || s.bankrupt;
+    bp.className = 'frenesi-btn peca-btn ' + st.status;
+    bp.disabled = st.status !== 'pronto' || parado;
+    $('pecaTxt').textContent = st.status === 'ativo' ? `${p.poder.icone} ${p.poder.nome} ${mmss(st.restanteMs)}`
+      : st.status === 'recarregando' ? `${p.poder.icone} ${p.poder.nome} · ${mmss(st.restanteMs)}`
+      : parado ? `${p.poder.icone} Indisponível na crise`
+      : `${p.poder.icone} ${p.poder.nome} · ${mmss(p.poder.duracaoSeg * 1000)}`;
+    $('pecaBarra').style.width = st.status === 'pronto' ? '100%'
+      : st.status === 'ativo' ? (100 * st.restanteMs / st.totalMs) + '%'
+      : (100 * (1 - st.restanteMs / st.totalMs)) + '%';
+    if (fr && $('poderes').classList.contains('dois')) { // texto curto do Frenesi quando divide a linha
+      $('frenesiTxt').textContent = fr.status === 'ativo' ? `⚡ FRENESI! ${mmss(fr.restanteMs)}`
+        : fr.status === 'recarregando' ? `⚡ Frenesi · ${mmss(fr.restanteMs)}`
+        : parado ? '⚡ Indisponível na crise' : '⚡ Frenesi de vendas';
+    }
+  }
+  // Explicação da peça na primeira vez em cada ramo
+  function explicarPeca() {
+    const p = E.pieceOf(s);
+    if (!p || janelaAtual || !s.tutorialDone) return;
+    const vistas = s.settings.pecasVistas || (s.settings.pecasVistas = {});
+    if (vistas[s.ramo]) return;
+    vistas[s.ramo] = 1; salvar();
+    abrir('peca', `<h3>${p.icone} ${p.nome}</h3>
+      <div class="novidade"><b>👆 Toque quando ela pedir</b><span>Quando aparecer "${p.frasePedido}", toque na peça: ${p.toque.bonus.clientesNovos ? 'entra um cliente na hora' : p.toque.bonus.itens > 1 ? 'os próximos clientes levam mais' : 'os próximos clientes gastam mais'}. Se não tocar, nada muda.</span></div>
+      <div class="novidade"><b>${p.poder.icone} ${p.poder.nome}</b><span>O botão verde, ao lado do Frenesi, liga o poder da peça por ${mmss(p.poder.duracaoSeg * 1000)}. Depois ele recarrega.</span></div>
+      <button class="btn grande" data-acao="fechar">Entendi!</button>`, { classe: 'novidades' });
+  }
+
+  // Loja de roupas num dia de data real: avisa uma vez por dia
+  function avisoDataReal() {
+    if (s.ramo !== 'roupas' || s.crisis || s.bankrupt) return;
+    const data = E.realSpecialDate(new Date());
+    if (!data || s.settings.avisoDataReal === hoje()) return;
+    s.settings.avisoDataReal = hoje(); salvar();
+    aviso(`🎁 Hoje é ${data}! Datas especiais em dobro`, 'ouro');
+  }
+
   // ---------- Evento ativo ----------
   function desenharEvento() {
     const e = E.eventActive(s);
@@ -433,7 +477,7 @@
     const ev = C.eventos.tipos[e.type];
     el.className = 'evento-ativo ev-' + e.type;
     if (C.eventos.tipos[e.type].minigame) el.dataset.acao = 'entrega'; else delete el.dataset.acao;
-    el.textContent = `${ev.icone} ${ev.nome} · ${ev.descricao} · ${mmss(e.until - s.lastTick)}`;
+    el.textContent = `${ev.icone} ${e.nome || ev.nome} · ${e.real ? e.real + ': em dobro!' : ev.descricao} · ${mmss(e.until - s.lastTick)}`;
   }
 
   // ---------- Meta da loja ----------
@@ -472,7 +516,7 @@
 
   // ---------- Ramos ----------
   function botoesRamo(acao, winsExtra) {
-    return Object.entries(C.ramos).map(([k, r]) => {
+    return Object.entries(C.ramos).sort((a, b) => a[1].lojasVendidasParaLiberar - b[1].lojasVendidasParaLiberar).map(([k, r]) => { // na ordem em que liberam
       const livre = E.ramoLiberado(s, k, winsExtra);
       const faltam = r.lojasVendidasParaLiberar - (s.wins || 0) - winsExtra;
       return `<button class="ramo-opcao ${livre ? '' : 'trancado'} ${k === s.ramo ? 'atual' : ''}" data-acao="${acao}" data-ramo="${k}" ${livre ? '' : 'disabled'}>
@@ -1029,6 +1073,14 @@
         mostrarNome(notaTalentos ? 'talentos' : null, true);
         break;
       }
+      case 'peca':
+        if (E.activatePiecePower(s)) {
+          const p = E.pieceOf(s);
+          aviso(`${p.poder.icone} ${p.poder.nome}!`, 'ouro');
+          Som.tocar('frenesi');
+          salvar();
+        }
+        break;
       case 'frenesi':
         if (E.activateFrenzy(s)) {
           aviso('⚡ Frenesi! Corre que a loja vai lotar!', 'ouro');
@@ -1095,6 +1147,7 @@
     $('frenesiBarra').style.width = fr.status === 'pronto' ? '100%'
       : fr.status === 'ativo' ? (100 * fr.restanteMs / fr.totalMs) + '%'
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
+    desenharBotaoPeca(fr);
     const evAtivo = E.eventActive(s);
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
@@ -1194,9 +1247,11 @@
     const r = E.advance(s, Date.now());
     if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
     if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now())) salvar();
+    avisoDataReal();
+    explicarPeca();
     if (r.event) {
-      const ev = C.eventos.tipos[r.event];
-      aviso(`${ev.icone} ${ev.nome}! ${ev.descricao}`, 'ouro');
+      const ev = C.eventos.tipos[r.event], e = s.event || {};
+      aviso(`${ev.icone} ${e.nome || ev.nome}! ${e.real ? `${e.real}: movimento em dobro!` : ev.descricao}`, 'ouro');
       Som.tocar(r.event === 'chuva' ? 'falha' : 'sino');
       salvar();
     }

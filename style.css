@@ -761,3 +761,11 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.ramo-roupas .chao { background: repeating-linear-gradient(90deg, #d9c2a7 0 30px, #cdb497 30px 60px); }
 .cena.ramo-roupas .prateleira { background: #f1f1f1; }
 .cena.ramo-roupas .letreiro { color: #6b2b4a; }
+
+/* Botão do poder da peça, ao lado do Frenesi */
+.poderes { display: flex; gap: 8px; }
+.poderes .frenesi-btn { flex: 1 1 0; min-width: 0; }
+.poderes.dois .frenesi-btn { font-size: 13px; line-height: 1.2; padding: 6px 8px; }
+.peca-btn.pronto { background: linear-gradient(90deg, #3c9d77, #5fbf8f); box-shadow: 0 4px 14px rgba(60, 157, 119, .4); }
+.peca-btn.ativo { background: #1f5a43; }
+.peca-btn.ativo .barra { background: linear-gradient(90deg, #5fbf8f, #b8f0c8); }
