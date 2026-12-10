@@ -105,3 +105,33 @@ Melhorias (custoBase 350, multiplicadorCusto 2.0, nivelMaximo 5): `ferramentasNo
 
 - [ ] Revisão final do branch por um revisor independente; corrigir Crítico/Importante com teste que falha antes.
 - [ ] Relatório ao dono em português e pedir o OK para publicar no main. Depois: IDEIAS.md + documento de ideias (2b publicada) e mensagem para o grupo.
+
+## Resultado da calibração (Task 4)
+
+Ganho de quem toca sobre quem não toca, com o jogo aberto (`tools/simular-pecas.js`, 30 jogadores):
+
+| Ramo | m0 | m5 | eq/m0 | eq/m5 | loja no máximo |
+|---|---|---|---|---|---|
+| Oficina | 11,0% | 15,8% | 10,2% | 14,7% | 8,0% |
+| Salão (Dia de noiva ×1,5) | 13,1% | 15,2% | 11,1% | 12,7% | 11,3% |
+| Pizzaria | 9,1% | 10,6% | 10,0% | 10,9% | 6,8% |
+| Farmácia | 12,9% | 16,8% | 10,8% | 14,0% | 10,1% |
+
+Quem não toca: −2,7% a +1,8% contra a mesma loja sem peça (ruído).
+
+Ritmo, `simular.js 40 20` (lojas vendidas em 40 dias; nenhuma loja passou de 1,46 dia):
+- Sem tocar, ramo livre: 45,5 (main: 45,4).
+- **Achado:** as melhorias das peças custavam mais do que rendiam (o jogador que tocava e
+  comprava ia mais devagar que quem não tocava, nos 8 ramos). Custo base delas: 350 → **40**.
+  O simulador sem `PECA` não compra melhoria de peça (`SEM_MELHORIA_PECA=1` testa o perfil ativo sem elas).
+
+| Ramo | não toca | toca + melhorias (custo 40) | toca, sem melhorias |
+|---|---|---|---|
+| Lojinha | 38,0 | 38,6 | 39,0 |
+| Padaria | 38,9 | 38,7 | 39,0 |
+| Mercadinho | 39,4 | 40,3 | 41,3 |
+| Loja de roupas | 44,5 | 45,8 | 46,6 |
+| Oficina | 39,1 | 39,8 | 39,9 |
+| Salão | 45,5 | 48,3 | — |
+| Pizzaria | 48,2 | 48,5 | 49,1 |
+| Farmácia | 45,6 | 46,1 | 46,9 |

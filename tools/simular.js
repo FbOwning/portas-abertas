@@ -67,7 +67,7 @@ function jogar(seed) {
     }
     // evolui pela opção mais barata, guardando uma reserva
     for (let n = 0; n < 50; n++) {
-      const k = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo)
+      const k = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo && ((PECA_ATIVO && !process.env.SEM_MELHORIA_PECA) || !CONFIG.melhorias[k].ramo))
         .sort((a, b) => E.upgradeCost(s, a) - E.upgradeCost(s, b))[0];
       if (!k || s.cash < (GASTADOR ? E.upgradeCost(s, k) : E.upgradeCost(s, k) * 1.3 + 150)) break;
       E.buyUpgrade(s, k);

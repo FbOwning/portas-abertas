@@ -45,7 +45,7 @@ function rodar(ramo, modo, seed, { equipe, melhoria, cheio, t0 = T0 }) {
     s.problems = []; s.cash = 1e9; // problemas iguais para todos: fora da conta
     if (modo === 'ativo') {
       const st = E.pieceState(s);
-      if (st.pedindo && rng() < 0.8) { const r = E.tapPiece(s); for (let i = 0; i < r.clientesNovos; i++) cliente(); }
+      if (st.pedindo && rng() < 0.8) { const r = E.tapPiece(s); vendas += r.venda || 0; for (let i = 0; i < r.clientesNovos; i++) cliente(); }
       if (st.poder.status === 'pronto') E.activatePiecePower(s);
     }
     if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s); // os dois perfis usam o Frenesi
@@ -62,7 +62,7 @@ module.exports = { rodar };
 if (PRINCIPAL) {
   console.log(`Peças: ${MINUTOS} min de jogo aberto, ${SEMENTES} jogadores. Ganho de quem toca sobre quem não toca.`);
   console.log('Ramo        | equipe | melhoria | parado vs sem peça | ativo vs parado | perdidos (parado/ativo)');
-  for (const ramo of ['loja', 'padaria', 'mercadinho', 'roupas']) {
+  for (const ramo of Object.keys(CONFIG.ramos)) {
     for (const equipe of [false, true]) {
       for (const melhoria of [0, 5]) {
         const m = (modo) => Array.from({ length: SEMENTES }, (_, i) => rodar(ramo, modo, i + 1, { equipe, melhoria }));
