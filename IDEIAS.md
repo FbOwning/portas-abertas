@@ -21,14 +21,25 @@ da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com c
    Victor no formulário, trazido da 3). Despesa e crise mais duras só da 3ª loja em diante.
 2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas.** Liberar um ramo a mais já na 1ª venda
    (ex.: Mercadinho), porque hoje todo mundo vai para a Padaria.
-3. **Ajustes rápidos + missões semanais** (seções 1 e 2).
-4. **Conquistas e resistências** (seção 2b).
+3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
+4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
 
 
 ## 0. Feedback do teste com amigos (prioridade)
+
+### Pets da loja (decidido em 10/12)
+Feedback: "Maneiro essa parada de árvores de talentos" e "To puto é com esse gato andando pela minha loja".
+- **Pets domésticos (Atualização 3):** só visuais, **sem bônus**, com opção "sem pet". Escolha no menu ⚙︎.
+  Ideias: gato, cachorro na porta, papagaio que fala às vezes, coelho, aquário.
+- **Pets especiais (Atualização 4):** **com bônus**, ganhos com conquistas ou vendendo X lojas. Ideias: filhote
+  de dragão azul (original nosso; o dragão do Yu-Gi-Oh não pode, é marca de outra empresa), raposa de fogo,
+  gato astronauta.
+- **Exclusivo do alfa:** um pet especial só para quem jogou o teste com amigos (proposta: save criado antes
+  do lançamento aberto).
+- A calibrar: bônus pequenos, e quais conquistas e quantas lojas dão cada pet.
 - **Formulário dos testadores (09/12, 4 respostas de 6):** diversão 5, 4, 5, 5 (média 4,75);
   recomendaria 10, 8, 10, 9 (média 9,25); nenhum erro relatado.
   - Dificuldade: os 3 que jogaram ~1,5 h (1 a 2 lojas vendidas) acham "no ponto"; o ioxi (PC,
