@@ -458,12 +458,13 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
   background: linear-gradient(90deg, rgba(0,0,0,.06), transparent 20%, transparent 80%, rgba(0,0,0,.06)), #e8d3ad;
   box-shadow: inset 0 0 0 4px var(--madeira), 3px 0 0 rgba(0,0,0,.06); }
 .cena .tabua { position: absolute; left: 0; right: 0; height: 5px; background: var(--madeira); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
-.cena .t1 { top: 40px; } .cena .t2 { top: 80px; } .cena .t3 { bottom: 0; height: 6px; }
+/* Tábuas a cada 36px (40, 76, 112): cada fileira de produtos fica em cima da sua */
+.cena .t1 { top: 40px; } .cena .t2 { top: 76px; } .cena .t3 { bottom: 0; height: 6px; }
 /* Pés: a prateleira não fica com a última fileira no chão */
 .cena .prateleira::after { content: ''; position: absolute; left: 3px; right: 3px; top: 100%; height: 14px; pointer-events: none;
   background: linear-gradient(90deg, var(--madeira) 0 7px, transparent 7px calc(100% - 7px), var(--madeira) calc(100% - 7px)); }
-.cena .itens { position: absolute; left: 6px; right: 6px; top: 4px; height: 116px; display: flex; flex-wrap: wrap-reverse;
-  align-content: flex-start; row-gap: 4px; }
+.cena .itens { position: absolute; left: 6px; right: 6px; top: 4px; height: 108px; display: flex; flex-wrap: wrap-reverse;
+  align-content: flex-start; row-gap: 0; }
 .cena .itens i { position: relative; flex: 0 0 20%; min-width: 0; height: 36px; font-style: normal; }
 .cena .itens i::before, .cena .itens i::after { content: ''; position: absolute; left: 50%; bottom: 1px; }
 .cena .itens i.pote::before { width: 12px; height: 15px; margin-left: -6px; border-radius: 3px 3px 2px 2px; background:
