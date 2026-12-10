@@ -97,7 +97,8 @@ function jogar(seed) {
       if (rng() < E.clientsPerMin(s) / 60) {
         r.clientes++;
         // passa na prateleira antes do caixa (Loja viva)
-        if (!E.shelfTake || E.shelfTake(s) === 'pegou') E.receivePurchase(s, E.rollCustomer(s));
+        const c = E.rollCustomer(s);
+        if (E.takeForCustomer(s, c) === 'pegou') E.receivePurchase(s, c);
         else r.perdidos++;
       }
       if (seg % 30 === 0) usarDinheiro(t);

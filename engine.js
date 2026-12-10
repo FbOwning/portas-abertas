@@ -74,6 +74,7 @@
       s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, bonus(s, 'estoqueInicial'));
       s.startGranted = bonusInicial(s); // talentos de começo já aplicados nesta loja
       s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
+      s.peca = pecaLimpa();
       return s;
     }
 
@@ -286,7 +287,8 @@
     }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
-      return baseClientsPerMin(s) * frenzyMult(s, C.frenesi.multiplicadorClientes) * (eventEffect(s, 'clientes') || 1);
+      return baseClientsPerMin(s) * frenzyMult(s, C.frenesi.multiplicadorClientes) * (eventEffect(s, 'clientes') || 1)
+        * pieceMult(s, 'clientes');
     }
 
     // ---------- Eventos ----------
@@ -314,7 +316,7 @@
       return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
         * frenzyMult(s, C.frenesi.multiplicadorGasto) * debuffFactor(s, 'corte', 'gasto')
-        * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto') * storeSize(s);
+        * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto') * storeSize(s) * pieceMult(s, 'gasto');
     }
 
     // ---------- Frenesi ----------
@@ -342,6 +344,65 @@
       return true;
     }
 
+    // ---------- Peça do ramo (só com o jogo aberto) ----------
+    // A peça pede toque de vez em quando (janela curta); tocar dá um bônus aos próximos clientes.
+    // O poder é ativado pelo jogador, dura um tempo e recarrega (como o Frenesi).
+    function pecaLimpa() { return { pedeAte: 0, proximoPedido: 0, bonus: null, poderAte: 0, poderProntoEm: 0 }; }
+    function pieceOf(s) { const r = C.ramos[s.ramo]; return (r && r.peca) || null; }
+    function pieceInterval(s) {
+      const t = pieceOf(s).toque.intervaloSeg;
+      return between(t[0], t[1]) * 1000;
+    }
+    function piecePowerActive(s) { return !!pieceOf(s) && !!s.peca && s.lastTick < s.peca.poderAte; }
+    function pieceMult(s, prop) {
+      if (!piecePowerActive(s)) return 1;
+      const v = pieceOf(s).poder[prop];
+      return v == null ? 1 : v;
+    }
+    function itemsForNextCustomer(s) {
+      if (!pieceOf(s) || !s.peca) return 1;
+      const doPoder = piecePowerActive(s) ? (pieceOf(s).poder.itens || 1) : 1;
+      const doBonus = s.peca.bonus ? (s.peca.bonus.itens || 1) : 1;
+      return Math.max(1, doPoder, doBonus);
+    }
+    function pieceState(s) {
+      const p = pieceOf(s);
+      if (!p) return null;
+      const q = s.peca || pecaLimpa(), now = s.lastTick;
+      const durMs = p.poder.duracaoSeg * 1000, recMs = p.poder.recargaSeg * 1000;
+      let poder;
+      if (now < q.poderAte) poder = { status: 'ativo', restanteMs: q.poderAte - now, totalMs: durMs };
+      else if (now < q.poderProntoEm) poder = { status: 'recarregando', restanteMs: q.poderProntoEm - now, totalMs: recMs };
+      else poder = { status: 'pronto', restanteMs: 0, totalMs: 0 };
+      return { pedindo: !!q.pedeAte && now < q.pedeAte, bonusRestam: q.bonus ? q.bonus.restam : 0, poder };
+    }
+    function pieceTick(s, now) {
+      if (!pieceOf(s)) return;
+      const q = s.peca;
+      if (q.pedeAte && now >= q.pedeAte) { q.pedeAte = 0; q.proximoPedido = now + pieceInterval(s); } // passou sem toque
+      if (!q.proximoPedido) q.proximoPedido = now + pieceInterval(s);
+      if (!q.pedeAte && now >= q.proximoPedido) q.pedeAte = now + pieceOf(s).toque.janelaSeg * 1000;
+    }
+    function tapPiece(s) {
+      const p = pieceOf(s), st = p && pieceState(s);
+      if (!p || s.crisis || s.bankrupt || !st.pedindo) return { ok: false, clientesNovos: 0 };
+      s.peca.pedeAte = 0;
+      s.peca.proximoPedido = s.lastTick + pieceInterval(s);
+      const b = p.toque.bonus;
+      if (b.restam > 0) s.peca.bonus = { restam: b.restam, gasto: b.gasto || 1, itens: b.itens || 1 };
+      s.stats.pecaToques = (s.stats.pecaToques || 0) + 1;
+      return { ok: true, clientesNovos: b.clientesNovos || 0 };
+    }
+    function activatePiecePower(s) {
+      const p = pieceOf(s);
+      if (!p || s.crisis || s.bankrupt || pieceState(s).poder.status !== 'pronto') return false;
+      const dur = p.poder.duracaoSeg * 1000;
+      s.peca.poderAte = s.lastTick + dur;
+      s.peca.poderProntoEm = s.peca.poderAte + p.poder.recargaSeg * 1000;
+      s.stats.pecaPoderes = (s.stats.pecaPoderes || 0) + 1;
+      return true;
+    }
+
     function spendRange(s) {
       const m = spendMultiplier(s);
       return { min: C.clientes.gastoMinimo * m, max: C.clientes.gastoMaximo * m };
@@ -353,7 +414,15 @@
       let valor = between(r.min, r.max);
       const vip = rng() < vipChance(s);
       if (vip) valor *= between(C.clientes.vipMultiplicadorMin, C.clientes.vipMultiplicadorMax);
-      return { valor: Math.round(valor * 100) / 100, vip };
+      // Peça: itens a mais (poder ou bônus do toque) e gasto do bônus do toque
+      const itens = itemsForNextCustomer(s), b = s.peca && s.peca.bonus;
+      if (b) {
+        valor *= b.gasto || 1;
+        b.restam -= 1;
+        if (b.restam <= 0) s.peca.bonus = null;
+      }
+      valor *= itens;
+      return { valor: Math.round(valor * 100) / 100, vip, itens };
     }
 
     // Cliente atendido: o dinheiro entra no caixa
@@ -380,12 +449,25 @@
     // ---------- Prateleira (só com o jogo aberto) ----------
     const shelfCapacity = (s) => Math.round((C.prateleira.capacidade + nivel(s, 'estoque') * C.prateleira.porNivelEstoque)
       * ((C.ramos[s.ramo] && C.ramos[s.ramo].prateleira) || 1));
-    function shelfTake(s) {
-      if (s.crisis || s.bankrupt) return 'pegou';
-      if (s.prateleira <= 0) return 'vazia';
-      if (s.prateleira <= C.prateleira.baixa && rng() < C.prateleira.chanceDesistirBaixa) return 'desistiu';
-      s.prateleira -= 1;
-      return 'pegou';
+    // Tira até n itens: { resultado: 'pegou'|'vazia'|'desistiu', levou }
+    function shelfTakeMany(s, n = 1) {
+      if (s.crisis || s.bankrupt) return { resultado: 'pegou', levou: n };
+      if (s.prateleira <= 0) return { resultado: 'vazia', levou: 0 };
+      if (s.prateleira <= C.prateleira.baixa && rng() < C.prateleira.chanceDesistirBaixa) return { resultado: 'desistiu', levou: 0 };
+      const levou = Math.min(n, s.prateleira);
+      s.prateleira -= levou;
+      return { resultado: 'pegou', levou };
+    }
+    function shelfTake(s) { return shelfTakeMany(s, 1).resultado; }
+    // O cliente pega os itens dele; se faltar, leva menos e paga só pelo que levou
+    function takeForCustomer(s, cliente) {
+      const quer = Math.max(1, Math.floor(cliente.itens) || 1);
+      const r = shelfTakeMany(s, quer);
+      if (r.resultado === 'pegou' && r.levou < quer) {
+        cliente.valor = Math.round(cliente.valor * r.levou / quer * 100) / 100;
+        cliente.itens = r.levou;
+      }
+      return r.resultado;
     }
     function shelfRestock(s, n = 1) {
       const add = Math.max(0, Math.min(n, shelfCapacity(s) - s.prateleira));
@@ -659,6 +741,7 @@
       // Eventos e encomendas: só acontecem com o jogador presente
       if (report.offline) {
         s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
+        s.peca = pecaLimpa(); // fora do jogo a peça não faz nada e volta pronta
         s.event = null;
         s.nextEventAt = now + eventInterval();
         s.order = null;
@@ -667,6 +750,7 @@
         orderRainTick(s, now - dt, now);
         orderTick(s, now, report);
         shelfTick(s, dt);
+        pieceTick(s, now);
       }
       if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
         const type = pickEvent();
@@ -966,6 +1050,12 @@
       if (typeof o.prateleira !== 'number' || !isFinite(o.prateleira)) { s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
       else s.prateleira = Math.max(0, Math.min(shelfCapacity(s), Math.floor(o.prateleira)));
       s.prateleiraRepondo = !!s.prateleiraRepondo; s.prateleiraAcc = Number(s.prateleiraAcc) || 0;
+      const q = o.peca && typeof o.peca === 'object' ? o.peca : {};
+      s.peca = pecaLimpa();
+      for (const k of ['pedeAte', 'proximoPedido', 'poderAte', 'poderProntoEm']) if (isFinite(Number(q[k]))) s.peca[k] = Number(q[k]) || 0;
+      if (q.bonus && Number(q.bonus.restam) > 0) {
+        s.peca.bonus = { restam: Math.floor(Number(q.bonus.restam)), gasto: Number(q.bonus.gasto) || 1, itens: Math.max(1, Math.floor(Number(q.bonus.itens) || 1)) };
+      }
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem
       return s;
@@ -999,7 +1089,8 @@
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
-      shelfCapacity, shelfTake, shelfRestock, shelfRefiller, setShelfWorking,
+      shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
+      pieceOf, pieceState, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
   }

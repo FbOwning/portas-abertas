@@ -29,7 +29,7 @@
   const cena = new window.Cena($('cena'), {
     formatar: (v) => (v < 100 ? R$(v) : R$int(v)),
     gerarCliente: () => E.rollCustomer(s),
-    aoPegar: () => E.shelfTake(s),
+    aoPegar: (c) => E.takeForCustomer(s, c), // leva os itens dele (menos, se faltar)
     aoDevolver: () => E.shelfRestock(s, 1),
     aoComprar: (cliente) => {
       const ganho = E.receivePurchase(s, cliente);

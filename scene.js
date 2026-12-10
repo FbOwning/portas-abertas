@@ -645,6 +645,7 @@
       });
       c.estado = 'prateleira';
       c.valor = compra.valor;
+      c.itens = compra.itens || 1;
       c.vip = vip;
       c.el.classList.add('chega');
       this.abrirPorta();

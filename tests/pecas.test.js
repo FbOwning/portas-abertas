@@ -1,0 +1,131 @@
+// Atualização 2 — peças dos ramos (toque, bônus, poder e melhorias). Rodar com:  npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const CONFIG = require('../config.js');
+const { createEngine } = require('../engine.js');
+
+const MIN = 60 * 1000;
+const HORA = 60 * MIN;
+const T0 = 1_700_000_000_000;
+const meio = () => 0.5;
+function engine(rng = meio, config = CONFIG) { return createEngine(config, rng); }
+const andar = (E, s, ate) => { for (let t = 1; t <= ate; t++) E.advance(s, T0 + t * 1000); };
+
+test('peça: pede toque no intervalo e o toque dá o bônus aos próximos clientes', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  const P = CONFIG.ramos.padaria.peca;
+  assert.equal(E.pieceState(s).pedindo, false);
+  andar(E, s, P.toque.intervaloSeg[1]);
+  assert.equal(E.pieceState(s).pedindo, true);
+  const base = E.rollCustomer(s); // rng fixo: mesmo sorteio, sem VIP
+  assert.equal(E.tapPiece(s).ok, true);
+  assert.equal(E.pieceState(s).pedindo, false);
+  assert.equal(E.pieceState(s).bonusRestam, P.toque.bonus.restam);
+  const c = E.rollCustomer(s);
+  assert.equal(E.pieceState(s).bonusRestam, P.toque.bonus.restam - 1);
+  assert.ok(Math.abs(c.valor - base.valor * P.toque.bonus.gasto) < 0.02);
+});
+
+test('peça: tocar fora da janela não faz nada', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0 });
+});
+
+test('peça: janela passa sem toque e nada muda (quem não toca vende igual)', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  andar(E, s, 300);
+  assert.equal(E.pieceState(s).bonusRestam, 0);
+  s.problems = []; // os problemas do caminho mexem no gasto; aqui só a peça importa
+  const fator = (x) => ({ g: E.spendMultiplier(x), c: E.clientsPerMin(x) });
+  const a = fator(s); s.peca = { pedeAte: 0, proximoPedido: 0, bonus: null, poderAte: 0, poderProntoEm: 0 };
+  assert.deepEqual(fator(s), a); // a peça parada não muda nada
+  assert.equal(E.itemsForNextCustomer(s), 1);
+});
+
+test('vitrine: toque pede um cliente novo para a cena', () => {
+  const E = engine(); const s = E.newGame(T0);
+  andar(E, s, 50); // rng 0,5: pede aos ~48 s, janela de 10 s
+  assert.deepEqual(E.tapPiece(s), { ok: true, clientesNovos: 1 });
+});
+
+test('poder: ativa, dura, recarrega; não ativa na crise', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'roupas', wins: 6 });
+  const P = CONFIG.ramos.roupas.peca.poder, cpm = E.clientsPerMin(s), gm = E.spendMultiplier(s);
+  assert.equal(E.pieceState(s).poder.status, 'pronto');
+  assert.equal(E.activatePiecePower(s), true);
+  assert.equal(E.pieceState(s).poder.status, 'ativo');
+  assert.ok(Math.abs(E.clientsPerMin(s) / cpm - P.clientes) < 1e-9);
+  assert.ok(Math.abs(E.spendMultiplier(s) / gm - P.gasto) < 1e-9);
+  assert.equal(E.activatePiecePower(s), false);
+  andar(E, s, P.duracaoSeg + 1);
+  assert.equal(E.pieceState(s).poder.status, 'recarregando');
+  andar(E, s, P.duracaoSeg + P.recargaSeg + 2);
+  assert.equal(E.pieceState(s).poder.status, 'pronto');
+  const s2 = E.newGame(T0); s2.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.activatePiecePower(s2), false);
+});
+
+test('ofertão: cliente leva 2 itens e paga 2; com 1 na prateleira leva 1 e paga 1', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+  const base = E.rollCustomer(s);
+  assert.equal(base.itens, 1);
+  E.activatePiecePower(s);
+  const c = E.rollCustomer(s);
+  assert.equal(c.itens, 2); assert.ok(Math.abs(c.valor - 2 * base.valor) < 0.02);
+  const cheio = s.prateleira;
+  assert.equal(E.takeForCustomer(s, { ...c }), 'pegou');
+  assert.equal(s.prateleira, cheio - 2);
+  s.prateleira = 1;
+  const c2 = { ...c };
+  assert.equal(E.takeForCustomer(s, c2), 'pegou');
+  assert.equal(s.prateleira, 0); assert.equal(c2.itens, 1);
+  assert.ok(Math.abs(c2.valor - base.valor) < 0.02);
+});
+
+test('encomenda: cliente de 2 itens conta 1', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+  s.order = { status: 'ativa', meta: 10, feitos: 0, ate: T0 + 60000 };
+  E.receivePurchase(s, { valor: 10, vip: false, itens: 2 });
+  assert.equal(s.order.feitos, 1);
+});
+
+test('jogo fechado: poder e bônus não entram no cálculo e não ficam presos', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  const gemea = E.newGame(T0, { ramo: 'padaria', wins: 1 }); // mesma loja, sem mexer na peça
+  E.activatePiecePower(s);
+  s.peca.bonus = { restam: 3, gasto: 1.4, itens: 1 };
+  const r = E.advance(s, T0 + 3 * HORA), rg = E.advance(gemea, T0 + 3 * HORA);
+  assert.ok(r.offline);
+  assert.equal(r.sales, rg.sales);
+  assert.equal(E.pieceState(s).poder.status, 'pronto');
+  assert.equal(E.pieceState(s).bonusRestam, 0);
+  assert.equal(E.pieceState(s).pedindo, false);
+});
+
+test('vender a loja com bônus pendente: a loja nova começa limpa', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  E.activatePiecePower(s);
+  s.peca.bonus = { restam: 3, gasto: 1.4, itens: 1 }; s.earnedThisRun = E.goal(s);
+  const n = E.sellStore(s, T0 + 1000, 'mercadinho');
+  assert.equal(E.pieceState(n).bonusRestam, 0); assert.equal(E.pieceState(n).poder.status, 'pronto');
+});
+
+test('save de antes das peças ganha peça limpa', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  delete s.peca;
+  const s2 = E.deserialize(JSON.stringify(s), T0 + 1000);
+  assert.equal(E.pieceState(s2).poder.status, 'pronto');
+  assert.equal(E.pieceState(s2).bonusRestam, 0);
+});
+
+test('as 4 peças estão no config e os ramos da 2b ainda não têm', () => {
+  for (const r of ['loja', 'padaria', 'mercadinho', 'roupas']) {
+    const p = CONFIG.ramos[r].peca;
+    assert.ok(p && p.nome && p.toque && p.poder && p.poder.duracaoSeg > 0 && p.poder.recargaSeg > 0, r);
+  }
+  for (const r of ['oficina', 'salao', 'pizzaria', 'farmacia']) assert.equal(CONFIG.ramos[r].peca, undefined);
+  const E = engine(); const s = E.newGame(T0, { ramo: 'oficina', wins: 2 });
+  assert.equal(E.pieceState(s), null);
+  assert.equal(E.activatePiecePower(s), false);
+  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0 });
+});
