@@ -11,12 +11,17 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
 - Prateleira só enche com alguém repondo (o dono no caixa não repõe).
 - Fileira de baixo da prateleira apoiada na tábua.
 - Atualização 2 (item 2 abaixo): peças da Lojinha, Padaria, Mercadinho e Loja de roupas + os dois ramos novos.
+- Atualização 2b: peças da Oficina (Elevador), Salão (Cadeira: toque vira VIP), Pizzaria (Moto: venda sem
+  cliente) e Farmácia (Balcão de receitas); melhorias de peça com custo base 40 (antes 350 custavam mais do que rendiam).
 
 Pequenos ajustes que ficaram para depois: linha "Loja online vendeu" conta a rede junto; painel
 da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com crise a cada ~2 dias.
 Da Atualização 2: cliente que desiste na prateleira vazia gasta o bônus do toque; cliente extra
 da Vitrine pode passar do limite da cena; no Mercadinho, com 1 item na prateleira, o cliente
 paga o item inteiro; texto "em dobro" das datas reais é solto.
+Da 2b: VIP do toque do Salão se perde se o cliente desiste na prateleira vazia (~0,2%); missões
+"compre 3 evoluções" e "atenda 1 VIP" ficaram mais fáceis; quem volta depois de muito tempo vê o
+cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega da moto.
 
 ## Ordem das próximas atualizações (aprovada em 09/12)
 1. ✅ *(feita em 09/12, branch atualizacao-1)* **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
@@ -30,9 +35,9 @@ paga o item inteiro; texto "em dobro" das datas reais é solto.
    Padaria; Loja de roupas na 6ª, com datas especiais inventadas (bônus maior nas datas reais).
    Ajustes da calibração: Provador = cliente gasta +60%; Liquidação só traz +40% de clientes;
    Mercadinho: cada cliente leva 2 itens; Ofertão recarrega em 10 min.
-   **2b (próxima, desenho aprovado em 10/12: docs/superpowers/specs/2026-12-10-atualizacao-2b-pecas-design.md):**
+   ✅ **2b (publicada em 10/12; docs/superpowers/specs/2026-12-10-atualizacao-2b-pecas-design.md):**
    Elevador de carro (Oficina), Cadeira com espelho (Salão: toque vira VIP), Moto de entrega
-   (Pizzaria: venda sem cliente) e Balcão de receitas (Farmácia), no mesmo molde.
+   (Pizzaria: venda sem cliente) e Balcão de receitas (Farmácia), no mesmo molde. Poder do Salão: VIP ×1,5.
 3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
