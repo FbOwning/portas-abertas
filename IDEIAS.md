@@ -30,7 +30,9 @@ paga o item inteiro; texto "em dobro" das datas reais é solto.
    Padaria; Loja de roupas na 6ª, com datas especiais inventadas (bônus maior nas datas reais).
    Ajustes da calibração: Provador = cliente gasta +60%; Liquidação só traz +40% de clientes;
    Mercadinho: cada cliente leva 2 itens; Ofertão recarrega em 10 min.
-   **2b (próxima):** peças de Oficina, Salão, Pizzaria e Farmácia, no mesmo molde.
+   **2b (próxima, desenho aprovado em 10/12: docs/superpowers/specs/2026-12-10-atualizacao-2b-pecas-design.md):**
+   Elevador de carro (Oficina), Cadeira com espelho (Salão: toque vira VIP), Moto de entrega
+   (Pizzaria: venda sem cliente) e Balcão de receitas (Farmácia), no mesmo molde.
 3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
