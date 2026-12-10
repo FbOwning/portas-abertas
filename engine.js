@@ -491,12 +491,14 @@
     }
     function shelfTake(s) { return shelfTakeMany(s, 1).resultado; }
     // O cliente pega os itens dele; se faltar, leva menos e paga só pelo que levou
+    // (Mercadinho: cada item comprado ocupa itensPorCliente lugares na prateleira — o carrinho)
     function takeForCustomer(s, cliente) {
-      const quer = Math.max(1, Math.floor(cliente.itens) || 1);
-      const r = shelfTakeMany(s, quer);
-      if (r.resultado === 'pegou' && r.levou < quer) {
-        cliente.valor = Math.round(cliente.valor * r.levou / quer * 100) / 100;
-        cliente.itens = r.levou;
+      const quer = Math.max(1, Math.floor(cliente.itens) || 1), porItem = ramoMod(s, 'itensPorCliente');
+      const r = shelfTakeMany(s, quer * porItem);
+      const levou = Math.ceil(r.levou / porItem);
+      if (r.resultado === 'pegou' && levou < quer) {
+        cliente.valor = Math.round(cliente.valor * levou / quer * 100) / 100;
+        cliente.itens = levou;
       }
       return r.resultado;
     }
@@ -513,12 +515,14 @@
     function shelfTick(s, dt) {
       const P = C.prateleira, cap = shelfCapacity(s), est = !!s.staff.estoquista;
       if (!s.prateleiraRepondo && s.prateleira < cap
-        && (est ? s.prateleira <= cap * P.estoquistaApartirDe : s.prateleira <= P.donoApartirDe)) {
+        && (est ? s.prateleira <= cap * P.estoquistaApartirDe : s.prateleira <= P.donoApartirDe * ramoMod(s, 'itensPorCliente'))) {
         s.prateleiraRepondo = true;
         s.prateleiraAcc = 0;
       }
       if (!s.prateleiraRepondo || !repositorNaPrateleira) return; // quem repõe ainda está no caixa ou a caminho
-      const por = (est ? P.estoquistaSegPorItem : P.donoSegPorItem) * 1000;
+      // Mercadinho: repõe em caixas (cada cliente leva itensPorCliente); o que pesa é o movimento maior
+      const ipc = ramoMod(s, 'itensPorCliente');
+      const por = (est ? P.estoquistaSegPorItem : P.donoSegPorItem) / ipc * 1000;
       s.prateleiraAcc += dt;
       while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; }
       if (s.prateleira >= cap) { s.prateleiraRepondo = false; s.prateleiraAcc = 0; }

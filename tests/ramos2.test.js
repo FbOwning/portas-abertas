@@ -83,3 +83,13 @@ test('data especial: nome sorteado; numa data real vale mais', () => {
   assert.equal(s.event.real, 'Dia das Mães');
   assert.ok(Math.abs(E.clientsPerMin(s) / base - D.dataReal.clientes) < 1e-9);
 });
+
+test('mercadinho: cada cliente tira 2 itens da prateleira (carrinho) e paga o mesmo', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+  const c = E.rollCustomer(s), valor = c.valor, cheio = s.prateleira;
+  assert.equal(E.takeForCustomer(s, c), 'pegou');
+  assert.equal(s.prateleira, cheio - CONFIG.ramos.mercadinho.itensPorCliente);
+  assert.equal(c.valor, valor);
+  const l = E.newGame(T0); const cl = E.rollCustomer(l), cheioL = l.prateleira;
+  E.takeForCustomer(l, cl); assert.equal(l.prateleira, cheioL - 1);
+});

@@ -10,6 +10,7 @@ const MIN = 60 * 1000, HORA = 60 * MIN;
 const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
 const MINUTOS_POR_SESSAO = 4;
 const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
+const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -48,7 +49,9 @@ function jogar(seed) {
     }
     // vender a loja quando der
     if (E.canSell(s)) {
-      const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1));
+      // ramos novos (Atualização 2) só quando forçados, para comparar com versões antigas
+      const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1)
+        && (!['mercadinho', 'roupas'].includes(k) || k === process.env.RAMO));
       // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
       // padrão: o Salão quando liberado (base estável para comparar com versões antigas)
@@ -75,6 +78,13 @@ function jogar(seed) {
     }
   };
 
+  const cliente = () => {
+    r.clientes++;
+    // passa na prateleira antes do caixa (Loja viva)
+    const c = E.rollCustomer(s);
+    if (E.takeForCustomer(s, c) === 'pegou') E.receivePurchase(s, c);
+    else r.perdidos++;
+  };
   const sessao = (inicio) => {
     let t = inicio;
     E.advance(s, t);
@@ -92,15 +102,14 @@ function jogar(seed) {
       if (s.bankrupt) { r.falencias++; s = E.restart(s, t); s.tutorialDone = true; continue; }
       if (rep.event === 'entrega' || (E.eventActive(s) && E.eventActive(s).type === 'entrega')) E.estoqueResult(s, 8);
       if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s);
+      if (PECA_ATIVO && E.pieceState && E.pieceState(s)) { // PECA=ativo: toca 80% das vezes e usa o poder
+        const st = E.pieceState(s);
+        if (st.pedindo && rng() < 0.8) { const tq = E.tapPiece(s); for (let i = 0; i < tq.clientesNovos; i++) cliente(); }
+        if (st.poder.status === 'pronto') E.activatePiecePower(s);
+      }
       if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
       if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
-      if (rng() < E.clientsPerMin(s) / 60) {
-        r.clientes++;
-        // passa na prateleira antes do caixa (Loja viva)
-        const c = E.rollCustomer(s);
-        if (E.takeForCustomer(s, c) === 'pegou') E.receivePurchase(s, c);
-        else r.perdidos++;
-      }
+      if (rng() < E.clientsPerMin(s) / 60) cliente();
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
     }

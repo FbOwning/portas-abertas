@@ -72,10 +72,10 @@ test('ofertão: cliente leva 2 itens e paga 2; com 1 na prateleira leva 1 e paga
   E.activatePiecePower(s);
   const c = E.rollCustomer(s);
   assert.equal(c.itens, 2); assert.ok(Math.abs(c.valor - 2 * base.valor) < 0.02);
-  const cheio = s.prateleira;
+  const cheio = s.prateleira, porItem = CONFIG.ramos.mercadinho.itensPorCliente;
   assert.equal(E.takeForCustomer(s, { ...c }), 'pegou');
-  assert.equal(s.prateleira, cheio - 2);
-  s.prateleira = 1;
+  assert.equal(s.prateleira, cheio - 2 * porItem);
+  s.prateleira = porItem; // só dá para 1 item
   const c2 = { ...c };
   assert.equal(E.takeForCustomer(s, c2), 'pegou');
   assert.equal(s.prateleira, 0); assert.equal(c2.itens, 1);
@@ -145,20 +145,25 @@ test('melhorias da peça: só a do ramo aparece e pode ser comprada', () => {
   }
 });
 
-test('forno maior: pedidos mais frequentes (nível 5 = 60% menos)', () => {
-  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
-  const [a, b] = E.pieceIntervalRange(s);
-  s.upgrades.fornoMaior = 5;
-  const [a2, b2] = E.pieceIntervalRange(s);
-  assert.ok(Math.abs(b2 - b * 0.4) < 1e-9 && Math.abs(a2 - a * 0.4) < 1e-9);
+test('forno maior e ilha maior: pedidos mais frequentes', () => {
+  for (const [ramo, id] of [['padaria', 'fornoMaior'], ['mercadinho', 'ilhaMaior']]) {
+    const E = engine(); const s = E.newGame(T0, { ramo, wins: 1 });
+    const [a, b] = E.pieceIntervalRange(s);
+    s.upgrades[id] = 5;
+    const f = 1 - 5 * CONFIG.melhorias[id].intervaloMenor;
+    const [a2, b2] = E.pieceIntervalRange(s);
+    assert.ok(f < 1 && Math.abs(b2 - b * f) < 1e-9 && Math.abs(a2 - a * f) < 1e-9, id);
+  }
 });
 
-test('ilha maior: o bônus do toque dura mais clientes', () => {
-  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+test('restamMais: o bônus do toque vale para mais clientes', () => {
+  const cfg = JSON.parse(JSON.stringify(CONFIG));
+  cfg.melhorias.ilhaMaior.restamMais = 2;
+  const E = engine(meio, cfg); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
   s.upgrades.ilhaMaior = 2;
-  andar(E, s, 70);
+  andar(E, s, 105); // rng 0,5: pede aos ~100 s (intervalo 110 s com 10% a menos), janela de 15 s
   assert.equal(E.tapPiece(s).ok, true);
-  assert.equal(E.pieceState(s).bonusRestam, CONFIG.ramos.mercadinho.peca.toque.bonus.restam + 4);
+  assert.equal(E.pieceState(s).bonusRestam, cfg.ramos.mercadinho.peca.toque.bonus.restam + 4);
 });
 
 test('vitrine decorada: poder mais forte, vendas automáticas iguais', () => {
@@ -167,7 +172,8 @@ test('vitrine decorada: poder mais forte, vendas automáticas iguais', () => {
   s.upgrades.vitrineDecorada = 1;
   assert.equal(E.salesPerMin(s), vendas);
   E.activatePiecePower(s);
-  assert.ok(Math.abs(E.clientsPerMin(s) / cpm - (1 + 0.5 * 1.15)) < 1e-9);
+  const P = CONFIG.ramos.loja.peca.poder.clientes, B = CONFIG.melhorias.vitrineDecorada.bonusMaior;
+  assert.ok(Math.abs(E.clientsPerMin(s) / cpm - (1 + (P - 1) * (1 + B))) < 1e-9);
 });
 
 test('espelho grande: só aumenta o que já é bônus (a Liquidação continua barateando)', () => {

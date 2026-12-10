@@ -289,3 +289,22 @@ test('data especial só na Loja de roupas', () => {
 - [ ] **Step 1:** Revisão de código do branch inteiro; corrigir o que for importante com teste RED→GREEN.
 - [ ] **Step 2:** `npm test` → PASS; Playwright sem erros.
 - [ ] **Step 3:** Relatório em português para o dono e **pedir o ok** antes de publicar no main.
+
+---
+
+## Resultado da calibração (Task 5)
+
+**Peças** (`node tools/simular-pecas.js`, 60 min de jogo aberto, 30 jogadores; ganho de quem toca 80% das janelas e usa o poder sobre quem não toca; sem/com equipe, melhoria da peça 0/5):
+
+| Ramo | sem equipe, m0 | sem equipe, m5 | equipe, m0 | equipe, m5 |
+|---|---|---|---|---|
+| Lojinha (Vitrine) | +15,8% | +15,0% | +12,9% | +16,5% |
+| Padaria (Forno) | +11,9% | +12,3% | +11,6% | +13,9% |
+| Mercadinho (Ilha) | +14,9% | +18,2% | +15,8% | +16,2% |
+| Loja de roupas (Provador) | +10,2% | +12,8% | +10,0% | +12,3% |
+
+Quem não toca: mesma renda que sem peça (diferença só de sorteio, ±2%).
+
+**Ritmo** (`node tools/simular.js 40 20`, jogador comum): sem tocar nas peças, 45,4 lojas em 40 dias (main: 45,8); dias por loja iguais ao main ±5%. Ramo forçado a vida toda: Lojinha 36,0 · Padaria 37,0 · Mercadinho 37,3 · Loja de roupas 42,3 lojas; nenhuma loja passa de 1,71 dia (máximo).
+
+**Prateleira sem Estoquista** (perdidos): Lojinha 8,2% · Mercadinho 9,7%. Com Estoquista: 1,3% · 1,7%.
