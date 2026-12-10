@@ -204,7 +204,7 @@ test('recomeço zera a empresa e mantém resistências e conquistas', () => {
   const n = E.restart(s, T0 + HORA);
   assert.equal(n.run, 2);
   assert.equal(n.cash, 1000 + 300, 'caixa inicial + bônus da Fênix');
-  assert.ok(Object.values(n.upgrades).every((v) => v === 0) && Object.keys(n.upgrades).length === 6);
+  assert.ok(Object.values(n.upgrades).every((v) => v === 0) && Object.keys(n.upgrades).length === E.MELHORIAS.length);
   assert.equal(n.problems.length, 0);
   assert.equal(n.bankrupt, false);
   assert.deepEqual(n.punishments, { boleto: 3, calote: 1, fiscal: 0 });

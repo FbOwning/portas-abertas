@@ -1133,7 +1133,7 @@
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
 
     // Melhorias
-    trocar('melhorias', E.MELHORIAS.map((k) => {
+    trocar('melhorias', E.upgradesForRamo(s).map((k) => {
       const m = C.melhorias[k], n = s.upgrades[k];
       const maxed = n >= m.nivelMaximo;
       const barras = Array.from({ length: m.nivelMaximo }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');

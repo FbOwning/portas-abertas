@@ -129,3 +129,59 @@ test('as 4 peças estão no config e os ramos da 2b ainda não têm', () => {
   assert.equal(E.activatePiecePower(s), false);
   assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0 });
 });
+
+// ---------------- Melhorias das peças ----------------
+test('melhorias da peça: só a do ramo aparece e pode ser comprada', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  const lista = E.upgradesForRamo(s);
+  assert.ok(lista.includes('fornoMaior')); assert.ok(lista.includes('estoque'));
+  assert.ok(!lista.includes('ilhaMaior')); assert.ok(!lista.includes('vitrineDecorada'));
+  s.cash = 1e9;
+  assert.equal(E.canBuy(s, 'ilhaMaior'), false);
+  assert.equal(E.canBuy(s, 'fornoMaior'), true);
+  for (const [id, ramo] of [['vitrineDecorada', 'loja'], ['fornoMaior', 'padaria'], ['ilhaMaior', 'mercadinho'], ['espelhoGrande', 'roupas']]) {
+    assert.equal(CONFIG.melhorias[id].ramo, ramo);
+    assert.equal(CONFIG.melhorias[id].nivelMaximo, 5);
+  }
+});
+
+test('forno maior: pedidos mais frequentes (nível 5 = 60% menos)', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
+  const [a, b] = E.pieceIntervalRange(s);
+  s.upgrades.fornoMaior = 5;
+  const [a2, b2] = E.pieceIntervalRange(s);
+  assert.ok(Math.abs(b2 - b * 0.4) < 1e-9 && Math.abs(a2 - a * 0.4) < 1e-9);
+});
+
+test('ilha maior: o bônus do toque dura mais clientes', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+  s.upgrades.ilhaMaior = 2;
+  andar(E, s, 70);
+  assert.equal(E.tapPiece(s).ok, true);
+  assert.equal(E.pieceState(s).bonusRestam, CONFIG.ramos.mercadinho.peca.toque.bonus.restam + 4);
+});
+
+test('vitrine decorada: poder mais forte, vendas automáticas iguais', () => {
+  const E = engine(); const s = E.newGame(T0);
+  const cpm = E.clientsPerMin(s), vendas = E.salesPerMin(s);
+  s.upgrades.vitrineDecorada = 1;
+  assert.equal(E.salesPerMin(s), vendas);
+  E.activatePiecePower(s);
+  assert.ok(Math.abs(E.clientsPerMin(s) / cpm - (1 + 0.5 * 1.15)) < 1e-9);
+});
+
+test('espelho grande: só aumenta o que já é bônus (a Liquidação continua barateando)', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'roupas', wins: 6 });
+  const g = E.spendMultiplier(s);
+  s.upgrades.espelhoGrande = 2;
+  E.activatePiecePower(s);
+  assert.ok(Math.abs(E.spendMultiplier(s) / g - CONFIG.ramos.roupas.peca.poder.gasto) < 1e-9);
+});
+
+test('loja completa (conquista) não exige melhoria de peça', () => {
+  const E = engine(); const s = E.newGame(T0);
+  const meta = CONFIG.conquistas.lojaCompleta.meta;
+  for (const k of E.MELHORIAS) if (!CONFIG.melhorias[k].ramo) s.upgrades[k] = Math.max(meta, 0);
+  E.checkAchievements(s);
+  assert.ok(s.achievements.lojaCompleta);
+});

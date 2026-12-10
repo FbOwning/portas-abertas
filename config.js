@@ -58,6 +58,29 @@
         custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5,
         frenesiSegExtra: 6, frenesiRecargaMenor: 0.10,
       },
+      // Melhorias das peças: só aparecem no ramo da peça (campo ramo).
+      // bonusMaior: aumenta a parte "a mais" dos bônus da peça; intervaloMenor: pede toque mais vezes;
+      // restamMais: o bônus do toque vale para mais clientes.
+      vitrineDecorada: {
+        nome: 'Vitrine decorada', ramo: 'loja',
+        descricao: 'A Vitrine nova chama 15% mais gente por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.15,
+      },
+      fornoMaior: {
+        nome: 'Forno maior', ramo: 'padaria',
+        descricao: 'O forno assa 12% mais rápido por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.12,
+      },
+      ilhaMaior: {
+        nome: 'Ilha maior', ramo: 'mercadinho',
+        descricao: 'A ilha reposta atende +2 clientes por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, restamMais: 2,
+      },
+      espelhoGrande: {
+        nome: 'Provador com espelho grande', ramo: 'roupas',
+        descricao: 'Provador e Liquidação rendem 15% mais por nível',
+        custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.15,
+      },
     },
 
     // ---------- Funcionários ----------

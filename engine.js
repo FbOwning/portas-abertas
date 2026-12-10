@@ -349,15 +349,22 @@
     // O poder é ativado pelo jogador, dura um tempo e recarrega (como o Frenesi).
     function pecaLimpa() { return { pedeAte: 0, proximoPedido: 0, bonus: null, poderAte: 0, poderProntoEm: 0 }; }
     function pieceOf(s) { const r = C.ramos[s.ramo]; return (r && r.peca) || null; }
+    // Melhoria da peça: efeito por nível (só a do ramo atual conta)
+    const pecaEfeito = (s, prop) => MELHORIAS.reduce((t, k) => t + (C.melhorias[k].ramo === s.ramo ? nivel(s, k) * efeito(k, prop) : 0), 0);
+    const reforca = (s, m) => (m > 1 ? 1 + (m - 1) * (1 + pecaEfeito(s, 'bonusMaior')) : m); // só o que já é bônus
+    function pieceIntervalRange(s) {
+      const t = pieceOf(s).toque.intervaloSeg, f = Math.max(0.2, 1 - pecaEfeito(s, 'intervaloMenor'));
+      return [t[0] * f, t[1] * f];
+    }
     function pieceInterval(s) {
-      const t = pieceOf(s).toque.intervaloSeg;
-      return between(t[0], t[1]) * 1000;
+      const [a, b] = pieceIntervalRange(s);
+      return between(a, b) * 1000;
     }
     function piecePowerActive(s) { return !!pieceOf(s) && !!s.peca && s.lastTick < s.peca.poderAte; }
     function pieceMult(s, prop) {
       if (!piecePowerActive(s)) return 1;
       const v = pieceOf(s).poder[prop];
-      return v == null ? 1 : v;
+      return v == null ? 1 : reforca(s, v);
     }
     function itemsForNextCustomer(s) {
       if (!pieceOf(s) || !s.peca) return 1;
@@ -389,7 +396,8 @@
       s.peca.pedeAte = 0;
       s.peca.proximoPedido = s.lastTick + pieceInterval(s);
       const b = p.toque.bonus;
-      if (b.restam > 0) s.peca.bonus = { restam: b.restam, gasto: b.gasto || 1, itens: b.itens || 1 };
+      const restam = b.restam > 0 ? b.restam + Math.round(pecaEfeito(s, 'restamMais')) : 0;
+      if (restam > 0) s.peca.bonus = { restam, gasto: reforca(s, b.gasto || 1), itens: b.itens || 1 };
       s.stats.pecaToques = (s.stats.pecaToques || 0) + 1;
       return { ok: true, clientesNovos: b.clientesNovos || 0 };
     }
@@ -768,7 +776,9 @@
       return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]) * storeSize(s) * (1 - eventEffect(s, 'descontoMelhorias')));
     }
 
+    function upgradesForRamo(s) { return MELHORIAS.filter((k) => !C.melhorias[k].ramo || C.melhorias[k].ramo === s.ramo); }
     function canBuy(s, key) {
+      if (C.melhorias[key] && C.melhorias[key].ramo && C.melhorias[key].ramo !== s.ramo) return false;
       return !s.crisis && !s.bankrupt && s.upgrades[key] < C.melhorias[key].nivelMaximo
         && s.cash >= upgradeCost(s, key);
     }
@@ -988,7 +998,7 @@
         cascaGrossa: () => TIPOS.some((t) => resistance(s, t) >= C.resistenciaMaxima),
         voltaPorCima: () => s.run >= A.voltaPorCima.meta,
         cofreCheio: () => s.cash >= A.cofreCheio.meta,
-        lojaCompleta: () => MELHORIAS.every((k) => nivel(s, k) >= A.lojaCompleta.meta),
+        lojaCompleta: () => MELHORIAS.every((k) => C.melhorias[k].ramo || nivel(s, k) >= A.lojaCompleta.meta), // peças não contam
         sempreNoPrazo: () => (s.stats.orders || 0) >= A.sempreNoPrazo.meta,
       };
       for (const k of Object.keys(test)) {
@@ -1090,7 +1100,7 @@
       setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
-      pieceOf, pieceState, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
   }
