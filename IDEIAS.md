@@ -2,6 +2,18 @@
 
 Ordem sugerida: das mais rápidas e seguras para as maiores.
 
+## Já publicado (08 a 10/12)
+- Loja viva, entrega 1 (funcionários em ação e prateleira na cena).
+- Loja nova, nome novo (dado 🎲 por ramo) e Pizzaria com pico das 17h às 3h.
+- Janela da loja sem barras de rolagem no PC.
+- Atualização Equilíbrio (item 1 abaixo).
+- ❓ Dúvidas no menu: perguntas frequentes com busca (`faq.js`, números lidos do config).
+- Prateleira só enche com alguém repondo (o dono no caixa não repõe).
+- Fileira de baixo da prateleira apoiada na tábua.
+
+Pequenos ajustes que ficaram para depois: linha "Loja online vendeu" conta a rede junto; painel
+da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com crise a cada ~2 dias.
+
 ## Ordem das próximas atualizações (aprovada em 09/12)
 1. ✅ *(feita em 09/12, branch atualizacao-1)* **Equilíbrio:** progressão entre lojas (ponto melhor + rede de lojas), limites da crise,
    despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
