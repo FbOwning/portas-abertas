@@ -46,3 +46,14 @@ test('faq: peças da 2b com efeito certo (VIP e entrega)', () => {
   assert.doesNotMatch(JSON.stringify(temas), /NaN|undefined|\(\)/);
   assert.ok(pecas.perguntas.some((q) => q.p === 'Como funciona a Moto de entrega?'));
 });
+
+test('texto do toque (explicação da 1ª vez e FAQ): certo para cada peça', () => {
+  const { efeitoToque } = require('../faq.js');
+  const t = (r) => efeitoToque(CONFIG.ramos[r].peca.toque.bonus);
+  assert.match(t('salao'), /o próximo cliente vira VIP/);
+  assert.match(t('pizzaria'), /entrega/);
+  assert.match(t('oficina'), /^o próximo cliente gasta 50% a mais$/);
+  assert.match(t('farmacia'), /os próximos 3 clientes gastam/);
+  assert.match(t('loja'), /entra um cliente/);
+  assert.match(t('mercadinho'), /levam 2 itens/);
+});

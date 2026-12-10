@@ -3,6 +3,17 @@
 (function (root) {
   'use strict';
 
+  // O que o toque da peça faz (FAQ e explicação da 1ª vez usam o mesmo texto)
+  function textoToque(b) {
+    const pct = (x) => `${Math.round(x * 100)}%`;
+    const quem = b.restam > 1 ? `os próximos ${b.restam} clientes` : 'o próximo cliente';
+    if (b.clientesNovos) return 'entra um cliente na hora';
+    if (b.vendaDireta) return `a moto sai para a entrega e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`;
+    if (b.vip) return `${quem} ${b.restam > 1 ? 'viram' : 'vira'} VIP`;
+    if (b.itens > 1) return `${quem} ${b.restam > 1 ? 'levam' : 'leva'} ${b.itens} itens${b.restam > 1 ? ' cada' : ''}`;
+    return `${quem} ${b.restam > 1 ? 'gastam' : 'gasta'} ${pct(b.gasto - 1)} a mais`;
+  }
+
   function faq(C) {
     const pct = (x) => `${Math.round(x * 100)}%`;
     const R$ = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
@@ -14,11 +25,7 @@
     const ramos = Object.values(C.ramos).sort((a, b) => a.lojasVendidasParaLiberar - b.lojasVendidasParaLiberar);
     const comPeca = ramos.filter((r) => r.peca);
     const DE = C.eventos.tipos.dataEspecial;
-    const efeitoToque = (b) => (b.clientesNovos ? 'entra um cliente na hora'
-      : b.vendaDireta ? `a moto sai para a entrega e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`
-      : b.vip ? `${b.restam > 1 ? `os próximos ${b.restam} clientes viram` : 'o próximo cliente vira'} VIP`
-      : b.itens > 1 ? `os próximos ${b.restam} clientes levam ${b.itens} itens cada`
-      : `${b.restam > 1 ? `os próximos ${b.restam} clientes gastam` : 'o cliente gasta'} ${pct(b.gasto - 1)} a mais`);
+    const efeitoToque = textoToque;
     const efeitoPoder = (p) => [p.clientes > 1 ? `${pct(p.clientes - 1)} mais clientes` : '',
       p.gasto && p.gasto < 1 ? `cada um gastando ${pct(1 - p.gasto)} menos` : p.gasto > 1 ? `gasto ${pct(p.gasto - 1)} maior` : '',
       p.itens > 1 ? `cada cliente leva ${p.itens} itens` : '',
@@ -190,6 +197,6 @@
     ];
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { faq };
-  else root.FAQ = { faq };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { faq, efeitoToque: textoToque };
+  else root.FAQ = { faq, efeitoToque: textoToque };
 })(typeof window !== 'undefined' ? window : globalThis);

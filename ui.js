@@ -452,7 +452,7 @@
     if (vistas[s.ramo]) return;
     vistas[s.ramo] = 1; salvar();
     abrir('peca', `<h3>${p.icone} ${p.nome}</h3>
-      <div class="novidade"><b>👆 Toque quando ela pedir</b><span>Quando aparecer "${p.frasePedido}", toque na peça: ${p.toque.bonus.clientesNovos ? 'entra um cliente na hora' : p.toque.bonus.itens > 1 ? 'os próximos clientes levam mais' : 'os próximos clientes gastam mais'}. Se não tocar, nada muda.</span></div>
+      <div class="novidade"><b>👆 Toque quando ela pedir</b><span>Quando aparecer "${p.frasePedido}", toque na peça: ${window.FAQ.efeitoToque(p.toque.bonus)}. Se não tocar, nada muda.</span></div>
       <div class="novidade"><b>${p.poder.icone} ${p.poder.nome}</b><span>O botão verde, ao lado do Frenesi, liga o poder da peça por ${mmss(p.poder.duracaoSeg * 1000)}. Depois ele recarrega.</span></div>
       <button class="btn grande" data-acao="fechar">Entendi!</button>`, { classe: 'novidades' });
   }
