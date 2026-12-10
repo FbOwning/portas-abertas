@@ -274,6 +274,11 @@
         influenciador: { nome: 'Influenciador na loja', icone: '🤳', descricao: 'VIP 5x mais comum', duracaoSeg: 60, peso: 2, vip: 5 },
         entrega:       { nome: 'Entrega chegou', icone: '📦', descricao: 'Toque aqui e arrume o estoque', duracaoSeg: 60, peso: 2, minigame: true },
         fornecedor:    { nome: 'Promoção do fornecedor', icone: '🚚', descricao: 'Evoluções 25% mais baratas', duracaoSeg: 90, peso: 2, descontoMelhorias: 0.25 },
+        // Só na Loja de roupas (ramo). Nas datas reais vem mais vezes e mais forte (dataReal).
+        dataEspecial:  { nome: 'Data especial', icone: '🛍️', descricao: 'Muito mais clientes', duracaoSeg: 120, peso: 12, clientes: 1.8,
+          ramo: 'roupas',
+          nomes: ['Dia do Look Novo', 'Semana da Moda', 'Queima de Estoque', 'Festival de Verão', 'Dia da Amiga', 'Desfile na Rua'],
+          dataReal: { peso: 2, clientes: 2.5 } },
       },
     },
 

@@ -44,3 +44,42 @@ test('save antigo com 7 lojas na Farmácia carrega e vê os ramos novos', () => 
   assert.equal(s2.ramo, 'farmacia');
   assert.ok(E.ramoLiberado(s2, 'mercadinho') && E.ramoLiberado(s2, 'roupas'));
 });
+
+// ---------------- Datas especiais (Loja de roupas) ----------------
+test('datas reais', () => {
+  const E = engine(); const d = (a, m, dia) => new Date(a, m - 1, dia, 12);
+  assert.equal(E.realSpecialDate(d(2026, 5, 10)), 'Dia das Mães');   // 2º domingo de maio
+  assert.equal(E.realSpecialDate(d(2026, 5, 3)), null);
+  assert.equal(E.realSpecialDate(d(2026, 6, 12)), 'Dia dos Namorados');
+  assert.equal(E.realSpecialDate(d(2026, 8, 9)), 'Dia dos Pais');     // 2º domingo de agosto
+  assert.equal(E.realSpecialDate(d(2026, 11, 27)), 'Black Friday');  // última sexta de novembro
+  assert.equal(E.realSpecialDate(d(2026, 11, 20)), null);
+  assert.equal(E.realSpecialDate(d(2026, 12, 18)), 'Natal');
+  assert.equal(E.realSpecialDate(d(2026, 12, 24)), 'Natal');
+  assert.equal(E.realSpecialDate(d(2026, 12, 25)), null);
+  assert.equal(E.realSpecialDate(d(2027, 5, 9)), 'Dia das Mães');
+});
+
+test('data especial só na Loja de roupas', () => {
+  for (const ramo of ['loja', 'padaria', 'mercadinho', 'farmacia', 'pizzaria']) {
+    const E = engine(Math.random); const s = E.newGame(T0, { ramo, wins: 7 });
+    for (let i = 0; i < 300; i++) assert.notEqual(E.pickEvent(s), 'dataEspecial');
+  }
+  const E = engine(Math.random); const s = E.newGame(T0, { ramo: 'roupas', wins: 7 });
+  let n = 0; for (let i = 0; i < 300; i++) if (E.pickEvent(s) === 'dataEspecial') n++;
+  assert.ok(n > 60, 'aparece mais que os outros eventos');
+});
+
+test('data especial: nome sorteado; numa data real vale mais', () => {
+  const D = CONFIG.eventos.tipos.dataEspecial;
+  // rng sempre perto de 0: o sorteio cai no primeiro tipo com peso; forçamos o tipo pelo estado
+  const E = engine(); const s = E.newGame(T0, { ramo: 'roupas', wins: 6 });
+  const base = E.clientsPerMin(s);
+  const comum = new Date(2026, 4, 5, 12).getTime(), maes = new Date(2026, 4, 10, 12).getTime();
+  s.lastTick = comum; s.event = E.makeSpecialEvent(s, comum);
+  assert.equal(s.event.type, 'dataEspecial'); assert.ok(D.nomes.includes(s.event.nome)); assert.equal(s.event.real, null);
+  assert.ok(Math.abs(E.clientsPerMin(s) / base - D.clientes) < 1e-9);
+  s.lastTick = maes; s.event = E.makeSpecialEvent(s, maes);
+  assert.equal(s.event.real, 'Dia das Mães');
+  assert.ok(Math.abs(E.clientsPerMin(s) / base - D.dataReal.clientes) < 1e-9);
+});

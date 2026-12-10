@@ -295,14 +295,37 @@
     function eventActive(s) { return s.event && s.lastTick < s.event.until ? s.event : null; }
     function eventEffect(s, prop) {
       const e = eventActive(s);
-      return e ? C.eventos.tipos[e.type][prop] || 0 : 0;
+      if (!e) return 0;
+      const T = C.eventos.tipos[e.type];
+      if (e.real && T.dataReal && T.dataReal[prop] != null) return T.dataReal[prop];
+      return T[prop] || 0;
     }
     function eventInterval() { return between(C.eventos.intervaloMinimo, C.eventos.intervaloMaximo) * MIN; }
-    function pickEvent() {
-      const tipos = C.eventos.tipos, ks = Object.keys(tipos);
-      let r = rng() * ks.reduce((a, k) => a + tipos[k].peso, 0);
-      for (const k of ks) { r -= tipos[k].peso; if (r < 0) return k; }
+    // Eventos de um ramo só (ex.: data especial da Loja de roupas) entram no sorteio só nele
+    function pickEvent(s, now) {
+      const tipos = C.eventos.tipos;
+      const ks = Object.keys(tipos).filter((k) => !tipos[k].ramo || (s && tipos[k].ramo === s.ramo));
+      const real = s && realSpecialDate(new Date(now != null ? now : s.lastTick));
+      const peso = (k) => tipos[k].peso * (real && tipos[k].dataReal ? tipos[k].dataReal.peso : 1);
+      let r = rng() * ks.reduce((a, k) => a + peso(k), 0);
+      for (const k of ks) { r -= peso(k); if (r < 0) return k; }
       return ks[ks.length - 1];
+    }
+    // Datas reais (hora do aparelho): o bônus da data especial aumenta
+    function realSpecialDate(d) {
+      const m = d.getMonth() + 1, dia = d.getDate(), sem = d.getDay();
+      const nDomingo = Math.floor((dia - 1) / 7) + 1; // 1º, 2º... daquele dia da semana no mês
+      if (m === 5 && sem === 0 && nDomingo === 2) return 'Dia das Mães';
+      if (m === 6 && dia === 12) return 'Dia dos Namorados';
+      if (m === 8 && sem === 0 && nDomingo === 2) return 'Dia dos Pais';
+      if (m === 11 && sem === 5 && dia + 7 > 30) return 'Black Friday';
+      if (m === 12 && dia >= 18 && dia <= 24) return 'Natal';
+      return null;
+    }
+    function makeSpecialEvent(s, now) {
+      const T = C.eventos.tipos.dataEspecial;
+      return { type: 'dataEspecial', until: now + T.duracaoSeg * 1000,
+        nome: T.nomes[Math.min(T.nomes.length - 1, Math.floor(rng() * T.nomes.length))], real: realSpecialDate(new Date(now)) };
     }
 
     function vipChance(s) {
@@ -761,9 +784,9 @@
         pieceTick(s, now);
       }
       if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
-        const type = pickEvent();
+        const type = pickEvent(s, now);
         const dur = C.eventos.tipos[type].duracaoSeg * 1000;
-        s.event = { type, until: now + dur };
+        s.event = type === 'dataEspecial' ? makeSpecialEvent(s, now) : { type, until: now + dur };
         s.nextEventAt = now + dur + eventInterval();
         report.event = type;
       }
@@ -1100,6 +1123,7 @@
       setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
+      pickEvent, realSpecialDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
     };
