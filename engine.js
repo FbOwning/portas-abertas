@@ -330,7 +330,7 @@
 
     function vipChance(s) {
       return Math.min(0.9, (C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
-        * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip'));
+        * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip') * pieceMult(s, 'vip'));
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
@@ -415,14 +415,22 @@
     }
     function tapPiece(s) {
       const p = pieceOf(s), st = p && pieceState(s);
-      if (!p || s.crisis || s.bankrupt || !st.pedindo) return { ok: false, clientesNovos: 0 };
+      if (!p || s.crisis || s.bankrupt || !st.pedindo) return { ok: false, clientesNovos: 0, venda: 0 };
       s.peca.pedeAte = 0;
       s.peca.proximoPedido = s.lastTick + pieceInterval(s);
       const b = p.toque.bonus;
       const restam = b.restam > 0 ? b.restam + Math.round(pecaEfeito(s, 'restamMais')) : 0;
-      if (restam > 0) s.peca.bonus = { restam, gasto: reforca(s, b.gasto || 1), itens: b.itens || 1 };
+      if (restam > 0) s.peca.bonus = { restam, gasto: reforca(s, b.gasto || 1), itens: b.itens || 1, vip: !!b.vip };
       s.stats.pecaToques = (s.stats.pecaToques || 0) + 1;
-      return { ok: true, clientesNovos: b.clientesNovos || 0 };
+      // Venda sem cliente (moto da Pizzaria): n compras normais direto no caixa
+      let venda = 0;
+      if (b.vendaDireta > 0) {
+        const r = spendRange(s);
+        for (let i = 0; i < b.vendaDireta; i++) venda += between(r.min, r.max);
+        venda = Math.round(venda * 100) / 100;
+        receivePurchase(s, { valor: venda, vip: false, itens: 1 });
+      }
+      return { ok: true, clientesNovos: b.clientesNovos || 0, venda };
     }
     function activatePiecePower(s) {
       const p = pieceOf(s);
@@ -443,10 +451,11 @@
     function rollCustomer(s) {
       const r = spendRange(s);
       let valor = between(r.min, r.max);
-      const vip = rng() < vipChance(s);
+      const b = s.peca && s.peca.bonus;
+      const vip = (rng() < vipChance(s)) || !!(b && b.vip); // o rng é sorteado sempre
       if (vip) valor *= between(C.clientes.vipMultiplicadorMin, C.clientes.vipMultiplicadorMax);
       // Peça: itens a mais (poder ou bônus do toque) e gasto do bônus do toque
-      const itens = itemsForNextCustomer(s), b = s.peca && s.peca.bonus;
+      const itens = itemsForNextCustomer(s);
       if (b) {
         valor *= b.gasto || 1;
         b.restam -= 1;
@@ -1092,7 +1101,7 @@
       s.peca = pecaLimpa();
       for (const k of ['pedeAte', 'proximoPedido', 'poderAte', 'poderProntoEm']) if (isFinite(Number(q[k]))) s.peca[k] = Number(q[k]) || 0;
       if (q.bonus && Number(q.bonus.restam) > 0) {
-        s.peca.bonus = { restam: Math.floor(Number(q.bonus.restam)), gasto: Number(q.bonus.gasto) || 1, itens: Math.max(1, Math.floor(Number(q.bonus.itens) || 1)) };
+        s.peca.bonus = { restam: Math.floor(Number(q.bonus.restam)), gasto: Number(q.bonus.gasto) || 1, itens: Math.max(1, Math.floor(Number(q.bonus.itens) || 1)), vip: q.bonus.vip === true };
       }
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem

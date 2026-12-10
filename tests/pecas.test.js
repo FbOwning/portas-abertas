@@ -28,7 +28,7 @@ test('peça: pede toque no intervalo e o toque dá o bônus aos próximos client
 
 test('peça: tocar fora da janela não faz nada', () => {
   const E = engine(); const s = E.newGame(T0, { ramo: 'padaria', wins: 1 });
-  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0 });
+  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0, venda: 0 });
 });
 
 test('peça: janela passa sem toque e nada muda (quem não toca vende igual)', () => {
@@ -45,7 +45,7 @@ test('peça: janela passa sem toque e nada muda (quem não toca vende igual)', (
 test('vitrine: toque pede um cliente novo para a cena', () => {
   const E = engine(); const s = E.newGame(T0);
   andar(E, s, 50); // rng 0,5: pede aos ~48 s, janela de 10 s
-  assert.deepEqual(E.tapPiece(s), { ok: true, clientesNovos: 1 });
+  assert.deepEqual(E.tapPiece(s), { ok: true, clientesNovos: 1, venda: 0 });
 });
 
 test('poder: ativa, dura, recarrega; não ativa na crise', () => {
@@ -127,7 +127,7 @@ test('as 4 peças estão no config e os ramos da 2b ainda não têm', () => {
   const E = engine(); const s = E.newGame(T0, { ramo: 'oficina', wins: 2 });
   assert.equal(E.pieceState(s), null);
   assert.equal(E.activatePiecePower(s), false);
-  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0 });
+  assert.deepEqual(E.tapPiece(s), { ok: false, clientesNovos: 0, venda: 0 });
 });
 
 // ---------------- Melhorias das peças ----------------
