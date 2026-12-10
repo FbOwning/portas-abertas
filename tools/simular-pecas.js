@@ -1,6 +1,7 @@
 // Mede quanto a peça de cada ramo rende com o jogo aberto.
 // Uso:  node tools/simular-pecas.js [minutos] [sementes]
 // Compara a mesma loja jogada sem tocar na peça e tocando (80% das janelas + poder assim que pronto).
+// Os dois usam o Frenesi e respeitam o limite de clientes da cena.
 const CONFIG = require('../config.js');
 const { createEngine } = require('../engine.js');
 
@@ -17,19 +18,23 @@ function rngDe(seed) {
 const SEM_PECA = JSON.parse(JSON.stringify(CONFIG));
 for (const r of Object.values(SEM_PECA.ramos)) delete r.peca;
 // modo: 'parado' (não toca), 'ativo' (toca e usa o poder), 'semPeca' (loja sem peça, referência)
-function rodar(ramo, modo, seed, { equipe, melhoria, t0 = T0 }) {
+function rodar(ramo, modo, seed, { equipe, melhoria, cheio, t0 = T0 }) {
   const rng = rngDe(seed);
   const cfg = modo === 'semPeca' ? SEM_PECA : CONFIG;
   const E = createEngine(cfg, rng);
   const wins = CONFIG.ramos[ramo].lojasVendidasParaLiberar;
   const s = E.newGame(t0, { ramo, wins, tutorialDone: true });
   s.upgrades.estoque = 2; s.upgrades.divulgacao = 2; s.upgrades.atendimento = 2;
+  if (cheio) for (const k of ['estoque', 'divulgacao', 'atendimento', 'megafone']) s.upgrades[k] = CONFIG.melhorias[k].nivelMaximo; // fim de jogo
   if (equipe) for (const k of Object.keys(CONFIG.funcionarios)) s.staff[k] = true;
   if (melhoria) for (const k of E.upgradesForRamo(s)) if (CONFIG.melhorias[k].ramo) s.upgrades[k] = melhoria;
   s.cash = 1e9; // sem crise: só medir vendas
   let t = t0, vendas = 0, perdidos = 0, clientes = 0;
+  // A cena tem lugar para 6 clientes (8 no Frenesi); cada visita leva ~12 s (8 s no Frenesi)
+  let naLoja = [];
   const cliente = () => {
     clientes++;
+    naLoja.push(t + (E.frenzyState(s).status === 'ativo' ? 8000 : 12000));
     const c = E.rollCustomer(s);
     if (E.takeForCustomer(s, c) === 'pegou') vendas += E.receivePurchase(s, c); else perdidos++;
   };
@@ -43,7 +48,10 @@ function rodar(ramo, modo, seed, { equipe, melhoria, t0 = T0 }) {
       if (st.pedindo && rng() < 0.8) { const r = E.tapPiece(s); for (let i = 0; i < r.clientesNovos; i++) cliente(); }
       if (st.poder.status === 'pronto') E.activatePiecePower(s);
     }
-    if (rng() < E.clientsPerMin(s) / 60) cliente();
+    if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s); // os dois perfis usam o Frenesi
+    naLoja = naLoja.filter((fim) => fim > t);
+    const cabe = naLoja.length < (E.frenzyState(s).status === 'ativo' ? 8 : 6);
+    if (cabe && rng() < E.clientsPerMin(s) / 60) cliente();
   }
   return { vendas, perdidos: perdidos / Math.max(1, clientes) };
 }

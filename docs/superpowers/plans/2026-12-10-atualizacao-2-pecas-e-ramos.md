@@ -308,3 +308,17 @@ Quem não toca: mesma renda que sem peça (diferença só de sorteio, ±2%).
 **Ritmo** (`node tools/simular.js 40 20`, jogador comum): sem tocar nas peças, 45,4 lojas em 40 dias (main: 45,8); dias por loja iguais ao main ±5%. Ramo forçado a vida toda: Lojinha 36,0 · Padaria 37,0 · Mercadinho 37,3 · Loja de roupas 42,3 lojas; nenhuma loja passa de 1,71 dia (máximo).
 
 **Prateleira sem Estoquista** (perdidos): Lojinha 8,2% · Mercadinho 9,7%. Com Estoquista: 1,3% · 1,7%.
+
+
+### Depois da revisão final (limite da cena + Liquidação sem desconto)
+
+Com o simulador passando a contar o limite de clientes na cena (6, ou 8 no Frenesi) e o Frenesi nos dois perfis, ganho de quem toca vs. quem não toca (30 sementes):
+
+| Ramo | m0 | m5 | eq/m0 | eq/m5 | loja no máximo |
+|---|---|---|---|---|---|
+| Lojinha | 17,0% | 17,5% | 12,7% | 13,9% | 8,9% |
+| Padaria | 8,8% | 13,3% | 9,4% | 11,5% | 5,5% |
+| Mercadinho | 18,0% | 18,7% | 18,9% | 21,8% | 7,1% |
+| Loja de roupas | 11,7% | 13,3% | 11,2% | 14,1% | 11,6% |
+
+Liquidação agora é só `clientes: 1.4` (sem desconto no gasto): com a cena cheia, o desconto fazia a loja vender menos.

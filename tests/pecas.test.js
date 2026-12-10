@@ -55,7 +55,7 @@ test('poder: ativa, dura, recarrega; não ativa na crise', () => {
   assert.equal(E.activatePiecePower(s), true);
   assert.equal(E.pieceState(s).poder.status, 'ativo');
   assert.ok(Math.abs(E.clientsPerMin(s) / cpm - P.clientes) < 1e-9);
-  assert.ok(Math.abs(E.spendMultiplier(s) / gm - P.gasto) < 1e-9);
+  assert.ok(Math.abs(E.spendMultiplier(s) / gm - (P.gasto || 1)) < 1e-9);
   assert.equal(E.activatePiecePower(s), false);
   andar(E, s, P.duracaoSeg + 1);
   assert.equal(E.pieceState(s).poder.status, 'recarregando');
@@ -176,12 +176,16 @@ test('vitrine decorada: poder mais forte, vendas automáticas iguais', () => {
   assert.ok(Math.abs(E.clientsPerMin(s) / cpm - (1 + (P - 1) * (1 + B))) < 1e-9);
 });
 
-test('espelho grande: só aumenta o que já é bônus (a Liquidação continua barateando)', () => {
-  const E = engine(); const s = E.newGame(T0, { ramo: 'roupas', wins: 6 });
-  const g = E.spendMultiplier(s);
+test('bonusMaior só aumenta o que já é bônus (um desconto continua igual)', () => {
+  const cfg = JSON.parse(JSON.stringify(CONFIG));
+  cfg.ramos.roupas.peca.poder.gasto = 0.8;
+  const E = engine(meio, cfg); const s = E.newGame(T0, { ramo: 'roupas', wins: 6 });
+  const g = E.spendMultiplier(s), c = E.clientsPerMin(s);
   s.upgrades.espelhoGrande = 2;
   E.activatePiecePower(s);
-  assert.ok(Math.abs(E.spendMultiplier(s) / g - CONFIG.ramos.roupas.peca.poder.gasto) < 1e-9);
+  assert.ok(Math.abs(E.spendMultiplier(s) / g - 0.8) < 1e-9);
+  const P = cfg.ramos.roupas.peca.poder.clientes, B = cfg.melhorias.espelhoGrande.bonusMaior;
+  assert.ok(Math.abs(E.clientsPerMin(s) / c - (1 + (P - 1) * (1 + 2 * B))) < 1e-9);
 });
 
 test('loja completa (conquista) não exige melhoria de peça', () => {
@@ -190,4 +194,18 @@ test('loja completa (conquista) não exige melhoria de peça', () => {
   for (const k of E.MELHORIAS) if (!CONFIG.melhorias[k].ramo) s.upgrades[k] = Math.max(meta, 0);
   E.checkAchievements(s);
   assert.ok(s.achievements.lojaCompleta);
+});
+
+test('fechar o jogo por pouco tempo não recarrega o poder', () => {
+  const E = engine(); const s = E.newGame(T0, { ramo: 'mercadinho', wins: 1 });
+  const P = CONFIG.ramos.mercadinho.peca.poder;
+  E.activatePiecePower(s);
+  andar(E, s, P.duracaoSeg + 1);
+  assert.equal(E.pieceState(s).poder.status, 'recarregando');
+  const r = E.advance(s, T0 + (P.duracaoSeg + 1 + 61) * 1000); // saiu do app por 61 s
+  assert.ok(r.offline);
+  assert.equal(E.pieceState(s).poder.status, 'recarregando');
+  assert.equal(E.activatePiecePower(s), false);
+  E.advance(s, T0 + (P.duracaoSeg + P.recargaSeg + 120) * 1000); // tempo de verdade passou: pronto
+  assert.equal(E.pieceState(s).poder.status, 'pronto');
 });

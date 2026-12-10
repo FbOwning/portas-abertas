@@ -63,7 +63,7 @@
       // restamMais: o bônus do toque vale para mais clientes.
       vitrineDecorada: {
         nome: 'Vitrine decorada', ramo: 'loja',
-        descricao: 'A Vitrine nova chama 8% mais gente por nível',
+        descricao: '+8% no bônus da Vitrine nova por nível',
         custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
       },
       fornoMaior: {
@@ -78,7 +78,7 @@
       },
       espelhoGrande: {
         nome: 'Provador com espelho grande', ramo: 'roupas',
-        descricao: 'Provador e Liquidação rendem 3% mais por nível',
+        descricao: '+3% no bônus do Provador e da Liquidação por nível',
         custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.03,
       },
     },
@@ -121,7 +121,7 @@
       roupas: { nome: 'Loja de roupas', icone: '👗', lojasVendidasParaLiberar: 6, descricao: 'Datas especiais lotam a loja', clientes: 0.9, gasto: 1.1, vip: 1, vendas: 1.3,
         peca: { id: 'provador', nome: 'Provador', icone: '🪞', frasePedido: 'Ficou lindo? toque',
           toque: { intervaloSeg: [40, 70], janelaSeg: 10, bonus: { restam: 1, gasto: 1.6 } },
-          poder: { nome: 'Liquidação', icone: '🏷️', duracaoSeg: 90, recargaSeg: 300, clientes: 1.6, gasto: 0.8 } } },
+          poder: { nome: 'Liquidação', icone: '🏷️', duracaoSeg: 90, recargaSeg: 300, clientes: 1.4 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------

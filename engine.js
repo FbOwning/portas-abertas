@@ -776,7 +776,8 @@
       // Eventos e encomendas: só acontecem com o jogador presente
       if (report.offline) {
         s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
-        s.peca = pecaLimpa(); // fora do jogo a peça não faz nada e volta pronta
+        // fora do jogo a peça não faz nada; a recarga do poder segue no relógio (como o Frenesi)
+        s.peca = { ...pecaLimpa(), poderProntoEm: s.peca ? s.peca.poderProntoEm : 0 };
         s.event = null;
         s.nextEventAt = now + eventInterval();
         s.order = null;
