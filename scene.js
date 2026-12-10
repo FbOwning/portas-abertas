@@ -50,6 +50,10 @@
     forno: '<div class="boca"><i class="fogo"></i><span class="paes">🍞🍞</span></div><div class="chamine"></div>',
     ilha: '<div class="cestos"><span>🏷️</span><span>🍎</span><span>🥫</span><span>🧃</span></div><div class="base"></div>',
     provador: '<div class="cortina c1"></div><div class="cortina c2"></div><div class="pes">👟</div><div class="placa-prov">PROVADOR</div>',
+    elevador: '<div class="coluna k1"></div><div class="coluna k2"></div><div class="plataforma"></div><div class="carro">🚗</div><div class="brilho">✨</div>',
+    cadeira: '<div class="espelho"><span class="brilho">✨</span></div><div class="assento">💺</div>',
+    moto: '<div class="moto-corpo">🛵</div><div class="caixa-pizza">🍕</div>',
+    balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
   // Cumprimento conforme a hora do relógio
@@ -842,6 +846,13 @@
           const quem = this.papel('estoquista') || f;
           if (dados.ok) { this.popPrateleira(); this.flutuar('+1', 'info', this.pratX + 20, 70); }
           else if (quem) quem.falar(FALAS.cheia, true);
+          break;
+        }
+        case 'entrega': { // moto da Pizzaria: sai, entrega e volta
+          const m = this.el.querySelector('.peca');
+          m.classList.remove('saindo'); void m.offsetWidth; m.classList.add('saindo');
+          clearTimeout(this.motoVolta); this.motoVolta = setTimeout(() => m.classList.remove('saindo'), 2600);
+          if (dados && dados.valor) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.portaX - 30, 150); }
           break;
         }
         case 'toque':

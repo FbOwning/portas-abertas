@@ -69,9 +69,13 @@
     if (!r.ok) return false;
     Som.tocar('moeda');
     for (let i = 0; i < r.clientesNovos; i++) cena.novoCliente();
-    const p = E.pieceOf(s), b = p.toque.bonus;
-    cena.evento('toque');
-    aviso(r.clientesNovos ? `${p.icone} Entrou um cliente pela vitrine!` : `${p.icone} ${p.nome}: os próximos ${E.pieceState(s).bonusRestam} clientes ${b.itens > 1 ? 'levam a mais' : 'gastam mais'}!`, 'ouro');
+    const p = E.pieceOf(s), b = p.toque.bonus, n = E.pieceState(s).bonusRestam;
+    cena.evento(r.venda > 0 ? 'entrega' : 'toque', { valor: r.venda });
+    const quem = n > 1 ? `os próximos ${n} clientes` : 'o próximo cliente';
+    aviso(r.clientesNovos ? `${p.icone} Entrou um cliente pela vitrine!`
+      : r.venda > 0 ? `${p.icone} Entrega feita! +${R$(r.venda)}`
+      : b.vip ? `${p.icone} ${p.nome}: ${quem} ${n > 1 ? 'viram' : 'vira'} VIP!`
+      : `${p.icone} ${p.nome}: ${quem} ${b.itens > 1 ? (n > 1 ? 'levam' : 'leva') + ' a mais' : (n > 1 ? 'gastam' : 'gasta') + ' mais'}!`, 'ouro');
     salvar();
     return true;
   }
