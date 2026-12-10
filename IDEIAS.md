@@ -19,8 +19,12 @@ da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com c
    despesa crescendo com a loja, encomenda mais desafiadora e Chuva justa. Tudo calibrado
    junto no simulador; sem ramo novo nesta. **+ missões diárias que se renovam** (pedido do
    Victor no formulário, trazido da 3). Despesa e crise mais duras só da 3ª loja em diante.
-2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas.** Liberar um ramo a mais já na 1ª venda
-   (ex.: Mercadinho), porque hoje todo mundo vai para a Padaria.
+2. **Loja viva, entrega 2 + Mercadinho e Loja de roupas** *(desenho aprovado em 10/12:
+   docs/superpowers/specs/2026-12-10-atualizacao-2-pecas-e-ramos-design.md)*. Peça com toque
+   opcional + poder para ativar + melhoria própria: Vitrine (Lojinha), Forno (Padaria), Ilha de
+   ofertas (Mercadinho), Provador (Loja de roupas). Mercadinho libera na 1ª venda junto com a
+   Padaria; Loja de roupas na 6ª, com datas especiais inventadas (bônus maior nas datas reais).
+   **2b:** peças de Oficina, Salão, Pizzaria e Farmácia, logo em seguida, no mesmo molde.
 3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
