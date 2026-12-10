@@ -83,6 +83,10 @@
       // Tranquila: problemas mais raros, mas o frenesi rende menos
       farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.3, vip: 0.6, vendas: 1.4,
         problemasMaisRaros: 0.4, frenesiRende: 0.7 },
+      // prateleira: multiplica a capacidade da prateleira
+      mercadinho: { nome: 'Mercadinho', icone: '🛒', lojasVendidasParaLiberar: 1, descricao: 'Muito movimento, prateleira grande', clientes: 1.3, gasto: 0.8, vip: 1, vendas: 1,
+        prateleira: 2 },
+      roupas: { nome: 'Loja de roupas', icone: '👗', lojasVendidasParaLiberar: 6, descricao: 'Datas especiais lotam a loja', clientes: 0.9, gasto: 1.1, vip: 1, vendas: 1.15 },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
@@ -144,6 +148,12 @@
         farmacia: { tipos: ['Farmácia', 'Drogaria', 'Farma', 'Botica'],
           estilos: ['Saúde', 'Bem-Estar', 'Vida', 'Popular', 'São João', 'Santa Luzia', 'Cuidar', 'Nova Esperança', 'Pague Pouco', 'do Povo'],
           especiais: ['Remédio Certo', 'Saúde em Dia', 'Farmácia 24h', 'Cuidado & Cia', 'Bem Cuidar', 'Drogaria Vida Boa'] },
+        mercadinho: { tipos: ['Mercadinho', 'Mercearia', 'Minimercado', 'Supermercado'],
+          estilos: ['Bom Preço', 'Econômico', 'da Família', 'Cesta Cheia', 'Compre Bem', 'Real', 'União', 'Sacolão', 'Vizinhança', 'Pague Menos'],
+          especiais: ['Carrinho Cheio', 'Tudo Fresquinho', 'Despensa da Vila', 'Mercado do Bairro', 'Preço Bom & Cia', 'Leva Tudo'] },
+        roupas: { tipos: ['Boutique', 'Moda', 'Ateliê', 'Brechó'],
+          estilos: ['Charme', 'Estilo Livre', 'Bella', 'Fashion', 'Elegância', 'Look Novo', 'Passarela', 'Tendência', 'Vitrine', 'Glamour'],
+          especiais: ['Veste Bem', 'Arara da Moda', 'Look do Dia', 'Provador Mágico', 'Linha & Agulha', 'Closet da Vila'] },
       },
     },
 
@@ -194,7 +204,7 @@
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa
       clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
-      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas' },
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks' },
     },
 
     // ---------- Missões do dia ----------

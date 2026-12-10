@@ -378,7 +378,8 @@
     }
 
     // ---------- Prateleira (só com o jogo aberto) ----------
-    const shelfCapacity = (s) => C.prateleira.capacidade + nivel(s, 'estoque') * C.prateleira.porNivelEstoque;
+    const shelfCapacity = (s) => Math.round((C.prateleira.capacidade + nivel(s, 'estoque') * C.prateleira.porNivelEstoque)
+      * ((C.ramos[s.ramo] && C.ramos[s.ramo].prateleira) || 1));
     function shelfTake(s) {
       if (s.crisis || s.bankrupt) return 'pegou';
       if (s.prateleira <= 0) return 'vazia';
