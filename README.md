@@ -55,9 +55,18 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   porta, Estoquista repõe). A prateleira esvazia a cada venda; vazia, o cliente vai embora.
   O Estoquista repõe da metade para baixo; sem ele, o dono repõe quando está quase acabando.
   Toque na prateleira para repor 1 item.
-- Ramos: Lojinha, Padaria, Oficina, Salão, Pizzaria e Farmácia, liberados vendendo lojas;
+- Ramos: Lojinha, Padaria, Mercadinho, Oficina, Salão, Pizzaria, Farmácia e Loja de roupas, liberados vendendo lojas;
   cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (17h–3h, pela hora
   do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.
+- Ramos novos (Atualização 2): 🛒 Mercadinho libera na 1ª venda, junto com a Padaria (prateleira em
+  dobro, mas cada cliente tira 2 itens: o Estoquista pesa mais); 👗 Loja de roupas libera na 6ª,
+  com datas especiais inventadas (2 min, +80% de clientes) que valem mais nas datas reais
+  (Dia das Mães, Namorados, Pais, Black Friday e 18 a 24/12).
+- Peças dos ramos (Lojinha: Vitrine · Padaria: Forno · Mercadinho: Ilha de ofertas · Loja de roupas:
+  Provador): a peça pede toque de vez em quando (bônus para os próximos clientes) e tem um poder
+  no botão verde, com recarga. Tudo opcional e só com o jogo aberto: quem não toca vende igual;
+  quem toca ganha uns 10 a 16% a mais (`node tools/simular-pecas.js`). Cada peça tem uma melhoria
+  própria, que só aparece no ramo dela. Oficina, Salão, Pizzaria e Farmácia ganham peça na 2b.
 - 13 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.
@@ -86,6 +95,10 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 
 Nenhuma loja passa de 1,4 dia no simulador (o jogador real costuma ser 2 a 3 vezes mais
 lento). Gastador (`PERFIL=gastador`): ~19 crises em 40 dias, nenhuma falência.
+
+Atualização 2: quem não toca nas peças joga no mesmo ritmo (45,4 lojas em 40 dias, contra 45,8
+antes). Ramo forçado a vida toda: Lojinha 36,0 · Padaria 37,0 · Mercadinho 37,3 · Loja de roupas
+42,3 lojas; nenhuma loja passa de 1,7 dia. Detalhes no plano da Atualização 2.
 
 ## Publicar uma atualização
 

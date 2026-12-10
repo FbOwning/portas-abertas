@@ -22,3 +22,16 @@ test('faq: os números vêm da configuração', () => {
   const txt = JSON.stringify(faq(C));
   assert.match(txt, /42%/); assert.match(txt, /3 min 20 s/); assert.match(txt, /33%/);
 });
+test('faq: uma pergunta por peça e os ramos novos, com números do config', () => {
+  const C = JSON.parse(JSON.stringify(CONFIG));
+  C.ramos.padaria.peca.poder.duracaoSeg = 77; C.ramos.padaria.peca.poder.recargaSeg = 333;
+  const temas = faq(C), txt = JSON.stringify(temas);
+  const pecas = temas.find((t) => /Peças/.test(t.titulo));
+  assert.ok(pecas, 'tema das peças');
+  for (const nome of ['Vitrine', 'Forno', 'Ilha de ofertas', 'Provador']) assert.ok(pecas.perguntas.some((q) => q.p.includes(nome)), nome);
+  assert.match(txt, /1 min 17 s/); assert.match(txt, /5 min 33 s/);
+  assert.match(txt, /Mercadinho/); assert.match(txt, /Loja de roupas/); assert.match(txt, /Data especial|datas especiais/i);
+  // ordenados pela liberação (o Mercadinho junto da Padaria)
+  const ramosQ = temas.find((t) => /Ramos/.test(t.titulo)).perguntas[0].r;
+  assert.ok(ramosQ.indexOf('Mercadinho') < ramosQ.indexOf('Oficina'));
+});

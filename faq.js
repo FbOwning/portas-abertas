@@ -11,7 +11,15 @@
       return m && s ? `${m} min ${s} s` : m ? `${m} min` : `${s} s`;
     };
     const M = C.melhorias, F = C.funcionarios, E = C.encomendas, cr = C.crise, A = cr.acoes;
-    const ramos = Object.values(C.ramos);
+    const ramos = Object.values(C.ramos).sort((a, b) => a.lojasVendidasParaLiberar - b.lojasVendidasParaLiberar);
+    const comPeca = ramos.filter((r) => r.peca);
+    const DE = C.eventos.tipos.dataEspecial;
+    const efeitoToque = (b) => (b.clientesNovos ? 'entra um cliente na hora'
+      : b.itens > 1 ? `os próximos ${b.restam} clientes levam ${b.itens} itens cada`
+      : `${b.restam > 1 ? `os próximos ${b.restam} clientes gastam` : 'o cliente gasta'} ${pct(b.gasto - 1)} a mais`);
+    const efeitoPoder = (p) => [p.clientes > 1 ? `${pct(p.clientes - 1)} mais clientes` : '',
+      p.gasto && p.gasto < 1 ? `cada um gastando ${pct(1 - p.gasto)} menos` : p.gasto > 1 ? `gasto ${pct(p.gasto - 1)} maior` : '',
+      p.itens > 1 ? `cada cliente leva ${p.itens} itens` : ''].filter(Boolean).join(', ');
     const conquistas = Object.keys(C.conquistas).length;
 
     return [
@@ -126,6 +134,21 @@
             r: ramos.map((r) => `${r.icone} <b>${r.nome}</b>: ${r.descricao}${r.lojasVendidasParaLiberar ? ` (libera com ${r.lojasVendidasParaLiberar} loja${r.lojasVendidasParaLiberar > 1 ? 's' : ''} vendida${r.lojasVendidasParaLiberar > 1 ? 's' : ''})` : ' (desde o começo)'}.`).join('<br>') },
           { p: 'Como funciona o horário de pico da Pizzaria?',
             r: 'Segue a hora do seu celular, com o jogo aberto. À noite lota; de manhã e de madrugada o movimento é fraco.' },
+          { p: 'O que tem de diferente no Mercadinho?',
+            r: `Prateleira com o dobro do tamanho, mas cada cliente enche o carrinho e tira ${C.ramos.mercadinho.itensPorCliente} itens. Ela esvazia rápido: sem o Estoquista, você perde mais clientes que nos outros ramos.` },
+          { p: 'O que são as datas especiais da Loja de roupas?',
+            r: `Eventos só dela (${DE.nomes.slice(0, 3).join(', ')}…) que duram ${tempo(DE.duracaoSeg)} e trazem ${pct(DE.clientes - 1)} mais clientes. Nas datas reais (Dia das Mães, dos Namorados, dos Pais, Black Friday e a semana antes do Natal) elas vêm ${DE.dataReal.peso}× mais vezes e trazem ${pct(DE.dataReal.clientes - 1)} mais clientes.` },
+        ],
+      },
+      {
+        icone: '🪄', titulo: 'Peças dos ramos',
+        perguntas: [
+          { p: 'O que é a peça do ramo?',
+            r: `Alguns ramos têm uma peça que funciona: ${comPeca.map((r) => `${r.peca.icone} ${r.peca.nome} (${r.nome})`).join(', ')}. Ela pede um toque de vez em quando e tem um poder para ligar no botão verde, ao lado do Frenesi. Tocar é opcional: quem não toca vende igual, quem toca ganha mais.` },
+          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
+            r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
+          { p: 'A peça funciona com o jogo fechado?',
+            r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. O poder volta pronto quando você abre o jogo.' },
         ],
       },
       {
