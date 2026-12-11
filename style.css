@@ -881,12 +881,12 @@ i.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; ba
 
 /* Aparência: modo escuro (menus e painel; a cena não muda) */
 body.escuro { --papel: #16191d; --cartao: #22272d; --tinta: #ece7dd; --suave: #a8a196; --linha: #343b43; }
-body.escuro .topo, body.escuro .janela { color: var(--tinta); }
+body.escuro .topo, body.escuro #janela { color: var(--tinta); }
 body.escuro .btn.claro { background: #2c333a; color: var(--tinta); border-color: #3d454e; }
 body.escuro .campo, body.escuro textarea { background: #1b1f24; color: var(--tinta); border-color: var(--linha); }
 body.escuro .pet-op.alfa, body.escuro .novidade.alfa { background: linear-gradient(#3a3320, var(--cartao)); }
 /* Letra maior: painel e menus (a cena mantém o tamanho) */
-body.letra-maior main > section, body.letra-maior .janela, body.letra-maior .topo { zoom: 1.12; }
+body.letra-maior main > section, body.letra-maior #janela, body.letra-maior .topo { zoom: 1.12; }
 /* Menos animação: sem balanços, piscadas e confetes */
 body.menos-animacao .boneco .corpo, body.menos-animacao .boneco .olhos, body.menos-animacao .pet .pet-arte,
 body.menos-animacao .gato svg, body.menos-animacao .pet-faisca.pede, body.menos-animacao .peca, body.menos-animacao .btn.estalo,
@@ -895,3 +895,4 @@ body.menos-animacao .confete { display: none !important; }
 i.dragao { font-style: normal; display: inline-block; filter: hue-rotate(95deg) saturate(1.4); }
 .linha-btn.aparencia { flex-wrap: wrap; }
 .linha-btn.aparencia .btn { flex: 1 1 30%; min-width: 0; }
+body.letra-maior #janela { max-height: calc(92vh / 1.12); }

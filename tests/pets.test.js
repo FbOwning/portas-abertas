@@ -184,3 +184,24 @@ test('Faísca: o dia do guardião sobrevive à venda e ao save; save antigo abre
   assert.equal(v.faisca.guardiaoDia, '');
   assert.equal(v.faisca.dourado, false);
 });
+
+test('revisão: cliente dourado não desiste na prateleira vazia', () => {
+  const { E, s } = comFaisca();
+  ateBrilhar(E, s);
+  assert.equal(E.tapFaisca(s).ok, true);
+  const c = E.rollCustomer(s);
+  s.prateleira = 0;
+  assert.equal(E.takeForCustomer(s, c), 'pegou');
+  assert.equal(s.prateleira, 0);
+  assert.ok(E.receivePurchase(s, c) > 0);
+});
+
+test('revisão: fila cheia com o jogo fechado não gasta o guardião', () => {
+  const { E, s } = comFaisca();
+  E.advance(s, T0 + 1000);
+  while (s.problems.length < E.maxPending(s)) s.problems.push({ id: s.nextId++, type: 'boleto', amount: 1, createdAt: T0, juros: 0 });
+  s.nextProblemAt = T0 + 2000;
+  const r = E.advance(s, T0 + 3 * 3600 * 1000);
+  assert.ok(!r.guardiao, 'não espantou nada (o problema nem ia entrar)');
+  assert.equal(s.faisca.guardiaoDia, '');
+});

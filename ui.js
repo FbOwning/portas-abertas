@@ -1013,7 +1013,7 @@
   function importar(texto) {
     try {
       const novo = E.importBackup(texto, Date.now());
-      s = novo;
+      s = novo; aplicarPet(); aplicarAparencia();
       Som.ligar(s.settings.som);
       salvar();
       fechar();
@@ -1205,12 +1205,12 @@
           <button class="btn grande claro" data-acao="vender-cancelar">Cancelar</button>`);
         break;
       }
-      case 'vender-cancelar': janelaAtual = null; mostrarMeta(); break;
+      case 'vender-cancelar': if (E.canSell(s)) { janelaAtual = null; mostrarMeta(); } else fechar(); break;
       case 'vender-ok': {
         if (b.disabled) break;
         b.disabled = true; // toque duplo não vende duas lojas
         const novo = E.sellStore(s, Date.now(), b.dataset.ramo);
-        if (!novo) break;
+        if (!novo) { fechar(); break; } // virou crise com a janela aberta
         const loja = s.run;
         s = novo;
         salvar();
@@ -1248,7 +1248,7 @@
       case 'importar': importar($('bkpIn').value); break;
       case 'apagar':
         if (confirm('Apagar todo o progresso, inclusive resistências e conquistas? Não dá para desfazer.')) {
-          s = E.newGame(Date.now());
+          s = E.newGame(Date.now()); aplicarPet(); aplicarAparencia();
           salvar();
           fechar();
           aviso('Progresso apagado.');

@@ -577,6 +577,7 @@
     // O cliente pega os itens dele; se faltar, leva menos e paga só pelo que levou
     // (Mercadinho: cada item comprado ocupa itensPorCliente lugares na prateleira — o carrinho)
     function takeForCustomer(s, cliente) {
+      if (cliente.dourado && s.prateleira <= 0) return 'pegou'; // o cliente do Faísca não desiste
       const quer = Math.max(1, Math.floor(cliente.itens) || 1), porItem = ramoMod(s, 'itensPorCliente');
       const r = shelfTakeMany(s, quer * porItem);
       const levou = Math.ceil(r.levou / porItem);
@@ -834,7 +835,7 @@
         t = segEnd;
 
         if (t >= s.nextProblemAt) {
-          if (guardiaoEspanta(s, report)) {
+          if (!(report.offline && s.problems.length >= maxPending(s)) && guardiaoEspanta(s, report)) {
             // o Faísca espantou: o problema não nasce
           } else if (s.problems.length >= maxPending(s)) {
             if (!report.offline) {
