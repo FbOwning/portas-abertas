@@ -1078,6 +1078,45 @@
       return true;
     }
 
+    // Missões semanais: a semana começa na segunda-feira (dia local)
+    function weekKey(dayKey) {
+      const d = new Date(dayKey + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      return d.toISOString().slice(0, 10);
+    }
+    const statSemana = (s, k) => (k === 'wins' ? s.wins || 0 : (s.stats[k] || 0));
+    function refreshWeekly(s, dayKey) {
+      const key = weekKey(dayKey), d = s.daily;
+      if (d.semana && d.semana.key === key && Array.isArray(d.semana.missions)) return false;
+      const T = C.missoesSemana.tipos, resto = Object.keys(T), escolhidas = [];
+      while (escolhidas.length < C.missoesSemana.porSemana && resto.length) {
+        escolhidas.push(resto.splice(Math.min(resto.length - 1, Math.floor(rng() * resto.length)), 1)[0]);
+      }
+      d.semana = { key, estrela: false, missions: escolhidas.map((k) => ({
+        tipo: k, meta: T[k].meta, base: statSemana(s, T[k].stat), recompensa: minutosDeVenda(s, T[k].minutosDeVenda), claimed: false })) };
+      return true;
+    }
+    function weeklyProgress(s, m) {
+      const def = C.missoesSemana.tipos[m.tipo];
+      const feito = def ? Math.max(0, statSemana(s, def.stat) - m.base) : 0;
+      return { feito: Math.min(feito, m.meta), meta: m.meta, pronto: !!def && feito >= m.meta };
+    }
+    function claimWeekly(s, i) {
+      const m = s.daily.semana && s.daily.semana.missions[i];
+      if (!m || m.claimed || s.crisis || s.bankrupt || !weeklyProgress(s, m).pronto) return 0;
+      m.claimed = true;
+      s.cash += m.recompensa;
+      s.stats.semanais = (s.stats.semanais || 0) + 1;
+      return m.recompensa;
+    }
+    function claimWeeklyStar(s) {
+      const w = s.daily.semana;
+      if (!w || w.estrela || !w.missions.length || !w.missions.every((m) => m.claimed)) return false;
+      w.estrela = true;
+      s.stars = (s.stars || 0) + C.missoesSemana.estrelas;
+      return true;
+    }
+
     // Cada vez que o jogador abre (ou volta para) o jogo
     function registerSession(s) { s.stats.sessions = (s.stats.sessions || 0) + 1; }
 
@@ -1144,6 +1183,8 @@
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
+      const sem = s.daily.semana;
+      if (sem && (typeof sem !== 'object' || typeof sem.key !== 'string' || !Array.isArray(sem.missions))) delete s.daily.semana;
       const ma = o.daily && o.daily.missionsAt;
       if (typeof ma !== 'number' || !isFinite(ma)) s.daily.missionsAt = now; // save de antes da renovação
       s.debuffs = { ...(o.debuffs || {}) };
@@ -1222,7 +1263,7 @@
 
     return {
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
-      clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,

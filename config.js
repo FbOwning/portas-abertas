@@ -321,6 +321,21 @@
       },
     },
 
+    // ---------- Missões semanais (Atualização 3a) ----------
+    // 3 por semana (renova na segunda-feira). Cada uma paga minutos de vendas; fechar as 3 dá estrelas.
+    missoesSemana: {
+      porSemana: 3,
+      estrelas: 1,
+      tipos: {
+        vender:     { texto: 'Venda {n} loja',               stat: 'wins',        meta: 1,   minutosDeVenda: 120 },
+        encomendas: { texto: 'Entregue {n} encomendas',      stat: 'orders',      meta: 3,   minutosDeVenda: 120 },
+        vips:       { texto: 'Atenda {n} clientes VIP',      stat: 'vips',        meta: 50,  minutosDeVenda: 120 },
+        poderes:    { texto: 'Use o poder da peça {n} vezes', stat: 'pecaPoderes', meta: 10,  minutosDeVenda: 120 },
+        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',    meta: 15,  minutosDeVenda: 120 },
+        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',   meta: 400, minutosDeVenda: 120 },
+      },
+    },
+
     // ---------- Bônus por voltar em dias seguidos ----------
     // Recompensa em minutos de vendas, do 1º ao 7º dia seguido (depois repete o último).
     bonusDiario: [10, 15, 20, 30, 40, 60, 90],
