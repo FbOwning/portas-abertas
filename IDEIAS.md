@@ -10,11 +10,14 @@ Ordem sugerida: das mais rápidas e seguras para as maiores.
 - ❓ Dúvidas no menu: perguntas frequentes com busca (`faq.js`, números lidos do config).
 - Prateleira só enche com alguém repondo (o dono no caixa não repõe).
 - Fileira de baixo da prateleira apoiada na tábua.
+- 10–11/12: ajustes da cena (ilha com pés, cadeira de salão, moto maior, provador até o chão, manequim
+  na vitrine, rua no vidro da porta), ícones das melhorias das peças e linha da Loja online na volta.
 - Atualização 2 (item 2 abaixo): peças da Lojinha, Padaria, Mercadinho e Loja de roupas + os dois ramos novos.
 - Atualização 2b: peças da Oficina (Elevador), Salão (Cadeira: toque vira VIP), Pizzaria (Moto: venda sem
   cliente) e Farmácia (Balcão de receitas); melhorias de peça com custo base 40 (antes 350 custavam mais do que rendiam).
 
-Pequenos ajustes que ficaram para depois: linha "Loja online vendeu" conta a rede junto; painel
+Pequenos ajustes que ficaram para depois: ~~linha "Loja online vendeu" conta a rede junto~~ (feito em
+11/12: a linha também mostra os +5% por nível e aparece em saídas curtas); painel
 da equipe mostra o salário base; "20%" fixo no texto da dívida; gastador com crise a cada ~2 dias.
 Da Atualização 2: cliente que desiste na prateleira vazia gasta o bônus do toque; cliente extra
 da Vitrine pode passar do limite da cena; no Mercadinho, com 1 item na prateleira, o cliente
