@@ -364,12 +364,19 @@
 
     // ---------- Eventos ----------
     function eventActive(s) { return s.event && s.lastTick < s.event.until ? s.event : null; }
+    // Efeito de um evento no ramo da loja (a Chuva pesa mais em alguns ramos)
+    function eventPropFor(s, e, prop) {
+      const T = C.eventos.tipos[e.type];
+      if (!T) return 0;
+      const r = C.ramos[s.ramo];
+      if (e.type === 'chuva' && prop === 'clientes' && r && r.chuvaClientes != null) return r.chuvaClientes;
+      return T[prop] || 0;
+    }
     function eventEffect(s, prop) {
       const e = eventActive(s);
       if (!e) return 0;
       const T = C.eventos.tipos[e.type];
-      const r = C.ramos[s.ramo];
-      if (e.type === 'chuva' && prop === 'clientes' && r && r.chuvaClientes != null) return r.chuvaClientes;
+      if (e.type === 'chuva' && prop === 'clientes') return eventPropFor(s, e, prop);
       if (e.real && T.dataReal && T.dataReal[prop] != null) return T.dataReal[prop];
       return T[prop] || 0;
     }
@@ -647,7 +654,7 @@
     function orderRainTick(s, de, ate) {
       const o = s.order, e = s.event;
       if (!o || o.status !== 'ativa' || !e || !(o.ritmo > 0)) return;
-      const ef = C.eventos.tipos[e.type] && C.eventos.tipos[e.type].clientes;
+      const ef = eventPropFor(s, e, 'clientes');
       if (!(ef > 0 && ef < 1)) return;
       const ini = Math.max(de, e.until - C.eventos.tipos[e.type].duracaoSeg * 1000);
       const fim = Math.min(ate, e.until, o.ate);

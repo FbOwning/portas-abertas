@@ -148,7 +148,7 @@
         picoPorHora: [{ de: 17, ate: 3, x: 1.8 }, { de: 3, ate: 6, x: 0.4 }, { de: 6, ate: 11, x: 0.6 }, { de: 11, ate: 17, x: 1 }],
         // vendaDireta: a moto entrega e o dinheiro entra sem cliente na loja
         peca: { id: 'moto', nome: 'Moto de entrega', icone: '🛵', frasePedido: 'Entrega pronta! toque',
-          toque: { intervaloSeg: [45, 75], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 1 } },
+          toque: { intervaloSeg: [45, 75], janelaSeg: 12, textoVenda: 'a moto sai para a entrega', bonus: { restam: 0, vendaDireta: 1 } },
           poder: { nome: 'Noite da pizza', icone: '🍕', duracaoSeg: 60, recargaSeg: 240, clientes: 1.3 } } },
       // Tranquila: problemas mais raros, mas o frenesi rende menos
       farmacia: { nome: 'Farmácia', icone: '💊', lojasVendidasParaLiberar: 5, descricao: 'Menos problemas, frenesi mais fraco', clientes: 1.05, gasto: 1.3, vip: 0.6, vendas: 1.4,
@@ -175,7 +175,7 @@
           poder: { nome: 'Dia de calor', icone: '☀️', duracaoSeg: 60, recargaSeg: 240, clientes: 1.35 } } },
       petshop: { nome: 'Pet shop', icone: '🐾', lojasVendidasParaLiberar: 3, descricao: 'Banho e tosa: poucos clientes, caros', clientes: 0.5, gasto: 2.3, vip: 0.8, vendas: 1.3,
         peca: { id: 'banheira', nome: 'Banheira de banho e tosa', icone: '🛁', frasePedido: 'Banho pronto! toque',
-          toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 1 } },
+          toque: { intervaloSeg: [50, 80], janelaSeg: 12, textoVenda: 'o dono busca o pet de banho tomado', bonus: { restam: 0, vendaDireta: 1 } },
           poder: { nome: 'Feira de adoção', icone: '🐶', duracaoSeg: 60, recargaSeg: 240, clientes: 1.25 } } },
     },
 

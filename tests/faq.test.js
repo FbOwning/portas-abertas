@@ -49,7 +49,7 @@ test('faq: peças da 2b com efeito certo (VIP e entrega)', () => {
 
 test('texto do toque (explicação da 1ª vez e FAQ): certo para cada peça', () => {
   const { efeitoToque } = require('../faq.js');
-  const t = (r) => efeitoToque(CONFIG.ramos[r].peca.toque.bonus);
+  const t = (r) => efeitoToque(CONFIG.ramos[r].peca.toque.bonus, CONFIG.ramos[r].peca);
   assert.match(t('salao'), /o próximo cliente vira VIP/);
   assert.match(t('pizzaria'), /entrega/);
   assert.match(t('oficina'), /^o próximo cliente gasta 50% a mais$/);

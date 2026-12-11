@@ -4,11 +4,11 @@
   'use strict';
 
   // O que o toque da peça faz (FAQ e explicação da 1ª vez usam o mesmo texto)
-  function textoToque(b) {
+  function textoToque(b, peca) {
     const pct = (x) => `${Math.round(x * 100)}%`;
     const quem = b.restam > 1 ? `os próximos ${b.restam} clientes` : 'o próximo cliente';
     if (b.clientesNovos) return 'entra um cliente na hora';
-    if (b.vendaDireta) return `a moto sai para a entrega e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`;
+    if (b.vendaDireta) return `${(peca && peca.toque && peca.toque.textoVenda) || 'a venda sai'} e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`;
     if (b.vip) return `${quem} ${b.restam > 1 ? 'viram' : 'vira'} VIP`;
     if (b.itens > 1) return `${quem} ${b.restam > 1 ? 'levam' : 'leva'} ${b.itens} itens${b.restam > 1 ? ' cada' : ''}`;
     return `${quem} ${b.restam > 1 ? 'gastam' : 'gasta'} ${pct(b.gasto - 1)} a mais`;
@@ -158,7 +158,7 @@
           { p: 'O que é a peça do ramo?',
             r: `Alguns ramos têm uma peça que funciona: ${comPeca.map((r) => `${r.peca.icone} ${r.peca.nome} (${r.nome})`).join(', ')}. Ela pede um toque de vez em quando e tem um poder para ligar no botão verde, ao lado do Frenesi. Tocar é opcional: quem não toca vende igual, quem toca ganha mais.` },
           ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto|Banheira)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
-            r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
+            r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus, r.peca)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
           { p: 'A peça funciona com o jogo fechado?',
             r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. A recarga do poder continua contando com o jogo fechado.' },
         ],

@@ -75,3 +75,19 @@ test('3b: save antigo com 4 lojas vendidas vende para a Sorveteria', () => {
   assert.equal(n.ramo, 'sorveteria');
   assert.ok(E.pieceOf(n) && E.pieceOf(n).id === 'sabores');
 });
+
+test('3b: Chuva na Sorveteria desconta a encomenda pela chuva mais forte do ramo', () => {
+  const E = eng(); const s = E.newGame(T0); s.ramo = 'sorveteria';
+  s.order = { status: 'ativa', meta: 100, feitos: 0, ritmo: 10, ate: T0 + 150000, item: 'x' };
+  s.event = { type: 'chuva', until: T0 + 60000 };
+  for (let t = 1; t <= 60; t++) E.advance(s, T0 + t * 1000);
+  // 60 s de chuva, 10 clientes/min, a Sorveteria perde 70%: desconto 7
+  assert.ok(Math.abs(s.order.desconto - 10 * (1 - CONFIG.ramos.sorveteria.chuvaClientes)) < 0.3, String(s.order.desconto));
+});
+
+test('3b: explicação da Banheira fala de banho, não de moto', () => {
+  const { efeitoToque } = require('../faq.js');
+  const t = (r) => efeitoToque(CONFIG.ramos[r].peca.toque.bonus, CONFIG.ramos[r].peca);
+  assert.match(t('petshop'), /banho/); assert.doesNotMatch(t('petshop'), /moto/);
+  assert.match(t('pizzaria'), /moto/);
+});
