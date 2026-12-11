@@ -54,6 +54,10 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    Pet shop ≈ Salão (−3%), toque +9 a 17%. Detalhes para depois: aviso da Chuva diz "metade" na Sorveteria; ícone 🌙
    no pico da tarde; dinheiro do banho aparece na porta; banho conta como cliente; bichinho não vira com o cliente.
    Para decidir: Pet shop cumpre ~48% das encomendas sem Chuva (Salão 94%, Lojinha 66–71%).
+3c. **(desenho em 11/12) Sons do ambiente + botão rápido de evolução** (sino da porta, burburinho, chuva, som de cada
+   peça e pet, música calma desligada por padrão; botão abaixo do Frenesi que compra a evolução que mais rende pelo
+   preço). Desenho: docs/superpowers/specs/2026-12-11-sons-e-botao-rapido-design.md.
+3d. **Redesenho da interface** (pedido do dono em 11/12: conquistas longe, evoluções exigem descer, menu cheio).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
