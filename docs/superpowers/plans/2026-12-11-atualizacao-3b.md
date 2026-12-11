@@ -65,3 +65,12 @@
 
 - [ ] FAQ (os ramos novos entram na lista de ramos e de peças, com números do config; teste do FAQ cobre os dois). Novidades nº 11. Cache v28. README.
 - [ ] `npm test` verde. Revisão final por revisor independente; Críticos/Importantes com teste RED→GREEN. Relatório e OK do dono antes de publicar.
+
+## Calibração (Task 2, 11/12)
+
+- **Ritmo (30 sementes × 40 dias, ramo forçado):** Sorveteria 38,6 lojas × Oficina 39,1 (−1%); Pet shop 44,0 × Salão
+  45,4 (−3%). Padrão sem os ramos novos: 45,4 (= main). Loja mais lenta: 1,46 dia (Sorveteria) e 1,38 (Pet shop).
+- **Pet shop ajustado:** com 2 banhos por toque e o poder ×1,35, quem tocava ganhava ~20% e o ramo rendia 12% abaixo
+  do Salão. Agora 1 banho por toque, poder ×1,25 e vendas ×1,3.
+- **Ganho de quem toca (60 min abertos, sem/com equipe, melhoria 0/5):** Sorveteria 12,0 / 17,4 / 12,2 / 16,2% ·
+  Pet shop 11,2 / 12,1 / 8,7 / 9,7% (Oficina, para comparar: 11,0 / 15,8 / 10,2 / 14,7%).

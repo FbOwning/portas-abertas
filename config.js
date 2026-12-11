@@ -173,10 +173,10 @@
         peca: { id: 'sabores', nome: 'Balcão de sabores', icone: '🍨', frasePedido: 'Cobertura extra! toque',
           toque: { intervaloSeg: [40, 60], janelaSeg: 12, bonus: { restam: 3, gasto: 1.3 } },
           poder: { nome: 'Dia de calor', icone: '☀️', duracaoSeg: 60, recargaSeg: 240, clientes: 1.35 } } },
-      petshop: { nome: 'Pet shop', icone: '🐾', lojasVendidasParaLiberar: 3, descricao: 'Banho e tosa: poucos clientes, caros', clientes: 0.5, gasto: 2.3, vip: 0.8, vendas: 1.12,
+      petshop: { nome: 'Pet shop', icone: '🐾', lojasVendidasParaLiberar: 3, descricao: 'Banho e tosa: poucos clientes, caros', clientes: 0.5, gasto: 2.3, vip: 0.8, vendas: 1.3,
         peca: { id: 'banheira', nome: 'Banheira de banho e tosa', icone: '🛁', frasePedido: 'Banho pronto! toque',
-          toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 2 } },
-          poder: { nome: 'Feira de adoção', icone: '🐶', duracaoSeg: 60, recargaSeg: 240, clientes: 1.35 } } },
+          toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 1 } },
+          poder: { nome: 'Feira de adoção', icone: '🐶', duracaoSeg: 60, recargaSeg: 240, clientes: 1.25 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
