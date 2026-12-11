@@ -41,8 +41,10 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    ✅ **2b (publicada em 10/12; docs/superpowers/specs/2026-12-10-atualizacao-2b-pecas-design.md):**
    Elevador de carro (Oficina), Cadeira com espelho (Salão: toque vira VIP), Moto de entrega
    (Pizzaria: venda sem cliente) e Balcão de receitas (Farmácia), no mesmo molde. Poder do Salão: VIP ×1,5.
-3. **Ajustes rápidos + missões semanais** (seções 1 e 2) **+ pets domésticos** (sem bônus).
-4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e um exclusivo do alfa.
+3. **(em desenho desde 11/12)** Ajustes rápidos + missões semanais (seções 1 e 2) + pets domésticos (sem bônus)
+   **+ pet exclusivo do alfa (com bônus forte) + 2 ramos novos: 🐾 Pet shop e 🍦 Sorveteria.**
+   Semanais: opção C (dinheiro por missão + 1 ⭐ por fechar as 3). Progresso das conquistas vai para a 4.
+4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
@@ -57,8 +59,9 @@ Feedback: "Maneiro essa parada de árvores de talentos" e "To puto é com esse g
 - **Pets especiais (Atualização 4):** **com bônus**, ganhos com conquistas ou vendendo X lojas. Ideias: filhote
   de dragão azul (original nosso; o dragão do Yu-Gi-Oh não pode, é marca de outra empresa), raposa de fogo,
   gato astronauta.
-- **Exclusivo do alfa:** um pet especial só para quem jogou o teste com amigos (proposta: save criado antes
-  do lançamento aberto).
+- **Exclusivo do alfa (Atualização 3, decidido em 11/12):** um pet especial só para quem jogou o teste com
+  amigos, com **bônus bem maneiro**, por ser único. Proposta: ganha quem abrir o jogo com um save até a data de
+  encerramento do alfa (a definir).
 - A calibrar: bônus pequenos, e quais conquistas e quantas lojas dão cada pet.
 - **Formulário dos testadores (09/12, 4 respostas de 6):** diversão 5, 4, 5, 5 (média 4,75);
   recomendaria 10, 8, 10, 9 (média 9,25); nenhum erro relatado.
