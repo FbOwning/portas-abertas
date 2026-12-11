@@ -29,7 +29,9 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa'];
+
+    const SETTINGS_PADRAO = { som: true, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false };
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -60,7 +62,8 @@
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
         crisesSeguidas: 0, ultimaCriseFim: 0,
-        settings: carry.settings || { som: true },
+        settings: { ...SETTINGS_PADRAO, ...(carry.settings || {}) },
+        alfa: !!carry.alfa,           // jogou o teste com amigos (Faísca)
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [], missionsAt: 0 },
         event: null,                    // { type, until }
@@ -183,6 +186,39 @@
       const n = cleanStoreName(nome);
       if (!n) return false;
       s.nomeLoja = n;
+      return true;
+    }
+
+    // ---------- Pets e alfa (Atualização 3a) ----------
+    function markAlfa(s, dayKey) {
+      const ate = C.alfa && C.alfa.ate;
+      if (!s.alfa && (!ate || String(dayKey) <= ate)) s.alfa = true;
+      return !!s.alfa;
+    }
+    function petOptions(s) {
+      return [...Object.keys(C.pets.tipos).filter((k) => !C.pets.tipos[k].alfa || s.alfa), 'nenhum'];
+    }
+    function setPet(s, tipo) {
+      if (!petOptions(s).includes(tipo)) return false;
+      s.settings.pet = tipo;
+      return true;
+    }
+    function cleanPetName(nome) {
+      return String(nome || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, C.pets.maximoLetras).trim();
+    }
+    function petNameIdea(tipo, evitar) {
+      const lista = C.pets.nomes[tipo] || C.pets.nomes.gato;
+      const pega = (l) => l[Math.min(l.length - 1, Math.floor(rng() * l.length))];
+      for (let i = 0; i < 30; i++) {
+        const n = rng() < 0.7 ? pega(lista) : `${pega(lista)} ${pega(C.pets.apelidos)}`;
+        if (n.length <= C.pets.maximoLetras && n !== evitar) return n;
+      }
+      return lista.find((n) => n !== evitar) || lista[0];
+    }
+    function setPetName(s, nome) {
+      const n = cleanPetName(nome);
+      if (!n) return false;
+      s.settings.petNome = n;
       return true;
     }
 
@@ -1078,6 +1114,10 @@
       if (s.crisis && !s.crisis.used) s.crisis.used = {};
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
+      s.alfa = o.alfa === true;
+      for (const k of ['escuro', 'letraMaior', 'menosAnimacao']) s.settings[k] = s.settings[k] === true;
+      s.settings.petNome = cleanPetName(s.settings.petNome);
+      if (!petOptions(s).includes(s.settings.pet)) s.settings.pet = 'gato';
       if (o.skills === undefined && (o.stars || 0) > 0) {
         // save de antes da árvore: a estrela antiga valia bem mais que uma estrela de talento
         s.stars = o.stars * C.metas.estrelasPorEstrelaAntiga;
@@ -1139,7 +1179,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, storeNameIdea, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,

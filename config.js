@@ -194,6 +194,31 @@
     // ---------- Nome da loja ----------
     nomeLoja: { maximoLetras: 24 },
 
+    // ---------- Pets da loja (Atualização 3a) ----------
+    // Só visuais, exceto o Faísca (exclusivo do alfa). Nome renomeável com dado.
+    pets: {
+      maximoLetras: 16,
+      tipos: {
+        gato:     { nome: 'Gato',     icone: '🐱' },
+        cachorro: { nome: 'Cachorro', icone: '🐶' },
+        papagaio: { nome: 'Papagaio', icone: '🦜' },
+        coelho:   { nome: 'Coelho',   icone: '🐰' },
+        aquario:  { nome: 'Aquário',  icone: '🐠' },
+        faisca:   { nome: 'Faísca',   icone: '🐉', alfa: true },
+      },
+      nomes: {
+        gato:     ['Mingau', 'Frajola', 'Bichano', 'Pipoca', 'Nina', 'Tom', 'Luna', 'Salem', 'Paçoca', 'Fumaça', 'Mel', 'Garfield', 'Chiquinha', 'Pantera'],
+        cachorro: ['Bolinha', 'Thor', 'Pudim', 'Caramelo', 'Rex', 'Pandora', 'Bidu', 'Pipoca', 'Toby', 'Mel', 'Paçoca', 'Fred', 'Belinha', 'Scooby'],
+        papagaio: ['Louro', 'Zé', 'Chico', 'Loro José', 'Piu', 'Kiwi', 'Pepe', 'Lola', 'Tagarela', 'Verdinho', 'Juca', 'Blu', 'Penélope', 'Paco'],
+        coelho:   ['Tambor', 'Algodão', 'Floquinho', 'Pompom', 'Cenoura', 'Biscoito', 'Neve', 'Pantufa', 'Fofinho', 'Orelha', 'Jujuba', 'Bolota', 'Pipoca', 'Nuvem'],
+        aquario:  ['Nemo', 'Bolha', 'Dory', 'Doirado', 'Peixinho', 'Escama', 'Marola', 'Coral', 'Bubu', 'Aquarela', 'Splash', 'Neon', 'Lagoa', 'Barbatana'],
+        faisca:   ['Faísca', 'Brasa', 'Cometa', 'Safira', 'Trovão', 'Azulão', 'Chama', 'Relâmpago', 'Cristal', 'Fogaréu', 'Estrela', 'Ventania', 'Turquesa', 'Fagulha'],
+      },
+      apelidos: ['Jr.', 'da Loja', 'do Balcão', 'Primeiro', 'Segundo', 'o Grande', 'Fofo'],
+    },
+    // Quem é do alfa: até esta data local ('AAAA-MM-DD'), todo save que abrir é marcado. null = sem data ainda.
+    alfa: { ate: null },
+
     // ---------- Nomes sorteados no dado (por ramo) ----------
     // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto
     nomes: {
