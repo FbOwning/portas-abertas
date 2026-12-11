@@ -268,7 +268,11 @@
       this.cena = cena; this.tipo = tipo; this.timers = [];
       this.el = document.createElement('div');
       this.el.className = 'pet pet-' + tipo;
-      const arte = tipo === 'aquario'
+      // Faísca: corpo de serpente em gomos que ondulam (cauda → cabeça, da esquerda para a direita)
+      const gomos = Array.from({ length: 9 }, (_, i) => `<i class="gomo" style="--i:${8 - i}"></i>`).join('');
+      const arte = tipo === 'faisca'
+        ? `<div class="dragao-corpo"><i class="cauda"></i>${gomos}<i class="asa"></i><span class="cabeca">🐲</span></div>`
+        : tipo === 'aquario'
         ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"></i></div>'
         : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}`;
       this.el.innerHTML = `<div class="balao"></div>${arte}${tipo === 'faisca' ? '<div class="pet-toque">toque</div>' : ''}`;
@@ -286,7 +290,7 @@
     emote(txt, ms) { Gato.prototype.emote.call(this, txt, ms); }
     pos(x, y, ms) {
       this.el.style.transition = `transform ${ms || 0}ms ${this.tipo === 'faisca' ? 'ease-in-out' : 'linear'}`;
-      this.el.style.transform = `translate(${x - 18}px, ${-y}px)`;
+      this.el.style.transform = `translate(${x - (this.tipo === "faisca" ? 46 : 18)}px, ${-y}px)`;
       this.x = x; this.y = y;
     }
     // lugar de descanso de cada pet
