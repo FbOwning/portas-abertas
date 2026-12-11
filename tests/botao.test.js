@@ -1,0 +1,69 @@
+// Botão rápido de evolução e chave da música. Rodar com:  npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const CONFIG = require('../config.js');
+const { createEngine } = require('../engine.js');
+
+const T0 = 1_700_000_000_000;
+const eng = () => createEngine(CONFIG, () => 0.5);
+const base = (s) => ({ ...s, frenzy: null, event: null, peca: s.peca && { ...s.peca, poderAte: 0, bonus: null }, upgrades: { ...s.upgrades } });
+function ganho(E, s, k) {
+  const a = base(s), b = base(s); b.upgrades[k] += 1;
+  return E.openProfitPerMin(b) - E.openProfitPerMin(a);
+}
+const maxar = (s, ks) => ks.forEach((k) => { s.upgrades[k] = CONFIG.melhorias[k].nivelMaximo; });
+
+test('bestUpgrade: escolhe o maior ganho por real', () => {
+  const E = eng(); const s = E.newGame(T0); s.cash = 1e9;
+  const g1 = E.upgradesForRamo(s).filter((k) => ganho(E, s, k) > 1e-9);
+  assert.ok(g1.length >= 2);
+  const melhor = g1.reduce((a, k) => (ganho(E, s, k) / E.upgradeCost(s, k) > ganho(E, s, a) / E.upgradeCost(s, a) ? k : a));
+  const r = E.bestUpgrade(s);
+  assert.equal(r.key, melhor); assert.equal(r.grupo, 1); assert.equal(r.nivel, s.upgrades[melhor] + 1);
+  assert.ok(!g1.includes('megafone') && g1.includes('atendimento'), g1.join());
+});
+
+test('bestUpgrade: Megafone, Estoque e melhoria da peça só no 2º grupo, pela mais barata', () => {
+  const E = eng(); const s = E.newGame(T0); s.cash = 1e9; s.ramo = 'padaria';
+  const g1 = E.upgradesForRamo(s).filter((k) => ganho(E, s, k) > 1e-9);
+  maxar(s, g1);
+  const resto = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo);
+  const r = E.bestUpgrade(s);
+  assert.equal(r.grupo, 2);
+  assert.equal(r.custo, Math.min(...resto.map((k) => E.upgradeCost(s, k))));
+  assert.ok(!CONFIG.melhorias[r.key].ramo || CONFIG.melhorias[r.key].ramo === 'padaria');
+});
+
+test('bestUpgrade: tudo no máximo', () => {
+  const E = eng(); const s = E.newGame(T0);
+  maxar(s, E.upgradesForRamo(s));
+  assert.deepEqual(E.bestUpgrade(s), { tudoMax: true });
+});
+
+test('bestUpgrade: some na crise e falida', () => {
+  const E = eng(); const s = E.newGame(T0);
+  s.crisis = { since: T0 }; assert.equal(E.bestUpgrade(s), null);
+  s.crisis = null; s.bankrupt = true; assert.equal(E.bestUpgrade(s), null);
+});
+
+test('bestUpgrade: dinheiro exato compra, R$ 1 a menos falta 1', () => {
+  const E = eng(); const s = E.newGame(T0); s.cash = 1e9;
+  const k = E.bestUpgrade(s).key; const c = E.upgradeCost(s, k);
+  s.cash = c; let r = E.bestUpgrade(s); assert.equal(r.pode, true); assert.equal(r.falta, 0);
+  s.cash = c - 1; r = E.bestUpgrade(s); assert.equal(r.pode, false); assert.equal(r.falta, 1);
+});
+
+test('bestUpgrade: Frenesi ativo não muda a sugestão', () => {
+  const E = eng(); const s = E.newGame(T0); s.cash = 1e9;
+  const sem = E.bestUpgrade(s).key;
+  s.frenzy = { until: T0 + 60000 };
+  assert.equal(E.bestUpgrade(s).key, sem);
+});
+
+test('settings: save antigo sem musica abre com musica false', () => {
+  const E = eng(); const s = E.newGame(T0);
+  assert.equal(s.settings.musica, false);
+  delete s.settings.musica;
+  const r = E.deserialize(JSON.stringify(s), T0);
+  assert.equal((r.state || r).settings.musica, false);
+});

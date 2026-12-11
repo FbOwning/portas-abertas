@@ -31,7 +31,7 @@
     // O que continua de uma loja para a outra
     const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa'];
 
-    const SETTINGS_PADRAO = { som: true, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false };
+    const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false };
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -922,6 +922,32 @@
       return true;
     }
 
+    // Botão rápido: a evolução que mais rende pelo preço (lucro por minuto de base, sem Frenesi, evento ou poder).
+    // Quando essas acabam, as outras (Megafone, Estoque, melhoria da peça…), da mais barata para a mais cara.
+    // Lucro por minuto com o jogo aberto: vendas automáticas + clientes na loja (gasto médio, com VIPs) − despesas
+    function openProfitPerMin(s) {
+      if (s.crisis || s.bankrupt) return 0;
+      const r = spendRange(s), vipMed = (C.clientes.vipMultiplicadorMin + C.clientes.vipMultiplicadorMax) / 2;
+      const porCliente = (r.min + r.max) / 2 * (1 + vipChance(s) * (vipMed - 1));
+      return netPerMin(s) + baseClientsPerMin(s) * porCliente;
+    }
+    function bestUpgrade(s) {
+      if (s.crisis || s.bankrupt) return null;
+      const base = (u) => ({ ...s, frenzy: null, event: null, peca: s.peca && { ...s.peca, poderAte: 0, bonus: null }, upgrades: u });
+      const net0 = openProfitPerMin(base({ ...s.upgrades }));
+      const abertas = upgradesForRamo(s).filter((k) => s.upgrades[k] < C.melhorias[k].nivelMaximo);
+      if (!abertas.length) return { tudoMax: true };
+      let melhor = null, razao = -1;
+      for (const k of abertas) {
+        const g = openProfitPerMin(base({ ...s.upgrades, [k]: s.upgrades[k] + 1 })) - net0;
+        if (g > 1e-9 && g / upgradeCost(s, k) > razao) { razao = g / upgradeCost(s, k); melhor = k; }
+      }
+      const grupo = melhor ? 1 : 2;
+      if (!melhor) melhor = abertas.reduce((a, k) => (upgradeCost(s, k) < upgradeCost(s, a) ? k : a));
+      const custo = upgradeCost(s, melhor);
+      return { key: melhor, custo, nivel: s.upgrades[melhor] + 1, pode: canBuy(s, melhor), falta: Math.max(0, custo - s.cash), grupo };
+    }
+
     // ---------- Minigame ----------
     // distance: 0 (centro) a 1 (borda)
     function minigameResult(s, distance) {
@@ -1209,7 +1235,7 @@
       s.achievements = { ...(o.achievements || {}) };
       s.settings = { ...base.settings, ...(o.settings || {}) };
       s.alfa = o.alfa === true;
-      for (const k of ['escuro', 'letraMaior', 'menosAnimacao']) s.settings[k] = s.settings[k] === true;
+      for (const k of ['escuro', 'letraMaior', 'menosAnimacao', 'musica']) s.settings[k] = s.settings[k] === true;
       s.settings.petNome = cleanPetName(s.settings.petNome);
       if (!petOptions(s).includes(s.settings.pet)) s.settings.pet = 'gato';
       if (o.skills === undefined && (o.stars || 0) > 0) {
@@ -1282,7 +1308,7 @@
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
-      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
