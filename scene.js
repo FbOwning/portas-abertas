@@ -224,7 +224,10 @@
       this.pos(c.pratX + 4, c.alturaPrateleira, ja ? 0 : 500);
     }
     agendar(seg) { clearTimeout(this.t); this.t = setTimeout(() => this.passear(), seg * 1000); }
+    voltar() { if (this.el.classList.contains('dorme')) this.voltarPraPrateleira(true); }
+    remover() { this.removido = true; clearTimeout(this.t); clearTimeout(this.tEmote); this.el.remove(); }
     passear() {
+      if (this.removido) return;
       const c = this.cena;
       if (document.hidden || c.info.falida) return this.agendar(15);
       const passo = (ms, fn) => setTimeout(fn, ms);
@@ -256,6 +259,92 @@
       });
     }
   }
+
+  // Pets da loja (Atualização 3a): cachorro, papagaio, coelho, aquário e o Faísca (pet do alfa).
+  // O gato continua com a classe Gato. Cada pet fica na .gato-camada (y medido de onde o gato pisa no chão).
+  const PET_ARTE = { cachorro: '🐕', papagaio: '🦜', coelho: '🐇', aquario: '🐠', faisca: '🐉' };
+  class PetSimples {
+    constructor(cena, tipo) {
+      this.cena = cena; this.tipo = tipo; this.timers = [];
+      this.el = document.createElement('div');
+      this.el.className = 'pet pet-' + tipo;
+      const arte = tipo === 'aquario'
+        ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"></i></div>'
+        : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}`;
+      this.el.innerHTML = `<div class="balao"></div>${arte}${tipo === 'faisca' ? '<div class="pet-toque">toque</div>' : ''}`;
+      cena.el.querySelector('.gato-camada').appendChild(this.el);
+      this.el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (this.tipo === 'faisca' && this.el.classList.contains('pede')) { if (cena.aoFaisca) cena.aoFaisca(); return; }
+        this.emote(sorteia(PET_CARINHO[this.tipo] || ['❤️']), 1300);
+        if (cena.aoPet) cena.aoPet(this.tipo);
+      });
+      this.voltar(true);
+      if (tipo === 'coelho') this.agendar(() => this.pulinho(), 5 + Math.random() * 6);
+      if (tipo === 'faisca') this.agendar(() => this.voar(), 2);
+    }
+    emote(txt, ms) { Gato.prototype.emote.call(this, txt, ms); }
+    pos(x, y, ms) {
+      this.el.style.transition = `transform ${ms || 0}ms ${this.tipo === 'faisca' ? 'ease-in-out' : 'linear'}`;
+      this.el.style.transform = `translate(${x - 18}px, ${-y}px)`;
+      this.x = x; this.y = y;
+    }
+    // lugar de descanso de cada pet
+    voltar(ja) {
+      const c = this.cena;
+      const lugar = {
+        cachorro: [c.portaX - 84, 0], papagaio: [c.W * 0.33, 150], coelho: [this.x || c.pratX + 60, 0],
+        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 150],
+      }[this.tipo] || [c.W / 2, 0];
+      this.pos(lugar[0], lugar[1], ja ? 0 : 600);
+    }
+    agendar(fn, seg) { const t = setTimeout(() => { this.timers = this.timers.filter((x) => x !== t); fn(); }, seg * 1000); this.timers.push(t); }
+    // Cliente entrou: o cachorro abana o rabo, o papagaio às vezes cumprimenta
+    aoCliente() {
+      if (this.tipo === 'cachorro') {
+        this.el.classList.remove('abana'); void this.el.offsetWidth; this.el.classList.add('abana');
+        if (Math.random() < 0.3) this.emote('🐾', 1000);
+      } else if (this.tipo === 'papagaio' && Math.random() < 0.35) {
+        this.emote(sorteia(['Bem-vindo!', 'Olá!', 'Volte sempre!', 'Currupaco!']), 1600);
+      }
+    }
+    pulinho() {
+      const c = this.cena;
+      if (!document.hidden && !c.info.falida) {
+        const destino = c.pratX + 50 + Math.random() * Math.max(20, c.portaX - 140 - c.pratX);
+        this.el.classList.toggle('esq', destino < this.x);
+        this.el.classList.remove('pula'); void this.el.offsetWidth; this.el.classList.add('pula');
+        this.pos(destino, 0, 900);
+      }
+      this.agendar(() => this.pulinho(), 6 + Math.random() * 7);
+    }
+    // Faísca: voa em arcos pela parte de cima da loja e solta faíscas
+    voar() {
+      const c = this.cena;
+      if (!document.hidden && !this.el.classList.contains('pede')) {
+        const x = c.W * (0.22 + Math.random() * 0.56), y = 120 + Math.random() * 70;
+        this.el.classList.toggle('esq', x < this.x);
+        this.pos(x, y, 2200);
+        if (Math.random() < 0.6) this.agendar(() => this.faiscas(), 1.1);
+      }
+      this.agendar(() => this.voar(), 3.5 + Math.random() * 2.5);
+    }
+    faiscas() {
+      if (this.cena.reduzido) return;
+      const f = document.createElement('i');
+      f.className = 'faiscas'; f.textContent = '✨';
+      this.el.appendChild(f);
+      setTimeout(() => f.remove(), 1000);
+    }
+    pedir(sim) {
+      const antes = this.el.classList.contains('pede');
+      this.el.classList.toggle('pede', !!sim);
+      if (sim && !antes) this.pos(this.cena.W * 0.5, 160, 700); // vem para o meio, brilhando
+    }
+    remover() { this.timers.forEach(clearTimeout); clearTimeout(this.tEmote); this.el.remove(); }
+  }
+  const PET_CARINHO = { cachorro: ['❤️', '🐶', '🦴'], papagaio: ['❤️', 'Currupaco!', 'Ôôô!'], coelho: ['❤️', '🥕', '🐰'],
+    aquario: ['🫧', '❤️', '🐟'], faisca: ['❤️', '🔥', '✨'] };
 
   class Cena {
     constructor(el, opts) {
@@ -308,7 +397,7 @@
       this.ocioso = 5;
       this.proximoPassante = 1;
       this.definirFuncionarios(1);
-      this.gato = new Gato(this);
+      this.definirPet('gato');
       this.relogio();
       setInterval(() => this.relogio(), 20000);
       this.ultimo = performance.now();
@@ -406,8 +495,20 @@
     }
     reposicionar() {
       this.funcionarios.forEach((f, i) => { if (!f.ocupado) { f.x = this.casa(i); f.desenhar(); } });
-      if (this.gato && this.gato.el.classList.contains('dorme')) this.gato.voltarPraPrateleira(true);
+      if (this.pet) this.pet.voltar(true);
     }
+
+    // Pet da loja: troca o bicho (ou tira, com 'nenhum'); nome aparece no title do toque
+    definirPet(tipo, nome) {
+      if (tipo === this.petTipo && this.pet) { this.pet.el.title = nome || ''; return; }
+      if (this.pet) this.pet.remover();
+      this.pet = null; this.gato = null; this.petTipo = tipo;
+      if (tipo === 'gato') this.pet = this.gato = new Gato(this);
+      else if (PET_ARTE[tipo]) this.pet = new PetSimples(this, tipo);
+      if (this.pet) this.pet.el.title = nome || '';
+    }
+    // Faísca pedindo toque (brilha e mostra o balão)
+    faisca(pedindo) { if (this.pet && this.pet.tipo === 'faisca') this.pet.pedir(pedindo); }
 
     // Porta abre quando alguém passa
     abrirPorta() {
@@ -595,7 +696,7 @@
               const reg = this.el.querySelector('.caixa-reg');
               reg.classList.remove('plim'); void reg.offsetWidth; reg.classList.add('plim');
               if (primeiro.vip) {
-                this.flutuar('+' + this.formatar(ganho), 'ganho vip', this.balcaoX + 14, 104);
+                this.flutuar('+' + this.formatar(ganho), 'ganho vip' + (primeiro.dourado ? ' dourado' : ''), this.balcaoX + 14, 104);
                 this.moeda(false, 7);
                 this.festa('🤑');
               } else {
@@ -693,6 +794,8 @@
       c.vip = vip;
       c.el.classList.add('chega');
       this.abrirPorta();
+      if (this.pet && this.pet.aoCliente) this.pet.aoCliente(c);
+      if (compra.dourado) { c.dourado = true; c.el.classList.add('dourado'); setTimeout(() => c.emote('🌟', 1600), 300); }
       if (vip) {
         c.el.insertAdjacentHTML('afterbegin', '<div class="coroa">👑</div>');
         setTimeout(() => c.emote('💎', 1600), 300);
@@ -855,6 +958,10 @@
           if (dados && dados.valor) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.portaX - 30, 150); }
           break;
         }
+        case 'guardiao': // o Faísca espantou um problema
+          if (this.pet && this.pet.tipo === 'faisca') { this.pet.emote('🔥', 1600); this.pet.faiscas(); }
+          this.flutuar('🐉 Espantou!', 'info', this.W * 0.5, 140);
+          break;
         case 'toque':
           if (f) f.emote(sorteia(['👋', '😄', '🙌', '💼', '👍']), 1000);
           if (f) f.pular();
