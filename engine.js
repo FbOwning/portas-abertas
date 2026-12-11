@@ -368,6 +368,8 @@
       const e = eventActive(s);
       if (!e) return 0;
       const T = C.eventos.tipos[e.type];
+      const r = C.ramos[s.ramo];
+      if (e.type === 'chuva' && prop === 'clientes' && r && r.chuvaClientes != null) return r.chuvaClientes;
       if (e.real && T.dataReal && T.dataReal[prop] != null) return T.dataReal[prop];
       return T[prop] || 0;
     }
@@ -1274,7 +1276,7 @@
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
-      ramoHourFactor, ramoHourBand, isPeakHour, problemInterval, frenzyClientsMultiplier,
+      ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
 

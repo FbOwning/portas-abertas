@@ -101,6 +101,16 @@
         descricao: '+8% no bônus do Balcão e do Plantão 24h por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
       },
+      freezerMaior: {
+        nome: 'Freezer maior', ramo: 'sorveteria',
+        descricao: '+8% no bônus do Balcão de sabores e do Dia de calor por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
+      secadorPotente: {
+        nome: 'Secador potente', ramo: 'petshop',
+        descricao: 'Banhos saem 6% mais vezes por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
     },
 
     // ---------- Funcionários ----------
@@ -156,6 +166,17 @@
         peca: { id: 'provador', nome: 'Provador', icone: '🪞', frasePedido: 'Ficou lindo? toque',
           toque: { intervaloSeg: [40, 70], janelaSeg: 10, bonus: { restam: 1, gasto: 1.6 } },
           poder: { nome: 'Liquidação', icone: '🏷️', duracaoSeg: 90, recargaSeg: 300, clientes: 1.4 } } },
+      // Atualização 3b
+      sorveteria: { nome: 'Sorveteria', icone: '🍦', lojasVendidasParaLiberar: 2, descricao: 'Muito movimento à tarde (12h–17h)', clientes: 1.6, gasto: 0.6, vip: 1, vendas: 1.1,
+        picoPorHora: [{ de: 12, ate: 17, x: 1.6 }, { de: 17, ate: 21, x: 1 }, { de: 21, ate: 8, x: 0.5 }, { de: 8, ate: 12, x: 0.8 }],
+        chuvaClientes: 0.3, // na Chuva, ninguém quer sorvete: perde mais que os outros ramos
+        peca: { id: 'sabores', nome: 'Balcão de sabores', icone: '🍨', frasePedido: 'Cobertura extra! toque',
+          toque: { intervaloSeg: [40, 60], janelaSeg: 12, bonus: { restam: 3, gasto: 1.3 } },
+          poder: { nome: 'Dia de calor', icone: '☀️', duracaoSeg: 60, recargaSeg: 240, clientes: 1.35 } } },
+      petshop: { nome: 'Pet shop', icone: '🐾', lojasVendidasParaLiberar: 3, descricao: 'Banho e tosa: poucos clientes, caros', clientes: 0.5, gasto: 2.3, vip: 0.8, vendas: 1.12,
+        peca: { id: 'banheira', nome: 'Banheira de banho e tosa', icone: '🛁', frasePedido: 'Banho pronto! toque',
+          toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 0, vendaDireta: 2 } },
+          poder: { nome: 'Feira de adoção', icone: '🐶', duracaoSeg: 60, recargaSeg: 240, clientes: 1.35 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
@@ -251,6 +272,12 @@
         roupas: { tipos: ['Boutique', 'Moda', 'Ateliê', 'Brechó'],
           estilos: ['Charme', 'Estilo Livre', 'Bella', 'Fashion', 'Elegância', 'Look Novo', 'Passarela', 'Tendência', 'Vitrine', 'Glamour'],
           especiais: ['Veste Bem', 'Arara da Moda', 'Look do Dia', 'Provador Mágico', 'Linha & Agulha', 'Closet da Vila'] },
+        sorveteria: { tipos: ['Sorveteria', 'Gelateria', 'Sorvetes', 'Açaí'],
+          estilos: ['Polo Norte', 'Geladinho', 'Casquinha', 'Iglu', 'Picolé', 'Brisa', 'Frutas do Sol', 'Neve', 'Chantilly', 'Cremosinho'],
+          especiais: ['Gelato & Cia', 'Bola Dupla', 'Derrete na Boca', 'Picolé de Ouro', 'Casquinha Feliz', 'Frio na Barriga'] },
+        petshop: { tipos: ['Pet Shop', 'Pet', 'Banho e Tosa', 'Mundo Pet'],
+          estilos: ['Patinhas', 'Au-Au', 'Focinho', 'Bigodes', 'Rabo Feliz', 'Amigo Fiel', 'Lambeijo', 'Pelúcia', 'Late-Late', 'Miau'],
+          especiais: ['Cão & Gato', 'Patinha Limpa', 'Bicho Cheiroso', 'Late Mais', 'Toca do Pet', 'Osso Dourado'] },
       },
     },
 
@@ -301,7 +328,7 @@
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa
       clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
-      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks' },
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos' },
     },
 
     // ---------- Missões do dia ----------
