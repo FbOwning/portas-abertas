@@ -516,6 +516,23 @@
   }
 
   // ---------- Poder da peça (botão ao lado do Frenesi) ----------
+  // Botão rápido: a evolução que mais rende pelo preço, sem descer a tela
+  function desenharBotaoRapido() {
+    const b = $('btnRapido'), r = E.bestUpgrade(s);
+    b.hidden = !r;
+    if (!r) return;
+    let txt, k = '', apagado = false;
+    if (r.tudoMax) { txt = '✅ Tudo no máximo'; apagado = true; }
+    else {
+      k = r.key;
+      txt = `⬆️ ${ICONES_MELHORIA[k] || ''} ${C.melhorias[k].nome} nv ${r.nivel} · ${r.pode ? R$int(r.custo) : 'faltam ' + R$int(r.falta)}`;
+      apagado = !r.pode;
+    }
+    if (b.textContent !== txt) b.textContent = txt;
+    b.dataset.k = k;
+    b.disabled = !!r.tudoMax;
+    b.classList.toggle('apagado', apagado);
+  }
   function desenharBotaoPeca(fr) {
     const p = E.pieceOf(s), bp = $('btnPeca');
     bp.hidden = !p;
@@ -1301,6 +1318,7 @@
       : fr.status === 'ativo' ? (100 * fr.restanteMs / fr.totalMs) + '%'
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
     desenharBotaoPeca(fr);
+    desenharBotaoRapido();
     const evAtivo = E.eventActive(s);
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
