@@ -45,7 +45,10 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    **+ pet exclusivo do alfa (com bônus forte) + 2 ramos novos: 🐾 Pet shop e 🍦 Sorveteria.**
    Semanais: opção C (dinheiro por missão + 1 ⭐ por fechar as 3). Progresso das conquistas vai para a 4.
    Em duas entregas (desenho: docs/superpowers/specs/2026-12-11-atualizacao-3-design.md):
-   **3a** pets com nome e dado 🎲 + Faísca 🐉 (toque traz cliente dourado; guardião 1x/dia) + semanais + ajustes;
+   ✅ **3a (publicada em 11/12)** pets com nome e dado 🎲 + Faísca 🐉 + semanais + ajustes. Calibração: o Faísca brilha
+   a cada 12–15 min e o dourado paga 6 min de vendas (nunca menos que um VIP), ~5–13% com o jogo aberto; semanais
+   pagam 2 h cada. **Falta: data de encerramento do alfa** (`config.alfa.ate`; hoje todo save é marcado).
+   Detalhes para depois: save editado com semana quebrada trava a tela; o Faísca voando pode pegar um toque da peça.
    **3b** Sorveteria (libera na 2ª venda, pico 12h–17h) e Pet shop (3ª venda, banho e tosa).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
