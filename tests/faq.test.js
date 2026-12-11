@@ -57,3 +57,13 @@ test('texto do toque (explicação da 1ª vez e FAQ): certo para cada peça', ()
   assert.match(t('loja'), /entra um cliente/);
   assert.match(t('mercadinho'), /levam 2 itens/);
 });
+test('faq: pets, Faísca, semanais e aparência, com números do config', () => {
+  const C = JSON.parse(JSON.stringify(CONFIG));
+  C.faisca.intervaloSeg = [600, 660]; C.faisca.douradoMinutos = 9; C.missoesSemana.estrelas = 2;
+  const temas = faq(C), txt = JSON.stringify(temas);
+  const pets = temas.find((t) => /Pets/.test(t.titulo));
+  assert.ok(pets && pets.perguntas.length >= 3, 'tema dos pets');
+  assert.match(txt, /Faísca/); assert.match(txt, /10 a 11 min/); assert.match(txt, /9 minutos de vendas/);
+  assert.match(txt, /semana/i); assert.match(txt, /\+2 ⭐/); assert.match(txt, /segunda-feira/);
+  assert.match(txt, /Modo escuro/);
+});

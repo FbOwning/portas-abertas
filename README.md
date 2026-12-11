@@ -79,6 +79,12 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com
   você presente: fora do jogo a loja no máximo entra em crise e espera.
 - No recomeço você mantém nome, estrelas, talentos, resistências e conquistas.
+- Pets da loja (menu ⚙︎): gato, cachorro, papagaio, coelho, aquário ou nenhum, com nome (🎲). Só visuais.
+- Faísca 🐉, exclusivo do alfa (todo save que abrir até `config.alfa.ate` é marcado; `null` = sem data ainda):
+  brilha a cada 12–15 min e o toque traz um cliente dourado (6 min de vendas, nunca menos que um VIP); 1 vez por
+  dia espanta um problema antes de nascer. Ganho com o jogo aberto ~5–13% conforme o ramo.
+- Missões da semana: 3 por semana (vira na segunda-feira), cada uma paga 2 h de vendas; fechar as 3 dá +1 ⭐.
+- Vender a loja pede confirmação. Aparência: modo escuro, letra maior e menos animação.
 
 ## Ritmo (simulador, Atualização Equilíbrio)
 

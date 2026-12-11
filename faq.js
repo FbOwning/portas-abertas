@@ -179,8 +179,21 @@
         perguntas: [
           { p: 'Como funcionam as missões?',
             r: `Você recebe ${C.missoes.porDia} missões, e uma rodada nova chega a cada <b>${C.missoes.renovaHoras} horas</b>. A rodada nova substitui a anterior, terminada ou não. Cumpriu? Toque em Pegar.` },
+          { p: 'E as missões da semana?',
+            r: `Na aba <b>Semana</b> das missões: ${C.missoesSemana.porSemana} missões maiores, que valem a semana toda e viram na <b>segunda-feira</b>. Cada uma paga em dinheiro, e fechar as ${C.missoesSemana.porSemana} dá <b>+${C.missoesSemana.estrelas} ⭐</b> para os talentos.` },
           { p: 'O que é o presente diário?',
             r: `Um bônus por abrir o jogo em dias seguidos. Ele cresce até o ${C.bonusDiario.length}º dia seguido; se pular um dia, recomeça.` },
+        ],
+      },
+      {
+        icone: '🐾', titulo: 'Pets e aparência',
+        perguntas: [
+          { p: 'Como troco o pet da loja?',
+            r: 'No menu ⚙︎ → Pet da loja. Tem gato, cachorro, papagaio, coelho, aquário ou nenhum. Vale para todas as lojas, e dá para dar um nome (ou sortear no 🎲). Os pets são só para enfeitar.' },
+          { p: 'O que é o Faísca?',
+            r: `Um dragãozinho exclusivo de quem jogou o alfa (o teste com amigos). A cada ${C.faisca.intervaloSeg[0] / 60} a ${C.faisca.intervaloSeg[1] / 60} min ele brilha: toque nele e chega um <b>cliente dourado</b>, que paga uns ${C.faisca.douradoMinutos} minutos de vendas (nunca menos que um VIP). E, <b>1 vez por dia</b>, ele espanta um problema antes de chegar. Só funciona com ele escolhido como pet.` },
+          { p: 'Tem modo escuro?',
+            r: 'Sim! No menu ⚙︎: <b>Modo escuro</b> escurece o painel e os menus (a loja continua igual). Também tem <b>Letra maior</b> e <b>Menos animação</b>, que tira balanços, piscadas e confetes.' },
         ],
       },
       {
