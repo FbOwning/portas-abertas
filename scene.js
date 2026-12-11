@@ -876,6 +876,7 @@
       }
     }
     festa(emoji) {
+      if (this.reduzido) return; // menos animação: sem confete
       const cores = ['#e8833a', '#7fd1a3', '#d8a937', '#4f7cac', '#c8452f'];
       for (let i = 0; i < 26; i++) {
         const p = document.createElement('i');

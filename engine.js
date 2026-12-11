@@ -526,7 +526,7 @@
       const dourado = !!(s.faisca && s.faisca.dourado && faiscaAtivo(s));
       const vip = (rng() < vipChance(s)) || !!(b && b.vip) || dourado; // o rng é sorteado sempre
       if (vip) valor *= between(C.clientes.vipMultiplicadorMin, C.clientes.vipMultiplicadorMax);
-      if (dourado) { valor = C.faisca.douradoMinutos * salesPerMin(s); s.faisca.dourado = false; }
+      if (dourado) { valor = Math.max(valor * (C.faisca.douradoVip || 1), C.faisca.douradoMinutos * salesPerMin(s)); s.faisca.dourado = false; } // nunca menos que um VIP
       // Peça: itens a mais (poder ou bônus do toque) e gasto do bônus do toque
       const itens = itemsForNextCustomer(s);
       if (b) {

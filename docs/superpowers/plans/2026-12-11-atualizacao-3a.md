@@ -117,3 +117,9 @@
   Lojinha 7,2% · Padaria 6,4% · Oficina 9,0% · Salão 4,1% · Pizzaria 4,8% · Farmácia 11,4% · Mercadinho 8,5% · Roupas 8,5%.
 - **Ritmo (30 sementes × 40 dias):** sem nada 45,4 lojas (= main); Faísca 46,0; semanais 46,6; os dois 46,8.
   Loja mais lenta: 1,38 dia sem nada, 1,13 com os dois. Semanais aceleram ~2,6% (< 5%): prêmio de 120 min mantido.
+
+- **Recalibração (Task 6):** no navegador, o dourado de 1,5 min pagou R$ 24, menos que um VIP comum. Agora ele é
+  mais raro e bem maior: brilha a cada **12–15 min** (janela de 20 s) e paga **6 min de vendas, nunca menos que um
+  VIP**. Ganho com o jogo aberto: Lojinha 6,5% · Padaria 6,0% · Oficina 13,1% · Salão 4,9% · Pizzaria 6,0% ·
+  Farmácia 11,8% · Mercadinho 9,7% · Roupas 10,5% (média ~8,6%). Ritmo: 46,7 lojas com Faísca + semanais
+  (45,4 sem nada); loja mais lenta 1,38 dia.

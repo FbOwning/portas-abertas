@@ -857,3 +857,41 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .pet-faisca.pede .pet-toque { display: block; }
 .boneco.cliente.dourado { filter: drop-shadow(0 0 6px gold) sepia(.35) saturate(1.6); }
 .flutua.dourado, .ganho.dourado { color: #d29a00 !important; font-size: 1.15em; }
+
+/* Missões: abas Hoje / Semana */
+.abas-missoes { display: flex; gap: 6px; margin-bottom: 8px; }
+.abas-missoes button { flex: 1; border: 1px solid var(--linha); background: var(--cartao); color: var(--suave); border-radius: 999px;
+  padding: 7px 0; font: 700 13px/1 inherit; cursor: pointer; }
+.abas-missoes button.ativa { background: var(--verde2); color: #fff; border-color: var(--verde2); }
+i.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vermelho); vertical-align: middle; margin-left: 3px; }
+.missao.estrela-semana .titulo { color: #9a7400; }
+
+/* Pet da loja */
+.pet-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+.pet-op { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; border-radius: 12px;
+  border: 2px solid var(--linha); background: var(--cartao); color: var(--tinta); cursor: pointer; font: inherit; }
+.pet-op b { font-size: 28px; line-height: 1; }
+.pet-op span { font-size: 13px; font-weight: 700; }
+.pet-op small { font-size: 10px; color: #9a7400; font-weight: 700; }
+.pet-op.ativo { border-color: var(--verde2); box-shadow: 0 0 0 2px rgba(45,90,67,.25); }
+.pet-op.alfa { background: linear-gradient(#fff8dc, var(--cartao)); }
+.pet-op.alfa b { filter: hue-rotate(95deg) saturate(1.4); }
+.novidade.alfa { background: linear-gradient(#fff8dc, var(--cartao)); }
+.linha-btn.aparencia .btn { font-size: 13px; padding-left: 4px; padding-right: 4px; }
+
+/* Aparência: modo escuro (menus e painel; a cena não muda) */
+body.escuro { --papel: #16191d; --cartao: #22272d; --tinta: #ece7dd; --suave: #a8a196; --linha: #343b43; }
+body.escuro .topo, body.escuro .janela { color: var(--tinta); }
+body.escuro .btn.claro { background: #2c333a; color: var(--tinta); border-color: #3d454e; }
+body.escuro .campo, body.escuro textarea { background: #1b1f24; color: var(--tinta); border-color: var(--linha); }
+body.escuro .pet-op.alfa, body.escuro .novidade.alfa { background: linear-gradient(#3a3320, var(--cartao)); }
+/* Letra maior: painel e menus (a cena mantém o tamanho) */
+body.letra-maior main > section, body.letra-maior .janela, body.letra-maior .topo { zoom: 1.12; }
+/* Menos animação: sem balanços, piscadas e confetes */
+body.menos-animacao .boneco .corpo, body.menos-animacao .boneco .olhos, body.menos-animacao .pet .pet-arte,
+body.menos-animacao .gato svg, body.menos-animacao .pet-faisca.pede, body.menos-animacao .peca, body.menos-animacao .btn.estalo,
+body.menos-animacao .aquario-vidro .peixe, body.menos-animacao .cena .faixa { animation: none !important; }
+body.menos-animacao .confete { display: none !important; }
+i.dragao { font-style: normal; display: inline-block; filter: hue-rotate(95deg) saturate(1.4); }
+.linha-btn.aparencia { flex-wrap: wrap; }
+.linha-btn.aparencia .btn { flex: 1 1 30%; min-width: 0; }

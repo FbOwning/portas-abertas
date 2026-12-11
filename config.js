@@ -220,7 +220,7 @@
     alfa: { ate: null },
     // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP que paga douradoMinutos de vendas).
     // Guardião: espanta o 1º problema de cada dia.
-    faisca: { intervaloSeg: [180, 240], janelaSeg: 15, douradoMinutos: 2 },
+    faisca: { intervaloSeg: [720, 900], janelaSeg: 20, douradoMinutos: 6 },
 
     // ---------- Nomes sorteados no dado (por ramo) ----------
     // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto

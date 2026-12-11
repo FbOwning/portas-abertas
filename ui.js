@@ -37,7 +37,8 @@
       if (ganho > 0) {
         pulsarCaixa(ganho);
         Som.tocar(cliente.vip ? 'vip' : 'moeda');
-        if (cliente.vip) { aviso(`👑 Cliente VIP comprou ${R$(ganho)}!`, 'ouro'); salvar(); }
+        if (cliente.dourado) { aviso(`🌟 Cliente dourado do ${nomePet()}: +${R$(ganho)}!`, 'ouro'); salvar(); }
+        else if (cliente.vip) { aviso(`👑 Cliente VIP comprou ${R$(ganho)}!`, 'ouro'); salvar(); }
         depoisDeAcaoLeve();
       }
       return ganho;
@@ -45,6 +46,16 @@
   });
   cena.aoVip = () => Som.tocar('sino');
   cena.aoGato = () => Som.tocar('pop');
+  cena.aoPet = () => Som.tocar('pop');
+  // Faísca (pet do alfa): tocar quando brilha traz um cliente dourado
+  cena.aoFaisca = () => {
+    if (!E.tapFaisca(s).ok) return;
+    Som.tocar('sino');
+    cena.faisca(false);
+    cena.novoCliente();
+    aviso(`🐉 ${nomePet()} chamou um cliente dourado!`, 'ouro');
+    salvar();
+  };
   $('cena').addEventListener('click', (ev) => {
     // Tocar na peça do ramo (quando ela pede)
     if (ev.target.closest('.peca') && tocarPeca()) return;
@@ -90,6 +101,20 @@
     s = E.newGame(Date.now());
   }
   Som.ligar(s.settings.som);
+  function nomePet() {
+    const t = C.pets.tipos[s.settings.pet];
+    return s.settings.petNome || (t ? t.nome : '');
+  }
+  function aplicarPet() { cena.definirPet(s.settings.pet, nomePet()); }
+  // Aparência: classes no <body> (modo escuro, letra maior, menos animação)
+  function aplicarAparencia() {
+    document.body.classList.toggle('escuro', !!s.settings.escuro);
+    document.body.classList.toggle('letra-maior', !!s.settings.letraMaior);
+    document.body.classList.toggle('menos-animacao', !!s.settings.menosAnimacao);
+    cena.reduzido = !!s.settings.menosAnimacao;
+  }
+  aplicarPet();
+  aplicarAparencia();
   function salvar() {
     try { localStorage.setItem(SAVE_KEY, E.serialize(s)); } catch (e) { /* sem espaço */ }
   }
@@ -121,7 +146,7 @@
     verificarEstado();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'menu' || janelaAtual === 'talentos')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'menu' || janelaAtual === 'talentos' || janelaAtual === 'pet')) fechar();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
@@ -144,7 +169,8 @@
       </div>
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
       ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
-      ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}</p>
+      ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}
+      ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
   }
 
@@ -255,7 +281,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 9;
+  const NOVIDADES = 10;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
@@ -263,6 +289,10 @@
     O 🎲 sorteia nomes do ramo: de salão no Salão, de pizzaria na Pizzaria… E a Pizzaria agora lota das <b>17h às 3h</b>.</span></div>`;
   const PECAS = `<div class="novidade"><b>🪄 Peças dos ramos + 2 ramos novos</b><span>Lojinha, Padaria, Mercadinho e Loja de roupas ganharam uma <b>peça</b>: toque quando ela pedir e ligue o <b>poder</b> no botão verde, ao lado do Frenesi. Chegaram o <b>🛒 Mercadinho</b> (já na 1ª venda) e a <b>👗 Loja de roupas</b>, com datas especiais.</span></div>`;
   const PECAS_2B = `<div class="novidade"><b>🛵 Peças em todos os ramos</b><span>Agora todo ramo tem a sua peça: <b>🚗 Elevador</b> na Oficina, <b>💺 Cadeira com espelho</b> no Salão (o cliente vira VIP!), <b>🛵 Moto de entrega</b> na Pizzaria (venda sem cliente na loja) e <b>📋 Balcão de receitas</b> na Farmácia. As melhorias das peças ficaram bem mais baratas.</span></div>`;
+  const PETS_3A = `<div class="novidade"><b>🐾 Pets, missões da semana e mais</b><span>No menu ⚙︎: escolha o <b>pet da loja</b> (cachorro, papagaio, coelho, aquário… ou nenhum) e dê um nome com o 🎲.
+    Chegaram as <b>missões da semana</b> (aba Semana): feche as 3 e ganhe ⭐. E também modo escuro, letra maior e menos animação.
+    Vender a loja agora pede confirmação.</span></div>`;
+  const FAISCA_ALFA = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Obrigado por jogar o alfa!</b><span>Você ganhou o <b>Faísca</b>, um dragãozinho exclusivo. Toque nele quando brilhar e ele chama um <b>cliente dourado</b>. E, 1 vez por dia, ele espanta um problema da loja! Escolha no menu ⚙︎ → Pet da loja.</span></div>`;
   const DUVIDAS = `<div class="novidade"><b>❓ Dúvidas</b><span>Ficou com alguma dúvida? Agora o menu ⚙︎ tem as <b>perguntas frequentes</b>, com busca.</span></div>`;
   const EQUILIBRIO = `<div class="novidade"><b>⚖️ Atualização Equilíbrio</b><span>Cada loja nova é um <b>ponto maior</b>, e a vendida vira <b>filial</b> que rende um pouco (veja no menu ⚙︎).
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
@@ -274,7 +304,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${PECAS_2B}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${s.alfa ? FAISCA_ALFA : ''}${PETS_3A}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -288,10 +318,39 @@
       ${LOJA_VIVA}
       ${NOME_DADO}
       ${EQUILIBRIO}
-      ${PECAS}${DUVIDAS}
+      ${PECAS}${PECAS_2B}${PETS_3A}${DUVIDAS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+  }
+
+  // ---------- Pet da loja ----------
+  function mostrarPet() {
+    const opcoes = E.petOptions(s);
+    const grade = opcoes.map((k) => {
+      const t = C.pets.tipos[k] || { nome: 'Sem pet', icone: '🚫' };
+      return `<button class="pet-op ${s.settings.pet === k ? 'ativo' : ''} ${t.alfa ? 'alfa' : ''}" data-acao="pet-escolher" data-pet="${k}">
+        <b>${t.icone}</b><span>${t.nome}</span>${t.alfa ? '<small>exclusivo do alfa</small>' : ''}</button>`;
+    }).join('');
+    const tem = s.settings.pet !== 'nenhum';
+    abrir('pet', `
+      <h3>🐾 Pet da loja</h3>
+      <p class="dica" style="margin-top:0">Escolha o bicho que mora na loja (vale para todas). ${s.alfa ? 'O <b><i class="dragao">🐉</i> Faísca</b> é só de quem jogou o alfa: toque nele quando brilhar e ele chama um cliente dourado. E, 1 vez por dia, espanta um problema!' : 'Os pets são só para enfeitar.'}</p>
+      <div class="pet-grade">${grade}</div>
+      ${tem ? `<p><b>Nome do pet</b></p>
+      <div class="nome-linha">
+        <input class="campo" id="petIn" maxlength="${C.pets.maximoLetras}" autocomplete="off" value="${esc(nomePet())}">
+        <button class="btn claro dado" data-acao="pet-dado" aria-label="Sortear um nome">🎲</button>
+      </div>
+      <button class="btn grande" data-acao="pet-salvar-nome">Salvar o nome</button>` : ''}
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`);
+  }
+  // Todas as novidades, da mais nova para a mais antiga (menu ⚙︎)
+  function mostrarTodasNovidades() {
+    s.settings.novidades = NOVIDADES;
+    salvar();
+    abrir('novidades', `<h3>📰 Novidades</h3>${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
   // ---------- Árvore de talentos ----------
@@ -404,11 +463,40 @@
   }
 
   // ---------- Missões ----------
+  let abaMissoes = 'hoje';
+  function desenharSemana() {
+    const w = s.daily.semana, ms = (w && w.missions) || [];
+    const travado = s.crisis || s.bankrupt;
+    const todas = ms.length && ms.every((m) => m.claimed);
+    return ms.map((m, i) => {
+      const def = C.missoesSemana.tipos[m.tipo];
+      const pr = E.weeklyProgress(s, m);
+      return `<div class="cartao missao ${m.claimed ? 'pega' : pr.pronto ? 'pronta' : ''}">
+        <div class="info"><div class="titulo">${def.texto.replace('{n}', m.meta)}</div>
+          <div class="meta-trilho"><i style="width:${(100 * pr.feito / pr.meta).toFixed(1)}%"></i></div>
+          <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${pr.feito}/${pr.meta} · prêmio ${R$int(m.recompensa)}`}</div></div>
+        ${!m.claimed && pr.pronto ? `<div class="acoes"><button class="btn ouro" data-acao="semanal" data-i="${i}" ${travado ? 'disabled' : ''}>Pegar</button></div>` : ''}
+      </div>`;
+    }).join('') + `<div class="cartao missao estrela-semana ${w && w.estrela ? 'pega' : todas ? 'pronta' : ''}">
+        <div class="info"><div class="titulo">⭐ Feche as ${ms.length} da semana</div>
+          <div class="sub">${w && w.estrela ? `✓ +${C.missoesSemana.estrelas} ⭐ recebida` : `Prêmio: +${C.missoesSemana.estrelas} ⭐ para os talentos`}</div></div>
+        ${todas && !w.estrela ? `<div class="acoes"><button class="btn ouro" data-acao="semanal-estrela">Pegar ⭐</button></div>` : ''}
+      </div><p class="dica">A semana vira na segunda-feira.</p>`;
+  }
   function desenharMissoes() {
     const ms = s.daily.missions || [];
+    const w = s.daily.semana, sem = (w && w.missions) || [];
+    const prontasSemana = sem.filter((m) => !m.claimed && E.weeklyProgress(s, m).pronto).length + (sem.length && sem.every((m) => m.claimed) && !w.estrela ? 1 : 0);
+    const abas = `<div class="abas-missoes"><button class="${abaMissoes === 'hoje' ? 'ativa' : ''}" data-acao="aba-missoes" data-aba="hoje">Hoje</button>`
+      + `<button class="${abaMissoes === 'semana' ? 'ativa' : ''}" data-acao="aba-missoes" data-aba="semana">Semana${prontasSemana ? ' <i class="ponto"></i>' : ''}</button></div>`;
+    if (abaMissoes === 'semana') {
+      $('contMissoes').textContent = `${sem.filter((m) => m.claimed).length}/${sem.length}`;
+      trocar('missoes', abas + desenharSemana());
+      return;
+    }
     $('contMissoes').textContent = `${ms.filter((m) => m.claimed).length}/${ms.length}`;
     const travado = s.crisis || s.bankrupt;
-    trocar('missoes', ms.length ? ms.map((m, i) => {
+    trocar('missoes', abas + (ms.length ? ms.map((m, i) => {
       const def = C.missoes.tipos[m.tipo];
       const pr = E.missionProgress(s, m);
       const ehDinheiro = def.stat === 'totalEarned';
@@ -420,7 +508,7 @@
           <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${feito} · prêmio ${R$int(m.recompensa)}`}</div></div>
         ${!m.claimed && pr.pronto ? `<div class="acoes"><button class="btn ouro" data-acao="missao" data-i="${i}" ${travado ? 'disabled' : ''}>Pegar</button></div>` : ''}
       </div>`;
-    }).join('') + `<p class="dica">Novas missões em ${duracao(Math.max(60000, E.nextMissionsAt(s) - Date.now()))}.</p>` : '<div class="vazio">As missões chegam ao abrir o jogo.</div>');
+    }).join('') + `<p class="dica">Novas missões em ${duracao(Math.max(60000, E.nextMissionsAt(s) - Date.now()))}.</p>` : '<div class="vazio">As missões chegam ao abrir o jogo.</div>'));
   }
 
   // ---------- Poder da peça (botão ao lado do Frenesi) ----------
@@ -874,6 +962,15 @@
       </div>
       <button class="btn grande" data-acao="faq">❓ Dúvidas (perguntas frequentes)</button>
       <div class="linha-btn">
+        <button class="btn claro" data-acao="pet"><i class="${s.settings.pet === 'faisca' ? 'dragao' : ''}">${(C.pets.tipos[s.settings.pet] || { icone: '🚫' }).icone}</i> Pet da loja</button>
+        <button class="btn claro" data-acao="novidades-todas">📰 Novidades${(s.settings.novidades || 0) < NOVIDADES ? ' <i class="ponto"></i>' : ''}</button>
+      </div>
+      <div class="linha-btn aparencia">
+        <button class="btn ${s.settings.escuro ? '' : 'claro'}" data-acao="aparencia" data-k="escuro">🌙 Modo escuro</button>
+        <button class="btn ${s.settings.letraMaior ? '' : 'claro'}" data-acao="aparencia" data-k="letraMaior">🔠 Letra maior</button>
+        <button class="btn ${s.settings.menosAnimacao ? '' : 'claro'}" data-acao="aparencia" data-k="menosAnimacao">🐢 Menos animação</button>
+      </div>
+      <div class="linha-btn">
         <button class="btn claro" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
         <button class="btn claro" data-acao="talentos">⭐ Talentos</button>
       </div>
@@ -1024,6 +1121,39 @@
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
         break;
       case 'menu': abrirMenu(); break;
+      case 'pet': mostrarPet(); break;
+      case 'novidades-todas': mostrarTodasNovidades(); break;
+      case 'pet-escolher':
+        if (E.setPet(s, b.dataset.pet)) {
+          s.settings.petNome = ''; aplicarPet(); salvar(); Som.tocar('pop');
+          if (s.settings.pet === 'faisca') aviso('🐉 O Faísca chegou na loja!', 'ouro');
+          mostrarPet();
+        }
+        break;
+      case 'pet-dado': {
+        const i = $('petIn'), d = document.querySelector('.dado');
+        if (i) i.value = E.petNameIdea(s.settings.pet, i.value.trim());
+        if (d) { d.classList.remove('rola'); void d.offsetWidth; d.classList.add('rola'); }
+        Som.tocar('pop');
+        break;
+      }
+      case 'pet-salvar-nome':
+        if (!E.setPetName(s, $('petIn').value)) { aviso('Escreva um nome para o pet.'); break; }
+        aplicarPet(); salvar(); Som.tocar('sucesso'); aviso(`Agora o pet se chama ${nomePet()}!`, 'ouro');
+        break;
+      case 'aparencia':
+        s.settings[b.dataset.k] = !s.settings[b.dataset.k];
+        aplicarAparencia(); salvar(); abrirMenu();
+        break;
+      case 'aba-missoes': abaMissoes = b.dataset.aba; desenharMissoes(); break;
+      case 'semanal': {
+        const v = E.claimWeekly(s, Number(b.dataset.i));
+        if (v) { Som.tocar('caixa'); cena.moeda(false, 5); aviso(`📅 Missão da semana: +${R$int(v)}`, 'ouro'); salvar(); desenharMissoes(); }
+        break;
+      }
+      case 'semanal-estrela':
+        if (E.claimWeeklyStar(s)) { Som.tocar('conquista'); cena.festa('⭐'); aviso(`⭐ Semana fechada! +${C.missoesSemana.estrelas} estrela para os talentos`, 'ouro'); salvar(); desenharMissoes(); }
+        break;
       case 'nome': janelaAtual = null; mostrarNome(b.dataset.volta); break;
       case 'nome-dado': sortearNome(); break;
       case 'salvar-nome': salvarNome(); break;
@@ -1066,7 +1196,19 @@
         if (v) { Som.tocar('caixa'); cena.moeda(false, 5); aviso(`✅ Missão cumprida: +${R$int(v)}`, 'ouro'); salvar(); }
         break;
       }
-      case 'vender': {
+      case 'vender': { // pede confirmação antes
+        const r = C.ramos[b.dataset.ramo] || C.ramos.loja;
+        abrir('vender', `<h3>🏪 Vender a loja?</h3>
+          <p>Vender a <b>${esc(nomeCompleto())}</b> e abrir uma loja nova de <b>${r.icone} ${r.nome}</b>?</p>
+          <p class="dica" style="margin:0">A loja de agora vira filial e você ganha +${C.metas.estrelasPorVenda} ⭐.</p>
+          <button class="btn grande ouro" data-acao="vender-ok" data-ramo="${b.dataset.ramo}">Vender</button>
+          <button class="btn grande claro" data-acao="vender-cancelar">Cancelar</button>`);
+        break;
+      }
+      case 'vender-cancelar': janelaAtual = null; mostrarMeta(); break;
+      case 'vender-ok': {
+        if (b.disabled) break;
+        b.disabled = true; // toque duplo não vende duas lojas
         const novo = E.sellStore(s, Date.now(), b.dataset.ramo);
         if (!novo) break;
         const loja = s.run;
@@ -1168,6 +1310,8 @@
       encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: E.orderMeta(s, s.order) } : null,
       peca: infoPeca(),
     });
+    const fs = E.faiscaState(s);
+    cena.faisca(!!fs && fs.pedindo && !s.crisis && !s.bankrupt);
     $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     desenharMeta();
@@ -1253,7 +1397,12 @@
     E.setShelfWorking(cena.repositorNaPrateleira()); // só enche a prateleira com alguém de fato repondo
     const r = E.advance(s, Date.now());
     if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
-    if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now())) salvar();
+    const eraAlfa = !!s.alfa;
+    if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now()) | E.refreshWeekly(s, hoje()) | (E.markAlfa(s, hoje()) !== eraAlfa)) salvar();
+    if (r.guardiao && !r.offline) {
+      aviso(`🐉 ${nomePet()} espantou o ${C.problemas.tipos[r.guardiao].nome.toLowerCase()}! (1 vez por dia)`, 'ouro');
+      cena.evento('guardiao', { tipo: r.guardiao }); Som.tocar('sucesso'); salvar();
+    }
     avisoDataReal();
     explicarPeca();
     if (r.event) {
