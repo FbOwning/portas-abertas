@@ -11,6 +11,8 @@ const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
 const MINUTOS_POR_SESSAO = 4;
 const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
 const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
+const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes
+const SEMANA = process.env.SEMANA === '1';           // faz as missões semanais (resgata e pega a estrela)
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -90,6 +92,8 @@ function jogar(seed) {
     E.advance(s, t);
     E.startDay(s, dia(t));
     E.refreshMissions(s, t);
+    if (FAISCA) { E.markAlfa(s, dia(t)); E.setPet(s, 'faisca'); }
+    if (SEMANA) E.refreshWeekly(s, dia(t));
     for (let seg = 0; seg < MINUTOS_POR_SESSAO * 60; seg++) {
       t += 1000;
       const rep = E.advance(s, t);
@@ -107,6 +111,8 @@ function jogar(seed) {
         if (st.pedindo && rng() < 0.8) { const tq = E.tapPiece(s); for (let i = 0; i < tq.clientesNovos; i++) cliente(); }
         if (st.poder.status === 'pronto') E.activatePiecePower(s);
       }
+      if (FAISCA && E.faiscaState(s) && E.faiscaState(s).pedindo && rng() < 0.8) E.tapFaisca(s);
+      if (SEMANA && seg % 60 === 0) { s.daily.semana.missions.forEach((m, i) => E.claimWeekly(s, i)); E.claimWeeklyStar(s); }
       if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
       if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
       if (rng() < E.clientsPerMin(s) / 60) cliente();

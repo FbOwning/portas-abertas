@@ -109,3 +109,11 @@
 - [ ] FAQ: perguntas sobre pets, Faísca (só alfa), semanais, aparência. Teste do FAQ cobre as novas perguntas sem NaN.
 - [ ] Novidades nº 10. Cache `portas-abertas-v27`. README.
 - [ ] `npm test` verde. Revisão final por revisor independente; corrigir Críticos/Importantes com teste RED→GREEN. Relatório e OK do dono antes de publicar.
+
+## Calibração (Task 4, 11/12)
+
+- **Cliente dourado:** "VIP × 3" dava de 24% a 115% a mais (Oficina, que tem VIP caríssimo, a pior). Agora o dourado
+  conta como VIP, mas paga **1,5 minuto de vendas** (`douradoMinutos: 1.5`). Ganho com o jogo aberto, tocando 80%:
+  Lojinha 7,2% · Padaria 6,4% · Oficina 9,0% · Salão 4,1% · Pizzaria 4,8% · Farmácia 11,4% · Mercadinho 8,5% · Roupas 8,5%.
+- **Ritmo (30 sementes × 40 dias):** sem nada 45,4 lojas (= main); Faísca 46,0; semanais 46,6; os dois 46,8.
+  Loja mais lenta: 1,38 dia sem nada, 1,13 com os dois. Semanais aceleram ~2,6% (< 5%): prêmio de 120 min mantido.

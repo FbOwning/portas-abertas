@@ -113,7 +113,7 @@ test('Faísca: brilha com o jogo aberto e o toque traz um cliente dourado', () =
   const c = E.rollCustomer(s);
   assert.equal(c.vip, true); assert.equal(c.dourado, true);
   const r = E.spendRange(s);
-  assert.ok(c.valor >= r.min * CONFIG.clientes.vipMultiplicadorMin * CONFIG.faisca.douradoGasto - 0.01, String(c.valor));
+  assert.ok(c.valor >= CONFIG.faisca.douradoMinutos * E.salesPerMin(s) - 0.01, String(c.valor));
   assert.ok(!E.rollCustomer(s).dourado, 'só um cliente dourado por toque');
   assert.equal(s.stats.faiscaToques, 1);
 });
