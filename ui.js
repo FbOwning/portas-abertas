@@ -46,8 +46,9 @@
     },
   });
   cena.aoVip = () => Som.tocar('sino');
-  cena.aoGato = () => Som.tocar('pop');
-  cena.aoPet = () => Som.tocar('pop');
+  cena.aoGato = () => Som.tocar('pet-gato');
+  cena.aoPet = (tipo) => Som.tocar('pet-' + tipo);
+  cena.aoCliente = () => Som.tocar('porta');
   // Faísca (pet do alfa): tocar quando brilha traz um cliente dourado
   cena.aoFaisca = () => {
     if (!E.tapFaisca(s).ok) return;
@@ -64,7 +65,7 @@
     if (ev.target.closest('.prateleira') && !s.crisis && !s.bankrupt) {
       const ok = E.shelfRestock(s, 1) > 0;
       cena.evento('repor', { ok });
-      Som.tocar(ok ? 'pop' : 'erro');
+      Som.tocar(ok ? 'prateleira' : 'erro');
       return;
     }
     cena.evento('toque'); Som.tocar('pop');
@@ -80,7 +81,7 @@
   function tocarPeca() {
     const r = E.tapPiece(s);
     if (!r.ok) return false;
-    Som.tocar('moeda');
+    Som.tocar('peca-' + E.pieceOf(s).id);
     for (let i = 0; i < r.clientesNovos; i++) cena.novoCliente();
     const p = E.pieceOf(s), b = p.toque.bonus, n = E.pieceState(s).bonusRestam;
     cena.evento(r.venda > 0 ? 'entrega' : 'toque', { valor: r.venda });
@@ -516,6 +517,12 @@
   }
 
   // ---------- Poder da peça (botão ao lado do Frenesi) ----------
+  // Sons de fundo: burburinho conforme os clientes na cena, chuva no evento Chuva, música opcional
+  function tocarAmbiente() {
+    const e = E.eventActive(s), h = new Date().getHours(), parado = !!s.crisis || s.bankrupt;
+    Som.ambiente({ clientes: cena.clientes ? cena.clientes.length : 0, chuva: !!e && e.type === 'chuva', ativo: !parado });
+    Som.musica(s.settings.musica && !parado, { noite: h >= 19 || h < 6, frenesi: E.frenzyActive(s) });
+  }
   // Botão rápido: a evolução que mais rende pelo preço, sem descer a tela
   function desenharBotaoRapido() {
     const b = $('btnRapido'), r = E.bestUpgrade(s);
@@ -979,6 +986,7 @@
       <h3>Menu</h3>
       <div class="linha-btn">
         <button class="btn ${s.settings.som ? '' : 'claro'}" data-acao="som">${s.settings.som ? '🔊 Som ligado' : '🔇 Som desligado'}</button>
+        <button class="btn ${s.settings.musica ? '' : 'claro'}" data-acao="musica">${s.settings.musica ? '🎵 Música ligada' : '🎵 Música desligada'}</button>
         <button class="btn claro" data-acao="tutorial">🎓 Ver tutorial</button>
       </div>
       <button class="btn grande" data-acao="faq">❓ Dúvidas (perguntas frequentes)</button>
@@ -1201,6 +1209,12 @@
         abrirMenu();
         if (s.settings.som) Som.tocar('sucesso');
         break;
+      case 'musica':
+        s.settings.musica = !s.settings.musica;
+        salvar();
+        abrirMenu();
+        tocarAmbiente();
+        break;
       case 'tutorial': fechar(); iniciarTutorial(); break;
       case 'faq': abrirFaq(); break;
       case 'tut-proximo': passoTutorial(+1); break;
@@ -1319,6 +1333,7 @@
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
     desenharBotaoPeca(fr);
     desenharBotaoRapido();
+    tocarAmbiente();
     const evAtivo = E.eventActive(s);
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
@@ -1462,6 +1477,7 @@
   setInterval(tique, 250);
   setInterval(salvar, 5000);
   document.addEventListener('visibilitychange', () => {
+    Som.pausar(document.hidden);
     if (document.hidden) salvar();
     else tique(); // voltou: calcula o tempo fora
   });

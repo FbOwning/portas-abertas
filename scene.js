@@ -815,6 +815,7 @@
         if (this.aoVip) this.aoVip(c);
       }
       this.clientes.push(c);
+      if (this.aoCliente) this.aoCliente(c);
       // Vendedor recebe na porta
       const v = this.quemRecebe();
       if (v && !v.ocupado) { v.olharPara('dir'); setTimeout(() => v.falar(vip ? FALAS.recebeVip : FALAS.recebe.concat(saudacao()), vip), 250); }

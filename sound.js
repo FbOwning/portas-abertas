@@ -42,9 +42,52 @@
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
 
+  // Ruído (chiado, secador, cortina): um pedaço curto filtrado
+  let bufRuido = null;
+  function ruidoBuffer() {
+    if (!bufRuido) {
+      bufRuido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = bufRuido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return bufRuido;
+  }
+  function ruido(inicio, dur, vol, freq, freqFinal) {
+    const t0 = ctx.currentTime + inicio;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = ruidoBuffer();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t0);
+    if (freqFinal) f.frequency.exponentialRampToValueAtTime(freqFinal, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+  }
+
   const SONS = {
     clique: () => nota(660, 0, 0.05, 'triangle', 0.06),
-    moeda: () => { nota(1320, 0, 0.07, 'square', 0.035); nota(1760, 0.06, 0.12, 'square', 0.035); },
+    moeda: () => { const v = 0.94 + Math.random() * 0.14; nota(1320 * v, 0, 0.07, 'square', 0.05); nota(1760 * v, 0.06, 0.12, 'square', 0.05); },
+    porta: () => { nota(2349, 0, 0.6, 'sine', 0.035); nota(3136, 0.01, 0.35, 'sine', 0.015); },
+    prateleira: () => { nota(160, 0, 0.09, 'triangle', 0.09, 110); nota(240, 0.05, 0.06, 'triangle', 0.05); },
+    // Peças dos ramos
+    'peca-vitrine': () => [880, 1175, 1568].forEach((f, i) => nota(f, i * 0.06, 0.25, 'sine', 0.05)),
+    'peca-forno': () => { nota(1760, 0, 0.18, 'sine', 0.07); nota(1760, 0.25, 0.3, 'sine', 0.06); },
+    'peca-ilha': () => { nota(700, 0, 0.06, 'square', 0.04); nota(1050, 0.07, 0.1, 'square', 0.04); },
+    'peca-provador': () => { ruido(0, 0.25, 0.05, 3000); nota(988, 0.15, 0.3, 'triangle', 0.05); },
+    'peca-elevador': () => { nota(90, 0, 0.5, 'sawtooth', 0.04, 140); nota(1200, 0.45, 0.08, 'square', 0.03); },
+    'peca-cadeira': () => { ruido(0, 0.6, 0.04, 1800, 4000); },
+    'peca-moto': () => { nota(440, 0, 0.12, 'square', 0.05); nota(440, 0.18, 0.18, 'square', 0.05); },
+    'peca-balcao': () => { ruido(0, 0.12, 0.05, 5000); nota(1319, 0.1, 0.2, 'triangle', 0.05); },
+    'peca-sabores': () => nota(300, 0, 0.12, 'sine', 0.1, 900),
+    'peca-banheira': () => [0, 0.08, 0.15, 0.24].forEach((t, i) => nota(400 + i * 180, t, 0.08, 'sine', 0.06, 900 + i * 200)),
+    // Pets
+    'pet-gato': () => nota(700, 0, 0.45, 'triangle', 0.05, 520),
+    'pet-cachorro': () => { nota(330, 0, 0.09, 'sawtooth', 0.06, 220); nota(350, 0.16, 0.1, 'sawtooth', 0.06, 230); },
+    'pet-papagaio': () => { nota(1600, 0, 0.08, 'square', 0.04, 2200); nota(2000, 0.1, 0.12, 'square', 0.04, 1500); },
+    'pet-coelho': () => nota(1200, 0, 0.06, 'sine', 0.05, 1800),
+    'pet-aquario': () => [0, 0.1, 0.22].forEach((t, i) => nota(500 + i * 150, t, 0.07, 'sine', 0.05, 1100)),
+    'pet-faisca': () => { nota(140, 0, 0.45, 'sawtooth', 0.06, 90); ruido(0.05, 0.35, 0.04, 900); },
     caixa: () => { nota(988, 0, 0.08, 'square', 0.05); nota(1319, 0.07, 0.08, 'square', 0.05); nota(1976, 0.14, 0.22, 'triangle', 0.07); },
     vip: () => [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, i * 0.07, 0.25, 'triangle', 0.09)),
     perda: () => { nota(440, 0, 0.12, 'sawtooth', 0.05, 330); nota(330, 0.1, 0.2, 'sawtooth', 0.05, 220); },
@@ -61,15 +104,71 @@
     pop: () => nota(500, 0, 0.08, 'sine', 0.08, 900),
   };
 
+  // ---------- Ambiente: burburinho e chuva (criados uma vez; só o volume muda) ----------
+  const INTERVALO = { porta: 2000 }; // sons que não podem repetir rápido
+  let amb = null;
+  function ambienteNos() {
+    if (amb) return amb;
+    const mk = (tipo, freq, q) => {
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = ruidoBuffer(); src.loop = true;
+      f.type = tipo; f.frequency.value = freq; if (q) f.Q.value = q;
+      g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+      return g;
+    };
+    amb = { burburinho: mk('bandpass', 420, 0.8), chuva: mk('highpass', 1800) };
+    return amb;
+  }
+  function ajustar(g, alvo) { g.gain.setTargetAtTime(alvo, ctx.currentTime, 0.6); }
+
+  // ---------- Música: caixinha de música curta, em repetição ----------
+  const MELODIA = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 988, 784, 659, 587];
+  const BAIXO = [131, 131, 175, 175, 147, 147, 196, 196];
+  let musica = { ligada: false, passo: 0, proxima: 0, timer: null, bpm: 84 };
+  function agendarMusica() {
+    if (!ctx || ctx.state !== 'running') return;
+    const dur = 60 / musica.bpm / 2; // colcheias
+    if (musica.proxima < ctx.currentTime) musica.proxima = ctx.currentTime + 0.05;
+    while (musica.proxima < ctx.currentTime + 0.4) {
+      const i = musica.passo % MELODIA.length, ini = musica.proxima - ctx.currentTime;
+      if (i % 4 !== 3) nota(MELODIA[i], ini, dur * 1.6, 'triangle', 0.018);
+      if (i % 2 === 0) nota(BAIXO[(i / 2) % BAIXO.length], ini, dur * 1.9, 'sine', 0.02);
+      musica.passo++; musica.proxima += dur;
+    }
+  }
+
   root.Som = {
+    // Estado do ambiente a cada tique: clientes na cena, chuva e se a loja está aberta
+    ambiente({ clientes = 0, chuva = false, ativo = true } = {}) {
+      if (!ctx || ctx.state !== 'running') return;
+      const on = ligado && ativo;
+      if (!amb && !on) return;
+      const a = ambienteNos();
+      ajustar(a.burburinho, on ? Math.min(clientes, 6) * 0.004 : 0);
+      ajustar(a.chuva, on && chuva ? 0.022 : 0);
+    },
+    musica(liga, { noite = false, frenesi = false } = {}) {
+      const quer = !!liga && ligado;
+      musica.bpm = frenesi ? 120 : noite ? 66 : 84;
+      if (quer && !musica.timer) { musica.proxima = 0; musica.timer = setInterval(agendarMusica, 150); }
+      if (!quer && musica.timer) { clearInterval(musica.timer); musica.timer = null; }
+    },
+    // Jogo em segundo plano: tudo em silêncio até voltar
+    pausar(oculto) {
+      if (!ctx) return;
+      if (oculto) { if (ctx.state === 'running') ctx.suspend(); }
+      else if (ctx.state === 'suspended') ctx.resume();
+    },
+    get nosAmbiente() { return amb ? 2 : 0; },
     tocar(nome) {
       if (!ligado || !SONS[nome]) return;
       const agora = Date.now();
-      if (ultimo[nome] && agora - ultimo[nome] < 70) return;
+      if (ultimo[nome] && agora - ultimo[nome] < (INTERVALO[nome] || 70)) return;
       ultimo[nome] = agora;
       try { if (contexto()) SONS[nome](); } catch (e) { /* sem som, sem problema */ }
     },
-    ligar(v) { ligado = !!v; },
+    ligar(v) { ligado = !!v; if (!ligado) { this.ambiente({ ativo: false }); this.musica(false); } },
     get ligado() { return ligado; },
   };
 })(typeof self !== 'undefined' ? self : this);
