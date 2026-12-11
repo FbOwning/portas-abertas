@@ -44,6 +44,9 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
 3. **(em desenho desde 11/12)** Ajustes rápidos + missões semanais (seções 1 e 2) + pets domésticos (sem bônus)
    **+ pet exclusivo do alfa (com bônus forte) + 2 ramos novos: 🐾 Pet shop e 🍦 Sorveteria.**
    Semanais: opção C (dinheiro por missão + 1 ⭐ por fechar as 3). Progresso das conquistas vai para a 4.
+   Em duas entregas (desenho: docs/superpowers/specs/2026-12-11-atualizacao-3-design.md):
+   **3a** pets com nome e dado 🎲 + Faísca 🐉 (toque traz cliente dourado; guardião 1x/dia) + semanais + ajustes;
+   **3b** Sorveteria (libera na 2ª venda, pico 12h–17h) e Pet shop (3ª venda, banho e tosa).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
