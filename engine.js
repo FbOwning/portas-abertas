@@ -78,12 +78,14 @@
       s.startGranted = bonusInicial(s); // talentos de começo já aplicados nesta loja
       s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
       s.peca = pecaLimpa();
+      s.faisca = { ...faiscaLimpo(), guardiaoDia: (carry.faisca && carry.faisca.guardiaoDia) || '' };
       return s;
     }
 
     function carryOf(s) {
       const c = { run: s.run + 1, ramo: s.ramo };
       for (const k of PERSISTENTE) c[k] = s[k];
+      c.faisca = { guardiaoDia: (s.faisca && s.faisca.guardiaoDia) || '' };
       return c;
     }
 
@@ -214,6 +216,39 @@
         if (n.length <= C.pets.maximoLetras && n !== evitar) return n;
       }
       return lista.find((n) => n !== evitar) || lista[0];
+    }
+    // Faísca: toque (cliente dourado) e guardião
+    function faiscaLimpo() { return { pedeAte: 0, proximoPedido: 0, dourado: false, guardiaoDia: '' }; }
+    function faiscaAtivo(s) { return !!s.alfa && !!s.settings && s.settings.pet === 'faisca'; }
+    function faiscaState(s) {
+      if (!faiscaAtivo(s)) return null;
+      const f = s.faisca || faiscaLimpo();
+      return { pedindo: !!f.pedeAte && s.lastTick < f.pedeAte, dourado: !!f.dourado };
+    }
+    function faiscaInterval() { const [a, b] = C.faisca.intervaloSeg; return between(a, b) * 1000; }
+    function faiscaTick(s, now) {
+      if (!faiscaAtivo(s)) return;
+      const f = s.faisca;
+      if (f.pedeAte && now >= f.pedeAte) { f.pedeAte = 0; f.proximoPedido = now + faiscaInterval(); }
+      if (!f.proximoPedido) f.proximoPedido = now + faiscaInterval();
+      if (!f.pedeAte && now >= f.proximoPedido) f.pedeAte = now + C.faisca.janelaSeg * 1000;
+    }
+    function tapFaisca(s) {
+      const st = faiscaState(s);
+      if (!st || !st.pedindo || s.crisis || s.bankrupt) return { ok: false };
+      s.faisca.pedeAte = 0;
+      s.faisca.proximoPedido = s.lastTick + faiscaInterval();
+      s.faisca.dourado = true;
+      s.stats.faiscaToques = (s.stats.faiscaToques || 0) + 1;
+      return { ok: true };
+    }
+    // Guardião: no 1º problema do dia (dia = s.daily.day), o problema nem nasce
+    function guardiaoEspanta(s, report) {
+      if (!faiscaAtivo(s) || !s.daily.day || s.faisca.guardiaoDia === s.daily.day) return false;
+      s.faisca.guardiaoDia = s.daily.day;
+      report.guardiao = pickType();
+      s.stats.faiscaEspantou = (s.stats.faiscaEspantou || 0) + 1;
+      return true;
     }
     function setPetName(s, nome) {
       const n = cleanPetName(nome);
@@ -488,8 +523,10 @@
       const r = spendRange(s);
       let valor = between(r.min, r.max);
       const b = s.peca && s.peca.bonus;
-      const vip = (rng() < vipChance(s)) || !!(b && b.vip); // o rng é sorteado sempre
+      const dourado = !!(s.faisca && s.faisca.dourado && faiscaAtivo(s));
+      const vip = (rng() < vipChance(s)) || !!(b && b.vip) || dourado; // o rng é sorteado sempre
       if (vip) valor *= between(C.clientes.vipMultiplicadorMin, C.clientes.vipMultiplicadorMax);
+      if (dourado) { valor *= C.faisca.douradoGasto; s.faisca.dourado = false; }
       // Peça: itens a mais (poder ou bônus do toque) e gasto do bônus do toque
       const itens = itemsForNextCustomer(s);
       if (b) {
@@ -498,7 +535,9 @@
         if (b.restam <= 0) s.peca.bonus = null;
       }
       valor *= itens;
-      return { valor: Math.round(valor * 100) / 100, vip, itens };
+      const c = { valor: Math.round(valor * 100) / 100, vip, itens };
+      if (dourado) c.dourado = true;
+      return c;
     }
 
     // Cliente atendido: o dinheiro entra no caixa
@@ -795,7 +834,9 @@
         t = segEnd;
 
         if (t >= s.nextProblemAt) {
-          if (s.problems.length >= maxPending(s)) {
+          if (guardiaoEspanta(s, report)) {
+            // o Faísca espantou: o problema não nasce
+          } else if (s.problems.length >= maxPending(s)) {
             if (!report.offline) {
               // Presente e sem espaço: o problema mais antigo cobra sozinho
               const old = s.problems[0];
@@ -828,6 +869,7 @@
         s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
         // fora do jogo a peça não faz nada; a recarga do poder segue no relógio (como o Frenesi)
         s.peca = { ...pecaLimpa(), poderProntoEm: s.peca ? s.peca.poderProntoEm : 0 };
+        s.faisca = { ...faiscaLimpo(), guardiaoDia: s.faisca ? s.faisca.guardiaoDia : '' };
         s.event = null;
         s.nextEventAt = now + eventInterval();
         s.order = null;
@@ -837,6 +879,7 @@
         orderTick(s, now, report);
         shelfTick(s, dt);
         pieceTick(s, now);
+        faiscaTick(s, now);
       }
       if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
         const type = pickEvent(s, now);
@@ -1148,6 +1191,11 @@
       if (q.bonus && Number(q.bonus.restam) > 0) {
         s.peca.bonus = { restam: Math.floor(Number(q.bonus.restam)), gasto: Number(q.bonus.gasto) || 1, itens: Math.max(1, Math.floor(Number(q.bonus.itens) || 1)), vip: q.bonus.vip === true };
       }
+      const fq = o.faisca && typeof o.faisca === 'object' ? o.faisca : {};
+      s.faisca = faiscaLimpo();
+      for (const k of ['pedeAte', 'proximoPedido']) if (isFinite(Number(fq[k]))) s.faisca[k] = Number(fq[k]) || 0;
+      s.faisca.dourado = fq.dourado === true;
+      s.faisca.guardiaoDia = typeof fq.guardiaoDia === 'string' ? fq.guardiaoDia.slice(0, 10) : '';
       if (o.tutorialDone === undefined) s.tutorialDone = true; // quem já jogava não vê o tutorial
       if (s.stats.daysPlayed === undefined && s.daily.day) s.stats.daysPlayed = 1; // save de antes da contagem
       return s;
@@ -1179,7 +1227,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,

@@ -218,6 +218,9 @@
     },
     // Quem é do alfa: até esta data local ('AAAA-MM-DD'), todo save que abrir é marcado. null = sem data ainda.
     alfa: { ate: null },
+    // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP com gasto x douradoGasto).
+    // Guardião: espanta o 1º problema de cada dia.
+    faisca: { intervaloSeg: [180, 240], janelaSeg: 15, douradoGasto: 3 },
 
     // ---------- Nomes sorteados no dado (por ramo) ----------
     // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto

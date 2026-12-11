@@ -79,3 +79,108 @@ test('pets: dado e nome do pet', () => {
   assert.ok(s.settings.petNome.length <= CONFIG.pets.maximoLetras);
   assert.equal(E.setPetName(s, '   '), false);
 });
+
+// ---------- Faísca ----------
+const andar = (E, s, de, ate) => { for (let t = de; t <= ate; t++) E.advance(s, T0 + t * 1000); };
+// anda segundo a segundo até o Faísca brilhar; devolve o segundo em que parou
+const ateBrilhar = (E, s) => { for (let t = 1; t <= CONFIG.faisca.intervaloSeg[1] + 2; t++) { E.advance(s, T0 + t * 1000); if (E.faiscaState(s).pedindo) return t; } return -1; };
+function comFaisca(rng) {
+  const E = eng(null, rng || (() => 0.5)); const s = E.newGame(T0);
+  s.daily.day = '2026-12-11';
+  E.markAlfa(s, '2026-12-11'); E.setPet(s, 'faisca');
+  return { E, s };
+}
+
+test('Faísca: só ativo para alfa com o Faísca escolhido', () => {
+  const { E, s } = comFaisca();
+  assert.equal(E.faiscaAtivo(s), true);
+  E.setPet(s, 'gato');
+  assert.equal(E.faiscaAtivo(s), false);
+  assert.equal(E.faiscaState(s), null);
+  const E2 = eng(); const s2 = E2.newGame(T0);
+  assert.equal(E2.faiscaAtivo(s2), false);
+  assert.equal(E2.tapFaisca(s2).ok, false);
+});
+
+test('Faísca: brilha com o jogo aberto e o toque traz um cliente dourado', () => {
+  const { E, s } = comFaisca();
+  assert.equal(E.faiscaState(s).pedindo, false);
+  assert.ok(ateBrilhar(E, s) >= CONFIG.faisca.intervaloSeg[0]);
+  assert.equal(E.faiscaState(s).pedindo, true);
+  assert.equal(E.tapFaisca(s).ok, true);
+  assert.equal(E.faiscaState(s).pedindo, false);
+  assert.equal(E.tapFaisca(s).ok, false, 'sem brilho não dá para tocar de novo');
+  const c = E.rollCustomer(s);
+  assert.equal(c.vip, true); assert.equal(c.dourado, true);
+  const r = E.spendRange(s);
+  assert.ok(c.valor >= r.min * CONFIG.clientes.vipMultiplicadorMin * CONFIG.faisca.douradoGasto - 0.01, String(c.valor));
+  assert.ok(!E.rollCustomer(s).dourado, 'só um cliente dourado por toque');
+  assert.equal(s.stats.faiscaToques, 1);
+});
+
+test('Faísca: o brilho passa sem toque e na crise o toque falha', () => {
+  const { E, s } = comFaisca();
+  const t = ateBrilhar(E, s);
+  assert.equal(E.faiscaState(s).pedindo, true);
+  andar(E, s, t + 1, t + CONFIG.faisca.janelaSeg + 1);
+  assert.equal(E.faiscaState(s).pedindo, false);
+  const b = comFaisca();
+  ateBrilhar(b.E, b.s);
+  b.s.crisis = { used: {}, startedAt: T0 };
+  assert.equal(b.E.tapFaisca(b.s).ok, false);
+});
+
+test('Faísca: guardião espanta 1 problema por dia', () => {
+  const { E, s } = comFaisca();
+  s.nextProblemAt = T0 + 2000;
+  andar(E, s, 1, 2);
+  const r = E.advance(s, T0 + 3000);
+  assert.equal(s.problems.length, 0);
+  assert.equal(s.faisca.guardiaoDia, '2026-12-11');
+  s.nextProblemAt = T0 + 5000;
+  andar(E, s, 4, 6);
+  assert.equal(s.problems.length, 1, 'o segundo problema do dia nasce');
+  E.startDay(s, '2026-12-12');
+  s.nextProblemAt = T0 + 8000;
+  andar(E, s, 7, 9);
+  assert.equal(s.problems.length, 1, 'dia novo: espanta de novo');
+});
+
+test('Faísca: guardião avisa no relatório', () => {
+  const { E, s } = comFaisca();
+  s.nextProblemAt = T0 + 1500;
+  const r = E.advance(s, T0 + 2000);
+  assert.ok(CONFIG.problemas.tipos[r.guardiao], String(r.guardiao));
+});
+
+test('Faísca: 12 h fora espantam no máximo 1 problema', () => {
+  const { E, s } = comFaisca();
+  E.advance(s, T0 + 1000);
+  const antes = s.problems.length;
+  const r = E.advance(s, T0 + 12 * 3600 * 1000);
+  assert.ok(r.guardiao);
+  assert.ok(s.problems.length >= antes);
+  assert.equal(s.faisca.guardiaoDia, '2026-12-11');
+});
+
+test('Faísca: sem Faísca os problemas nascem normalmente', () => {
+  const E = eng(null, () => 0.5); const s = E.newGame(T0);
+  s.daily.day = '2026-12-11';
+  s.nextProblemAt = T0 + 1500;
+  const r = E.advance(s, T0 + 2000);
+  assert.equal(s.problems.length, 1); assert.ok(!r.guardiao);
+});
+
+test('Faísca: o dia do guardião sobrevive à venda e ao save; save antigo abre', () => {
+  const { E, s } = comFaisca();
+  s.faisca.guardiaoDia = '2026-12-11';
+  s.earnedThisRun = 1e12;
+  const n = E.sellStore(s, T0 + 1000);
+  assert.equal(n.faisca.guardiaoDia, '2026-12-11');
+  const d = E.deserialize(E.serialize(n), T0 + 2000);
+  assert.equal(d.faisca.guardiaoDia, '2026-12-11');
+  const o = JSON.parse(E.serialize(n)); delete o.faisca;
+  const v = E.deserialize(JSON.stringify(o), T0 + 2000);
+  assert.equal(v.faisca.guardiaoDia, '');
+  assert.equal(v.faisca.dourado, false);
+});
