@@ -78,3 +78,8 @@ test('faq: Sorveteria e Pet shop (pico e peças) com números do config', () => 
   assert.match(txt, /Sorveteria/); assert.match(txt, /Pet shop/);
   assert.match(txt, /12h às 17h/); assert.match(txt, /1,7×/); assert.match(txt, /75%/);
 });
+
+test('faq: botão rápido e música', () => {
+  const txt = JSON.stringify(faq(JSON.parse(JSON.stringify(CONFIG))));
+  assert.match(txt, /botão rápido de evolução/); assert.match(txt, /🎵 Música/);
+});

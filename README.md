@@ -72,6 +72,10 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   no botão verde, com recarga. Tudo opcional e só com o jogo aberto: quem não toca vende igual;
   quem toca ganha uns 10 a 16% a mais (`node tools/simular-pecas.js`). Cada peça tem uma melhoria
   própria, que só aparece no ramo dela (custo baixo: com o custo antigo, comprar deixava o jogo mais lento).
+- Botão rápido de evolução (abaixo do Frenesi): compra a evolução que mais aumenta o lucro por minuto com o jogo
+  aberto pelo preço; quando essas acabam, as outras, da mais barata.
+- Sons gerados pelo jogo (sem arquivos): efeitos, sino da porta, burburinho conforme os clientes, chuva, som de cada
+  peça e pet, e música calma opcional (🎵 no menu, começa desligada). Tudo para com o jogo em segundo plano.
 - 13 conquistas, cada uma com um bônus permanente.
 - Minigames para cada problema: negociar boleto (toque no centro), cobrar o cliente
   (toques rápidos) e mostrar os papéis ao fiscal. Evento "Entrega": arrumar o estoque.

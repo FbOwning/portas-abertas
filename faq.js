@@ -49,6 +49,8 @@
       {
         icone: '💰', titulo: 'Dinheiro e despesas',
         perguntas: [
+          { p: 'Para que serve o botão verde embaixo do Frenesi?',
+            r: 'É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. Quando essas acabam, ele sugere as outras (como Megafone e a melhoria da peça), da mais barata para a mais cara.' },
           { p: 'O que são as despesas por minuto?',
             r: `Aluguel, luz e salários. Elas crescem junto com o tamanho do ponto. Da ${C.despesa.impostoAPartirDeWins + 1}ª loja em diante, entra também um imposto de <b>${pct(C.despesa.imposto)}</b> sobre as vendas da loja (a rede não paga imposto).` },
           { p: 'Como faço as despesas caírem?',
@@ -188,8 +190,10 @@
         ],
       },
       {
-        icone: '🐾', titulo: 'Pets e aparência',
+        icone: '🐾', titulo: 'Pets, sons e aparência',
         perguntas: [
+          { p: 'Tem música? Como ligo e desligo o som?',
+            r: 'No menu ⚙︎: <b>🔊 Som</b> liga e desliga todos os sons (efeitos, sino da porta, burburinho e chuva) e <b>🎵 Música</b> liga uma musiquinha calma, que começa desligada. No iPhone, o som só toca depois do primeiro toque na tela e respeita a chave de silencioso.' },
           { p: 'Como troco o pet da loja?',
             r: 'No menu ⚙︎ → Pet da loja. Tem gato, cachorro, papagaio, coelho, aquário ou nenhum. Vale para todas as lojas, e dá para dar um nome (ou sortear no 🎲). Os pets são só para enfeitar.' },
           { p: 'O que é o Faísca?',

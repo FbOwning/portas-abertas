@@ -283,7 +283,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 11;
+  const NOVIDADES = 12;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
@@ -294,6 +294,8 @@
   const PETS_3A = `<div class="novidade"><b>🐾 Pets, missões da semana e mais</b><span>No menu ⚙︎: escolha o <b>pet da loja</b> (cachorro, papagaio, coelho, aquário… ou nenhum) e dê um nome com o 🎲.
     Chegaram as <b>missões da semana</b> (aba Semana): feche as 3 e ganhe ⭐. E também modo escuro, letra maior e menos animação.
     Vender a loja agora pede confirmação.</span></div>`;
+  const SONS_BOTAO = `<div class="novidade"><b>🔊 Sons e ⬆️ botão rápido</b><span>A loja agora tem som: sino da porta, burburinho dos clientes, chuva e um som para cada peça e pet.
+    Quer música? Ligue a <b>🎵 Música</b> no menu ⚙︎. E o <b>botão verde</b> embaixo do Frenesi compra a evolução que mais rende, sem descer a tela!</span></div>`;
   const RAMOS_3B = `<div class="novidade"><b>🍦 Sorveteria e 🐾 Pet shop</b><span>Dois ramos novos!
     A <b>Sorveteria</b> (libera com 2 lojas vendidas) lota à tarde, das 12h às 17h; toque no <b>🍨 Balcão de sabores</b> para a cobertura extra.
     O <b>Pet shop</b> (3 lojas vendidas) tem a <b>🛁 Banheira</b>: banho pronto, dinheiro na hora. E tem cliente que chega com o bichinho!</span></div>`;
@@ -309,7 +311,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${RAMOS_3B}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${SONS_BOTAO}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -323,7 +325,7 @@
       ${LOJA_VIVA}
       ${NOME_DADO}
       ${EQUILIBRIO}
-      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${DUVIDAS}
+      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${SONS_BOTAO}${DUVIDAS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
@@ -354,7 +356,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
