@@ -67,3 +67,14 @@ test('faq: pets, Faísca, semanais e aparência, com números do config', () => 
   assert.match(txt, /semana/i); assert.match(txt, /\+2 ⭐/); assert.match(txt, /segunda-feira/);
   assert.match(txt, /Modo escuro/);
 });
+
+test('faq: Sorveteria e Pet shop (pico e peças) com números do config', () => {
+  const C = JSON.parse(JSON.stringify(CONFIG));
+  C.ramos.sorveteria.picoPorHora[0].x = 1.7; C.ramos.sorveteria.chuvaClientes = 0.25;
+  const temas = faq(C), txt = JSON.stringify(temas);
+  const pecas = temas.find((t) => /Peças/.test(t.titulo));
+  assert.ok(pecas.perguntas.some((q) => q.p === 'Como funciona o Balcão de sabores?'));
+  assert.ok(pecas.perguntas.some((q) => q.p === 'Como funciona a Banheira de banho e tosa?'));
+  assert.match(txt, /Sorveteria/); assert.match(txt, /Pet shop/);
+  assert.match(txt, /12h às 17h/); assert.match(txt, /1,7×/); assert.match(txt, /75%/);
+});

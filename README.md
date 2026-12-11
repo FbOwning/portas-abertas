@@ -55,16 +55,20 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   porta, Estoquista repõe). A prateleira esvazia a cada venda; vazia, o cliente vai embora.
   O Estoquista repõe da metade para baixo; sem ele, o dono repõe quando está quase acabando.
   Toque na prateleira para repor 1 item.
-- Ramos: Lojinha, Padaria, Mercadinho, Oficina, Salão, Pizzaria, Farmácia e Loja de roupas, liberados vendendo lojas;
+- Ramos: Lojinha, Padaria, Mercadinho, Oficina, Sorveteria, Salão, Pet shop, Pizzaria, Farmácia e Loja de roupas, liberados vendendo lojas;
   cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (17h–3h, pela hora
   do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.
 - Ramos novos (Atualização 2): 🛒 Mercadinho libera na 1ª venda, junto com a Padaria (prateleira em
   dobro, mas cada cliente tira 2 itens: o Estoquista pesa mais); 👗 Loja de roupas libera na 6ª,
   com datas especiais inventadas (2 min, +80% de clientes) que valem mais nas datas reais
   (Dia das Mães, Namorados, Pais, Black Friday e 18 a 24/12).
+- Ramos novos (Atualização 3b): 🍦 Sorveteria libera na 2ª venda (muitos clientes baratos, pico das
+  12h às 17h, perde mais na Chuva); 🐾 Pet shop libera na 3ª (poucos clientes caros; alguns chegam
+  com o bichinho).
 - Peças dos ramos (Lojinha: Vitrine · Padaria: Forno · Mercadinho: Ilha de ofertas · Loja de roupas:
   Provador · Oficina: Elevador de carro · Salão: Cadeira com espelho, o toque faz o cliente virar VIP ·
-  Pizzaria: Moto de entrega, venda sem cliente na loja · Farmácia: Balcão de receitas): a peça pede toque de vez em quando (bônus para os próximos clientes) e tem um poder
+  Pizzaria: Moto de entrega, venda sem cliente na loja · Farmácia: Balcão de receitas · Sorveteria:
+  Balcão de sabores · Pet shop: Banheira de banho e tosa, o banho pronto entra no caixa na hora): a peça pede toque de vez em quando (bônus para os próximos clientes) e tem um poder
   no botão verde, com recarga. Tudo opcional e só com o jogo aberto: quem não toca vende igual;
   quem toca ganha uns 10 a 16% a mais (`node tools/simular-pecas.js`). Cada peça tem uma melhoria
   própria, que só aparece no ramo dela (custo baixo: com o custo antigo, comprar deixava o jogo mais lento).

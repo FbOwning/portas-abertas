@@ -144,6 +144,8 @@
             r: ramos.map((r) => `${r.icone} <b>${r.nome}</b>: ${r.descricao}${r.lojasVendidasParaLiberar ? ` (libera com ${r.lojasVendidasParaLiberar} loja${r.lojasVendidasParaLiberar > 1 ? 's' : ''} vendida${r.lojasVendidasParaLiberar > 1 ? 's' : ''})` : ' (desde o começo)'}.`).join('<br>') },
           { p: 'Como funciona o horário de pico da Pizzaria?',
             r: 'Segue a hora do seu celular, com o jogo aberto. À noite lota; de manhã e de madrugada o movimento é fraco.' },
+          { p: 'Quando a Sorveteria vende mais?',
+            r: `À tarde, pela hora do seu celular: das ${C.ramos.sorveteria.picoPorHora[0].de}h às ${C.ramos.sorveteria.picoPorHora[0].ate}h chegam ${String(C.ramos.sorveteria.picoPorHora[0].x).replace('.', ',')}× clientes. De noite e de madrugada o movimento cai. Na Chuva ela perde ${pct(1 - C.ramos.sorveteria.chuvaClientes)} dos clientes, mais que os outros ramos.` },
           { p: 'O que tem de diferente no Mercadinho?',
             r: `Prateleira com o dobro do tamanho, mas cada cliente enche o carrinho e tira ${C.ramos.mercadinho.itensPorCliente} itens. Ela esvazia rápido: sem o Estoquista, você perde mais clientes que nos outros ramos.` },
           { p: 'O que são as datas especiais da Loja de roupas?',
@@ -155,7 +157,7 @@
         perguntas: [
           { p: 'O que é a peça do ramo?',
             r: `Alguns ramos têm uma peça que funciona: ${comPeca.map((r) => `${r.peca.icone} ${r.peca.nome} (${r.nome})`).join(', ')}. Ela pede um toque de vez em quando e tem um poder para ligar no botão verde, ao lado do Frenesi. Tocar é opcional: quem não toca vende igual, quem toca ganha mais.` },
-          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
+          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto|Banheira)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
             r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
           { p: 'A peça funciona com o jogo fechado?',
             r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. A recarga do poder continua contando com o jogo fechado.' },
