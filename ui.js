@@ -526,19 +526,22 @@
     Som.musica(s.settings.musica && !parado, { noite: h >= 19 || h < 6, frenesi: E.frenzyActive(s) });
   }
   // Botão rápido: a evolução que mais rende pelo preço, sem descer a tela
+  let rapidoTrocouEm = 0; // toque duplo não compra a sugestão seguinte, que o jogador ainda não viu
   function desenharBotaoRapido() {
     const b = $('btnRapido'), r = E.bestUpgrade(s);
     b.hidden = !r;
     if (!r) return;
-    let txt, k = '', apagado = false;
-    if (r.tudoMax) { txt = '✅ Tudo no máximo'; apagado = true; }
+    let html, k = '', apagado = false;
+    if (r.tudoMax) { html = '<span class="nome">✅ Tudo no máximo</span>'; apagado = true; }
     else {
       k = r.key;
-      txt = `⬆️ ${ICONES_MELHORIA[k] || ''} ${C.melhorias[k].nome} nv ${r.nivel} · ${r.pode ? R$int(r.custo) : 'faltam ' + R$int(r.falta)}`;
+      // O preço nunca some: o nome encolhe com reticências, o preço não
+      html = `<span class="nome">⬆️ ${ICONES_MELHORIA[k] || ''} ${esc(C.melhorias[k].nome)} nv ${r.nivel}</span><span class="preco">${r.pode ? R$int(r.custo) : 'faltam ' + R$int(r.falta)}</span>`;
       apagado = !r.pode;
     }
-    if (b.textContent !== txt) b.textContent = txt;
-    b.dataset.k = k;
+    if (b.dataset.k !== k || b.dataset.nivel !== String(r.nivel)) rapidoTrocouEm = Date.now();
+    if (b.innerHTML !== html) b.innerHTML = html;
+    b.dataset.k = k; b.dataset.nivel = String(r.nivel);
     b.disabled = !!r.tudoMax;
     b.classList.toggle('apagado', apagado);
   }
@@ -1104,6 +1107,7 @@
       case 'entrega': abrirEstoque(); break;
       case 'mg-tocar': tocarMinigame(); break;
       case 'melhorar': {
+        if (b.id === 'btnRapido' && Date.now() - rapidoTrocouEm < 400) break;
         const k = b.dataset.k;
         const custo = E.upgradeCost(s, k);
         if (E.buyUpgrade(s, k)) {

@@ -962,9 +962,12 @@ body.letra-maior #janela { max-height: calc(92vh / 1.12); }
 body.menos-animacao .cena .peca.saindo * { animation: none !important; }
 
 /* Botão rápido de evolução (abaixo do Frenesi) */
-.rapido { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 12px; cursor: pointer;
+.rapido { display: flex; justify-content: center; align-items: center; gap: 6px; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 12px; cursor: pointer;
   font: 700 14px/1.2 system-ui, sans-serif; color: #fff; background: linear-gradient(90deg, #2d5a43, #3f7d5d);
-  box-shadow: 0 3px 10px rgba(45, 90, 67, .3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  box-shadow: 0 3px 10px rgba(45, 90, 67, .3); white-space: nowrap; }
+.rapido .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rapido .preco { flex: none; }
+.rapido .preco::before { content: '· '; }
 .rapido[hidden] { display: none; }
 .rapido:active { transform: scale(.98); }
 .rapido.apagado { background: #c9cfc9; color: #4a524c; box-shadow: none; }

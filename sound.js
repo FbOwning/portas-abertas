@@ -5,6 +5,7 @@
   let ctx = null;
   let ligado = true;
   let ultimo = {}; // evita repetir o mesmo som muitas vezes seguidas
+  let oculto = false; // jogo em segundo plano: nada toca nem reacende o áudio
 
   function contexto() {
     if (!ctx) {
@@ -12,7 +13,7 @@
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !oculto) ctx.resume();
     return ctx;
   }
 
@@ -141,7 +142,7 @@
   root.Som = {
     // Estado do ambiente a cada tique: clientes na cena, chuva e se a loja está aberta
     ambiente({ clientes = 0, chuva = false, ativo = true } = {}) {
-      if (!ctx || ctx.state !== 'running') return;
+      if (!ctx || ctx.state !== 'running' || oculto) return;
       const on = ligado && ativo;
       if (!amb && !on) return;
       const a = ambienteNos();
@@ -155,14 +156,16 @@
       if (!quer && musica.timer) { clearInterval(musica.timer); musica.timer = null; }
     },
     // Jogo em segundo plano: tudo em silêncio até voltar
-    pausar(oculto) {
+    pausar(esconder) {
+      oculto = !!esconder;
       if (!ctx) return;
       if (oculto) { if (ctx.state === 'running') ctx.suspend(); }
       else if (ctx.state === 'suspended') ctx.resume();
     },
+    _estado() { return ctx ? ctx.state : 'sem-audio'; },
     get nosAmbiente() { return amb ? 2 : 0; },
     tocar(nome) {
-      if (!ligado || !SONS[nome]) return;
+      if (!ligado || oculto || !SONS[nome]) return;
       const agora = Date.now();
       if (ultimo[nome] && agora - ultimo[nome] < (INTERVALO[nome] || 70)) return;
       ultimo[nome] = agora;
