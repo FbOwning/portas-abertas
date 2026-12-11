@@ -135,7 +135,7 @@
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
       ${limitado ? `A loja rendeu só as primeiras ${E.maxOfflineHours(s)}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
-      ${r.lojaOnline > 0 ? `<br>📦 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
+      ${r.lojaOnline > 0 ? `<br>💻 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
       <div class="resumo">
         <div><span>Vendas</span><span class="pos">+ ${R$(r.sales)}</span></div>
         <div><span>Despesas</span><span class="neg">− ${R$(r.expenses)}</span></div>

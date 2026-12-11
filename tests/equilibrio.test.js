@@ -174,10 +174,17 @@ test('loja online: mostra o que vendeu nas horas extras', () => {
   const E = engine(); let s = E.newGame(T0); s.upgrades.lojaOnline = 2; s.nextProblemAt = T0 + 1e12;
   const vpm = E.salesPerMin(s);
   let r = E.advance(s, T0 + 12 * HORA);
-  assert.ok(Math.abs(r.lojaOnline - vpm * 120) < 1e-6);
-  s = E.newGame(T0); s.upgrades.lojaOnline = 2; s.nextProblemAt = T0 + 1e12;
-  r = E.advance(s, T0 + 5 * HORA);
-  assert.equal(r.lojaOnline, 0);
+  // 2 h extras inteiras + a parte dos +10% nas 8 h normais
+  assert.ok(Math.abs(r.lojaOnline - (vpm * 120 + vpm * 480 * (1 - 1 / 1.10))) < 1e-6);
+});
+test('loja online: fora por pouco tempo mostra a parte dos +5% por nível (sem contar a rede)', () => {
+  const E = engine(); const s = E.newGame(T0, { wins: 3 }); s.upgrades.lojaOnline = 2; s.nextProblemAt = T0 + 1e12;
+  s.rede = [{ nome: 'Filial', ramo: 'loja', porMin: 50 }]; s.cash = 1e9;
+  const vpm = E.salesPerMin(s);
+  const r = E.advance(s, T0 + 2 * HORA);
+  assert.ok(Math.abs(r.lojaOnline - vpm * 120 * (1 - 1 / 1.10)) < 1e-6, String(r.lojaOnline));
+  const s0 = E.newGame(T0); s0.nextProblemAt = T0 + 1e12;
+  assert.equal(E.advance(s0, T0 + 2 * HORA).lojaOnline, 0); // sem Loja online, nada
 });
 
 test('missões: renovam depois de 8 h, mesmo sem terminar', () => {

@@ -719,7 +719,7 @@
 
       const sim = report.offline ? Math.min(dt, maxOfflineHours(s) * 60 * MIN) : dt;
       report.simulatedMs = sim;
-      let t = s.lastTick;
+      let t = s.lastTick, vendasLoja = 0; // vendasLoja: só a loja atual, sem a rede
       const end = s.lastTick + sim;
 
       while (t < end) {
@@ -728,12 +728,13 @@
         const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
         const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida));
         const mins = (segEnd - t) / MIN;
-        const sales = salesPerMin(s) + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
+        const daLoja = salesPerMin(s), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
         if (net < 0 && s.cash + net * mins <= 0) { // caixa zera no meio do trecho
           const minsToZero = Math.max(0, s.cash / -net);
           if (debt > 0) { s.divida = Math.max(0, s.divida - debt * minsToZero); report.divida = (report.divida || 0) + debt * minsToZero; }
           report.sales += sales * minsToZero;
+          vendasLoja += daLoja * minsToZero;
           report.expenses += exp * minsToZero;
           s.earnedThisRun += sales * minsToZero;
           s.stats.totalEarned += sales * minsToZero;
@@ -744,6 +745,7 @@
           break;
         }
         report.sales += sales * mins;
+        vendasLoja += daLoja * mins;
         report.expenses += exp * mins;
         s.earnedThisRun += sales * mins;
         s.stats.totalEarned += sales * mins;
@@ -775,9 +777,12 @@
           if (checkCrisis(s)) { report.crisis = true; break; }
         }
       }
-      // Loja online: o que se vendeu nas horas além do limite normal
-      const vendeuMs = t - s.lastTick, alemMs = vendeuMs - C.horasMaximasFora * 60 * MIN;
-      report.lojaOnline = report.offline && alemMs > 0 ? report.sales * alemMs / vendeuMs : 0;
+      // Loja online: as horas além do limite normal + a parte dos +5% por nível nas outras horas
+      // (só a loja atual: a rede não conta)
+      const vendeuMs = t - s.lastTick, alemMs = Math.max(0, vendeuMs - C.horasMaximasFora * 60 * MIN);
+      const fatorOnline = 1 + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'bonusVendas'), extra = vendeuMs > 0 ? alemMs / vendeuMs : 0;
+      report.lojaOnline = report.offline && nivel(s, 'lojaOnline') > 0
+        ? vendasLoja * extra + vendasLoja * (1 - extra) * (1 - 1 / fatorOnline) : 0;
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
