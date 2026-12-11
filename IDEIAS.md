@@ -41,7 +41,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    ✅ **2b (publicada em 10/12; docs/superpowers/specs/2026-12-10-atualizacao-2b-pecas-design.md):**
    Elevador de carro (Oficina), Cadeira com espelho (Salão: toque vira VIP), Moto de entrega
    (Pizzaria: venda sem cliente) e Balcão de receitas (Farmácia), no mesmo molde. Poder do Salão: VIP ×1,5.
-3. **(em desenho desde 11/12)** Ajustes rápidos + missões semanais (seções 1 e 2) + pets domésticos (sem bônus)
+3. ✅ **(publicada em 11/12)** Ajustes rápidos + missões semanais (seções 1 e 2) + pets domésticos (sem bônus)
    **+ pet exclusivo do alfa (com bônus forte) + 2 ramos novos: 🐾 Pet shop e 🍦 Sorveteria.**
    Semanais: opção C (dinheiro por missão + 1 ⭐ por fechar as 3). Progresso das conquistas vai para a 4.
    Em duas entregas (desenho: docs/superpowers/specs/2026-12-11-atualizacao-3-design.md):
@@ -49,7 +49,11 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    a cada 12–15 min e o dourado paga 6 min de vendas (nunca menos que um VIP), ~5–13% com o jogo aberto; semanais
    pagam 2 h cada. **Falta: data de encerramento do alfa** (`config.alfa.ate`; hoje todo save é marcado).
    Detalhes para depois: save editado com semana quebrada trava a tela; o Faísca voando pode pegar um toque da peça.
-   **3b** Sorveteria (libera na 2ª venda, pico 12h–17h) e Pet shop (3ª venda, banho e tosa).
+   ✅ **3b (publicada em 11/12)** Sorveteria (2ª venda, pico 12h–17h, perde 70% na Chuva, Balcão de sabores) e Pet shop
+   (3ª venda, Banheira: banho pronto entra no caixa; clientes com bichinho). Calibração: Sorveteria ≈ Oficina (−1%),
+   Pet shop ≈ Salão (−3%), toque +9 a 17%. Detalhes para depois: aviso da Chuva diz "metade" na Sorveteria; ícone 🌙
+   no pico da tarde; dinheiro do banho aparece na porta; banho conta como cliente; bichinho não vira com o cliente.
+   Para decidir: Pet shop cumpre ~48% das encomendas sem Chuva (Salão 94%, Lojinha 66–71%).
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
