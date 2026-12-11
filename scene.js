@@ -19,6 +19,8 @@
     farmacia: ['💊', '🧴', '🩹', '🌡️', '🧼', '🪥'],
     mercadinho: ['🥫', '🧃', '🍎', '🧻', '🥛', '🍫'],
     roupas: ['👕', '👗', '👖', '👟', '🧣', '👜'],
+    sorveteria: ['🍦', '🍨', '🧁', '🍫', '🍓', '🥤'],
+    petshop: ['🦴', '🥫', '🧸', '🐾', '🧴', '🦮'],
   };
 
   // Falas de cada função (balõezinhos)
@@ -38,6 +40,8 @@
   const FALAS_RAMO = {
     mercadinho: { promo: ['Leve 3, pague 2!', 'Tudo fresquinho!'], cobra: ['Quer sacolinha?', 'Vai no débito?'], repoe: ['Chegou o caminhão!'] },
     roupas: { promo: ['Ficou lindo!', 'Tem no seu tamanho!'], recebe: ['Quer provar alguma peça?'], cobra: ['Quer embrulhar pra presente?'] },
+    sorveteria: { promo: ['Prova esse sabor!', 'Hoje tem cobertura dupla!'], recebe: ['Casquinha ou copinho?'], cobra: ['Quer mais uma bola?'] },
+    petshop: { promo: ['Ração nova chegou!', 'Banho com perfume!'], recebe: ['Que fofura!', 'Como ele se chama?'], cobra: ['Ele vai sair cheiroso!'] },
   };
   const FALAS_BASE = JSON.parse(JSON.stringify(FALAS));
   function falasDoRamo(ramo) {
@@ -53,6 +57,8 @@
     elevador: '<div class="coluna k1"></div><div class="coluna k2"></div><div class="plataforma"></div><div class="carro">🚗</div><div class="brilho">✨</div>',
     cadeira: '<div class="espelho"><span class="brilho">✨</span></div><div class="bancada"></div><div class="cadeira-salao"><i class="encosto"></i><i class="assento"></i><i class="braco"></i><i class="haste"></i><i class="base"></i></div>',
     moto: '<div class="moto-corpo">🛵</div><div class="caixa-pizza">🍕</div>',
+    sabores: '<div class="vitrine-sorvete"><span class="pote p1"></span><span class="pote p2"></span><span class="pote p3"></span><span class="pote p4"></span></div><div class="cobertura"></div><div class="casquinha">🍦</div><div class="placa-sab">SABORES</div>',
+    banheira: '<div class="espuma"><i></i><i></i><i></i></div><div class="cao">🐕</div><div class="banheira-corpo"></div><i class="pe-b b1"></i><i class="pe-b b2"></i><div class="limpo">✨🐕✨</div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
@@ -795,6 +801,8 @@
       c.valor = compra.valor;
       c.itens = compra.itens || 1;
       if (c.itens > 1) c.el.classList.add('leva-mais');
+      // Pet shop: alguns clientes chegam com o bichinho do lado
+      if (this.ramoAtual === 'petshop' && !vip && Math.random() < 0.4) c.el.insertAdjacentHTML('beforeend', '<div class="bichinho">' + sorteia(['🐕', '🐈', '🐩']) + '</div>');
       c.vip = vip;
       c.el.classList.add('chega');
       this.abrirPorta();
