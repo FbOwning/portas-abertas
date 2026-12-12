@@ -8,7 +8,7 @@
   const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️' };
   const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢',
     vitrineDecorada: '🪟', fornoMaior: '🔥', ilhaMaior: '🧺', espelhoGrande: '🪞', ferramentasNovas: '🧰', cadeiraPremium: '💺', motoRapida: '🛵', balcaoOrganizado: '📋',
-    freezerMaior: '🧊', secadorPotente: '💨' };
+    freezerMaior: '🧊', secadorPotente: '💨', moedorProfissional: '⚙️', fliperamaTurbo: '🕹️' };
   const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬',
     tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟', sempreNoPrazo: '📦' };
   // Texto do jogador vai para a tela sempre escapado

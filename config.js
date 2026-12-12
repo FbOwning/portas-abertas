@@ -111,6 +111,16 @@
         descricao: 'Banhos saem 6% mais vezes por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
       },
+      moedorProfissional: {
+        nome: 'Moedor profissional', ramo: 'cafeteria',
+        descricao: 'Espresso sai 6% mais vezes por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
+      fliperamaTurbo: {
+        nome: 'Fliperama turbo', ramo: 'games',
+        descricao: '+8% no bônus do Fliperama e da Noite de lançamento por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
     },
 
     // ---------- Funcionários ----------
@@ -177,6 +187,16 @@
         peca: { id: 'banheira', nome: 'Banheira de banho e tosa', icone: '🛁', frasePedido: 'Banho pronto! toque',
           toque: { intervaloSeg: [50, 80], janelaSeg: 12, textoVenda: 'o dono busca o pet de banho tomado', bonus: { restam: 0, vendaDireta: 1 } },
           poder: { nome: 'Feira de adoção', icone: '🐶', duracaoSeg: 60, recargaSeg: 240, clientes: 1.25 } } },
+      cafeteria: { nome: 'Cafeteria', icone: '☕', lojasVendidasParaLiberar: 4, descricao: 'Lota de manhã (6h–11h); a Chuva traz clientes', clientes: 1.5, gasto: 0.85, vip: 1, vendas: 1.25,
+        picoPorHora: [{ de: 6, ate: 11, x: 1.7 }, { de: 11, ate: 18, x: 1 }, { de: 18, ate: 6, x: 0.6 }],
+        chuvaClientes: 1.2, // café quente: na Chuva entra mais gente
+        peca: { id: 'espresso', nome: 'Máquina de espresso', icone: '☕', frasePedido: 'Espresso pronto! toque',
+          toque: { intervaloSeg: [40, 65], janelaSeg: 10, bonus: { restam: 0, clientesNovos: 2 } },
+          poder: { nome: 'Hora do cafezinho', icone: '🥐', duracaoSeg: 60, recargaSeg: 240, clientes: 1.3 } } },
+      games: { nome: 'Loja de games', icone: '🎮', lojasVendidasParaLiberar: 7, descricao: 'Colecionadores: poucos clientes, muito VIP', clientes: 0.6, gasto: 1.9, vip: 2, vendas: 1.4,
+        peca: { id: 'fliperama', nome: 'Fliperama', icone: '🕹️', frasePedido: 'Recorde! toque',
+          toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 1, gasto: 1.8 } },
+          poder: { nome: 'Noite de lançamento', icone: '🌙', duracaoSeg: 90, recargaSeg: 360, clientes: 1.4 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
@@ -287,6 +307,12 @@
         petshop: { tipos: ['Pet Shop', 'Pet', 'Banho e Tosa', 'Mundo Pet'],
           estilos: ['Patinhas', 'Au-Au', 'Focinho', 'Bigodes', 'Rabo Feliz', 'Amigo Fiel', 'Lambeijo', 'Pelúcia', 'Late-Late', 'Miau'],
           especiais: ['Cão & Gato', 'Patinha Limpa', 'Bicho Cheiroso', 'Late Mais', 'Toca do Pet', 'Osso Dourado'] },
+        cafeteria: { tipos: ['Café', 'Cafeteria', 'Coffee', 'Empório'],
+          estilos: ['Grão Dourado', 'Bom Dia', 'Xícara Cheia', 'Espresso', 'Cantinho', 'Aroma', 'Torra Fina', 'Pão de Queijo', 'Cappuccino', 'Manhã'],
+          especiais: ['Café com Prosa', 'Grão & Cia', 'Xícara Feliz', 'Cafezinho da Esquina', 'Coado na Hora', 'Bule de Ouro'] },
+        games: { tipos: ['Games', 'Game Store', 'Gamer Shop', 'Mundo Gamer'],
+          estilos: ['Pixel', 'Fase Bônus', 'Continue', 'Joystick', 'Arcade', 'Level Up', 'Combo', 'Cartucho', 'Turbo', 'Chefão'],
+          especiais: ['Game Over', 'Fliperama Feliz', 'Vida Extra', 'Aperta Start', 'Castelo dos Games', 'Ficha Dourada'] },
       },
     },
 
@@ -357,7 +383,7 @@
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa
       clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
-      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos' },
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos', cafeteria: 'cafés', games: 'jogos' },
     },
 
     // ---------- Missões do dia ----------
@@ -412,6 +438,7 @@
           ramo: 'roupas',
           nomes: ['Dia do Look Novo', 'Semana da Moda', 'Queima de Estoque', 'Festival de Verão', 'Dia da Amiga', 'Desfile na Rua'],
           dataReal: { peso: 2, clientes: 2.5 } },
+        lancamento:    { nome: 'Lançamento', icone: '🎮', descricao: 'Jogo novo na praça: fila na porta', duracaoSeg: 120, peso: 12, clientes: 1.8, ramo: 'games' },
       },
     },
 
