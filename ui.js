@@ -78,16 +78,23 @@
     if (!p) return null;
     return { id: p.id, frase: p.frasePedido, pedindo: st.pedindo && !s.crisis && !s.bankrupt, poderAtivo: st.poder.status === 'ativo' };
   }
+  // Texto do evento: a Chuva muda conforme o ramo (na Cafeteria ela traz clientes)
+  function descricaoEvento(tipo) {
+    const ev = C.eventos.tipos[tipo];
+    if (tipo !== 'chuva') return ev.descricao;
+    const ef = E.eventEffect(s, 'clientes');
+    return ef > 1 ? `Café quente: +${Math.round((ef - 1) * 100)}% de clientes` : ef === 0.5 ? ev.descricao : `${Math.round((1 - ef) * 100)}% menos clientes`;
+  }
   // Tocar na peça: o motor decide se valia (janela aberta) e dá o bônus
   function tocarPeca() {
     const r = E.tapPiece(s);
     if (!r.ok) return false;
     Som.tocar('peca-' + E.pieceOf(s).id);
-    for (let i = 0; i < r.clientesNovos; i++) cena.novoCliente();
+    for (let i = 0; i < r.clientesNovos; i++) setTimeout(() => cena.novoCliente(), i * 450); // um atrás do outro, sem sobrepor
     const p = E.pieceOf(s), b = p.toque.bonus, n = E.pieceState(s).bonusRestam;
     cena.evento(r.venda > 0 ? 'entrega' : 'toque', { valor: r.venda });
     const quem = n > 1 ? `os próximos ${n} clientes` : 'o próximo cliente';
-    aviso(r.clientesNovos ? `${p.icone} Entrou um cliente pela vitrine!`
+    aviso(r.clientesNovos ? (r.clientesNovos > 1 ? `${p.icone} ${p.nome}: entraram ${r.clientesNovos} clientes!` : `${p.icone} Entrou um cliente pela vitrine!`)
       : r.venda > 0 ? `${p.icone} Entrega feita! +${R$(r.venda)}`
       : b.vip ? `${p.icone} ${p.nome}: ${quem} ${n > 1 ? 'viram' : 'vira'} VIP!`
       : `${p.icone} ${p.nome}: ${quem} ${b.itens > 1 ? (n > 1 ? 'levam' : 'leva') + ' a mais' : (n > 1 ? 'gastam' : 'gasta') + ' mais'}!`, 'ouro');
@@ -434,7 +441,7 @@
       .map((k) => `<span class="chip-talento">${E.TALENTOS[k].icone} ${E.TALENTOS[k].nome} <b>${E.skillLevel(s, k)}</b></span>`).join('')
       + (E.skillLevel(s, 'maestria') ? `<span class="chip-talento">${C.maestria.icone} ${C.maestria.nome} <b>${E.skillLevel(s, 'maestria')}</b></span>` : '');
     trocar('talentosResumo', `
-      <div class="cartao talentos-cartao ${disp > 0 ? 'tem-estrela' : ''}">
+      <div class="cartao talentos-cartao ${E.podeGastarEstrelas(s) ? 'tem-estrela' : ''}">
         <div class="emoji">🌳</div>
         <div class="info"><div class="titulo">Árvore de talentos</div>
           <div class="sub">${s.stars ? (disp > 0 ? `Você tem ⭐ ${disp} para gastar!` : 'Todas as estrelas estão investidas.') : 'Venda sua primeira loja para ganhar estrelas ⭐ e liberar talentos que valem para sempre.'}</div>
@@ -623,14 +630,14 @@
       el.className = 'evento-ativo ev-pico';
       delete el.dataset.acao;
       const faixa = E.ramoHourBand(s);
-      el.textContent = `🌙 Horário de pico! ${String(faixa.x).replace('.', ',')}× clientes até ${faixa.ate % 24}h`;
+      el.textContent = `${faixa.de >= 17 || faixa.de < 5 ? '🌙' : '☀️'} Horário de pico! ${String(faixa.x).replace('.', ',')}× clientes até ${faixa.ate % 24}h`;
       return;
     }
     if (!e) return;
     const ev = C.eventos.tipos[e.type];
     el.className = 'evento-ativo ev-' + e.type;
     if (C.eventos.tipos[e.type].minigame) el.dataset.acao = 'entrega'; else delete el.dataset.acao;
-    el.textContent = `${ev.icone} ${e.nome || ev.nome} · ${e.real ? e.real + ': em dobro!' : ev.descricao} · ${mmss(e.until - s.lastTick)}`;
+    el.textContent = `${ev.icone} ${e.nome || ev.nome} · ${e.real ? e.real + ': em dobro!' : descricaoEvento(e.type)} · ${mmss(e.until - s.lastTick)}`;
   }
 
   // ---------- Meta da loja ----------
@@ -691,7 +698,7 @@
       return `<div class="cartao ${tem ? 'contratado' : ''}">
         <div class="emoji">${f.icone}</div>
         <div class="info"><div class="titulo">${f.nome}${tem ? ' <small class="pos">✓ na equipe</small>' : ''}</div>
-          <div class="sub">${f.descricao} · salário ${R$(f.salarioPorMinuto)}/min</div></div>
+          <div class="sub">${f.descricao} · salário ${R$(f.salarioPorMinuto * Math.max(0.2, 1 - E.bonus(s, 'salarioMenor')) * Math.pow(E.storeSize(s), C.despesa.aluguelExpoente))}/min</div></div>
         <div class="acoes">${tem
           ? `<button class="btn claro" data-acao="dispensar" data-k="${k}">Dispensar</button>`
           : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(E.hireCost(s, k))}</button>`}</div>
@@ -1470,7 +1477,7 @@
     $('despesas').textContent = R$(E.expensesPerMin(s));
     const extras = [];
     if ((s.rede || []).length) extras.push(`🏪 Rede: ${s.rede.length} loja${s.rede.length > 1 ? 's' : ''} · ${s.crisis || s.bankrupt ? 'parada na crise' : `+${R$(E.networkPerMin(s))}/min`}`);
-    if (s.divida > 0) extras.push(`🏦 Dívida: ${R$int(s.divida)} (20% das vendas pagam)`);
+    if (s.divida > 0) extras.push(`🏦 Dívida: ${R$int(s.divida)} (${Math.round(100 * (C.crise.acoes.emprestimo.divida.parteDasVendas + E.bonus(s, 'dividaMaisRapida')))}% das vendas pagam)`);
     const txtExtras = extras.join(' · ');
     $('infoRede').hidden = !txtExtras;
     if ($('infoRede').textContent !== txtExtras) $('infoRede').textContent = txtExtras;
@@ -1605,8 +1612,9 @@
     explicarPeca();
     if (r.event) {
       const ev = C.eventos.tipos[r.event], e = s.event || {};
-      aviso(`${ev.icone} ${e.nome || ev.nome}! ${e.real ? `${e.real}: movimento em dobro!` : ev.descricao}`, 'ouro');
-      Som.tocar(r.event === 'chuva' ? 'falha' : 'sino');
+      const chuvaBoa = r.event === 'chuva' && E.eventEffect(s, 'clientes') > 1;
+      aviso(`${ev.icone} ${e.nome || ev.nome}! ${e.real ? `${e.real}: movimento em dobro!` : descricaoEvento(e.type)}`, chuvaBoa || r.event !== 'chuva' ? 'ouro' : '');
+      Som.tocar(r.event === 'chuva' && !chuvaBoa ? 'falha' : 'sino');
       salvar();
     }
     if (r.offline && r.elapsedMs > 0 && !s.bankrupt && (r.simulatedMs > 0 || s.crisis)) {

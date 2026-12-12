@@ -544,7 +544,8 @@
       this.el.classList.toggle('frenesi', !!info.frenesi);
       if (info.evento !== antes.evento) {
         ['chuva', 'feriado', 'influenciador', 'fornecedor'].forEach((e) => this.el.classList.toggle('ev-' + e, info.evento === e));
-        if (info.evento === 'chuva') this.funcionarios.forEach((f) => f.emote('☔', 1800));
+        if (info.evento === 'chuva') this.funcionarios.forEach((f) => f.emote(this.ramoAtual === 'cafeteria' ? '☕' : '☔', 1800));
+        if (info.evento === 'lancamento') { this.festa('🎮'); this.funcionarios.forEach((f) => f.emote('🤩', 1800)); }
         if (info.evento === 'feriado') this.festa('🎉');
         if (info.evento === 'influenciador') this.funcionarios.forEach((f) => f.emote('🤩', 1800));
         if (info.evento === 'fornecedor') { this.caixaEntrega(); this.funcionarios.forEach((f) => f.emote('🚚', 1800)); }

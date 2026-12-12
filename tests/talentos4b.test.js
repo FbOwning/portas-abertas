@@ -76,3 +76,33 @@ test('4b: save antigo sem os ramos novos abre igual', () => {
   assert.deepEqual(r.skills, { vitrine: 2 });
   assert.ok(perto(E.salesPerMin(r), E.salesPerMin(s)));
 });
+
+test('revisão 4b: Mãos de fada também rende na Vitrine/Espresso, no VIP do Salão e na Ilha', () => {
+  const E = eng();
+  for (const ramo of ['cafeteria', 'loja', 'salao', 'mercadinho']) {
+    const a = E.newGame(T0, { ramo, wins: 8 }), b = E.newGame(T0, { ramo, wins: 8, skills: { freguesEncomenda: 1, maosDeFada: 3 } });
+    for (const s of [a, b]) s.peca.pedeAte = T0 + 10000;
+    E.tapPiece(a); E.tapPiece(b);
+    const g = (s) => (s.peca.bonus ? s.peca.bonus.gasto : 1);
+    assert.ok(g(b) > g(a), ramo);
+  }
+});
+
+test('revisão 4b: bolinha de estrela só acende se der para comprar algo', () => {
+  const E = eng(); const s = E.newGame(T0);
+  for (const k of Object.keys(E.TALENTOS)) s.skills[k] = E.TALENTOS[k].max;
+  s.skills.maestria = 5;
+  s.stars = E.starsSpent(s) + 3; // a Maestria 6 custa 6
+  assert.equal(E.avisosAbas(s).progresso, false);
+  assert.equal(E.podeGastarEstrelas(s), false);
+  s.stars += 3;
+  assert.equal(E.podeGastarEstrelas(s), true);
+});
+
+test('revisão 4b: save editado com Maestria infinita é limitado', () => {
+  const E = eng(); const s = E.newGame(T0);
+  for (const k of Object.keys(E.TALENTOS)) s.skills[k] = E.TALENTOS[k].max;
+  const o = JSON.parse(E.serialize(s)); o.skills.maestria = 1e300;
+  const r = E.deserialize(JSON.stringify(o), T0);
+  assert.ok(Number.isFinite(r.skills.maestria) && r.skills.maestria <= 10000);
+});

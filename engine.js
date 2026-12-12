@@ -275,6 +275,8 @@
       const m = (s.skills && s.skills.maestria) || 0;
       return t + m * (m + 1) / 2; // Maestria: nível n custa n estrelas
     }
+    // Tem estrela e algum talento (ou a Maestria) que dá para comprar agora
+    const podeGastarEstrelas = (s) => starsAvailable(s) > 0 && (Object.keys(TALENTOS).some((k) => canBuySkill(s, k)) || canBuySkill(s, 'maestria'));
     const maestriaAberta = (s) => Object.keys(TALENTOS).every((k) => skillLevel(s, k) >= TALENTOS[k].max);
     const skillCost = (s, k) => (k === 'maestria' ? skillLevel(s, 'maestria') + 1 : TALENTOS[k] ? TALENTOS[k].custo : Infinity);
     function starsAvailable(s) { return Math.max(0, (s.stars || 0) - starsSpent(s)); }
@@ -515,7 +517,10 @@
       s.peca.proximoPedido = s.lastTick + pieceInterval(s);
       const b = p.toque.bonus;
       const restam = b.restam > 0 ? b.restam + Math.round(pecaEfeito(s, 'restamMais')) : 0;
-      if (restam > 0) s.peca.bonus = { restam, gasto: reforcaToque(s, b.gasto || 1), itens: b.itens || 1, vip: !!b.vip };
+      const tm = bonus(s, 'toqueMaior');
+      // Mãos de fada: nas peças sem bônus de gasto (VIP, itens, clientes novos) os clientes do toque gastam +tm
+      if (restam > 0) s.peca.bonus = { restam, gasto: b.gasto > 1 ? reforcaToque(s, b.gasto) : 1 + tm, itens: b.itens || 1, vip: !!b.vip };
+      else if (b.clientesNovos > 0 && tm > 0) s.peca.bonus = { restam: b.clientesNovos, gasto: 1 + tm, itens: 1, vip: false };
       s.stats.pecaToques = (s.stats.pecaToques || 0) + 1;
       // Venda sem cliente (moto da Pizzaria): n compras normais direto no caixa
       let venda = 0;
@@ -1192,7 +1197,7 @@
       const semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && weeklyProgress(s, m).pronto)
         || (!sem.estrela && sem.missions.length > 0 && sem.missions.every((m) => m.claimed)));
       const conquista = Object.keys(s.achievements || {}).length > (s.settings.conquistasVistas || 0);
-      return { crescer, progresso: starsAvailable(s) > 0 || diaria || semanal || conquista, ajustes: false };
+      return { crescer, progresso: podeGastarEstrelas(s) || diaria || semanal || conquista, ajustes: false };
     }
 
     // Cada vez que o jogador abre (ou volta para) o jogo
@@ -1394,7 +1399,7 @@
       }
       s.skills = {};
       for (const k of Object.keys(o.skills || {})) if (TALENTOS[k]) s.skills[k] = Math.min(TALENTOS[k].max, Math.max(0, Math.floor(o.skills[k]) || 0));
-      if (o.skills && o.skills.maestria > 0 && maestriaAberta(s)) s.skills.maestria = Math.max(0, Math.floor(o.skills.maestria) || 0);
+      if (o.skills && o.skills.maestria > 0 && maestriaAberta(s)) s.skills.maestria = Math.min(10000, Math.max(0, Math.floor(o.skills.maestria) || 0));
       s.nomeLoja = cleanStoreName(o.nomeLoja);
       if (Array.isArray(o.rede)) {
         s.rede = o.rede.filter((f) => f && typeof f === 'object').map((f) => ({
@@ -1455,7 +1460,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
