@@ -59,6 +59,14 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    o lucro com o jogo aberto pelo preço). Detalhes para depois: aviso do Chrome antes do 1º toque; iPhone pode ficar
    sem som depois de uma ligação; volume do ambiente recalculado a cada tique.
 3d. **Redesenho da interface** (pedido do dono em 11/12: conquistas longe, evoluções exigem descer, menu cheio).
+   Uso do dono ao abrir: evoluções → os 2 poderes → pagar pendências; quase nunca vê talentos, conquistas e equipe
+   (equipe só no começo da loja); missões só quando tem. Esboços em docs/ideias/interface/ (12/12), ainda sem escolha:
+   **A)** abas embaixo (Loja · Crescer · Equipe · Progresso · Ajustes): aba Loja só com loja, poderes, botão rápido,
+   meta, pendências e missão pronta; Progresso junta talentos, conquistas, semanais, resistências, estatísticas e rede,
+   com bolinha de aviso; ⚙︎ só configurações. (recomendação)
+   **B)** uma tela só com seções fechadas que abrem com um toque (menor mudança, rolagem continua comprida).
+   **C)** painel que sobe por cima da metade da loja (compra vendo a loja; cobre a cena; o mais trabalhoso).
+   Próximo passo: ouvir os jogadores (mandar os esboços no grupo) e escolher.
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
