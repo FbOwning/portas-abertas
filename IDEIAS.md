@@ -291,6 +291,10 @@ novas exigirem mudar a base (quebrar saves). Estimativa: 3 a 6 meses.
   bairro com moradores de nome e rotina; fornecedores e entregas; épocas (anos 70 até
   o online); amigos e nuvem desde o começo; calendário brasileiro (Natal, Black Friday,
   Carnaval); vida do dono (casa, carro, família).
+- **Cena em 3D** (ideia do dono, prévia em 12/12): loja em "casa de bonecas" com a câmera um pouco afastada (de cima
+  e de lado), clientes andando porta → prateleira → balcão, mesmo painel e abas embaixo. Prévia em
+  docs/ideias/3d/ (imagem + página com three.js). Combina com "a rua inteira". Custos: refazer toda a cena e os
+  12 ramos, peças, pets e Faísca em 3D (estilo único); ~600 KB a mais e mais bateria em celular fraco.
 - Levar do 1: tom brasileiro, tocar no balcão, frenesi, crise, encomendas, funcionários
   em ação; presente para quem jogou o 1 (selo "Fundador").
 - Decidir antes: HTML/JS ou motor (Phaser/Godot), estilo visual, monetização desde o
