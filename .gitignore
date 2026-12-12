@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.zip
+videos-saida/
+.superpowers/
+__pycache__/
