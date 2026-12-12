@@ -226,8 +226,17 @@
         coelho:   { nome: 'Coelho',   icone: '🐰' },
         aquario:  { nome: 'Aquário',  icone: '🐠' },
         faisca:   { nome: 'Faísca',   icone: '🐉', alfa: true },
+        // Especiais (Atualização 4a): ganhos com o ouro de uma série; o bônus vale só com o pet na loja
+        raposa:     { nome: 'Raposa de fogo',   icone: '🦊', especial: true, serie: 'lojas',     efeito: 'Frenesi dura +3 s', frenesiSegExtra: 3 },
+        astronauta: { nome: 'Gato astronauta',  icone: '🐱', especial: true, serie: 'ramos',     efeito: '+1 h de vendas com o jogo fechado', horasForaExtra: 1 },
+        coruja:     { nome: 'Coruja sábia',     icone: '🦉', especial: true, serie: 'problemas', efeito: 'Problemas 5% mais leves', danoMenor: 0.05 },
+        tartaruga:  { nome: 'Tartaruga dourada', icone: '🐢', especial: true, serie: 'sequencia', efeito: 'Presente diário +50%', presenteExtra: 0.5 },
       },
       nomes: {
+        raposa:     ['Brasa', 'Chama', 'Fagulha', 'Ruiva', 'Lava', 'Pimenta', 'Fogaréu', 'Tocha', 'Labareda', 'Sol', 'Cometa', 'Rubi', 'Faroeste', 'Canela'],
+        astronauta: ['Apolo', 'Gagarin', 'Cosmo', 'Órbita', 'Lua', 'Nebulosa', 'Plutão', 'Estrela', 'Foguete', 'Galáxia', 'Saturno', 'Vega', 'Astro', 'Meteoro'],
+        coruja:     ['Sábia', 'Minerva', 'Professora', 'Olhuda', 'Noturna', 'Atena', 'Pena', 'Sofia', 'Doutora', 'Lupa', 'Coruca', 'Biblioteca', 'Juju', 'Hoot'],
+        tartaruga:  ['Dourada', 'Lentinha', 'Tartaruguinha', 'Casco', 'Moeda', 'Vovó', 'Sossego', 'Paciência', 'Ouro', 'Calma', 'Tetê', 'Jabuti', 'Sorte', 'Devagar'],
         gato:     ['Mingau', 'Frajola', 'Bichano', 'Pipoca', 'Nina', 'Tom', 'Luna', 'Salem', 'Paçoca', 'Fumaça', 'Mel', 'Garfield', 'Chiquinha', 'Pantera'],
         cachorro: ['Bolinha', 'Thor', 'Pudim', 'Caramelo', 'Rex', 'Pandora', 'Bidu', 'Pipoca', 'Toby', 'Mel', 'Paçoca', 'Fred', 'Belinha', 'Scooby'],
         papagaio: ['Louro', 'Zé', 'Chico', 'Loro José', 'Piu', 'Kiwi', 'Pepe', 'Lola', 'Tagarela', 'Verdinho', 'Juca', 'Blu', 'Penélope', 'Paco'],
@@ -489,6 +498,32 @@
     },
 
     // ---------- Conquistas (bônus permanentes) ----------
+    // ---------- Conquistas em séries (Atualização 4a) ----------
+    // Bronze: dinheiro (minutos de vendas da loja atual, com um mínimo); prata: estrelas; ouro: título (e às vezes pet).
+    seriesPremios: { bronzeMinutos: 30, bronzeMinimo: 100, prataEstrelas: 1 },
+    series: {
+      clientes:   { nome: 'Freguês de carteirinha', icone: '🧍', categoria: 'Clientes', unidade: 'clientes atendidos', metas: [1000, 10000, 100000], titulo: 'Queridinho do bairro' },
+      vips:       { nome: 'Tapete dourado',        icone: '👑', categoria: 'Clientes', unidade: 'VIPs atendidos', metas: [25, 250, 2500], titulo: 'Anfitrião dos VIPs' },
+      faturamento:{ nome: 'Rios de dinheiro',      icone: '💰', categoria: 'Dinheiro', unidade: 'faturados no total', dinheiro: true, metas: [1e6, 1e8, 1e10], titulo: 'Magnata' },
+      frenesi:    { nome: 'Pé no acelerador',      icone: '⚡', categoria: 'Loja', unidade: 'frenesis', metas: [50, 500, 3000], titulo: 'Rei do Frenesi' },
+      problemas:  { nome: 'Resolve-tudo',          icone: '🧯', categoria: 'Problemas', unidade: 'problemas resolvidos', metas: [50, 500, 3000], titulo: 'Mestre dos problemas' },
+      crises:     { nome: 'Inabalável',            icone: '🔥', categoria: 'Problemas', unidade: 'crises superadas', metas: [3, 15, 50], titulo: 'Fênix lendária' },
+      lojas:      { nome: 'Empreendedor serial',   icone: '🏪', categoria: 'Lojas', unidade: 'lojas vendidas', metas: [3, 6, 10], titulo: 'Dono da rua' },
+      ramos:      { nome: 'Faz de tudo',           icone: '🧭', categoria: 'Lojas', unidade: 'ramos diferentes', metas: [3, 6, 10], titulo: 'Explorador de negócios' },
+      encomendas: { nome: 'Entrega garantida',     icone: '📦', categoria: 'Loja', unidade: 'encomendas entregues', metas: [10, 100, 500], titulo: 'Lenda das encomendas' },
+      pecas:      { nome: 'Mão na massa',          icone: '🪄', categoria: 'Loja', unidade: 'toques nas peças', metas: [100, 1000, 10000], titulo: 'Artesão' },
+      sequencia:  { nome: 'Todo santo dia',        icone: '📅', categoria: 'Constância', unidade: 'dias seguidos (recorde)', metas: [3, 7, 30], titulo: 'Fiel escudeiro' },
+    },
+    // Secretas: a descrição só aparece depois de ganhar; prêmio é um título
+    secretas: {
+      madrugada:     { nome: 'Coruja da madrugada', icone: '🌙', descricao: 'Abrir o jogo entre meia-noite e 4h', titulo: 'Notívago' },
+      petCarinho:    { nome: 'Amigo dos bichos',    icone: '🐾', descricao: 'Fazer carinho no pet 50 vezes', titulo: 'Amigo dos bichos', meta: 50 },
+      vendaApertada: { nome: 'No limite',           icone: '😅', descricao: 'Vender a loja com o caixa quase zerado', titulo: 'Corajoso' },
+      maratona:      { nome: 'Compra compulsiva',   icone: '🛍️', descricao: 'Comprar 10 evoluções em 1 minuto', titulo: 'Gastador' },
+      semCrise:      { nome: 'Gestão de ouro',      icone: '🧘', descricao: 'Vender 3 lojas seguidas sem crise', titulo: 'Gestor zen', meta: 3 },
+      vipDuplo:      { nome: 'Noite de gala',       icone: '🥂', descricao: 'Ter 2 VIPs na loja ao mesmo tempo', titulo: 'Anfitrião de gala' },
+    },
+
     conquistas: {
       faturamento: {
         nome: 'Primeiro milhão... de centavos', descricao: 'Faturar R$ 10.000 numa empresa',

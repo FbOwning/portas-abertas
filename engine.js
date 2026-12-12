@@ -24,14 +24,16 @@
       let b = 0;
       for (const k of Object.keys(a)) if (a[k] && C.conquistas[k] && C.conquistas[k][prop]) b += C.conquistas[k][prop];
       for (const k of Object.keys(sk)) if (TALENTOS[k] && TALENTOS[k][prop]) b += TALENTOS[k][prop] * (sk[k] || 0);
+      const pet = s && s.settings && C.pets.tipos[s.settings.pet];
+      if (pet && pet.especial && pet[prop] && petGanho(s, s.settings.pet)) b += pet[prop];
       return b;
     }
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas'];
 
-    const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0 };
+    const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -64,6 +66,8 @@
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: { ...SETTINGS_PADRAO, ...(carry.settings || {}) },
         alfa: !!carry.alfa,           // jogou o teste com amigos (Faísca)
+        series: carry.series || {},     // conquistas em séries { serie: nível 1..3 }
+        secretas: carry.secretas || {}, // conquistas secretas ganhas
         tutorialDone: !!carry.tutorialDone,
         daily: carry.daily || { day: null, lastDay: null, streak: 0, bonusPendente: 0, missions: [], missionsAt: 0 },
         event: null,                    // { type, until }
@@ -79,6 +83,7 @@
       s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0;
       s.peca = pecaLimpa();
       s.faisca = { ...faiscaLimpo(), guardiaoDia: (carry.faisca && carry.faisca.guardiaoDia) || '' };
+      registrarRamo(s);
       return s;
     }
 
@@ -164,6 +169,8 @@
       c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
       const nome = s.nomeLoja || `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
       c.divida = s.divida || 0; // vender não perdoa a dívida
+      c.stats = { ...s.stats, vendasSemCrise: s.teveCrise ? 0 : (s.stats.vendasSemCrise || 0) + 1 };
+      if (s.cash < goal(s) * 0.01) c.stats.vendaApertada = true;
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
       return newGame(now, c);
@@ -198,7 +205,7 @@
       return !!s.alfa;
     }
     function petOptions(s) {
-      return [...Object.keys(C.pets.tipos).filter((k) => !C.pets.tipos[k].alfa || s.alfa), 'nenhum'];
+      return [...Object.keys(C.pets.tipos).filter((k) => petGanho(s, k)), 'nenhum'];
     }
     function setPet(s, tipo) {
       if (!petOptions(s).includes(tipo)) return false;
@@ -706,7 +713,7 @@
     }
 
     function maxOfflineHours(s) {
-      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra');
+      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra');
     }
 
     function netPerMin(s) { return salesPerMin(s) + networkPerMin(s) - expensesPerMin(s) - debtPerMin(s); }
@@ -777,6 +784,7 @@
     function checkCrisis(s) {
       if (!s.crisis && !s.bankrupt && s.cash <= 0) {
         s.crisis = { used: {}, startedAt: s.lastTick };
+        s.teveCrise = true; s.stats.vendasSemCrise = 0;
         return true;
       }
       return false;
@@ -919,6 +927,9 @@
       s.cash -= upgradeCost(s, key);
       s.upgrades[key] += 1;
       s.stats.upgradesBought = (s.stats.upgradesBought || 0) + 1;
+      const recentes = (s.comprasRecentes || []).filter((t) => s.lastTick - t < 60000);
+      recentes.push(s.lastTick); s.comprasRecentes = recentes.slice(-10);
+      if (recentes.length >= 10) s.stats.maratona = true;
       return true;
     }
 
@@ -1091,13 +1102,15 @@
     function startDay(s, dayKey) {
       const d = s.daily;
       if (d.day === dayKey) return null;
-      d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : 1;
+      const voltou = d.lastDay && dayKey < d.lastDay; // relógio do celular voltou: não conta
+      d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : voltou ? d.streak : 1;
+      if (!voltou) s.stats.melhorSequencia = Math.max(s.stats.melhorSequencia || 0, d.streak);
       d.lastDay = dayKey;
       s.stats.daysPlayed = (s.stats.daysPlayed || 0) + 1;
       if (!s.stats.firstDay) s.stats.firstDay = dayKey;
       d.day = dayKey;
       const tabela = C.bonusDiario;
-      d.bonusPendente = minutosDeVenda(s, tabela[Math.min(d.streak, tabela.length) - 1]);
+      d.bonusPendente = Math.round(minutosDeVenda(s, tabela[Math.min(Math.max(1, d.streak), tabela.length) - 1]) * (1 + bonus(s, 'presenteExtra')));
       return { streak: d.streak, bonus: d.bonusPendente };
     }
 
@@ -1172,7 +1185,101 @@
     }
 
     // Cada vez que o jogador abre (ou volta para) o jogo
-    function registerSession(s) { s.stats.sessions = (s.stats.sessions || 0) + 1; }
+    function registerSession(s, hora) {
+      s.stats.sessions = (s.stats.sessions || 0) + 1;
+      if (typeof hora === 'number' && hora >= 0 && hora < 4) s.stats.madrugada = true;
+    }
+
+    // ---------- Conquistas em séries, secretas e títulos (Atualização 4a) ----------
+    function registrarRamo(s) {
+      const l = Array.isArray(s.stats.ramosJogados) ? s.stats.ramosJogados : [];
+      if (!l.includes(s.ramo)) l.push(s.ramo);
+      s.stats.ramosJogados = l;
+    }
+    function valorSerie(s, k) {
+      const st = s.stats || {};
+      switch (k) {
+        case 'clientes': return st.customers || 0;
+        case 'vips': return st.vips || 0;
+        case 'faturamento': return st.totalEarned || 0;
+        case 'frenesi': return st.frenzies || 0;
+        case 'problemas': return st.problemsResolved || 0;
+        case 'crises': return st.crisesSurvived || 0;
+        case 'lojas': return s.wins || 0;
+        case 'ramos': return (st.ramosJogados || []).length;
+        case 'encomendas': return st.orders || 0;
+        case 'pecas': return st.pecaToques || 0;
+        case 'sequencia': return Math.max(st.melhorSequencia || 0, (s.daily && s.daily.streak) || 0);
+        default: return 0;
+      }
+    }
+    function seriesProgress(s, k) {
+      const m = C.series[k].metas, nv = (s.series && s.series[k]) || 0;
+      return { nivel: nv, atual: valorSerie(s, k), meta: nv < 3 ? m[nv] : m[2], max: nv >= 3 };
+    }
+    function premioBronze(s) {
+      const P = C.seriesPremios;
+      return Math.max(Math.round(baseSalesPerMin(s) * P.bronzeMinutos), Math.round(P.bronzeMinimo * storeSize(s)));
+    }
+    function checkSeries(s) {
+      const novos = [];
+      s.series = s.series || {};
+      for (const k of Object.keys(C.series)) {
+        let nv = s.series[k] || 0;
+        while (nv < 3 && valorSerie(s, k) >= C.series[k].metas[nv]) {
+          nv += 1; s.series[k] = nv;
+          const premio = {};
+          if (nv === 1) { premio.dinheiro = premioBronze(s); s.cash += premio.dinheiro; }
+          else if (nv === 2) { premio.estrelas = C.seriesPremios.prataEstrelas; s.stars = (s.stars || 0) + premio.estrelas; }
+          else {
+            premio.titulo = C.series[k].titulo;
+            const pet = Object.keys(C.pets.tipos).find((p) => C.pets.tipos[p].serie === k);
+            if (pet) premio.pet = pet;
+          }
+          novos.push({ serie: k, nivel: nv, premio });
+        }
+      }
+      return novos;
+    }
+    function petCarinho(s) { s.stats.petToques = (s.stats.petToques || 0) + 1; }
+    function registrarVipDuplo(s) { s.stats.vipDuplo = true; }
+    function checkSecretas(s) {
+      const S = C.secretas, st = s.stats, novas = [];
+      const test = {
+        madrugada: () => !!st.madrugada,
+        petCarinho: () => (st.petToques || 0) >= S.petCarinho.meta,
+        vendaApertada: () => !!st.vendaApertada,
+        maratona: () => !!st.maratona,
+        semCrise: () => (st.vendasSemCrise || 0) >= S.semCrise.meta,
+        vipDuplo: () => !!st.vipDuplo,
+      };
+      s.secretas = s.secretas || {};
+      for (const k of Object.keys(S)) if (!s.secretas[k] && test[k] && test[k]()) { s.secretas[k] = true; novas.push(k); }
+      return novas;
+    }
+    function titulos(s) {
+      const l = [];
+      for (const k of Object.keys(C.series)) if ((s.series || {})[k] >= 3) l.push({ id: k, nome: C.series[k].titulo });
+      for (const k of Object.keys(C.secretas)) if ((s.secretas || {})[k]) l.push({ id: k, nome: C.secretas[k].titulo });
+      return l;
+    }
+    function setTitulo(s, id) {
+      if (id && !titulos(s).some((t) => t.id === id)) return false;
+      s.settings.titulo = id || ''; return true;
+    }
+    function tituloAtual(s) { const t = titulos(s).find((x) => x.id === s.settings.titulo); return t ? t.nome : ''; }
+    function petGanho(s, tipo) {
+      const p = C.pets.tipos[tipo];
+      if (!p) return false;
+      if (p.alfa) return !!s.alfa;
+      if (p.especial) return ((s.series || {})[p.serie] || 0) >= 3;
+      return true;
+    }
+    function petBloqueados(s) {
+      return Object.keys(C.pets.tipos).filter((k) => C.pets.tipos[k].especial && !petGanho(s, k))
+        .map((k) => { const p = C.pets.tipos[k], se = C.series[p.serie]; return { tipo: k, dica: `Ouro em ${se.nome}: ${fmtMeta(se, se.metas[2])}` }; });
+    }
+    function fmtMeta(se, v) { return `${se.dinheiro ? 'R$ ' : ''}${Number(v).toLocaleString('pt-BR')} ${se.unidade}`; }
 
     function claimDailyBonus(s) {
       const v = s.daily.bonusPendente;
@@ -1254,8 +1361,13 @@
       s.settings = { ...base.settings, ...(o.settings || {}) };
       s.alfa = o.alfa === true;
       for (const k of ['escuro', 'letraMaior', 'menosAnimacao', 'musica']) s.settings[k] = s.settings[k] === true;
+      s.series = o.series && typeof o.series === 'object' ? { ...o.series } : {};
+      s.secretas = o.secretas && typeof o.secretas === 'object' ? { ...o.secretas } : {};
+      for (const k of Object.keys(s.series)) if (!C.series[k] || ![1, 2, 3].includes(s.series[k])) delete s.series[k];
       s.settings.petNome = cleanPetName(s.settings.petNome);
       if (!MODOS_RAPIDO.includes(s.settings.rapidoModo)) s.settings.rapidoModo = 'melhor';
+      if (typeof s.settings.titulo !== 'string' || (s.settings.titulo && !titulos(s).some((t) => t.id === s.settings.titulo))) s.settings.titulo = '';
+      registrarRamo(s);
       const cv = o.settings && o.settings.conquistasVistas;
       s.settings.conquistasVistas = typeof cv === 'number' && isFinite(cv) ? cv : Object.keys(s.achievements).length;
       if (!petOptions(s).includes(s.settings.pet)) s.settings.pet = 'gato';
@@ -1329,7 +1441,8 @@
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
-      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas,
+      checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
