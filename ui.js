@@ -529,8 +529,12 @@
   let rapidoTrocouEm = 0; // toque duplo não compra a sugestão seguinte, que o jogador ainda não viu
   function desenharBotaoRapido() {
     const b = $('btnRapido'), r = E.bestUpgrade(s);
-    b.hidden = !r;
+    $('rapidoLinha').hidden = !r;
     if (!r) return;
+    const barato = s.settings.rapidoModo === 'barato', bm = $('btnRapidoModo');
+    const htmlModo = barato ? '💲<small>barato</small>' : '⭐<small>melhor</small>';
+    if (bm.innerHTML !== htmlModo) bm.innerHTML = htmlModo;
+    bm.hidden = !!r.tudoMax;
     let html, k = '', apagado = false;
     if (r.tudoMax) { html = '<span class="nome">✅ Tudo no máximo</span>'; apagado = true; }
     else {
@@ -1148,6 +1152,14 @@
         break;
       case 'menu': abrirMenu(); break;
       case 'aba': irAba(b.dataset.aba); break;
+      case 'rapido-modo': {
+        const novo = s.settings.rapidoModo === 'barato' ? 'melhor' : 'barato';
+        if (E.setRapidoModo(s, novo)) {
+          salvar(); Som.tocar('pop');
+          aviso(novo === 'barato' ? '💲 Botão rápido: mais barato primeiro' : '⭐ Botão rápido: melhor compra');
+        }
+        break;
+      }
       case 'pet': mostrarPet(); break;
       case 'novidades-todas': mostrarTodasNovidades(); break;
       case 'pet-escolher':
