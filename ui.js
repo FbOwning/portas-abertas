@@ -131,7 +131,7 @@
   }
 
   // ---------- Janelas ----------
-  let janelaAtual = null; // 'resumo' | 'minigame' | 'crise' | 'falencia' | 'menu'
+  let janelaAtual = null; // 'resumo' | 'minigame' | 'crise' | 'falencia' | 'novidades' | 'faq' | 'pet' …
   function abrir(tipo, html, opcoes) {
     janelaAtual = tipo;
     const j = $('janela');
@@ -148,7 +148,7 @@
     verificarEstado();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'menu' || janelaAtual === 'talentos' || janelaAtual === 'pet')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'talentos' || janelaAtual === 'pet')) fechar();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
@@ -711,7 +711,7 @@
     ['btnFrenesi', 'loja', 'O <b>Frenesi ⚡</b> lota a loja por alguns segundos. Depois ele recarrega. Use sempre que puder!'],
     ['meta', 'loja', 'Esta é a <b>meta</b> da loja. Bata a meta, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior.'],
     ['secPendencias', 'loja', 'Aqui aparecem os <b>problemas</b>. Cada um corta suas vendas, então resolva logo. Se o caixa zerar, vem a crise!'],
-    ['rapidoLinha', 'loja', 'Use o dinheiro para <b>evoluir</b>: este botão compra a melhor evolução com 1 toque. A lista completa fica na aba <b>⬆️ Crescer</b>.'],
+    ['rapidoLinha', 'loja', 'Use o dinheiro para <b>evoluir</b>: este botão compra uma evolução com 1 toque (o botãozinho ao lado escolhe: a melhor ou a mais barata). A lista completa fica na aba <b>⬆️ Crescer</b>.'],
     ['abas', 'loja', 'Aqui embaixo ficam as <b>abas</b>: equipe, missões, talentos, conquistas e ajustes. A bolinha vermelha avisa quando tem novidade. Boa sorte! 🍀'],
   ];
   let passo = -1;
@@ -999,6 +999,7 @@
     const codigo = E.exportBackup(s);
     if (!$('modal').hidden) { janelaAtual = null; $('modal').hidden = true; $('janela').innerHTML = ''; }
     irAba('ajustes', true);
+    const digitado = $('bkpIn') ? $('bkpIn').value : '';
     $('ajustes').innerHTML = `
       <h2>Ajustes</h2>
       <div class="linha-btn">
@@ -1039,6 +1040,7 @@
       <div class="linha-btn">
         <button class="btn vermelho" data-acao="apagar">Apagar tudo</button>
       </div>`;
+    if (digitado) $('bkpIn').value = digitado;
     $('bkpArquivo').addEventListener('change', async (ev) => {
       const f = ev.target.files[0];
       if (f) importar(await f.text());
@@ -1052,6 +1054,8 @@
       Som.ligar(s.settings.som);
       salvar();
       fechar();
+      $('bkpIn') && ($('bkpIn').value = '');
+      if (abaAtual === 'ajustes') abrirMenu();
       aviso('Backup importado!');
       iniciarSessao();
     } catch (e) {
@@ -1302,6 +1306,7 @@
           s = E.newGame(Date.now()); aplicarPet(); aplicarAparencia();
           salvar();
           fechar();
+          if (abaAtual === 'ajustes') abrirMenu();
           aviso('Progresso apagado.');
         }
         break;
@@ -1313,10 +1318,12 @@
   // ---------- Abas ----------
   let abaAtual = 'loja';
   function irAba(nome, semDesenharAjustes) {
+    const mesma = abaAtual === nome;
     abaAtual = nome;
     document.querySelectorAll('main > .aba').forEach((el) => { el.hidden = el.id !== 'aba-' + nome; });
     document.querySelectorAll('#abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
-    window.scrollTo(0, 0);
+    if (!mesma) window.scrollTo(0, 0);
+    if (nome === 'loja' && !mesma) { cena.medir(); cena.reposicionar(); }
     if (nome === 'progresso') { E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); }
     if (nome === 'ajustes' && !semDesenharAjustes) abrirMenu();
     desenharAvisosAbas();
@@ -1326,9 +1333,8 @@
     $('secRede').hidden = !rede.length;
     const htmlRede = rede.length ? `<div class="resumo">${rede.slice().reverse().map((f) => `<div><span>${(C.ramos[f.ramo] || C.ramos.loja).icone} ${esc(f.nome)}</span><span class="pos">+${R$(f.porMin)}/min</span></div>`).join('')}</div>
       <p class="dica" style="margin:4px 0 0">As filiais rendem com o jogo aberto ou fechado, e param junto com a loja na crise.</p>` : '';
-    if ($('rede').innerHTML !== htmlRede) $('rede').innerHTML = htmlRede;
-    const est = tabelaEstatisticas();
-    if ($('estatisticas').innerHTML !== est) $('estatisticas').innerHTML = est;
+    trocar('rede', htmlRede);
+    trocar('estatisticas', tabelaEstatisticas());
   }
   function desenharAvisosAbas() {
     const a = E.avisosAbas(s);
@@ -1347,7 +1353,7 @@
       return `<span>✅ Missão pronta! <b>+${R$int(m.recompensa)}</b></span><button class="btn ouro" data-acao="missao" data-i="${i}">Resgatar</button>`;
     })();
     el.hidden = !html;
-    if (el.innerHTML !== html) el.innerHTML = html;
+    trocar('missaoPronta', html);
   }
 
   function pulsarCaixa(delta) {
