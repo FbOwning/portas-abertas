@@ -64,7 +64,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    bolinha da Crescer fica acesa quase sempre; a barra de abas aparece nos vídeos do TikTok.
    Próximo passo: ouvir os jogadores (mandar os esboços no grupo) e escolher.
 4. **Conquistas e resistências** (seção 2b) **+ pets especiais** (com bônus) e progresso das conquistas.
-   **(desenho em 12/12, duas entregas)** 4a: conquistas em séries 🥉/🥈/🥇 (~33) + ~6 secretas; prêmios sem %
+   **(desenho em 12/12, duas entregas)** ✅ **4a publicada em 12/12** (11 séries, 6 secretas; ficou para depois: caixa com valor enorme passa da borda em celular de 320 px). 4a: conquistas em séries 🥉/🥈/🥇 (~33) + ~6 secretas; prêmios sem %
    (bronze dinheiro, prata 1 ⭐, ouro título e às vezes pet especial); títulos no topo; barras de progresso (também
    nas antigas e nas resistências); pets especiais 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia,
    🐢 Tartaruga dourada. 4b: ramos de talento Equipe e Ofício + Maestria ♾️. As 13 conquistas antigas e a fórmula
