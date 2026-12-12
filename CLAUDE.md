@@ -41,3 +41,36 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
   `main` sem perguntar (é só anotação).
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
+
+## Estado atual (12/12/2026)
+
+Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
+
+**Já publicado no `main`:**
+- Até a Atualização 4: 4a (conquistas em séries 🥉🥈🥇, 6 secretas, títulos, 4 pets especiais) e
+  4b (Cafeteria, Loja de games, talentos Equipe e Ofício, Maestria ♾️).
+- Interface com abas no rodapé (Loja, Crescer, Equipe, Progresso, Ajustes) e botão rápido com seletor ⭐ melhor / 💲 barato.
+- Sons do ambiente (música desligada por padrão), Faísca em pixel art 64×64.
+- Alfa encerra no domingo 13/12/2026 (`config.alfa.ate`).
+- Números atuais: cache `portas-abertas-v36` (`sw.js`), `NOVIDADES = 15` (`ui.js`), 256 testes passando.
+
+**Próximo:**
+- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a: caloteiro com 3 jeitos, score de crédito, banco a qualquer
+  hora, boleto com juros e protesto; 5b: agiota, Shopping e Academia).
+  - Desenho: `docs/superpowers/specs/2026-12-12-atualizacao-5-design.md`
+  - Plano: `docs/superpowers/plans/2026-12-12-atualizacao-5.md`
+  - **Parada:** o usuário ainda não leu o plano. Só começar quando ele disser que vamos voltar à Atualização 5.
+  - Uma mensagem só para o grupo, depois da 5b.
+- Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia, caixa passando da borda
+  em 320 px, bolinha da Crescer sempre acesa, encomendas do Pet shop ~48%, som do iPhone após ligação).
+- Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
+
+**Onde olhar:**
+- Fila de ideias: `IDEIAS.md` + documento "Fila de ideias" (https://claude.ai/artifact/6rabDyTUpyTuutBRzw3ADU), sempre iguais.
+- Desenhos e planos: `docs/superpowers/specs/` e `docs/superpowers/plans/`.
+- Simulador de equilíbrio: `node tools/simular.js DIAS SEMENTES` (variáveis: `PECA=ativo`, `SEMANA=1`, `SERIES=1`, `RAMO=x`).
+- Teste no navegador: `python3 -m http.server 8766` na pasta do repositório + Playwright (já instalado).
+- A cada entrega que muda o jogo: subir a versão do cache em `sw.js` e o contador `NOVIDADES` em `ui.js`.
+- Se o git acusar commits "não enviados" que já estão no GitHub, confira `git config remote.origin.fetch`
+  (deve ser `+refs/heads/*:refs/remotes/origin/*`).
+- Para gastar menos: comece uma conversa nova a cada atualização; esta seção e o `IDEIAS.md` trazem o contexto.
