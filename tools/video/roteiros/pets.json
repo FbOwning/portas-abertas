@@ -1,0 +1,117 @@
+{
+ "video": "pets",
+ "titulo": "Os pets da loja e o Faísca",
+ "legenda_tiktok": "Todo mundo pode escolher um pet pra loja… mas o dragão Faísca 🐉 só ganha quem entrar até DOMINGO! Comenta \"EU\" que eu te mando o link 👇 #jogoindie #gamedev #indiedev #jogodecelular #devbrasil",
+ "falas": [
+  {
+   "id": "f01",
+   "momento": "abertura: lojinha com o gato, zoom e carinho no gato",
+   "emocao": "calmo",
+   "tela": "Toda loja tem um pet 🐾",
+   "sub": "e você escolhe o seu",
+   "cor": "#3c9d77",
+   "corSub": "#2f6fb5",
+   "fala": "Toda loja fica melhor com um bichinho... e no meu jogo, você escolhe o seu.",
+   "efeitos": [
+    "zoom"
+   ],
+   "posicao": "rodape"
+  },
+  {
+   "id": "f02",
+   "momento": "padaria com o cachorro, carinho",
+   "emocao": "engraçado",
+   "tela": "Cachorro 🐕",
+   "sub": "o segurança da porta",
+   "cor": "#ee8a1f",
+   "fala": "Tem o cachorro, que fica de guarda na porta... e ganha carinho de todo cliente.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f03",
+   "momento": "sorveteria com o papagaio",
+   "emocao": "engraçado",
+   "tela": "Papagaio 🦜",
+   "sub": "fala mais que o dono",
+   "cor": "#3c9d77",
+   "fala": "O papagaio, que recebe todo mundo... e fala mais que o próprio dono.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f04",
+   "momento": "mercadinho com o coelho",
+   "emocao": "calmo",
+   "tela": "Coelho 🐇 e aquário 🐠",
+   "sub": "pra quem curte sossego",
+   "cor": "#2f6fb5",
+   "fala": "Tem coelho pulando pela loja, e até aquário, pra quem curte um sossego.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f05",
+   "momento": "pet shop, o Faísca entra voando",
+   "emocao": "misterioso",
+   "tela": "Mas tem um pet raro…",
+   "cor": "#5b3fa8",
+   "fala": "Mas tem um pet... que quase ninguém vai ter.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f06",
+   "momento": "o Faísca voando pela loja",
+   "emocao": "empolgado",
+   "tela": "O FAÍSCA 🐉",
+   "sub": "dragão lendário",
+   "cor": "#00a8c8",
+   "corSub": "#00529C",
+   "fala": "O Faísca! Um dragão lendário, voando pela sua loja!",
+   "efeitos": [
+    "flash",
+    "treme"
+   ],
+   "posicao": "rodape"
+  },
+  {
+   "id": "f07",
+   "momento": "Faísca brilhando, toque nele: cliente dourado",
+   "emocao": "empolgado",
+   "tela": "Brilhou? Toca nele! ✨",
+   "sub": "chega um cliente dourado 💰",
+   "cor": "#d9a21f",
+   "fala": "Quando ele brilha, é só tocar... e chega um cliente dourado, cheio de dinheiro.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f08",
+   "momento": "Faísca voando, loja tranquila",
+   "emocao": "dramático",
+   "tela": "Guardião da loja 🛡️",
+   "sub": "1 problema por dia: espantado",
+   "cor": "#00529C",
+   "fala": "E uma vez por dia... ele espanta um problema da sua loja, antes mesmo de aparecer.",
+   "posicao": "rodape"
+  },
+  {
+   "id": "f09",
+   "momento": "Faísca na tela, aviso de prazo",
+   "emocao": "urgente",
+   "tela": "SÓ ATÉ DOMINGO! ⏰",
+   "sub": "13/12, depois nunca mais",
+   "cor": "#d9443b",
+   "fala": "Só que ele é exclusivo do teste! Só ganha quem abrir o jogo até domingo... depois disso, nunca mais.",
+   "efeitos": [
+    "flash",
+    "treme"
+   ],
+   "posicao": "rodape"
+  },
+  {
+   "id": "f10",
+   "momento": "tela final",
+   "emocao": "empolgado",
+   "tela": "Portas Abertas · Faísca só até domingo · Comenta EU",
+   "final": "<div class=\"ico\">🐉</div><div class=\"t\">Portas Abertas</div><div class=\"s\">Faísca só até domingo!</div><div class=\"c\">Comenta “EU” 👇<br>que eu te mando o link</div>",
+   "fala": "Quer garantir o seu Faísca? Comenta EU, que eu te mando o link agora!"
+  }
+ ]
+}

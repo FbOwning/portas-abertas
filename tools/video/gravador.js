@@ -30,7 +30,7 @@ body.zoom main{transform-origin:50% 22%;animation:zm 3s ease-out forwards}
 #fim .c{font:800 26px/1.2 system-ui;animation:pop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes pula{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
 `;
-const POSICAO = { baixo: 350, topo: 90, alto: 40 };
+const POSICAO = { baixo: 350, rodape: 470, topo: 90, alto: 40 };
 
 async function main() {
   const [nome, pasta] = process.argv.slice(2);
