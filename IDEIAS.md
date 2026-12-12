@@ -47,7 +47,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    Em duas entregas (desenho: docs/superpowers/specs/2026-12-11-atualizacao-3-design.md):
    ✅ **3a (publicada em 11/12)** pets com nome e dado 🎲 + Faísca 🐉 + semanais + ajustes. Calibração: o Faísca brilha
    a cada 12–15 min e o dourado paga 6 min de vendas (nunca menos que um VIP), ~5–13% com o jogo aberto; semanais
-   pagam 2 h cada. **Falta: data de encerramento do alfa** (`config.alfa.ate`; hoje todo save é marcado).
+   pagam 2 h cada. Alfa encerra no **domingo 13/12** (`config.alfa.ate = '2026-12-13'`, publicado em 12/12).
    Detalhes para depois: save editado com semana quebrada trava a tela; o Faísca voando pode pegar um toque da peça.
    ✅ **3b (publicada em 11/12)** Sorveteria (2ª venda, pico 12h–17h, perde 70% na Chuva, Balcão de sabores) e Pet shop
    (3ª venda, Banheira: banho pronto entra no caixa; clientes com bichinho). Calibração: Sorveteria ≈ Oficina (−1%),
