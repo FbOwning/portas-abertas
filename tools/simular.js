@@ -13,6 +13,7 @@ const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
 const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
 const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes
 const SEMANA = process.env.SEMANA === '1';           // faz as missões semanais (resgata e pega a estrela)
+const SERIES = process.env.SERIES === '1';           // registra em que dia cai cada nível das séries de conquistas
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -118,6 +119,7 @@ function jogar(seed) {
       if (rng() < E.clientsPerMin(s) / 60) cliente();
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
+      if (SERIES && seg % 30 === 0) for (const n of E.checkSeries(s)) { r.series = r.series || {}; r.series[`${n.serie}:${n.nivel}`] = (t - T0) / (24 * HORA); if (n.premio.estrelas) r.estrelasSeries = (r.estrelasSeries || 0) + n.premio.estrelas; }
     }
     if (s.order && s.order.status === 'ativa') r.encCortadas++; // fechou o jogo no meio
     if (s.stats.crisesSurvived + s.stats.bankruptcies > crisesAntes) { r.crises += s.stats.crisesSurvived + s.stats.bankruptcies - crisesAntes; crisesAntes = s.stats.crisesSurvived + s.stats.bankruptcies; }
@@ -126,6 +128,7 @@ function jogar(seed) {
 
   for (let d = 0; d < DIAS; d++) {
     for (const h of HORARIOS) sessao(T0 + d * 24 * HORA + (h - 7) * HORA);
+    if (SERIES) E.petCarinho(s);
     r.caixaPorDia.push(Math.round(s.cash));
     r.metaPorDia.push(Math.round(E.goalProgress(s) * 100));
   }
@@ -157,4 +160,13 @@ for (let i = 0; i < 40; i++) {
   if (!l.length) break;
   const d = l.map((x) => x.dias);
   console.log(`${String(i + 1).padStart(4)}ª | ${media(d).toFixed(2)} (${Math.max(...d).toFixed(2)}) | ${(100 * media(l.map((x) => x.rede))).toFixed(0)}% | ${(100 * media(l.map((x) => x.despesa))).toFixed(0)}% | ${l.length}`);
+}
+
+if (SERIES) {
+  console.log('Série | dia médio do 🥉 / 🥈 / 🥇 (quantos chegaram)');
+  for (const k of Object.keys(CONFIG.series)) {
+    const cols = [1, 2, 3].map((n) => { const d = res.map((r) => r.series && r.series[`${k}:${n}`]).filter((x) => x != null); return d.length ? `${media(d).toFixed(1)} (${d.length})` : '—'; });
+    console.log(`${k.padEnd(12)} | ${cols.join(' / ')}`);
+  }
+  console.log(`Estrelas extras das pratas em ${DIAS} dias: ${media(res.map((r) => r.estrelasSeries || 0)).toFixed(1)}`);
 }
