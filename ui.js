@@ -350,14 +350,14 @@
         <button class="btn claro dado" data-acao="pet-dado" aria-label="Sortear um nome">🎲</button>
       </div>
       <button class="btn grande" data-acao="pet-salvar-nome">Salvar o nome</button>` : ''}
-      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`);
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`);
   }
   // Todas as novidades, da mais nova para a mais antiga (menu ⚙︎)
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
     abrir('novidades', `<h3>📰 Novidades</h3>${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
-      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
   // ---------- Árvore de talentos ----------
@@ -968,7 +968,7 @@
       <div id="faqLista">${temas.map((t) => `<section class="faq-tema"><h4>${t.icone} ${t.titulo}</h4>
         ${t.perguntas.map((q) => `<details class="faq-q"><summary>${q.p}</summary><div class="faq-r">${q.r}</div></details>`).join('')}</section>`).join('')}</div>
       <p class="vazio" id="faqNada" hidden>Nada encontrado. Tente outra palavra ou pergunte no grupo.</p>
-      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Menu</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'faq' });
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'faq' });
     $('faqBusca').addEventListener('input', (ev) => {
       const q = semAcento(ev.target.value.trim());
       let achou = 0;
@@ -987,8 +987,10 @@
   // ---------- Menu: backup ----------
   function abrirMenu() {
     const codigo = E.exportBackup(s);
-    abrir('menu', `
-      <h3>Menu</h3>
+    if (!$('modal').hidden) { janelaAtual = null; $('modal').hidden = true; $('janela').innerHTML = ''; }
+    irAba('ajustes', true);
+    $('ajustes').innerHTML = `
+      <h2>Ajustes</h2>
       <div class="linha-btn">
         <button class="btn ${s.settings.som ? '' : 'claro'}" data-acao="som">${s.settings.som ? '🔊 Som ligado' : '🔇 Som desligado'}</button>
         <button class="btn ${s.settings.musica ? '' : 'claro'}" data-acao="musica">${s.settings.musica ? '🎵 Música ligada' : '🎵 Música desligada'}</button>
@@ -1004,18 +1006,8 @@
         <button class="btn ${s.settings.letraMaior ? '' : 'claro'}" data-acao="aparencia" data-k="letraMaior">🔠 Letra maior</button>
         <button class="btn ${s.settings.menosAnimacao ? '' : 'claro'}" data-acao="aparencia" data-k="menosAnimacao">🐢 Menos animação</button>
       </div>
-      <div class="linha-btn">
-        <button class="btn claro" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
-        <button class="btn claro" data-acao="talentos">⭐ Talentos</button>
-      </div>
+      <button class="btn claro grande" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
-      <hr>
-      ${(s.rede || []).length ? `<h3 style="font-size:18px">🏪 Minha rede</h3>
-      <div class="resumo">${s.rede.slice().reverse().map((f) => `<div><span>${(C.ramos[f.ramo] || C.ramos.loja).icone} ${esc(f.nome)}</span><span class="pos">+${R$(f.porMin)}/min</span></div>`).join('')}</div>
-      <p class="dica" style="margin:4px 0 0">As filiais rendem com o jogo aberto ou fechado, e param junto com a loja na crise.</p>
-      <hr>` : ''}
-      <h3 style="font-size:18px">📊 Estatísticas</h3>
-      ${tabelaEstatisticas()}
       <hr>
       <h3 style="font-size:18px">💾 Backup</h3>
       <p class="dica" style="margin:0">O jogo salva sozinho neste aparelho. Guarde um backup se for limpar o Safari ou trocar de celular.</p>
@@ -1036,8 +1028,7 @@
       <hr>
       <div class="linha-btn">
         <button class="btn vermelho" data-acao="apagar">Apagar tudo</button>
-        <button class="btn claro" data-acao="fechar">Fechar</button>
-      </div>`);
+      </div>`;
     $('bkpArquivo').addEventListener('change', async (ev) => {
       const f = ev.target.files[0];
       if (f) importar(await f.text());
@@ -1156,6 +1147,7 @@
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
         break;
       case 'menu': abrirMenu(); break;
+      case 'aba': irAba(b.dataset.aba); break;
       case 'pet': mostrarPet(); break;
       case 'novidades-todas': mostrarTodasNovidades(); break;
       case 'pet-escolher':
@@ -1299,7 +1291,46 @@
     pulsarCaixa(s.cash - caixaAntes);
     desenhar();
   });
-  $('btnMenu').addEventListener('click', abrirMenu);
+
+  // ---------- Abas ----------
+  let abaAtual = 'loja';
+  function irAba(nome, semDesenharAjustes) {
+    abaAtual = nome;
+    document.querySelectorAll('main > .aba').forEach((el) => { el.hidden = el.id !== 'aba-' + nome; });
+    document.querySelectorAll('#abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+    window.scrollTo(0, 0);
+    if (nome === 'progresso') { E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); }
+    if (nome === 'ajustes' && !semDesenharAjustes) abrirMenu();
+    desenharAvisosAbas();
+  }
+  function desenharProgressoExtra() {
+    const rede = s.rede || [];
+    $('secRede').hidden = !rede.length;
+    const htmlRede = rede.length ? `<div class="resumo">${rede.slice().reverse().map((f) => `<div><span>${(C.ramos[f.ramo] || C.ramos.loja).icone} ${esc(f.nome)}</span><span class="pos">+${R$(f.porMin)}/min</span></div>`).join('')}</div>
+      <p class="dica" style="margin:4px 0 0">As filiais rendem com o jogo aberto ou fechado, e param junto com a loja na crise.</p>` : '';
+    if ($('rede').innerHTML !== htmlRede) $('rede').innerHTML = htmlRede;
+    const est = tabelaEstatisticas();
+    if ($('estatisticas').innerHTML !== est) $('estatisticas').innerHTML = est;
+  }
+  function desenharAvisosAbas() {
+    const a = E.avisosAbas(s);
+    a.ajustes = (s.settings.novidades || 0) < NOVIDADES;
+    if (abaAtual === 'progresso') E.marcarConquistasVistas(s), Object.assign(a, { progresso: E.avisosAbas(s).progresso });
+    for (const k of ['crescer', 'progresso', 'ajustes']) {
+      const p = document.querySelector(`#abas [data-aba="${k}"] .ponto`);
+      if (p) p.hidden = !a[k] || abaAtual === k && k !== 'progresso';
+    }
+  }
+  function desenharMissaoPronta() {
+    const el = $('missaoPronta');
+    const i = (s.daily.missions || []).findIndex((m) => !m.claimed && C.missoes.tipos[m.tipo] && E.missionProgress(s, m).pronto);
+    const html = i < 0 || s.crisis || s.bankrupt ? '' : (() => {
+      const m = s.daily.missions[i];
+      return `<span>✅ Missão pronta! <b>+${R$int(m.recompensa)}</b></span><button class="btn ouro" data-acao="missao" data-i="${i}">Resgatar</button>`;
+    })();
+    el.hidden = !html;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
 
   function pulsarCaixa(delta) {
     if (Math.abs(delta) < 0.5) return;
@@ -1339,6 +1370,9 @@
       : (100 * (1 - fr.restanteMs / fr.totalMs)) + '%';
     desenharBotaoPeca(fr);
     desenharBotaoRapido();
+    desenharAvisosAbas();
+    desenharMissaoPronta();
+    if (abaAtual === 'progresso') desenharProgressoExtra();
     tocarAmbiente();
     const evAtivo = E.eventActive(s);
     cena.atualizar({

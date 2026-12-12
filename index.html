@@ -21,7 +21,6 @@
         <div class="loja" id="nomeLoja">Loja nº 1</div>
         <div class="caixa" id="caixa">R$ 0,00</div>
       </div>
-      <button class="icone" id="btnMenu" aria-label="Backup e ajustes">⚙︎</button>
     </div>
     <div class="taxas">
       <span>Vendas <b id="vendas">—</b>/min</span>
@@ -32,6 +31,7 @@
   </header>
 
   <main>
+   <div class="aba" id="aba-loja">
     <div class="cena" id="cena" aria-label="Sua loja"></div>
     <div class="poderes" id="poderes">
       <button class="frenesi-btn" id="btnFrenesi" data-acao="frenesi"><span class="barra" id="frenesiBarra"></span><span class="txt" id="frenesiTxt">⚡ Frenesi de vendas</span></button>
@@ -55,20 +55,28 @@
       <div id="problemas"></div>
     </section>
 
-    <section>
-      <h2>Missões <small id="contMissoes"></small></h2>
-      <div id="missoes"></div>
-    </section>
+    <div class="missao-pronta" id="missaoPronta" hidden></div>
+   </div>
 
+   <div class="aba" id="aba-crescer" hidden>
     <section>
       <h2>Crescer</h2>
       <div id="melhorias"></div>
     </section>
+   </div>
 
+   <div class="aba" id="aba-equipe" hidden>
     <section>
       <h2>Equipe <small id="contEquipe"></small></h2>
       <p class="dica">Funcionários ajudam muito, mas o salário pesa nas despesas, inclusive com o jogo fechado.</p>
       <div id="equipe"></div>
+    </section>
+   </div>
+
+   <div class="aba" id="aba-progresso" hidden>
+    <section>
+      <h2>Missões <small id="contMissoes"></small></h2>
+      <div id="missoes"></div>
     </section>
 
     <section id="secTalentos">
@@ -86,7 +94,30 @@
       <h2>Conquistas <small id="contConq"></small></h2>
       <div id="conquistas"></div>
     </section>
+
+    <section id="secRede" hidden>
+      <h2>🏪 Minha rede</h2>
+      <div id="rede"></div>
+    </section>
+
+    <section>
+      <h2>📊 Estatísticas</h2>
+      <div id="estatisticas"></div>
+    </section>
+   </div>
+
+   <div class="aba" id="aba-ajustes" hidden>
+    <section><div id="ajustes"></div></section>
+   </div>
   </main>
+
+  <nav class="abas" id="abas" aria-label="Abas do jogo">
+    <button data-acao="aba" data-aba="loja" class="ativa"><span class="ico">🏪</span><span>Loja</span></button>
+    <button data-acao="aba" data-aba="crescer"><span class="ico">⬆️</span><span>Crescer</span><i class="ponto" hidden></i></button>
+    <button data-acao="aba" data-aba="equipe"><span class="ico">👥</span><span>Equipe</span></button>
+    <button data-acao="aba" data-aba="progresso"><span class="ico">⭐</span><span>Progresso</span><i class="ponto" hidden></i></button>
+    <button data-acao="aba" data-aba="ajustes"><span class="ico">⚙︎</span><span>Ajustes</span><i class="ponto" hidden></i></button>
+  </nav>
 
   <!-- Janelas -->
   <div class="fundo" id="modal" hidden>
