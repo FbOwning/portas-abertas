@@ -268,18 +268,19 @@
 
   // Pets da loja (Atualização 3a): cachorro, papagaio, coelho, aquário e o Faísca (pet do alfa).
   // O gato continua com a classe Gato. Cada pet fica na .gato-camada (y medido de onde o gato pisa no chão).
-  const PET_ARTE = { cachorro: '🐕', papagaio: '🦜', coelho: '🐇', aquario: '🐠', faisca: '🐉' };
+  const PET_ARTE = { cachorro: '🐕', papagaio: '🦜', coelho: '🐇', aquario: '🐠', faisca: '🐉', raposa: '🦊', astronauta: '🐱', coruja: '🦉', tartaruga: '🐢' };
+  const PET_ESPECIAL = { raposa: 1, astronauta: 1, coruja: 1, tartaruga: 1 };
   class PetSimples {
     constructor(cena, tipo) {
       this.cena = cena; this.tipo = tipo; this.timers = [];
       this.el = document.createElement('div');
-      this.el.className = 'pet pet-' + tipo;
+      this.el.className = 'pet pet-' + tipo + (PET_ESPECIAL[tipo] ? ' pet-especial' : '');
       // Faísca: dragão em pixel art (img/faisca.png, 2 quadros de asa lado a lado)
       const arte = tipo === 'faisca'
         ? '<div class="dragao-sprite"></div>'
         : tipo === 'aquario'
         ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"></i></div>'
-        : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}`;
+        : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}${tipo === 'astronauta' ? '<i class="capacete"></i>' : ''}${PET_ESPECIAL[tipo] ? '<i class="estrelinha">⭐</i>' : ''}`;
       this.el.innerHTML = `<div class="balao"></div>${arte}${tipo === 'faisca' ? '<div class="pet-toque">toque</div>' : ''}`;
       cena.el.querySelector('.gato-camada').appendChild(this.el);
       this.el.addEventListener('click', (ev) => {
@@ -353,7 +354,7 @@
     remover() { this.timers.forEach(clearTimeout); clearTimeout(this.tEmote); this.el.remove(); }
   }
   const PET_CARINHO = { cachorro: ['❤️', '🐶', '🦴'], papagaio: ['❤️', 'Currupaco!', 'Ôôô!'], coelho: ['❤️', '🥕', '🐰'],
-    aquario: ['🫧', '❤️', '🐟'], faisca: ['❤️', '🔥', '✨'] };
+    aquario: ['🫧', '❤️', '🐟'], faisca: ['❤️', '🔥', '✨'], raposa: ['❤️', '🔥', '🦊'], astronauta: ['❤️', '🚀', '🌙'], coruja: ['❤️', 'Uh-uh!', '📚'], tartaruga: ['❤️', '🪙', '🐢'] };
 
   class Cena {
     constructor(el, opts) {
@@ -803,6 +804,7 @@
       // Pet shop: alguns clientes chegam com o bichinho do lado
       if (this.ramoAtual === 'petshop' && !vip && Math.random() < 0.4) c.el.insertAdjacentHTML('beforeend', '<div class="bichinho">' + sorteia(['🐕', '🐈', '🐩']) + '</div>');
       c.vip = vip;
+      if (vip && this.aoVipDuplo && this.clientes.filter((x) => x.vip && x !== c).length >= 1) this.aoVipDuplo();
       c.el.classList.add('chega');
       this.abrirPorta();
       if (this.pet && this.pet.aoCliente) this.pet.aoCliente(c);

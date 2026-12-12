@@ -46,8 +46,9 @@
     },
   });
   cena.aoVip = () => Som.tocar('sino');
-  cena.aoGato = () => Som.tocar('pet-gato');
-  cena.aoPet = (tipo) => Som.tocar('pet-' + tipo);
+  cena.aoGato = () => { Som.tocar('pet-gato'); E.petCarinho(s); };
+  cena.aoPet = (tipo) => { Som.tocar(C.pets.tipos[tipo] && C.pets.tipos[tipo].especial ? 'pop' : 'pet-' + tipo); E.petCarinho(s); };
+  cena.aoVipDuplo = () => E.registrarVipDuplo(s);
   cena.aoCliente = () => Som.tocar('porta');
   // Faísca (pet do alfa): tocar quando brilha traz um cliente dourado
   cena.aoFaisca = () => {
@@ -148,7 +149,7 @@
     verificarEstado();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'talentos' || janelaAtual === 'pet')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
@@ -283,7 +284,9 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 13;
+  const NOVIDADES = 14;
+  const CONQ_4A = `<div class="novidade"><b>🏆 Conquistas em séries e pets especiais</b><span>Chegaram <b>11 séries de conquistas</b> com 🥉 bronze (dinheiro), 🥈 prata (1 ⭐) e 🥇 ouro (um <b>título</b> para mostrar no topo), mais <b>6 secretas</b>. Tudo com barra de progresso na aba ⭐ Progresso.
+    O ouro de algumas séries libera <b>pets especiais</b> com bônus: 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia e 🐢 Tartaruga dourada.</span></div>`;
   const ABAS = `<div class="novidade"><b>🗂️ Abas embaixo</b><span>A tela ficou organizada em abas: <b>🏪 Loja</b> (tudo do dia a dia), <b>⬆️ Crescer</b>, <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, rede e estatísticas) e <b>⚙︎ Ajustes</b>. A bolinha vermelha avisa quando tem algo para ver.
     E o botão rápido ganhou um seletor ao lado: <b>⭐ melhor</b> compra o que mais rende, <b>💲 barato</b> compra o mais barato primeiro.</span></div>`;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
@@ -313,7 +316,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${ABAS}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${CONQ_4A}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -327,7 +330,7 @@
       ${LOJA_VIVA}
       ${NOME_DADO}
       ${EQUILIBRIO}
-      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${SONS_BOTAO}${ABAS}${DUVIDAS}
+      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${SONS_BOTAO}${ABAS}${CONQ_4A}${DUVIDAS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
@@ -338,13 +341,14 @@
     const opcoes = E.petOptions(s);
     const grade = opcoes.map((k) => {
       const t = C.pets.tipos[k] || { nome: 'Sem pet', icone: '🚫' };
-      return `<button class="pet-op ${s.settings.pet === k ? 'ativo' : ''} ${t.alfa ? 'alfa' : ''}" data-acao="pet-escolher" data-pet="${k}">
-        <b>${t.icone}</b><span>${t.nome}</span>${t.alfa ? '<small>exclusivo do alfa</small>' : ''}</button>`;
-    }).join('');
+      return `<button class="pet-op ${s.settings.pet === k ? 'ativo' : ''} ${t.alfa ? 'alfa' : ''} ${t.especial ? 'especial' : ''}" data-acao="pet-escolher" data-pet="${k}">
+        <b>${t.icone}</b><span>${t.nome}</span>${t.alfa ? '<small>exclusivo do alfa</small>' : t.especial ? `<small>⭐ ${t.efeito}</small>` : ''}</button>`;
+    }).join('') + E.petBloqueados(s).map((p) => { const t = C.pets.tipos[p.tipo];
+      return `<button class="pet-op bloqueado" disabled><b>${t.icone}</b><span>🔒 ${t.nome}</span><small>${esc(p.dica)}<br>${t.efeito}</small></button>`; }).join('');
     const tem = s.settings.pet !== 'nenhum';
     abrir('pet', `
       <h3>🐾 Pet da loja</h3>
-      <p class="dica" style="margin-top:0">Escolha o bicho que mora na loja (vale para todas). ${s.alfa ? 'O <b><i class="dragao">🐉</i> Faísca</b> é só de quem jogou o alfa: toque nele quando brilhar e ele chama um cliente dourado. E, 1 vez por dia, espanta um problema!' : 'Os pets são só para enfeitar.'}</p>
+      <p class="dica" style="margin-top:0">Escolha o bicho que mora na loja (vale para todas). ${s.alfa ? 'O <b><i class="dragao">🐉</i> Faísca</b> é só de quem jogou o alfa: toque nele quando brilhar e ele chama um cliente dourado. E, 1 vez por dia, espanta um problema!' : 'Os pets domésticos são só para enfeitar.'} Os <b>pets especiais ⭐</b> vêm do 🥇 ouro de algumas séries de conquistas e dão um bônus enquanto estão na loja.</p>
       <div class="pet-grade">${grade}</div>
       ${tem ? `<p><b>Nome do pet</b></p>
       <div class="nome-linha">
@@ -358,7 +362,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -1162,6 +1166,10 @@
         break;
       case 'menu': abrirMenu(); break;
       case 'aba': irAba(b.dataset.aba); break;
+      case 'titulos': mostrarTitulos(); break;
+      case 'titulo-escolher':
+        if (E.setTitulo(s, b.dataset.id)) { salvar(); Som.tocar('pop'); mostrarTitulos(); }
+        break;
       case 'rapido-modo': {
         const novo = s.settings.rapidoModo === 'barato' ? 'melhor' : 'barato';
         if (E.setRapidoModo(s, novo)) {
@@ -1363,7 +1371,26 @@
     el.classList.add(delta > 0 ? 'pulsa-mais' : 'pulsa-menos');
   }
 
+  // Séries e secretas (4a): um aviso só por checagem, mesmo quando várias caem de uma vez
+  function checarConquistasNovas() {
+    const novas = E.checkSeries(s), secretas = E.checkSecretas(s);
+    const total = novas.length + secretas.length;
+    if (!total) return;
+    const MED = ['', '🥉', '🥈', '🥇'];
+    if (total === 1 && novas.length) {
+      const n = novas[0], se = C.series[n.serie];
+      const premio = n.premio.dinheiro ? `+${R$int(n.premio.dinheiro)}` : n.premio.estrelas ? `+${n.premio.estrelas} ⭐` : `título "${n.premio.titulo}"${n.premio.pet ? ` + pet ${C.pets.tipos[n.premio.pet].nome}!` : ''}`;
+      aviso(`${MED[n.nivel]} ${se.nome} · ${premio}`, 'ouro');
+    } else if (total === 1) aviso(`❓ Conquista secreta: ${C.secretas[secretas[0]].nome}! · título "${C.secretas[secretas[0]].titulo}"`, 'ouro');
+    else {
+      const din = novas.reduce((a, n) => a + (n.premio.dinheiro || 0), 0), est = novas.reduce((a, n) => a + (n.premio.estrelas || 0), 0);
+      aviso(`🏆 ${total} conquistas novas!${din ? ` +${R$int(din)}` : ''}${est ? ` +${est} ⭐` : ''} Veja em ⭐ Progresso.`, 'ouro');
+    }
+    if (novas.some((n) => n.premio.pet)) aviso('🐾 Pet especial liberado! Escolha em ⚙︎ Ajustes → Pet da loja.', 'ouro');
+    cena.evento('conquista'); Som.tocar('conquista'); salvar();
+  }
   function depoisDeAcao() {
+    checarConquistasNovas();
     for (const k of E.checkAchievements(s)) {
       const a = C.conquistas[k];
       aviso(`🏆 ${a.nome} · ${a.bonus}`, 'ouro');
@@ -1413,7 +1440,8 @@
     });
     const fs = E.faiscaState(s);
     cena.faisca(!!fs && fs.pedindo && !s.crisis && !s.bankrupt);
-    $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '')
+    const tit = E.tituloAtual(s);
+    $('nomeLoja').textContent = nomeCompleto() + (s.stars ? ` · ⭐${s.stars}` : '') + (tit ? ` · 🏷️ ${tit}` : '')
       + (s.crisis ? ' · EM CRISE' : s.bankrupt ? ' · FALIDA' : '');
     desenharMeta();
     desenharMissoes();
@@ -1473,18 +1501,69 @@
     }).join(''));
 
     // Resistências
-    trocar('resistencias', E.TIPOS.map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div></div>`).join(''));
+    trocar('resistencias', E.TIPOS.map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div>${barra(E.resistance(s, t), C.resistenciaMaxima)}</div>`).join(''));
 
-    // Conquistas
-    const ks = Object.keys(C.conquistas);
-    $('contConq').textContent = `${ks.filter((k) => s.achievements[k]).length}/${ks.length}`;
-    trocar('conquistas', ks.map((k) => {
-      const a = C.conquistas[k], on = !!s.achievements[k];
-      return `<div class="cartao conq ${on ? 'on' : ''}">
+    // Conquistas: séries (4a), secretas e as antigas, com barra de progresso
+    trocar('conquistas', htmlConquistas());
+  }
+
+  function barra(atual, meta) {
+    const pct = Math.max(0, Math.min(100, meta > 0 ? 100 * atual / meta : 0));
+    return `<div class="trilho-mini"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+  }
+  const numero = (v) => Math.floor(v).toLocaleString('pt-BR');
+  function valorFmt(se, v) { return se.dinheiro ? R$int(v) : numero(v); }
+  // Progresso das conquistas antigas que têm número
+  const PROG_CONQ = {
+    faturamento: (s) => s.earnedThisRun, bombeiro: (s) => s.stats.problemsResolved || 0, tapeteVermelho: (s) => s.stats.vips || 0,
+    freguesia: (s) => s.stats.customers || 0, blackFriday: (s) => s.stats.frenzies || 0, voltaPorCima: (s) => s.run,
+    cofreCheio: (s) => s.cash, sempreNoPrazo: (s) => s.stats.orders || 0,
+  };
+  function htmlConquistas() {
+    const MED = ['🥉', '🥈', '🥇'];
+    const ks = Object.keys(C.conquistas), seriesK = Object.keys(C.series), secK = Object.keys(C.secretas);
+    const total = ks.length + seriesK.length * 3 + secK.length;
+    const ganhas = ks.filter((k) => s.achievements[k]).length + seriesK.reduce((a, k) => a + ((s.series || {})[k] || 0), 0) + secK.filter((k) => (s.secretas || {})[k]).length;
+    $('contConq').textContent = `${ganhas}/${total}`;
+    const tit = E.titulos(s);
+    let h = `<button class="btn claro grande titulo-btn" data-acao="titulos">🏷️ Título: <b>${esc(E.tituloAtual(s) || 'nenhum')}</b>${tit.length ? ` · ${tit.length} ganho${tit.length > 1 ? 's' : ''}` : ''}</button>`;
+    const cats = [...new Set(seriesK.map((k) => C.series[k].categoria))];
+    for (const cat of cats) {
+      h += `<h3 class="cat-conq">${cat}</h3>`;
+      for (const k of seriesK.filter((x) => C.series[x].categoria === cat)) {
+        const se = C.series[k], p = E.seriesProgress(s, k);
+        const meds = MED.map((m, i) => `<span class="med ${p.nivel > i ? 'on' : ''}">${m}</span>`).join('');
+        const prox = p.max ? `✓ Completa · título "${se.titulo}"`
+          : `${valorFmt(se, Math.min(p.atual, p.meta))} / ${valorFmt(se, p.meta)} ${se.unidade} · prêmio: ${p.nivel === 0 ? 'dinheiro' : p.nivel === 1 ? '1 ⭐' : `título "${se.titulo}"${Object.values(C.pets.tipos).some((t) => t.serie === k) ? ' + pet especial' : ''}`}`;
+        h += `<div class="cartao conq serie ${p.nivel ? 'on' : ''}"><div class="emoji">${se.icone}</div>
+          <div class="info"><div class="titulo">${se.nome} <span class="meds">${meds}</span></div>
+          ${p.max ? '' : barra(p.atual, p.meta)}<div class="sub">${prox}</div></div></div>`;
+      }
+    }
+    h += '<h3 class="cat-conq">Secretas</h3>';
+    for (const k of secK) {
+      const c = C.secretas[k], on = !!(s.secretas || {})[k];
+      h += `<div class="cartao conq ${on ? 'on' : ''}"><div class="emoji">${on ? c.icone : '❓'}</div>
+        <div class="info"><div class="titulo">${on ? c.nome : 'Conquista secreta'}</div><div class="sub">${on ? `${c.descricao} · título "${c.titulo}"` : 'Continue jogando para descobrir.'}</div></div></div>`;
+    }
+    h += '<h3 class="cat-conq">Clássicas</h3>';
+    for (const k of ks) {
+      const a = C.conquistas[k], on = !!s.achievements[k], pr = PROG_CONQ[k];
+      h += `<div class="cartao conq ${on ? 'on' : ''}">
         <div class="emoji">${ICONES_CONQ[k] || '🏆'}</div>
         <div class="info"><div class="titulo">${a.nome}</div><div class="sub">${a.descricao}</div>
+        ${!on && pr && a.meta ? barra(pr(s), a.meta) : ''}
         <div class="bonus">${on ? '✓ ' : ''}${a.bonus}</div></div></div>`;
-    }).join(''));
+    }
+    return h;
+  }
+  function mostrarTitulos() {
+    const t = E.titulos(s);
+    abrir('titulos', `<h3>🏷️ Título</h3>
+      <p class="dica" style="margin-top:0">Os títulos vêm do 🥇 ouro das séries e das conquistas secretas. O escolhido aparece no topo, ao lado do nome da loja.</p>
+      <div class="pet-grade">${[{ id: '', nome: 'Sem título' }, ...t].map((x) => `<button class="pet-op ${s.settings.titulo === x.id ? 'ativo' : ''}" data-acao="titulo-escolher" data-id="${x.id}"><span>${esc(x.nome)}</span></button>`).join('')}</div>
+      ${t.length ? '' : '<p class="dica">Você ainda não tem títulos. Complete uma série até o 🥇 ouro!</p>'}
+      <button class="btn grande" data-acao="fechar">Fechar</button>`);
   }
 
   // ---------- Relógio ----------
@@ -1497,7 +1576,7 @@
   function tique() {
     E.setShelfWorking(cena.repositorNaPrateleira()); // só enche a prateleira com alguém de fato repondo
     const r = E.advance(s, Date.now());
-    if (r.offline || !sessaoContada) { E.registerSession(s); sessaoContada = true; }
+    if (r.offline || !sessaoContada) { E.registerSession(s, new Date().getHours()); sessaoContada = true; }
     const eraAlfa = !!s.alfa;
     if (E.startDay(s, hoje()) | E.refreshMissions(s, Date.now()) | E.refreshWeekly(s, hoje()) | (E.markAlfa(s, hoje()) !== eraAlfa)) salvar();
     if (r.guardiao && !r.offline) {
@@ -1526,6 +1605,7 @@
     fecharEncomenda();
   }
   function depoisDeAcaoLeve() {
+    checarConquistasNovas();
     for (const k of E.checkAchievements(s)) { aviso(`🏆 ${C.conquistas[k].nome} · ${C.conquistas[k].bonus}`, 'ouro'); cena.evento('conquista'); Som.tocar('conquista'); }
     desenhar();
     if (!janelaAtual) verificarEstado();

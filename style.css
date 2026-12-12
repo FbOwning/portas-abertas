@@ -985,3 +985,20 @@ body.escuro .abas .ponto { box-shadow: 0 0 0 2px #0f1215; }
 .missao-pronta .btn { flex: none; width: auto; padding: 8px 14px; }
 #ajustes .linha-btn { flex-wrap: wrap; }
 #ajustes .linha-btn .btn { flex: 1 1 130px; }
+/* ---------- Conquistas em séries (4a) ---------- */
+.trilho-mini { height: 6px; border-radius: 4px; background: var(--linha); overflow: hidden; margin: 5px 0 3px; }
+.trilho-mini i { display: block; height: 100%; background: var(--ouro, #e2b33c); border-radius: 4px; }
+.resist .trilho-mini { margin-top: 6px; }
+.cat-conq { font-size: 15px; margin: 14px 0 6px; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.conq.serie { opacity: 1; }
+.conq .meds { white-space: nowrap; margin-left: 4px; font-size: 14px; }
+.conq .med { filter: grayscale(1); opacity: .35; }
+.conq .med.on { filter: none; opacity: 1; }
+.titulo-btn { margin: 4px 0 8px; }
+.pet-op.especial { border-color: var(--ouro, #e2b33c); }
+.pet-op.bloqueado { opacity: .55; cursor: default; }
+.pet-op small { display: block; font-size: 10.5px; line-height: 1.25; }
+.cena .pet-especial .pet-arte { filter: drop-shadow(0 0 4px rgba(255, 210, 90, .8)); }
+.cena .pet-especial .estrelinha { position: absolute; right: -4px; top: -6px; font-size: 9px; font-style: normal; pointer-events: none; }
+.cena .pet-astronauta .capacete { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -58%);
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(160, 210, 255, .25); pointer-events: none; }

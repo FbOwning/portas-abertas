@@ -122,3 +122,4 @@ de quem não toca, e nenhuma loja passa de 1,5 dia. Detalhes no plano da 2b.
 Depois de mudar arquivos, aumente `VERSAO` em `sw.js` (ex.: `portas-abertas-v2`)
 para os celulares pegarem a versão nova.
 - Interface em 5 abas no rodapé (Loja, Crescer, Equipe, Progresso, Ajustes) com bolinhas de aviso; botão rápido com modo ⭐ melhor / 💲 barato.
+- Conquistas em séries (🥉 dinheiro, 🥈 1 ⭐, 🥇 título), 6 secretas, títulos no topo, barras de progresso e 4 pets especiais com bônus (Atualização 4a).

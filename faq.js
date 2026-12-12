@@ -51,6 +51,12 @@
         perguntas: [
           { p: 'Para que serve o botão verde embaixo do Frenesi?',
             r: 'É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. Quando essas acabam, ele sugere as outras (como Megafone e a melhoria da peça), da mais barata para a mais cara. O botãozinho ao lado troca o modo: <b>⭐ melhor</b> (o que mais rende) ou <b>💲 barato</b> (o mais barato primeiro).' },
+          { p: 'Como funcionam as conquistas em séries?',
+            r: `Cada série tem 3 níveis: 🥉 bronze dá dinheiro na hora (${C.seriesPremios.bronzeMinutos} minutos de vendas da loja), 🥈 prata dá ${C.seriesPremios.prataEstrelas} ⭐ para os talentos e 🥇 ouro dá um título. Veja o progresso de cada uma na aba ⭐ Progresso. Também há ${Object.keys(C.secretas).length} conquistas secretas: a descrição só aparece quando você ganha.` },
+          { p: 'Como escolho um título?',
+            r: 'Na aba ⭐ Progresso, toque em <b>🏷️ Título</b>. Os títulos vêm do 🥇 ouro das séries e das conquistas secretas, e o escolhido aparece no topo, ao lado do nome da loja.' },
+          { p: 'O que são os pets especiais?',
+            r: `São pets com bônus, ganhos com o 🥇 ouro de algumas séries: ${Object.values(C.pets.tipos).filter((t) => t.especial).map((t) => `${t.icone} ${t.nome} (${t.efeito})`).join(', ')}. O bônus vale só enquanto o pet está na loja. Escolha em ⚙︎ Ajustes → Pet da loja.` },
           { p: 'Onde fica cada coisa?',
             r: 'Nas abas embaixo: <b>🏪 Loja</b> (loja, poderes, meta e pendências), <b>⬆️ Crescer</b> (evoluções), <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, resistências, rede e estatísticas) e <b>⚙︎ Ajustes</b> (som, aparência, pet, nome, novidades, dúvidas e backup). A bolinha vermelha avisa quando tem algo para ver.' },
           { p: 'O que são as despesas por minuto?',
