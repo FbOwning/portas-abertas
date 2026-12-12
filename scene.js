@@ -274,10 +274,9 @@
       this.cena = cena; this.tipo = tipo; this.timers = [];
       this.el = document.createElement('div');
       this.el.className = 'pet pet-' + tipo;
-      // Faísca: corpo de serpente em gomos que ondulam (cauda → cabeça, da esquerda para a direita)
-      const gomos = Array.from({ length: 9 }, (_, i) => `<i class="gomo" style="--i:${8 - i}"></i>`).join('');
+      // Faísca: dragão em pixel art (img/faisca.png, 2 quadros de asa lado a lado)
       const arte = tipo === 'faisca'
-        ? `<div class="dragao-corpo"><i class="cauda"></i>${gomos}<i class="asa"></i><span class="cabeca">🐲</span></div>`
+        ? '<div class="dragao-sprite"></div>'
         : tipo === 'aquario'
         ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"></i></div>'
         : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}`;
@@ -296,7 +295,7 @@
     emote(txt, ms) { Gato.prototype.emote.call(this, txt, ms); }
     pos(x, y, ms) {
       this.el.style.transition = `transform ${ms || 0}ms ${this.tipo === 'faisca' ? 'ease-in-out' : 'linear'}`;
-      this.el.style.transform = `translate(${x - (this.tipo === "faisca" ? 46 : 18)}px, ${-y}px)`;
+      this.el.style.transform = `translate(${x - (this.tipo === "faisca" ? 32 : 18)}px, ${-y}px)`;
       this.x = x; this.y = y;
     }
     // lugar de descanso de cada pet
@@ -304,7 +303,7 @@
       const c = this.cena;
       const lugar = {
         cachorro: [c.portaX - 84, 0], papagaio: [c.W * 0.33, 150], coelho: [this.x || c.pratX + 60, 0],
-        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 150],
+        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 125],
       }[this.tipo] || [c.W / 2, 0];
       this.pos(lugar[0], lugar[1], ja ? 0 : 600);
     }
@@ -332,7 +331,7 @@
     voar() {
       const c = this.cena;
       if (!document.hidden && !this.el.classList.contains('pede')) {
-        const x = c.W * (0.22 + Math.random() * 0.56), y = 120 + Math.random() * 70;
+        const x = c.W * (0.22 + Math.random() * 0.56), y = 95 + Math.random() * 65; // o sprite tem 64 px de altura
         this.el.classList.toggle('esq', x < this.x);
         this.pos(x, y, 2200);
         if (Math.random() < 0.6) this.agendar(() => this.faiscas(), 1.1);
