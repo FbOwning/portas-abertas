@@ -19,7 +19,7 @@ test('pets: save novo vem com gato e preferências desligadas', () => {
 });
 
 test('alfa: sem data marca; depois da data não marca; marcado nunca perde', () => {
-  const E = eng(); const s = E.newGame(T0);
+  const E = eng(cfg((C) => { C.alfa.ate = null; })); const s = E.newGame(T0);
   assert.equal(E.markAlfa(s, '2027-05-01'), true);
   assert.equal(s.alfa, true);
   const E2 = eng(cfg((C) => { C.alfa.ate = '2026-12-31'; }));
@@ -204,4 +204,10 @@ test('revisão: fila cheia com o jogo fechado não gasta o guardião', () => {
   const r = E.advance(s, T0 + 3 * 3600 * 1000);
   assert.ok(!r.guardiao, 'não espantou nada (o problema nem ia entrar)');
   assert.equal(s.faisca.guardiaoDia, '');
+});
+
+test('alfa: encerra no domingo 13/12/2026 (config real)', () => {
+  const E = eng();
+  const a = E.newGame(T0); E.markAlfa(a, '2026-12-13'); assert.equal(a.alfa, true);
+  const b = E.newGame(T0); E.markAlfa(b, '2026-12-14'); assert.ok(!b.alfa);
 });
