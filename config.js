@@ -321,7 +321,27 @@
           planoB: { nome: 'Plano B', icone: '🛟', efeito: '+1 tentativa na crise', custo: 3, max: 1, acoesCriseExtra: 1, requer: { labia: 1 } },
         },
       },
+      equipe: {
+        nome: 'Equipe', icone: '👥',
+        itens: {
+          contratoBarato:    { nome: 'Bom de contrato', icone: '📝', efeito: 'Contratações 8% mais baratas', custo: 1, max: 3, contratoMenor: 0.08 },
+          acordo:            { nome: 'Acordo coletivo', icone: '🤝', efeito: 'Salários 6% menores', custo: 2, max: 3, salarioMenor: 0.06, requer: { contratoBarato: 1 } },
+          estoquistaLigeiro: { nome: 'Estoquista ligeiro', icone: '🏃', efeito: 'Estoquista repõe 20% mais rápido', custo: 2, max: 2, reposicaoRapida: 0.20, requer: { acordo: 1 } },
+          caixaExpresso:     { nome: 'Caixa expresso', icone: '💨', efeito: 'Caixa ágil traz +20% do efeito dele', custo: 3, max: 2, caixaRapido: 0.20, requer: { estoquistaLigeiro: 1 } },
+        },
+      },
+      oficio: {
+        nome: 'Ofício', icone: '🛠️',
+        itens: {
+          freguesEncomenda: { nome: 'Freguês de encomenda', icone: '📋', efeito: 'Encomendas pagam +10%', custo: 1, max: 3, encomendaExtra: 0.10 },
+          maosDeFada:       { nome: 'Mãos de fada', icone: '✨', efeito: 'Toque da peça rende +10%', custo: 2, max: 3, toqueMaior: 0.10, requer: { freguesEncomenda: 1 } },
+          poderCarregado:   { nome: 'Poder carregado', icone: '🔋', efeito: 'Poder da peça recarrega 8% mais rápido', custo: 2, max: 2, poderRecargaMenor: 0.08, requer: { maosDeFada: 1 } },
+          peDeMeia:         { nome: 'Pé de meia', icone: '🧦', efeito: '+5% das vendas pagam a dívida', custo: 2, max: 2, dividaMaisRapida: 0.05, requer: { poderCarregado: 1 } },
+        },
+      },
     },
+    // Maestria: abre com todos os talentos no máximo; sem limite. Nível n custa n estrelas.
+    maestria: { nome: 'Maestria', icone: '♾️', efeito: '+1% de vendas por nível', bonusVendas: 0.01 },
 
     // ---------- Encomendas (só com o jogo aberto) ----------
     // Um cliente pede uma quantidade de compras num prazo. Aceite e atenda a

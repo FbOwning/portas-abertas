@@ -24,6 +24,7 @@
       let b = 0;
       for (const k of Object.keys(a)) if (a[k] && C.conquistas[k] && C.conquistas[k][prop]) b += C.conquistas[k][prop];
       for (const k of Object.keys(sk)) if (TALENTOS[k] && TALENTOS[k][prop]) b += TALENTOS[k][prop] * (sk[k] || 0);
+      if (sk.maestria > 0 && C.maestria && C.maestria[prop]) b += C.maestria[prop] * sk.maestria;
       const pet = s && s.settings && C.pets.tipos[s.settings.pet];
       if (pet && pet.especial && pet[prop] && petGanho(s, s.settings.pet)) b += pet[prop];
       return b;
@@ -135,9 +136,11 @@
     function staffEffect(s, prop) {
       let b = 0;
       for (const k of FUNC) if (s.staff && s.staff[k]) b += C.funcionarios[k][prop] || 0;
+      if (prop === 'salarioPorMinuto') b *= Math.max(0.2, 1 - bonus(s, 'salarioMenor'));
+      if (prop === 'maisClientes' && s.staff && s.staff.caixa) b += (C.funcionarios.caixa.maisClientes || 0) * bonus(s, 'caixaRapido');
       return b;
     }
-    const hireCost = (s, k) => Math.round(C.funcionarios[k].custo * storeSize(s));
+    const hireCost = (s, k) => Math.round(C.funcionarios[k].custo * storeSize(s) * Math.max(0.2, 1 - bonus(s, 'contratoMenor')));
     function staffCount(s) { return FUNC.filter((k) => s.staff && s.staff[k]).length; }
     function canHire(s, k) {
       return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && s.cash >= hireCost(s, k);
@@ -269,15 +272,20 @@
     function starsSpent(s) {
       let t = 0;
       for (const k of Object.keys(s.skills || {})) if (TALENTOS[k]) t += TALENTOS[k].custo * s.skills[k];
-      return t;
+      const m = (s.skills && s.skills.maestria) || 0;
+      return t + m * (m + 1) / 2; // Maestria: nível n custa n estrelas
     }
+    const maestriaAberta = (s) => Object.keys(TALENTOS).every((k) => skillLevel(s, k) >= TALENTOS[k].max);
+    const skillCost = (s, k) => (k === 'maestria' ? skillLevel(s, 'maestria') + 1 : TALENTOS[k] ? TALENTOS[k].custo : Infinity);
     function starsAvailable(s) { return Math.max(0, (s.stars || 0) - starsSpent(s)); }
     function skillUnlocked(s, k) {
+      if (k === 'maestria') return maestriaAberta(s);
       const d = TALENTOS[k];
       if (!d) return false;
       return Object.keys(d.requer || {}).every((r) => skillLevel(s, r) >= d.requer[r]);
     }
     function canBuySkill(s, k) {
+      if (k === 'maestria') return !!C.maestria && !s.bankrupt && !s.crisis && maestriaAberta(s) && starsAvailable(s) >= skillCost(s, k);
       const d = TALENTOS[k];
       return !!d && !s.bankrupt && !s.crisis && skillLevel(s, k) < d.max && skillUnlocked(s, k) && starsAvailable(s) >= d.custo;
     }
@@ -354,7 +362,7 @@
     // Parte das vendas que vai para a dívida do empréstimo (por minuto)
     function debtPerMin(s) {
       if (!(s.divida > 0)) return 0;
-      return salesPerMin(s) * C.crise.acoes.emprestimo.divida.parteDasVendas;
+      return salesPerMin(s) * (C.crise.acoes.emprestimo.divida.parteDasVendas + bonus(s, 'dividaMaisRapida'));
     }
 
     // ---------- Clientes ----------
@@ -486,7 +494,7 @@
       const p = pieceOf(s);
       if (!p) return null;
       const q = s.peca || pecaLimpa(), now = s.lastTick;
-      const durMs = p.poder.duracaoSeg * 1000, recMs = p.poder.recargaSeg * 1000;
+      const durMs = p.poder.duracaoSeg * 1000, recMs = poderRecargaMs(s);
       let poder;
       if (now < q.poderAte) poder = { status: 'ativo', restanteMs: q.poderAte - now, totalMs: durMs };
       else if (now < q.poderProntoEm) poder = { status: 'recarregando', restanteMs: q.poderProntoEm - now, totalMs: recMs };
@@ -507,24 +515,27 @@
       s.peca.proximoPedido = s.lastTick + pieceInterval(s);
       const b = p.toque.bonus;
       const restam = b.restam > 0 ? b.restam + Math.round(pecaEfeito(s, 'restamMais')) : 0;
-      if (restam > 0) s.peca.bonus = { restam, gasto: reforca(s, b.gasto || 1), itens: b.itens || 1, vip: !!b.vip };
+      if (restam > 0) s.peca.bonus = { restam, gasto: reforcaToque(s, b.gasto || 1), itens: b.itens || 1, vip: !!b.vip };
       s.stats.pecaToques = (s.stats.pecaToques || 0) + 1;
       // Venda sem cliente (moto da Pizzaria): n compras normais direto no caixa
       let venda = 0;
       if (b.vendaDireta > 0) {
         const r = spendRange(s);
         for (let i = 0; i < b.vendaDireta; i++) venda += between(r.min, r.max);
-        venda = Math.round(venda * 100) / 100;
+        venda = Math.round(venda * (1 + bonus(s, 'toqueMaior')) * 100) / 100;
         receivePurchase(s, { valor: venda, vip: false, itens: 1 });
       }
       return { ok: true, clientesNovos: b.clientesNovos || 0, venda };
     }
+    function poderRecargaMs(s) { return pieceOf(s).poder.recargaSeg * 1000 * Math.max(0.2, 1 - bonus(s, 'poderRecargaMenor')); }
+    // Mãos de fada: só o que já é bônus do toque cresce
+    const reforcaToque = (s, m) => { const r = reforca(s, m); return r > 1 ? 1 + (r - 1) * (1 + bonus(s, 'toqueMaior')) : r; };
     function activatePiecePower(s) {
       const p = pieceOf(s);
       if (!p || s.crisis || s.bankrupt || pieceState(s).poder.status !== 'pronto') return false;
       const dur = p.poder.duracaoSeg * 1000;
       s.peca.poderAte = s.lastTick + dur;
-      s.peca.poderProntoEm = s.peca.poderAte + p.poder.recargaSeg * 1000;
+      s.peca.poderProntoEm = s.peca.poderAte + poderRecargaMs(s);
       s.stats.pecaPoderes = (s.stats.pecaPoderes || 0) + 1;
       return true;
     }
@@ -623,7 +634,7 @@
       if (!s.prateleiraRepondo || !repositorNaPrateleira) return; // quem repõe ainda está no caixa ou a caminho
       // Mercadinho: repõe em caixas (cada cliente leva itensPorCliente); o que pesa é o movimento maior
       const ipc = ramoMod(s, 'itensPorCliente');
-      const por = (est ? P.estoquistaSegPorItem : P.donoSegPorItem) / ipc * 1000;
+      const por = (est ? P.estoquistaSegPorItem / (1 + bonus(s, 'reposicaoRapida')) : P.donoSegPorItem) / ipc * 1000;
       s.prateleiraAcc += dt;
       while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; }
       if (s.prateleira >= cap) { s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
@@ -1383,6 +1394,7 @@
       }
       s.skills = {};
       for (const k of Object.keys(o.skills || {})) if (TALENTOS[k]) s.skills[k] = Math.min(TALENTOS[k].max, Math.max(0, Math.floor(o.skills[k]) || 0));
+      if (o.skills && o.skills.maestria > 0 && maestriaAberta(s)) s.skills.maestria = Math.max(0, Math.floor(o.skills.maestria) || 0);
       s.nomeLoja = cleanStoreName(o.nomeLoja);
       if (Array.isArray(o.rede)) {
         s.rede = o.rede.filter((f) => f && typeof f === 'object').map((f) => ({
@@ -1443,7 +1455,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
