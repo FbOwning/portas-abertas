@@ -1,6 +1,6 @@
 # Atualização 4: conquistas em séries, títulos, pets especiais e mais talentos (desenho)
 
-**Data:** 12/12/2026 · Duas entregas: **4a** (conquistas, títulos, progresso, pets especiais) e **4b** (talentos).
+**Data:** 12/12/2026 · Duas entregas: **4a** (conquistas, títulos, progresso, pets especiais) e **4b** (talentos + 2 ramos novos).
 
 ## Por quê
 Jogadores pediram mais conquistas (3 de 4 no formulário) e o dono quer metas de longo prazo. Hoje são
@@ -53,6 +53,20 @@ Visual: como os pets domésticos, com uma estrelinha de especial. Bloqueados apa
   (1, 2, 3… ⭐), sem limite.
 - Árvore: 58 → ~94 ⭐ antes da Maestria. Efeitos moderados; calibrar no simulador (nenhuma loja passa de 2 dias
   continua valendo; o jogo não pode acelerar muito).
+
+## 4b — Dois ramos novos (decididos pelo Claude em 12/12, a pedido do dono)
+Mesmo molde dos outros ramos: toque opcional, poder com recarga, melhoria própria, nomes para o 🎲, itens de encomenda.
+- **☕ Cafeteria** — libera com **4 lojas vendidas** (junto da Pizzaria, como escolha; hoje quase todos estão entre a
+  2ª e a 5ª loja). Pico **de manhã, 6h–11h** (o oposto da Pizzaria); tarde normal, noite fraca. **Na Chuva ganha
+  clientes** (+20%: café quente), ao contrário da Sorveteria. Muitos clientes, gasto baixo.
+  Peça **☕ Máquina de espresso**: "Espresso pronto!" → entram **2 clientes** na hora (o efeito da Vitrine, em dobro).
+  Poder **Hora do cafezinho** (mais clientes, 1 min). Melhoria **Moedor profissional** (pede toque mais vezes).
+- **🎮 Loja de games** — libera com **7 lojas vendidas** (meta para quem joga muito). Poucos clientes, gasto alto,
+  **VIP 2× mais comum** (colecionadores). Peça **🕹️ Fliperama**: "Recorde!" → o próximo cliente paga **+80%**.
+  Poder **Noite de lançamento** (mais clientes, 1,5 min, recarga longa). Melhoria **Fliperama turbo** (bônus maior).
+  Evento próprio **🎮 Lançamento** (fictício, sorteado só neste ramo): muito mais clientes por alguns minutos.
+- Calibração: renda parecida com os ramos da mesma altura (Cafeteria ≈ Pizzaria; Games um pouco acima da Loja de
+  roupas); quem toca ganha 10–15%; nenhuma loja passa de 2 dias.
 
 ## Para quem constrói
 - Saves antigos abrem sem perder nada; contagens novas começam em zero; ninguém ganha conquista retroativa
