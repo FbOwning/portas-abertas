@@ -20,7 +20,8 @@ Todo vídeo gerado para o TikTok do jogo sai **com narração em português do B
 3. **Sincronia** — a voz manda no ritmo: a duração de cada áudio é medida e a legenda/cena fica na tela
    até a fala terminar, com folga de 0,3 s antes da próxima (`gravador.js`, função `fala(id).fim()`).
 4. **Montagem** — `tools/video/montar.py`: cada áudio no seu momento, `loudnorm` na narração, MP4
-   vertical 1080x1920 a 30 fps. Música de fundo só se o usuário fornecer, a ~15% do volume, e só música
+   vertical 1080x1920 a 30 fps, **acelerado 1,25×** no final (imagem e voz juntas, a voz sem ficar fina;
+   `VELOCIDADE` no topo do `montar.py` ou `VIDEO_VELOCIDADE=1.0` para desligar). Música de fundo só se o usuário fornecer, a ~15% do volume, e só música
    de direitos livres.
 5. **Entrega** — `tools/video/fazer_video.sh <video> [musica.mp3]` gera `videos-saida/<video>/video.mp4`
    com `roteiro.json` ao lado. Ao terminar, informar o caminho do vídeo e listar as falas com a emoção
