@@ -148,3 +148,37 @@ test('save com pet especial ganho continua com ele', () => {
   s.wins = 99; E.checkSeries(s); E.setPet(s, 'raposa');
   assert.equal(E.deserialize(E.serialize(s), T0).settings.pet, 'raposa');
 });
+
+test('revisão: voltar o relógio não altera sequência, dia nem presente', () => {
+  const E = eng(); const s = E.newGame(T0);
+  E.startDay(s, '2026-12-12'); E.startDay(s, '2026-12-13');
+  assert.equal(E.startDay(s, '2026-11-01'), null);
+  assert.equal(s.daily.lastDay, '2026-12-13'); assert.equal(s.daily.streak, 2);
+  for (let d = 2; d <= 30; d++) E.startDay(s, `2026-11-${String(d).padStart(2, '0')}`);
+  assert.ok(s.stats.melhorSequencia <= 2);
+  E.startDay(s, '2026-12-14');
+  assert.equal(s.daily.streak, 3);
+});
+
+test('revisão: save antigo conta os ramos das filiais', () => {
+  const E = eng(); const s = E.newGame(T0);
+  const v = JSON.parse(E.serialize(s)); delete v.stats.ramosJogados;
+  v.rede = [{ nome: 'a', ramo: 'padaria', porMin: 1 }, { nome: 'b', ramo: 'pizzaria', porMin: 1 }, { nome: 'c', ramo: 'xx', porMin: 1 }];
+  v.ramo = 'farmacia';
+  const r = E.deserialize(JSON.stringify(v), T0);
+  assert.deepEqual([...r.stats.ramosJogados].sort(), ['farmacia', 'loja', 'padaria', 'pizzaria']);
+});
+
+test('revisão: save em crise não conta a venda como sem crise; secretas validadas', () => {
+  const E = eng(); const s = E.newGame(T0);
+  const v = JSON.parse(E.serialize(s)); v.crisis = { used: {} }; v.secretas = { madrugada: true, inventada: true, maratona: 'sim' };
+  const r = E.deserialize(JSON.stringify(v), T0);
+  assert.equal(r.teveCrise, true);
+  assert.deepEqual(r.secretas, { madrugada: true });
+});
+
+test('revisão: loja falida não recebe prêmio de série', () => {
+  const E = eng(); const s = E.newGame(T0);
+  s.bankrupt = true; s.stats.customers = 1e9;
+  assert.deepEqual(E.checkSeries(s), []);
+});

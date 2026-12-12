@@ -1386,7 +1386,7 @@
       const din = novas.reduce((a, n) => a + (n.premio.dinheiro || 0), 0), est = novas.reduce((a, n) => a + (n.premio.estrelas || 0), 0);
       aviso(`🏆 ${total} conquistas novas!${din ? ` +${R$int(din)}` : ''}${est ? ` +${est} ⭐` : ''} Veja em ⭐ Progresso.`, 'ouro');
     }
-    if (novas.some((n) => n.premio.pet)) aviso('🐾 Pet especial liberado! Escolha em ⚙︎ Ajustes → Pet da loja.', 'ouro');
+    if (total > 1 && novas.some((n) => n.premio.pet)) aviso('🐾 Pet especial liberado! Escolha em ⚙︎ Ajustes → Pet da loja.', 'ouro');
     cena.evento('conquista'); Som.tocar('conquista'); salvar();
   }
   function depoisDeAcao() {
@@ -1503,13 +1503,17 @@
     // Resistências
     trocar('resistencias', E.TIPOS.map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div>${barra(E.resistance(s, t), C.resistenciaMaxima)}</div>`).join(''));
 
-    // Conquistas: séries (4a), secretas e as antigas, com barra de progresso
-    trocar('conquistas', htmlConquistas());
+    // Conquistas: séries (4a), secretas e as antigas, com barra de progresso (só redesenha com a aba aberta)
+    if (abaAtual === 'progresso' || !ultimo.conquistas) {
+      trocar('conquistas', htmlConquistas());
+      const tit = E.titulos(s);
+      trocar('tituloBtn', `<button class="btn claro grande titulo-btn" data-acao="titulos">🏷️ Título: <b>${esc(E.tituloAtual(s) || 'nenhum')}</b>${tit.length ? ` · ${tit.length} ganho${tit.length > 1 ? 's' : ''}` : ''}</button>`);
+    }
   }
 
   function barra(atual, meta) {
     const pct = Math.max(0, Math.min(100, meta > 0 ? 100 * atual / meta : 0));
-    return `<div class="trilho-mini"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+    return `<div class="trilho-mini"><i style="width:${Math.floor(pct)}%"></i></div>`;
   }
   const numero = (v) => Math.floor(v).toLocaleString('pt-BR');
   function valorFmt(se, v) { return se.dinheiro ? R$int(v) : numero(v); }
@@ -1525,8 +1529,7 @@
     const total = ks.length + seriesK.length * 3 + secK.length;
     const ganhas = ks.filter((k) => s.achievements[k]).length + seriesK.reduce((a, k) => a + ((s.series || {})[k] || 0), 0) + secK.filter((k) => (s.secretas || {})[k]).length;
     $('contConq').textContent = `${ganhas}/${total}`;
-    const tit = E.titulos(s);
-    let h = `<button class="btn claro grande titulo-btn" data-acao="titulos">🏷️ Título: <b>${esc(E.tituloAtual(s) || 'nenhum')}</b>${tit.length ? ` · ${tit.length} ganho${tit.length > 1 ? 's' : ''}` : ''}</button>`;
+    let h = '';
     const cats = [...new Set(seriesK.map((k) => C.series[k].categoria))];
     for (const cat of cats) {
       h += `<h3 class="cat-conq">${cat}</h3>`;

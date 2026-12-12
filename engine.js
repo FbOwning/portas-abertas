@@ -1102,9 +1102,9 @@
     function startDay(s, dayKey) {
       const d = s.daily;
       if (d.day === dayKey) return null;
-      const voltou = d.lastDay && dayKey < d.lastDay; // relógio do celular voltou: não conta
-      d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : voltou ? d.streak : 1;
-      if (!voltou) s.stats.melhorSequencia = Math.max(s.stats.melhorSequencia || 0, d.streak);
+      if (d.lastDay && dayKey < d.lastDay) return null; // relógio do celular voltou: nada muda
+      d.streak = d.lastDay && d.lastDay === diaAnterior(dayKey) ? d.streak + 1 : 1;
+      s.stats.melhorSequencia = Math.max(s.stats.melhorSequencia || 0, d.streak);
       d.lastDay = dayKey;
       s.stats.daysPlayed = (s.stats.daysPlayed || 0) + 1;
       if (!s.stats.firstDay) s.stats.firstDay = dayKey;
@@ -1223,6 +1223,7 @@
     }
     function checkSeries(s) {
       const novos = [];
+      if (s.bankrupt) return novos;
       s.series = s.series || {};
       for (const k of Object.keys(C.series)) {
         let nv = s.series[k] || 0;
@@ -1362,7 +1363,12 @@
       s.alfa = o.alfa === true;
       for (const k of ['escuro', 'letraMaior', 'menosAnimacao', 'musica']) s.settings[k] = s.settings[k] === true;
       s.series = o.series && typeof o.series === 'object' ? { ...o.series } : {};
-      s.secretas = o.secretas && typeof o.secretas === 'object' ? { ...o.secretas } : {};
+      s.secretas = {};
+      if (o.secretas && typeof o.secretas === 'object') for (const k of Object.keys(o.secretas)) if (C.secretas[k] && o.secretas[k] === true) s.secretas[k] = true;
+      if (s.crisis || s.bankrupt) s.teveCrise = true;
+      if (!Array.isArray(o.stats && o.stats.ramosJogados)) {
+        s.stats.ramosJogados = [...new Set(['loja', ...(s.rede || []).map((f) => f && f.ramo), s.ramo])].filter((r) => C.ramos[r]);
+      }
       for (const k of Object.keys(s.series)) if (!C.series[k] || ![1, 2, 3].includes(s.series[k])) delete s.series[k];
       s.settings.petNome = cleanPetName(s.settings.petNome);
       if (!MODOS_RAPIDO.includes(s.settings.rapidoModo)) s.settings.rapidoModo = 'melhor';

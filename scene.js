@@ -804,7 +804,7 @@
       // Pet shop: alguns clientes chegam com o bichinho do lado
       if (this.ramoAtual === 'petshop' && !vip && Math.random() < 0.4) c.el.insertAdjacentHTML('beforeend', '<div class="bichinho">' + sorteia(['🐕', '🐈', '🐩']) + '</div>');
       c.vip = vip;
-      if (vip && this.aoVipDuplo && this.clientes.filter((x) => x.vip && x !== c).length >= 1) this.aoVipDuplo();
+      if (vip && this.aoVipDuplo && this.clientes.filter((x) => x.vip && x !== c && x.estado !== 'saindo').length >= 1) this.aoVipDuplo();
       c.el.classList.add('chega');
       this.abrirPorta();
       if (this.pet && this.pet.aoCliente) this.pet.aoCliente(c);
