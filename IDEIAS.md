@@ -69,6 +69,9 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    nas antigas e nas resistências); pets especiais 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia,
    🐢 Tartaruga dourada. 4b: ramos de talento Equipe e Ofício + Maestria ♾️. As 13 conquistas antigas e a fórmula
    das resistências **não mudam** (decidido em 12/12; rebalanceamento geral fica para depois).
+   4b também traz 2 ramos (escolhidos pelo Claude): ☕ **Cafeteria** (4 vendas; pico 6h–11h; Chuva traz mais
+   clientes; Máquina de espresso: entram 2 clientes) e 🎮 **Loja de games** (7 vendas; VIP 2×; Fliperama: próximo
+   cliente paga +80%; evento Lançamento).
 5. **Pacote "Dinheiro e dívidas"** (seção 3; depende dos limites da crise).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
