@@ -31,7 +31,7 @@
     // O que continua de uma loja para a outra
     const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa'];
 
-    const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false };
+    const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0 };
 
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
@@ -931,18 +931,24 @@
       const porCliente = (r.min + r.max) / 2 * (1 + vipChance(s) * (vipMed - 1));
       return netPerMin(s) + baseClientsPerMin(s) * porCliente;
     }
-    function bestUpgrade(s) {
+    const MODOS_RAPIDO = ['melhor', 'barato'];
+    function setRapidoModo(s, modo) {
+      if (!MODOS_RAPIDO.includes(modo)) return false;
+      s.settings.rapidoModo = modo; return true;
+    }
+    function bestUpgrade(s, modo) {
       if (s.crisis || s.bankrupt) return null;
+      modo = modo || (s.settings && s.settings.rapidoModo) || 'melhor';
       const base = (u) => ({ ...s, frenzy: null, event: null, peca: s.peca && { ...s.peca, poderAte: 0, bonus: null }, upgrades: u });
       const net0 = openProfitPerMin(base({ ...s.upgrades }));
       const abertas = upgradesForRamo(s).filter((k) => s.upgrades[k] < C.melhorias[k].nivelMaximo);
       if (!abertas.length) return { tudoMax: true };
       let melhor = null, razao = -1;
-      for (const k of abertas) {
+      if (modo !== 'barato') for (const k of abertas) {
         const g = openProfitPerMin(base({ ...s.upgrades, [k]: s.upgrades[k] + 1 })) - net0;
         if (g > 1e-9 && g / upgradeCost(s, k) > razao) { razao = g / upgradeCost(s, k); melhor = k; }
       }
-      const grupo = melhor ? 1 : 2;
+      const grupo = modo === 'barato' ? 0 : melhor ? 1 : 2;
       if (!melhor) melhor = abertas.reduce((a, k) => (upgradeCost(s, k) < upgradeCost(s, a) ? k : a));
       const custo = upgradeCost(s, melhor);
       return { key: melhor, custo, nivel: s.upgrades[melhor] + 1, pode: canBuy(s, melhor), falta: Math.max(0, custo - s.cash), grupo };
@@ -1153,6 +1159,18 @@
       return true;
     }
 
+    // Bolinhas de aviso das abas (a de novidades é da interface)
+    function marcarConquistasVistas(s) { s.settings.conquistasVistas = Object.keys(s.achievements || {}).length; }
+    function avisosAbas(s) {
+      const crescer = !s.crisis && !s.bankrupt && upgradesForRamo(s).some((k) => canBuy(s, k));
+      const diaria = (s.daily.missions || []).some((m) => !m.claimed && C.missoes.tipos[m.tipo] && missionProgress(s, m).pronto);
+      const sem = s.daily.semana;
+      const semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && weeklyProgress(s, m).pronto)
+        || (!sem.estrela && sem.missions.length > 0 && sem.missions.every((m) => m.claimed)));
+      const conquista = Object.keys(s.achievements || {}).length > (s.settings.conquistasVistas || 0);
+      return { crescer, progresso: starsAvailable(s) > 0 || diaria || semanal || conquista, ajustes: false };
+    }
+
     // Cada vez que o jogador abre (ou volta para) o jogo
     function registerSession(s) { s.stats.sessions = (s.stats.sessions || 0) + 1; }
 
@@ -1237,6 +1255,9 @@
       s.alfa = o.alfa === true;
       for (const k of ['escuro', 'letraMaior', 'menosAnimacao', 'musica']) s.settings[k] = s.settings[k] === true;
       s.settings.petNome = cleanPetName(s.settings.petNome);
+      if (!MODOS_RAPIDO.includes(s.settings.rapidoModo)) s.settings.rapidoModo = 'melhor';
+      const cv = o.settings && o.settings.conquistasVistas;
+      s.settings.conquistasVistas = typeof cv === 'number' && isFinite(cv) ? cv : Object.keys(s.achievements).length;
       if (!petOptions(s).includes(s.settings.pet)) s.settings.pet = 'gato';
       if (o.skills === undefined && (o.stars || 0) > 0) {
         // save de antes da árvore: a estrela antiga valia bem mais que uma estrela de talento
@@ -1308,7 +1329,7 @@
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,
-      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
