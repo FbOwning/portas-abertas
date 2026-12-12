@@ -283,7 +283,9 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 12;
+  const NOVIDADES = 13;
+  const ABAS = `<div class="novidade"><b>🗂️ Abas embaixo</b><span>A tela ficou organizada em abas: <b>🏪 Loja</b> (tudo do dia a dia), <b>⬆️ Crescer</b>, <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, rede e estatísticas) e <b>⚙︎ Ajustes</b>. A bolinha vermelha avisa quando tem algo para ver.
+    E o botão rápido ganhou um seletor ao lado: <b>⭐ melhor</b> compra o que mais rende, <b>💲 barato</b> compra o mais barato primeiro.</span></div>`;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
     A <b>Pizzaria</b> (libera com 4 lojas vendidas) lota à noite, das 17h às 3h, e fica fraca de manhã.
     A <b>Farmácia</b> (5 lojas vendidas) tem bem menos problemas, mas o frenesi rende menos.</span></div>`;
@@ -291,17 +293,17 @@
     O 🎲 sorteia nomes do ramo: de salão no Salão, de pizzaria na Pizzaria… E a Pizzaria agora lota das <b>17h às 3h</b>.</span></div>`;
   const PECAS = `<div class="novidade"><b>🪄 Peças dos ramos + 2 ramos novos</b><span>Lojinha, Padaria, Mercadinho e Loja de roupas ganharam uma <b>peça</b>: toque quando ela pedir e ligue o <b>poder</b> no botão verde, ao lado do Frenesi. Chegaram o <b>🛒 Mercadinho</b> (já na 1ª venda) e a <b>👗 Loja de roupas</b>, com datas especiais.</span></div>`;
   const PECAS_2B = `<div class="novidade"><b>🛵 Peças em todos os ramos</b><span>Agora todo ramo tem a sua peça: <b>🚗 Elevador</b> na Oficina, <b>💺 Cadeira com espelho</b> no Salão (o cliente vira VIP!), <b>🛵 Moto de entrega</b> na Pizzaria (venda sem cliente na loja) e <b>📋 Balcão de receitas</b> na Farmácia. As melhorias das peças ficaram bem mais baratas.</span></div>`;
-  const PETS_3A = `<div class="novidade"><b>🐾 Pets, missões da semana e mais</b><span>No menu ⚙︎: escolha o <b>pet da loja</b> (cachorro, papagaio, coelho, aquário… ou nenhum) e dê um nome com o 🎲.
+  const PETS_3A = `<div class="novidade"><b>🐾 Pets, missões da semana e mais</b><span>Em ⚙︎ Ajustes: escolha o <b>pet da loja</b> (cachorro, papagaio, coelho, aquário… ou nenhum) e dê um nome com o 🎲.
     Chegaram as <b>missões da semana</b> (aba Semana): feche as 3 e ganhe ⭐. E também modo escuro, letra maior e menos animação.
     Vender a loja agora pede confirmação.</span></div>`;
   const SONS_BOTAO = `<div class="novidade"><b>🔊 Sons e ⬆️ botão rápido</b><span>A loja agora tem som: sino da porta, burburinho dos clientes, chuva e um som para cada peça e pet.
-    Quer música? Ligue a <b>🎵 Música</b> no menu ⚙︎. E o <b>botão verde</b> embaixo do Frenesi compra a evolução que mais rende, sem descer a tela!</span></div>`;
+    Quer música? Ligue a <b>🎵 Música</b> em ⚙︎ Ajustes. E o <b>botão verde</b> embaixo do Frenesi compra a evolução que mais rende, sem descer a tela!</span></div>`;
   const RAMOS_3B = `<div class="novidade"><b>🍦 Sorveteria e 🐾 Pet shop</b><span>Dois ramos novos!
     A <b>Sorveteria</b> (libera com 2 lojas vendidas) lota à tarde, das 12h às 17h; toque no <b>🍨 Balcão de sabores</b> para a cobertura extra.
     O <b>Pet shop</b> (3 lojas vendidas) tem a <b>🛁 Banheira</b>: banho pronto, dinheiro na hora. E tem cliente que chega com o bichinho!</span></div>`;
-  const FAISCA_ALFA = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Obrigado por jogar o alfa!</b><span>Você ganhou o <b>Faísca</b>, um dragãozinho exclusivo. Toque nele quando brilhar e ele chama um <b>cliente dourado</b>. E, 1 vez por dia, ele espanta um problema da loja! Escolha no menu ⚙︎ → Pet da loja.</span></div>`;
-  const DUVIDAS = `<div class="novidade"><b>❓ Dúvidas</b><span>Ficou com alguma dúvida? Agora o menu ⚙︎ tem as <b>perguntas frequentes</b>, com busca.</span></div>`;
-  const EQUILIBRIO = `<div class="novidade"><b>⚖️ Atualização Equilíbrio</b><span>Cada loja nova é um <b>ponto maior</b>, e a vendida vira <b>filial</b> que rende um pouco (veja no menu ⚙︎).
+  const FAISCA_ALFA = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Obrigado por jogar o alfa!</b><span>Você ganhou o <b>Faísca</b>, um dragãozinho exclusivo. Toque nele quando brilhar e ele chama um <b>cliente dourado</b>. E, 1 vez por dia, ele espanta um problema da loja! Escolha em ⚙︎ Ajustes → Pet da loja.</span></div>`;
+  const DUVIDAS = `<div class="novidade"><b>❓ Dúvidas</b><span>Ficou com alguma dúvida? Agora ⚙︎ Ajustes tem as <b>perguntas frequentes</b>, com busca.</span></div>`;
+  const EQUILIBRIO = `<div class="novidade"><b>⚖️ Atualização Equilíbrio</b><span>Cada loja nova é um <b>ponto maior</b>, e a vendida vira <b>filial</b> que rende um pouco (veja em ⭐ Progresso).
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
   const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Caixa cobra, Vendedora recebe e Estoquista repõe.
     A prateleira esvazia com as vendas e, vazia, o cliente vai embora. <b>Toque nela para repor.</b></span></div>`;
@@ -311,12 +313,12 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${SONS_BOTAO}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${ABAS}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
       <h3>🆕 Novidades no jogo!</h3>
-      <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar no menu ⚙︎.</span></div>
+      <div class="novidade"><b>🏪 Nome e letreiro</b><span>Sua loja agora tem nome na fachada. Dá para trocar em ⚙︎ Ajustes.</span></div>
       <div class="novidade"><b>🌳 Árvore de talentos</b><span>Estrelas ⭐ agora compram talentos que valem para sempre.
         ${s.stars ? `O bônus das estrelas agora vem dos talentos. Suas estrelas foram convertidas: você tem <b>⭐ ${E.starsAvailable(s)}</b>. Gaste para não perder força!` : 'Venda uma loja para ganhar as primeiras.'}</span></div>
       ${viuMetas ? '' : '<div class="novidade"><b>🎯 Metas mais justas</b><span>A meta de cada loja nova agora cresce bem menos.</span></div>'}
@@ -325,7 +327,7 @@
       ${LOJA_VIVA}
       ${NOME_DADO}
       ${EQUILIBRIO}
-      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${SONS_BOTAO}${DUVIDAS}
+      ${PECAS}${PECAS_2B}${PETS_3A}${RAMOS_3B}${SONS_BOTAO}${ABAS}${DUVIDAS}
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
@@ -352,11 +354,11 @@
       <button class="btn grande" data-acao="pet-salvar-nome">Salvar o nome</button>` : ''}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`);
   }
-  // Todas as novidades, da mais nova para a mais antiga (menu ⚙︎)
+  // Todas as novidades, da mais nova para a mais antiga (aba Ajustes)
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -704,26 +706,30 @@
 
   // ---------- Tutorial ----------
   const PASSOS = [
-    ['caixa', 'Este é o <b>caixa</b> da sua loja. Ele sobe sozinho com as vendas, até com o jogo fechado (por algumas horas).'],
-    ['cena', 'Esta é a sua <b>loja</b>. Com o jogo aberto, entram clientes e cada compra cai no caixa. Às vezes chega um <b>VIP 👑</b> que gasta muito!'],
-    ['btnFrenesi', 'O <b>Frenesi ⚡</b> lota a loja por alguns segundos. Depois ele recarrega. Use sempre que puder!'],
-    ['meta', 'Esta é a <b>meta</b> da loja. Bata a meta, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior.'],
-    ['secPendencias', 'Aqui aparecem os <b>problemas</b>. Cada um corta suas vendas, então resolva logo. Se o caixa zerar, vem a crise!'],
-    ['melhorias', 'Use o dinheiro para <b>evoluir</b>. Um bom começo é o <b>Estoque</b>. Boa sorte! 🍀'],
+    ['caixa', 'loja', 'Este é o <b>caixa</b> da sua loja. Ele sobe sozinho com as vendas, até com o jogo fechado (por algumas horas).'],
+    ['cena', 'loja', 'Esta é a sua <b>loja</b>. Com o jogo aberto, entram clientes e cada compra cai no caixa. Às vezes chega um <b>VIP 👑</b> que gasta muito!'],
+    ['btnFrenesi', 'loja', 'O <b>Frenesi ⚡</b> lota a loja por alguns segundos. Depois ele recarrega. Use sempre que puder!'],
+    ['meta', 'loja', 'Esta é a <b>meta</b> da loja. Bata a meta, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior.'],
+    ['secPendencias', 'loja', 'Aqui aparecem os <b>problemas</b>. Cada um corta suas vendas, então resolva logo. Se o caixa zerar, vem a crise!'],
+    ['rapidoLinha', 'loja', 'Use o dinheiro para <b>evoluir</b>: este botão compra a melhor evolução com 1 toque. A lista completa fica na aba <b>⬆️ Crescer</b>.'],
+    ['abas', 'loja', 'Aqui embaixo ficam as <b>abas</b>: equipe, missões, talentos, conquistas e ajustes. A bolinha vermelha avisa quando tem novidade. Boa sorte! 🍀'],
   ];
   let passo = -1;
   function iniciarTutorial() { passo = -1; $('tutorial').hidden = false; passoTutorial(+1); }
   function passoTutorial(d) {
     passo += d;
     if (passo >= PASSOS.length) return terminarTutorial();
-    const [id, txt] = PASSOS[passo];
+    const [id, aba, txt] = PASSOS[passo];
+    if (abaAtual !== aba) irAba(aba);
     const alvo = $(id);
     $('tutTexto').innerHTML = txt;
     $('tutPasso').textContent = `${passo + 1} de ${PASSOS.length}`;
     $('tutProximo').textContent = passo === PASSOS.length - 1 ? 'Começar!' : 'Próximo';
-    if (id !== 'caixa') alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (id === 'abas') { /* fixa no rodapé */ }
+    else if (id !== 'caixa') alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => posicionarTutorial(alvo), 380);
+    setTimeout(() => { if (PASSOS[passo] && PASSOS[passo][0] === id) posicionarTutorial(alvo); }, 900);
   }
   function posicionarTutorial(alvo) {
     const r = alvo.getBoundingClientRect(), m = 8;

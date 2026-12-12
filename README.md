@@ -35,18 +35,18 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
 - Ponto melhor: cada loja nova é maior (vendas, gasto dos clientes, custos e aluguel
   crescem: ×1,02, ×1,05, ×1,10, ×1,15 e depois ×1,68 por loja). O número de clientes não muda.
 - Rede de lojas: a loja vendida vira filial e rende 10% do que vendia, com o jogo aberto ou
-  fechado. Para junto com a loja na crise. Lista no menu ⚙︎.
+  fechado. Para junto com a loja na crise. Lista na aba ⭐ Progresso.
 - Despesa: da 3ª loja em diante entra imposto de 35% sobre as vendas da loja (não da rede);
   o Contador e o Pão-duro reduzem a despesa toda.
 - Árvore de talentos: estrelas compram talentos permanentes em 3 ramos (Vendas, Gestão,
   Habilidade). Dá para refazer de graça. Talentos de começo (caixa e estoque) valem na
   hora em que você compra, uma vez por loja.
 - Nome da loja: escolhido depois do tutorial, aparece no letreiro e passa para as
-  próximas lojas. Trocar pelo menu ⚙︎.
+  próximas lojas. Trocar na aba ⚙︎ Ajustes.
 - Encomendas (com o jogo aberto): um cliente pede N compras em 2min30; VIP conta 3.
   Aceite, atenda a tempo e ganhe ~25 min de vendas. Recusar ou perder não custa nada.
   O pedido é 100% dos clientes esperados; Chuva durante o prazo diminui o pedido.
-- Tutorial na primeira vez; estatísticas e som no menu (⚙︎).
+- Tutorial na primeira vez; estatísticas na aba ⭐ Progresso e som na aba ⚙︎ Ajustes.
 - Missões: 3 por rodada, rodada nova a cada 8 horas (a nova substitui a anterior), e
   presente por dias seguidos (cresce até o 7º dia).
 - Eventos aleatórios com o jogo aberto: chuva, feriado, influenciador e promoção do fornecedor.
@@ -87,7 +87,7 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   Se o caixa não voltar ao positivo, a loja quebra. A falência só acontece com
   você presente: fora do jogo a loja no máximo entra em crise e espera.
 - No recomeço você mantém nome, estrelas, talentos, resistências e conquistas.
-- Pets da loja (menu ⚙︎): gato, cachorro, papagaio, coelho, aquário ou nenhum, com nome (🎲). Só visuais.
+- Pets da loja (aba ⚙︎ Ajustes): gato, cachorro, papagaio, coelho, aquário ou nenhum, com nome (🎲). Só visuais.
 - Faísca 🐉, exclusivo do alfa (todo save que abrir até `config.alfa.ate` é marcado; `null` = sem data ainda):
   brilha a cada 12–15 min e o toque traz um cliente dourado (6 min de vendas, nunca menos que um VIP); 1 vez por
   dia espanta um problema antes de nascer. Ganho com o jogo aberto ~5–13% conforme o ramo.
@@ -121,3 +121,4 @@ de quem não toca, e nenhuma loja passa de 1,5 dia. Detalhes no plano da 2b.
 
 Depois de mudar arquivos, aumente `VERSAO` em `sw.js` (ex.: `portas-abertas-v2`)
 para os celulares pegarem a versão nova.
+- Interface em 5 abas no rodapé (Loja, Crescer, Equipe, Progresso, Ajustes) com bolinhas de aviso; botão rápido com modo ⭐ melhor / 💲 barato.

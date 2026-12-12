@@ -1,4 +1,4 @@
-// Perguntas frequentes (menu ⚙︎ → ❓ Dúvidas).
+// Perguntas frequentes (aba ⚙︎ Ajustes → ❓ Dúvidas).
 // Os números vêm do config.js: calibrou o jogo, o FAQ acompanha sozinho.
 (function (root) {
   'use strict';
@@ -43,14 +43,16 @@
           { p: 'O que eu faço quando abro o jogo?',
             r: 'Resolva os problemas pendentes, compre evoluções, use o Frenesi ⚡, aceite encomendas e pegue as missões cumpridas. Poucos minutos já fazem diferença.' },
           { p: 'Como vejo o tutorial de novo?',
-            r: 'No menu ⚙︎, toque em <b>❓ Ver tutorial</b>.' },
+            r: 'Na aba <b>⚙︎ Ajustes</b>, toque em <b>🎓 Ver tutorial</b>.' },
         ],
       },
       {
         icone: '💰', titulo: 'Dinheiro e despesas',
         perguntas: [
           { p: 'Para que serve o botão verde embaixo do Frenesi?',
-            r: 'É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. Quando essas acabam, ele sugere as outras (como Megafone e a melhoria da peça), da mais barata para a mais cara.' },
+            r: 'É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. Quando essas acabam, ele sugere as outras (como Megafone e a melhoria da peça), da mais barata para a mais cara. O botãozinho ao lado troca o modo: <b>⭐ melhor</b> (o que mais rende) ou <b>💲 barato</b> (o mais barato primeiro).' },
+          { p: 'Onde fica cada coisa?',
+            r: 'Nas abas embaixo: <b>🏪 Loja</b> (loja, poderes, meta e pendências), <b>⬆️ Crescer</b> (evoluções), <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, resistências, rede e estatísticas) e <b>⚙︎ Ajustes</b> (som, aparência, pet, nome, novidades, dúvidas e backup). A bolinha vermelha avisa quando tem algo para ver.' },
           { p: 'O que são as despesas por minuto?',
             r: `Aluguel, luz e salários. Elas crescem junto com o tamanho do ponto. Da ${C.despesa.impostoAPartirDeWins + 1}ª loja em diante, entra também um imposto de <b>${pct(C.despesa.imposto)}</b> sobre as vendas da loja (a rede não paga imposto).` },
           { p: 'Como faço as despesas caírem?',
@@ -136,7 +138,7 @@
           { p: 'O que é o ponto maior?',
             r: 'Cada loja nova abre num ponto maior: vende mais e os clientes gastam mais. Os custos, o aluguel e as evoluções também ficam mais caros. O número de clientes não muda.' },
           { p: 'O que é a rede de lojas?',
-            r: `A loja vendida vira filial e rende ${pct(C.rede.fracao)} do que vendia, com o jogo aberto ou fechado. A rede para junto com a loja na crise. Veja suas filiais no menu ⚙︎.` },
+            r: `A loja vendida vira filial e rende ${pct(C.rede.fracao)} do que vendia, com o jogo aberto ou fechado. A rede para junto com a loja na crise. Veja suas filiais na aba ⭐ Progresso.` },
         ],
       },
       {
@@ -169,7 +171,7 @@
         icone: '⭐', titulo: 'Talentos e conquistas',
         perguntas: [
           { p: 'Para que servem as estrelas?',
-            r: 'Elas compram talentos na árvore (⭐ no menu ⚙︎), que valem para sempre, em todas as lojas.' },
+            r: 'Elas compram talentos na árvore (aba ⭐ Progresso), que valem para sempre, em todas as lojas.' },
           { p: 'Escolhi errado. Dá para trocar os talentos?',
             r: 'Sim. Na árvore de talentos, toque em <b>↺ Refazer</b>: as estrelas voltam, de graça. Os talentos de começo de loja (caixa e estoque) valem quando você compra, uma vez por loja.' },
           { p: 'Que talentos ajudam a vender a loja mais rápido?',
@@ -193,13 +195,13 @@
         icone: '🐾', titulo: 'Pets, sons e aparência',
         perguntas: [
           { p: 'Tem música? Como ligo e desligo o som?',
-            r: 'No menu ⚙︎: <b>🔊 Som</b> liga e desliga todos os sons (efeitos, sino da porta, burburinho e chuva) e <b>🎵 Música</b> liga uma musiquinha calma, que começa desligada. No iPhone, o som só toca depois do primeiro toque na tela e respeita a chave de silencioso.' },
+            r: 'Na aba ⚙︎ Ajustes: <b>🔊 Som</b> liga e desliga todos os sons (efeitos, sino da porta, burburinho e chuva) e <b>🎵 Música</b> liga uma musiquinha calma, que começa desligada. No iPhone, o som só toca depois do primeiro toque na tela e respeita a chave de silencioso.' },
           { p: 'Como troco o pet da loja?',
-            r: 'No menu ⚙︎ → Pet da loja. Tem gato, cachorro, papagaio, coelho, aquário ou nenhum. Vale para todas as lojas, e dá para dar um nome (ou sortear no 🎲). Os pets são só para enfeitar.' },
+            r: 'Na aba ⚙︎ Ajustes → Pet da loja. Tem gato, cachorro, papagaio, coelho, aquário ou nenhum. Vale para todas as lojas, e dá para dar um nome (ou sortear no 🎲). Os pets são só para enfeitar.' },
           { p: 'O que é o Faísca?',
             r: `Um dragãozinho exclusivo de quem jogou o alfa (o teste com amigos). A cada ${C.faisca.intervaloSeg[0] / 60} a ${C.faisca.intervaloSeg[1] / 60} min ele brilha: toque nele e chega um <b>cliente dourado</b>, que paga uns ${C.faisca.douradoMinutos} minutos de vendas (nunca menos que um VIP). E, <b>1 vez por dia</b>, ele espanta um problema antes de chegar. Só funciona com ele escolhido como pet.` },
           { p: 'Tem modo escuro?',
-            r: 'Sim! No menu ⚙︎: <b>Modo escuro</b> escurece o painel e os menus (a loja continua igual). Também tem <b>Letra maior</b> e <b>Menos animação</b>, que tira balanços, piscadas e confetes.' },
+            r: 'Sim! Na aba ⚙︎ Ajustes: <b>Modo escuro</b> escurece o painel e os menus (a loja continua igual). Também tem <b>Letra maior</b> e <b>Menos animação</b>, que tira balanços, piscadas e confetes.' },
         ],
       },
       {
@@ -208,7 +210,7 @@
           { p: 'O jogo salva sozinho?',
             r: 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, guarde um backup.' },
           { p: 'Como passo o jogo para outro celular?',
-            r: 'No menu ⚙︎ → Backup, toque em <b>Copiar</b> e guarde o código (no WhatsApp, por exemplo). No outro aparelho, cole em <b>Importar código</b>. Também dá para salvar e abrir como arquivo.' },
+            r: 'Na aba ⚙︎ Ajustes → Backup, toque em <b>Copiar</b> e guarde o código (no WhatsApp, por exemplo). No outro aparelho, cole em <b>Importar código</b>. Também dá para salvar e abrir como arquivo.' },
           { p: 'O jogo não atualizou. E agora?',
             r: 'Feche o jogo e abra de novo. No computador, recarregue com Ctrl+F5.' },
         ],
