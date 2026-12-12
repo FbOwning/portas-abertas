@@ -38,8 +38,9 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   fechado. Para junto com a loja na crise. Lista na aba ⭐ Progresso.
 - Despesa: da 3ª loja em diante entra imposto de 35% sobre as vendas da loja (não da rede);
   o Contador e o Pão-duro reduzem a despesa toda.
-- Árvore de talentos: estrelas compram talentos permanentes em 3 ramos (Vendas, Gestão,
-  Habilidade). Dá para refazer de graça. Talentos de começo (caixa e estoque) valem na
+- Árvore de talentos: estrelas compram talentos permanentes em 5 ramos (Vendas, Gestão,
+  Habilidade, Equipe e Ofício), mais a Maestria ♾️ (abre com tudo completo; +1% de vendas por nível,
+  nível n custa n estrelas, sem limite). Dá para refazer de graça. Talentos de começo (caixa e estoque) valem na
   hora em que você compra, uma vez por loja.
 - Nome da loja: escolhido depois do tutorial, aparece no letreiro e passa para as
   próximas lojas. Trocar na aba ⚙︎ Ajustes.
@@ -55,13 +56,16 @@ Web app instalável na tela inicial do iPhone, funciona sem internet.
   porta, Estoquista repõe). A prateleira esvazia a cada venda; vazia, o cliente vai embora.
   O Estoquista repõe da metade para baixo; sem ele, o dono repõe quando está quase acabando.
   Toque na prateleira para repor 1 item.
-- Ramos: Lojinha, Padaria, Mercadinho, Oficina, Sorveteria, Salão, Pet shop, Pizzaria, Farmácia e Loja de roupas, liberados vendendo lojas;
+- Ramos: Lojinha, Padaria, Mercadinho, Oficina, Sorveteria, Salão, Pet shop, Pizzaria, Cafeteria, Farmácia, Loja de roupas e Loja de games, liberados vendendo lojas;
   cada um com clientes, gastos e visual próprios. A Pizzaria lota à noite (17h–3h, pela hora
   do celular, com o jogo aberto) e a Farmácia tem menos problemas, mas frenesi mais fraco.
 - Ramos novos (Atualização 2): 🛒 Mercadinho libera na 1ª venda, junto com a Padaria (prateleira em
   dobro, mas cada cliente tira 2 itens: o Estoquista pesa mais); 👗 Loja de roupas libera na 6ª,
   com datas especiais inventadas (2 min, +80% de clientes) que valem mais nas datas reais
   (Dia das Mães, Namorados, Pais, Black Friday e 18 a 24/12).
+- Ramos novos (Atualização 4b): ☕ Cafeteria libera na 4ª venda (pico das 6h às 11h; a Chuva traz
+  clientes; Máquina de espresso faz entrar 2 clientes); 🎮 Loja de games libera na 7ª (VIP 2× mais comum;
+  Fliperama: o próximo cliente paga +80%; evento próprio Lançamento).
 - Ramos novos (Atualização 3b): 🍦 Sorveteria libera na 2ª venda (muitos clientes baratos, pico das
   12h às 17h, perde mais na Chuva); 🐾 Pet shop libera na 3ª (poucos clientes caros; alguns chegam
   com o bichinho).

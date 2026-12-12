@@ -21,6 +21,8 @@
     roupas: ['👕', '👗', '👖', '👟', '🧣', '👜'],
     sorveteria: ['🍦', '🍨', '🧁', '🍫', '🍓', '🥤'],
     petshop: ['🦴', '🥫', '🧸', '🐾', '🧴', '🦮'],
+    cafeteria: ['☕', '🥐', '🍰', '🍪', '🧁', '🥤'],
+    games: ['🎮', '🕹️', '💿', '🎧', '👾', '🃏'],
   };
 
   // Falas de cada função (balõezinhos)
@@ -42,6 +44,8 @@
     roupas: { promo: ['Ficou lindo!', 'Tem no seu tamanho!'], recebe: ['Quer provar alguma peça?'], cobra: ['Quer embrulhar pra presente?'] },
     sorveteria: { promo: ['Prova esse sabor!', 'Hoje tem cobertura dupla!'], recebe: ['Casquinha ou copinho?'], cobra: ['Quer mais uma bola?'] },
     petshop: { promo: ['Ração nova chegou!', 'Banho com perfume!'], recebe: ['Que fofura!', 'Como ele se chama?'], cobra: ['Ele vai sair cheiroso!'] },
+    cafeteria: { promo: ['Pão de queijo saindo!', 'Prova o bolo de hoje!'], recebe: ['Bom dia! Cafezinho?', 'Pingado ou espresso?'], cobra: ['Vai querer pra viagem?'] },
+    games: { promo: ['Lançamento chegou!', 'Edição de colecionador!'], recebe: ['Fala, gamer!', 'Procurando algum jogo?'], cobra: ['Quer a garantia estendida?'] },
   };
   const FALAS_BASE = JSON.parse(JSON.stringify(FALAS));
   function falasDoRamo(ramo) {
@@ -59,6 +63,8 @@
     moto: '<div class="moto-corpo">🛵</div><div class="caixa-pizza">🍕</div>',
     sabores: '<div class="vitrine-sorvete"><span class="pote p1"></span><span class="pote p2"></span><span class="pote p3"></span><span class="pote p4"></span></div><div class="cobertura"></div><div class="casquinha">🍦</div><div class="placa-sab">SABORES</div>',
     banheira: '<div class="espuma"><i></i><i></i><i></i></div><div class="cao">🐕</div><div class="banheira-corpo"></div><i class="pe-b b1"></i><i class="pe-b b2"></i><div class="limpo">✨🐕✨</div>',
+    espresso: '<div class="placa-cafe">CAFÉ</div><div class="maquina"><i class="bico"></i><i class="xicara"></i><i class="botao b1"></i><i class="botao b2"></i></div><div class="vapor"><i></i><i></i><i></i></div><div class="balcao-cafe"></div>',
+    fliperama: '<div class="arcade"><div class="tela"><span class="nave">👾</span><span class="recorde">RECORDE!</span></div><div class="painel"><i class="manche"></i><i class="bt b1"></i><i class="bt b2"></i></div><div class="base-arc"></div></div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 

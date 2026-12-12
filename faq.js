@@ -7,7 +7,7 @@
   function textoToque(b, peca) {
     const pct = (x) => `${Math.round(x * 100)}%`;
     const quem = b.restam > 1 ? `os próximos ${b.restam} clientes` : 'o próximo cliente';
-    if (b.clientesNovos) return 'entra um cliente na hora';
+    if (b.clientesNovos) return b.clientesNovos > 1 ? `entram ${b.clientesNovos} clientes na hora` : 'entra um cliente na hora';
     if (b.vendaDireta) return `${(peca && peca.toque && peca.toque.textoVenda) || 'a venda sai'} e o valor de ${b.vendaDireta > 1 ? b.vendaDireta + ' pedidos' : 'um pedido'} entra no caixa na hora, sem cliente na loja`;
     if (b.vip) return `${quem} ${b.restam > 1 ? 'viram' : 'vira'} VIP`;
     if (b.itens > 1) return `${quem} ${b.restam > 1 ? 'levam' : 'leva'} ${b.itens} itens${b.restam > 1 ? ' cada' : ''}`;
@@ -158,6 +158,10 @@
             r: `À tarde, pela hora do seu celular: das ${C.ramos.sorveteria.picoPorHora[0].de}h às ${C.ramos.sorveteria.picoPorHora[0].ate}h chegam ${String(C.ramos.sorveteria.picoPorHora[0].x).replace('.', ',')}× clientes. De noite e de madrugada o movimento cai. Na Chuva ela perde ${pct(1 - C.ramos.sorveteria.chuvaClientes)} dos clientes, mais que os outros ramos.` },
           { p: 'O que tem de diferente no Mercadinho?',
             r: `Prateleira com o dobro do tamanho, mas cada cliente enche o carrinho e tira ${C.ramos.mercadinho.itensPorCliente} itens. Ela esvazia rápido: sem o Estoquista, você perde mais clientes que nos outros ramos.` },
+          ...(C.ramos.cafeteria ? [{ p: 'Quando a Cafeteria vende mais?',
+            r: `De manhã, pela hora do seu celular: das ${C.ramos.cafeteria.picoPorHora[0].de}h às ${C.ramos.cafeteria.picoPorHora[0].ate}h chegam ${String(C.ramos.cafeteria.picoPorHora[0].x).replace('.', ',')}× clientes; de noite o movimento cai. É o único ramo em que a Chuva <b>traz</b> clientes: ${pct(C.ramos.cafeteria.chuvaClientes - 1)} a mais (café quente!).` }] : []),
+          ...(C.ramos.games ? [{ p: 'O que tem de diferente na Loja de games?',
+            r: `Poucos clientes, mas o VIP aparece ${String(C.ramos.games.vip).replace('.', ',')}× mais (são os colecionadores). Ela tem um evento só dela, o 🎮 <b>Lançamento</b>, que dura ${tempo(C.eventos.tipos.lancamento.duracaoSeg)} e traz ${pct(C.eventos.tipos.lancamento.clientes - 1)} mais clientes.` }] : []),
           { p: 'O que são as datas especiais da Loja de roupas?',
             r: `Eventos só dela (${DE.nomes.slice(0, 3).join(', ')}…) que duram ${tempo(DE.duracaoSeg)} e trazem ${pct(DE.clientes - 1)} mais clientes. Nas datas reais (Dia das Mães, dos Namorados, dos Pais, Black Friday e a semana antes do Natal) elas vêm ${DE.dataReal.peso}× mais vezes e trazem ${pct(DE.dataReal.clientes - 1)} mais clientes.` },
         ],
@@ -167,7 +171,7 @@
         perguntas: [
           { p: 'O que é a peça do ramo?',
             r: `Alguns ramos têm uma peça que funciona: ${comPeca.map((r) => `${r.peca.icone} ${r.peca.nome} (${r.nome})`).join(', ')}. Ela pede um toque de vez em quando e tem um poder para ligar no botão verde, ao lado do Frenesi. Tocar é opcional: quem não toca vende igual, quem toca ganha mais.` },
-          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto|Banheira)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
+          ...comPeca.map((r) => ({ p: `Como funciona ${/^(Vitrine|Ilha|Cadeira|Moto|Banheira|Máquina)/.test(r.peca.nome) ? 'a' : 'o'} ${r.peca.nome}?`,
             r: `Quando aparecer "${r.peca.frasePedido}", toque na peça: ${efeitoToque(r.peca.toque.bonus, r.peca)}. O poder <b>${r.peca.poder.nome}</b> dura ${tempo(r.peca.poder.duracaoSeg)} (${efeitoPoder(r.peca.poder)}) e recarrega em ${tempo(r.peca.poder.recargaSeg)}.` })),
           { p: 'A peça funciona com o jogo fechado?',
             r: 'Não. Ela só funciona com o jogo aberto; fechado, a loja vende normalmente, como se a peça não existisse. A recarga do poder continua contando com o jogo fechado.' },
@@ -182,6 +186,10 @@
             r: 'Sim. Na árvore de talentos, toque em <b>↺ Refazer</b>: as estrelas voltam, de graça. Os talentos de começo de loja (caixa e estoque) valem quando você compra, uma vez por loja.' },
           { p: 'Que talentos ajudam a vender a loja mais rápido?',
             r: 'Os do ramo Vendas (vitrine, simpatia, fama, boca a boca), porque aumentam o faturamento em todas as lojas. Talentos de começo ajudam só no início de cada loja.' },
+          { p: 'O que fazem os talentos de Equipe e Ofício?',
+            r: `<b>👥 Equipe</b> deixa os funcionários mais baratos e melhores: contratação e salário menores, Estoquista mais rápido e Caixa ágil mais forte. <b>🛠️ Ofício</b> reforça o resto: encomendas pagam mais, o toque da peça rende mais, o poder da peça recarrega mais rápido e a dívida é paga mais rápido.` },
+          ...(C.maestria ? [{ p: 'O que é a Maestria ♾️?',
+            r: `É o talento sem fim: abre quando <b>todos</b> os outros talentos estão completos. Cada nível dá ${pct(C.maestria.bonusVendas)} de vendas e custa uma estrela a mais que o anterior (⭐1, ⭐2, ⭐3…). Assim sempre há onde gastar estrela.` }] : []),
           { p: 'O que as conquistas dão?',
             r: `Há ${conquistas} conquistas, e cada uma dá um bônus permanente. A lista, com o bônus de cada uma, fica na seção Conquistas, mais abaixo na tela.` },
         ],

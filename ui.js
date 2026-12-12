@@ -284,7 +284,11 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 14;
+  const NOVIDADES = 15;
+  const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
+    A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
+    A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
+    E a árvore ganhou os ramos <b>👥 Equipe</b> e <b>🛠️ Ofício</b>, mais a <b>Maestria ♾️</b>: com tudo completo, cada nível dá +1% de vendas, sem limite.</span></div>`;
   const CONQ_4A = `<div class="novidade"><b>🏆 Conquistas em séries e pets especiais</b><span>Chegaram <b>11 séries de conquistas</b> com 🥉 bronze (dinheiro), 🥈 prata (1 ⭐) e 🥇 ouro (um <b>título</b> para mostrar no topo), mais <b>6 secretas</b>. Tudo com barra de progresso na aba ⭐ Progresso.
     O ouro de algumas séries libera <b>pets especiais</b> com bônus: 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia e 🐢 Tartaruga dourada.</span></div>`;
   const ABAS = `<div class="novidade"><b>🗂️ Abas embaixo</b><span>A tela ficou organizada em abas: <b>🏪 Loja</b> (tudo do dia a dia), <b>⬆️ Crescer</b>, <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, rede e estatísticas) e <b>⚙︎ Ajustes</b>. A bolinha vermelha avisa quando tem algo para ver.
@@ -316,7 +320,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${CONQ_4A}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${TALENTOS_4B}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -362,7 +366,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -385,13 +389,22 @@
       }).join('');
       return `<div class="ramo-talento"><div class="rt-topo">${ramo.icone} ${ramo.nome}</div>${nos}</div>`;
     }).join('');
+    // Maestria ♾️: abre com todos os talentos no máximo; nível n custa n estrelas, sem limite
+    const M = C.maestria, mNv = E.skillLevel(s, 'maestria'), mLivre = E.maestriaAberta(s), mPode = E.canBuySkill(s, 'maestria');
+    const maestria = M ? `<div class="ramo-talento maestria"><div class="rt-topo">${M.icone} ${M.nome}</div>
+      <button class="no-talento ${mNv ? 'tem' : ''} ${mLivre ? '' : 'trancado'} ${mPode ? 'pode' : ''}" data-acao="talento" data-k="maestria">
+        <span class="nt-ico">${mLivre ? M.icone : '🔒'}</span>
+        <span class="nt-nome">${M.nome}${mNv ? ` nv ${mNv}` : ''}</span>
+        <span class="nt-efeito">${M.efeito}${mNv ? ` (hoje +${mNv}%)` : ''}</span>
+        <span class="nt-custo">${!mLivre ? 'Abre com todos os talentos completos' : `${mPode ? 'Comprar' : 'Custa'} ⭐${E.skillCost(s, 'maestria')}`}</span>
+      </button></div>` : '';
     const j = $('janela'), rolagem = janelaAtual === 'talentos' ? j.scrollTop : 0;
     abrir('talentos', `
       <h3>⭐ Talentos</h3>
       ${nota ? `<p class="resultado pos" style="font-size:16px">${nota}</p>` : ''}
       <p>Você tem <b class="estrelas-disp">⭐ ${disp}</b> para gastar${s.stars ? ` (de ${s.stars} ganhas)` : ''}.
       Ganhe estrelas vendendo lojas. Os talentos valem para sempre, em todas as lojas.</p>
-      <div class="arvore">${ramos}</div>
+      <div class="arvore">${ramos}</div>${maestria}
       <div class="linha-btn">
         <button class="btn claro" data-acao="talentos-refazer" ${E.canResetSkills(s) ? '' : 'disabled'}>↺ Refazer</button>
         <button class="btn" data-acao="fechar">Fechar</button>
@@ -399,14 +412,15 @@
     j.scrollTop = rolagem;
   }
   function comprarTalento(k) {
-    const t = E.TALENTOS[k];
+    const t = E.TALENTOS[k] || (k === 'maestria' ? { ...C.maestria, max: Infinity } : null);
+    if (!t) return;
     const caixaAntes = s.cash;
     if (E.buySkill(s, k)) {
       Som.tocar('conquista');
       cena.evento('talento');
       aviso(`${t.icone} ${t.nome} nível ${E.skillLevel(s, k)}!${s.cash > caixaAntes ? ` +${R$int(s.cash - caixaAntes)} no caixa` : ''}`, 'ouro');
       salvar();
-    } else if (!E.skillUnlocked(s, k)) aviso('Libere o talento de cima antes.');
+    } else if (!E.skillUnlocked(s, k)) aviso(k === 'maestria' ? 'A Maestria abre quando todos os talentos estiverem completos.' : 'Libere o talento de cima antes.');
     else if (E.skillLevel(s, k) >= t.max) aviso('Esse talento já está completo.');
     else if (s.crisis) aviso('Saia da crise antes.');
     else { aviso('Faltam estrelas. Venda uma loja para ganhar mais ⭐'); Som.tocar('erro'); }
@@ -417,7 +431,8 @@
     const disp = E.starsAvailable(s);
     $('contEstrelas').textContent = s.stars ? `⭐ ${disp} para gastar` : '';
     const ativos = Object.keys(E.TALENTOS).filter((k) => E.skillLevel(s, k) > 0)
-      .map((k) => `<span class="chip-talento">${E.TALENTOS[k].icone} ${E.TALENTOS[k].nome} <b>${E.skillLevel(s, k)}</b></span>`).join('');
+      .map((k) => `<span class="chip-talento">${E.TALENTOS[k].icone} ${E.TALENTOS[k].nome} <b>${E.skillLevel(s, k)}</b></span>`).join('')
+      + (E.skillLevel(s, 'maestria') ? `<span class="chip-talento">${C.maestria.icone} ${C.maestria.nome} <b>${E.skillLevel(s, 'maestria')}</b></span>` : '');
     trocar('talentosResumo', `
       <div class="cartao talentos-cartao ${disp > 0 ? 'tem-estrela' : ''}">
         <div class="emoji">🌳</div>
