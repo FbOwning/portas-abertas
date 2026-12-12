@@ -44,8 +44,11 @@ function jogar(seed) {
     // gasta estrelas na árvore (o talento liberado mais barato, alternando)
     if (E.buySkill) {
       for (let n = 0; n < 20; n++) {
-        const k = Object.keys(E.TALENTOS).filter((k) => E.canBuySkill(s, k))
-          .sort((a, b) => E.skillLevel(s, a) - E.skillLevel(s, b))[0];
+        // ramos antigos primeiro (como antes da 4b), depois Equipe/Ofício e a Maestria
+        const novo = (k) => (['equipe', 'oficio'].includes(E.TALENTOS[k].ramo) ? 1 : 0);
+        const lista = Object.keys(E.TALENTOS).filter((k) => E.canBuySkill(s, k))
+          .sort((a, b) => novo(a) - novo(b) || E.skillLevel(s, a) - E.skillLevel(s, b));
+        const k = lista[0] || (E.canBuySkill(s, 'maestria') ? 'maestria' : null);
         if (!k) break;
         E.buySkill(s, k);
       }
@@ -54,7 +57,7 @@ function jogar(seed) {
     if (E.canSell(s)) {
       // ramos novos (Atualização 2) só quando forçados, para comparar com versões antigas
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1)
-        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop'].includes(k) || k === process.env.RAMO));
+        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop', 'cafeteria', 'games'].includes(k) || k === process.env.RAMO));
       // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
       // padrão: o Salão quando liberado (base estável para comparar com versões antigas)
