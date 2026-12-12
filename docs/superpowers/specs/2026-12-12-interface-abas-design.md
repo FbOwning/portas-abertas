@@ -43,6 +43,15 @@ missão cumprida, um cartão "✅ Missão pronta! Resgatar" que resgata ali mesm
 estatísticas e rede de lojas.
 **⚙︎ Ajustes:** som, música, aparência, pet, nome da loja, novidades, tutorial, dúvidas, backup.
 
+**Modo do botão rápido (pedido em 12/12):** um botão pequeno colado à direita do botão
+rápido troca o modo a cada toque:
+- **⭐ Melhor** (padrão, como hoje): a que mais rende pelo preço; esgotadas, a mais barata das outras.
+- **💲 Mais barato:** a evolução de menor preço entre todas as disponíveis do ramo (incluindo
+  Megafone e melhoria da peça), não importa o quanto rende.
+O modo é preferência (`settings.rapidoModo`: `'melhor'` ou `'barato'`), fica salvo e continua
+depois de vender a loja. Ao trocar, aparece um aviso curto ("Botão rápido: mais barato").
+O botão de modo some junto com o botão rápido (crise, tudo no máximo).
+
 **Continua igual:** janelas por cima (venda, crise, minigames, novidades) abrem em qualquer
 aba; crise e venda continuam saltando por cima de tudo.
 
