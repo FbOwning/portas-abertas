@@ -419,10 +419,11 @@
     },
 
     // ---------- Bônus por voltar em dias seguidos ----------
-    // Recompensa em minutos de vendas, do 1º ao 7º dia de cada semana seguida.
-    // Do 8º dia em diante a roda recomeça numa semana nova, e cada semana completa soma um extra.
+    // Recompensa em minutos de vendas, do 1º ao 7º dia seguido.
+    // Do 8º dia em diante a tela mostra uma semana nova (8 a 14...), mas o presente nunca diminui:
+    // cada dia seguido soma bonusDiarioPorDia minutos ao último valor da tabela.
     bonusDiario: [10, 15, 20, 30, 40, 60, 90],
-    bonusDiarioSemana: { extra: 0.10, max: 0.50 },  // +10% por semana completa, até +50%
+    bonusDiarioPorDia: 10,
 
     // ---------- Eventos aleatórios (só com o jogo aberto) ----------
     eventos: {

@@ -1114,11 +1114,12 @@
     }
     function minutosDeVenda(s, m) { return Math.round(baseSalesPerMin(s) * m); }
 
-    // Em que semana e dia da roda do presente cai a sequência (1º a 7º dia; depois semana 2, 3...)
+    // Em que semana e dia da roda do presente cai a sequência, e quantos minutos de vendas ele vale.
+    // Nunca diminui: depois do 7º dia, cada dia seguido soma bonusDiarioPorDia minutos.
     function diaDoPresente(streak) {
-      const n = C.bonusDiario.length, i = Math.max(1, streak || 1) - 1;
-      const semana = Math.floor(i / n) + 1, cfg = C.bonusDiarioSemana || { extra: 0, max: 0 };
-      return { semana, dia: (i % n) + 1, extra: Math.round(Math.min((semana - 1) * cfg.extra, cfg.max) * 100) / 100 };
+      const tab = C.bonusDiario, n = tab.length, k = Math.max(1, streak || 1), i = k - 1;
+      const minutos = k <= n ? tab[i] : tab[n - 1] + (k - n) * (C.bonusDiarioPorDia || 0);
+      return { semana: Math.floor(i / n) + 1, dia: (i % n) + 1, minutos };
     }
 
     // Chamar ao abrir o jogo (dayKey = data local 'AAAA-MM-DD')
@@ -1133,7 +1134,7 @@
       if (!s.stats.firstDay) s.stats.firstDay = dayKey;
       d.day = dayKey;
       const p = diaDoPresente(d.streak);
-      d.bonusPendente = Math.round(minutosDeVenda(s, C.bonusDiario[p.dia - 1]) * (1 + p.extra) * (1 + bonus(s, 'presenteExtra')));
+      d.bonusPendente = Math.round(minutosDeVenda(s, p.minutos) * (1 + bonus(s, 'presenteExtra')));
       return { streak: d.streak, bonus: d.bonusPendente };
     }
 

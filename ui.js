@@ -321,7 +321,7 @@
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
   const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Caixa cobra, Vendedora recebe e Estoquista repõe.
     A prateleira esvazia com as vendas e, vazia, o cliente vai embora. <b>Toque nela para repor.</b></span></div>`;
-  const PRESENTE_SEMANAS = `<div class="novidade"><b>🎁 Presente diário em semanas</b><span>Passou do 7º dia seguido? Começa a <b>semana 2</b>, e cada semana completa deixa todos os presentes <b>10% maiores</b> (até +50%). Só não pode pular um dia!</span></div>`;
+  const PRESENTE_SEMANAS = `<div class="novidade"><b>🎁 Presente diário em semanas</b><span>Passou do 7º dia seguido? A tela mostra a <b>semana 2</b> (dias 8 a 14…) e o presente <b>nunca para de crescer</b>: cada dia seguido vale mais que o anterior. Só não pode pular um dia!</span></div>`;
   const FAISCA_RAPIDO = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Faísca mais esperto</b><span>Agora ele brilha a cada <b>3 a 5 minutos</b> e espera seu toque por <b>45 segundos</b>.</span></div>`;
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
@@ -491,7 +491,7 @@
       const dia = i + 1, atual = p.dia;
       return `<div class="dia ${dia < atual ? 'feito' : dia === atual ? 'hoje' : ''}"><b>${base + dia}</b><span>${dia === n ? '🎁' : dia < atual ? '✓' : '🪙'}</span></div>`;
     }).join('');
-    const semana = p.semana > 1 ? `<p class="semana-presente">Semana ${p.semana} · presentes <b>+${Math.round(p.extra * 100)}%</b>${p.extra < (C.bonusDiarioSemana || {}).max ? ' (cresce a cada semana)' : ' (no máximo!)'}</p>` : '';
+    const semana = p.semana > 1 ? `<p class="semana-presente">Semana ${p.semana} · amanhã vale <b>+${C.bonusDiarioPorDia} min</b> de vendas</p>` : '';
     abrir('bonus', `
       <h3>${d.streak > 1 ? `🔥 ${d.streak} dias seguidos!` : '☀️ Bom dia, empreendedor!'}</h3>
       <p>${d.streak > 1 ? 'Você voltou mais um dia. O presente cresce a cada dia seguido.' : 'Volte amanhã para o presente crescer. Se pular um dia, recomeça.'}</p>

@@ -497,7 +497,7 @@ test('bônus diário cresce com dias seguidos e zera se pular um dia', () => {
   assert.equal(E.startDay(s, '2027-01-01').streak, 2);
 });
 
-test('bônus diário: do 8º dia em diante a roda recomeça numa semana nova, +10% por semana (até +50%)', () => {
+test('bônus diário: depois do 7º dia a tela vira semana nova e o presente nunca diminui', () => {
   const E = engine();
   const s = E.newGame(T0);
   const dia = (n) => `2026-12-${String(n).padStart(2, '0')}`;
@@ -505,13 +505,12 @@ test('bônus diário: do 8º dia em diante a roda recomeça numa semana nova, +1
   for (let n = 1; n <= 31; n++) r.push(E.startDay(s, dia(n)));
   assert.equal(r[6].bonus, 1080, 'dia 7: 90 min x R$12');
   assert.equal(r[7].streak, 8);
-  assert.equal(r[7].bonus, Math.round(120 * 1.1), 'dia 8: volta ao valor do dia 1, +10%');
-  assert.deepEqual(E.diaDoPresente(8), { semana: 2, dia: 1, extra: 0.1 });
-  assert.deepEqual(E.diaDoPresente(14), { semana: 2, dia: 7, extra: 0.1 });
-  assert.deepEqual(E.diaDoPresente(15), { semana: 3, dia: 1, extra: 0.2 });
-  assert.deepEqual(E.diaDoPresente(1), { semana: 1, dia: 1, extra: 0 });
-  assert.equal(E.diaDoPresente(100).extra, 0.5, 'teto de +50%');
-  assert.equal(r[13].bonus, Math.round(1080 * 1.1), 'dia 14: 7º da semana 2');
+  assert.equal(r[7].bonus, 1200, 'dia 8: 100 min x R$12');
+  for (let i = 1; i < r.length; i++) assert.ok(r[i].bonus > r[i - 1].bonus, `dia ${i + 1} vale mais que o anterior`);
+  assert.deepEqual(E.diaDoPresente(1), { semana: 1, dia: 1, minutos: 10 });
+  assert.deepEqual(E.diaDoPresente(8), { semana: 2, dia: 1, minutos: 100 });
+  assert.deepEqual(E.diaDoPresente(14), { semana: 2, dia: 7, minutos: 160 });
+  assert.deepEqual(E.diaDoPresente(15), { semana: 3, dia: 1, minutos: 170 });
 });
 
 test('pegar o bônus diário põe dinheiro no caixa uma vez só', () => {
