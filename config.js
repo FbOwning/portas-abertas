@@ -270,7 +270,7 @@
     alfa: { ate: '2026-12-13' }, // o alfa termina no domingo 13/12
     // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP que paga douradoMinutos de vendas).
     // Guardião: espanta o 1º problema de cada dia.
-    faisca: { intervaloSeg: [720, 900], janelaSeg: 20, douradoMinutos: 6 },
+    faisca: { intervaloSeg: [180, 300], janelaSeg: 45, douradoMinutos: 6 },
 
     // ---------- Nomes sorteados no dado (por ramo) ----------
     // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto
@@ -419,8 +419,10 @@
     },
 
     // ---------- Bônus por voltar em dias seguidos ----------
-    // Recompensa em minutos de vendas, do 1º ao 7º dia seguido (depois repete o último).
+    // Recompensa em minutos de vendas, do 1º ao 7º dia de cada semana seguida.
+    // Do 8º dia em diante a roda recomeça numa semana nova, e cada semana completa soma um extra.
     bonusDiario: [10, 15, 20, 30, 40, 60, 90],
+    bonusDiarioSemana: { extra: 0.10, max: 0.50 },  // +10% por semana completa, até +50%
 
     // ---------- Eventos aleatórios (só com o jogo aberto) ----------
     eventos: {

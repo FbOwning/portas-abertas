@@ -202,7 +202,7 @@
           { p: 'E as missões da semana?',
             r: `Na aba <b>Semana</b> das missões: ${C.missoesSemana.porSemana} missões maiores, que valem a semana toda e viram na <b>segunda-feira</b>. Cada uma paga em dinheiro, e fechar as ${C.missoesSemana.porSemana} dá <b>+${C.missoesSemana.estrelas} ⭐</b> para os talentos.` },
           { p: 'O que é o presente diário?',
-            r: `Um bônus por abrir o jogo em dias seguidos. Ele cresce até o ${C.bonusDiario.length}º dia seguido; se pular um dia, recomeça.` },
+            r: `Um bônus por abrir o jogo em dias seguidos. Ele cresce até o ${C.bonusDiario.length}º dia seguido; depois começa uma semana nova, e cada semana completa deixa todos os presentes ${Math.round(C.bonusDiarioSemana.extra * 100)}% maiores (até +${Math.round(C.bonusDiarioSemana.max * 100)}%). Se pular um dia, recomeça do zero.` },
         ],
       },
       {

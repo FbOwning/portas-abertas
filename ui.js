@@ -291,7 +291,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 15;
+  const NOVIDADES = 16;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -321,13 +321,15 @@
     Na crise, o empréstimo vira <b>dívida</b> e a família ajuda 1 vez por dia. Missões novas a cada <b>8 horas</b>.</span></div>`;
   const LOJA_VIVA = `<div class="novidade"><b>🧑‍🤝‍🧑 Funcionários em ação</b><span>Caixa cobra, Vendedora recebe e Estoquista repõe.
     A prateleira esvazia com as vendas e, vazia, o cliente vai embora. <b>Toque nela para repor.</b></span></div>`;
+  const PRESENTE_SEMANAS = `<div class="novidade"><b>🎁 Presente diário em semanas</b><span>Passou do 7º dia seguido? Começa a <b>semana 2</b>, e cada semana completa deixa todos os presentes <b>10% maiores</b> (até +50%). Só não pode pular um dia!</span></div>`;
+  const FAISCA_RAPIDO = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Faísca mais esperto</b><span>Agora ele brilha a cada <b>3 a 5 minutos</b> e espera seu toque por <b>45 segundos</b>.</span></div>`;
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
     const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${TALENTOS_4B}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${PRESENTE_SEMANAS}${s.alfa ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -484,14 +486,16 @@
 
   // ---------- Bônus de dias seguidos ----------
   function mostrarBonusDiario() {
-    const d = s.daily, n = C.bonusDiario.length;
+    const d = s.daily, n = C.bonusDiario.length, p = E.diaDoPresente(d.streak), base = (p.semana - 1) * n;
     const bolinhas = C.bonusDiario.map((_, i) => {
-      const dia = i + 1, atual = Math.min(d.streak, n);
-      return `<div class="dia ${dia < atual ? 'feito' : dia === atual ? 'hoje' : ''}"><b>${dia}</b><span>${dia === n ? '🎁' : dia < atual ? '✓' : '🪙'}</span></div>`;
+      const dia = i + 1, atual = p.dia;
+      return `<div class="dia ${dia < atual ? 'feito' : dia === atual ? 'hoje' : ''}"><b>${base + dia}</b><span>${dia === n ? '🎁' : dia < atual ? '✓' : '🪙'}</span></div>`;
     }).join('');
+    const semana = p.semana > 1 ? `<p class="semana-presente">Semana ${p.semana} · presentes <b>+${Math.round(p.extra * 100)}%</b>${p.extra < (C.bonusDiarioSemana || {}).max ? ' (cresce a cada semana)' : ' (no máximo!)'}</p>` : '';
     abrir('bonus', `
       <h3>${d.streak > 1 ? `🔥 ${d.streak} dias seguidos!` : '☀️ Bom dia, empreendedor!'}</h3>
       <p>${d.streak > 1 ? 'Você voltou mais um dia. O presente cresce a cada dia seguido.' : 'Volte amanhã para o presente crescer. Se pular um dia, recomeça.'}</p>
+      ${semana}
       <div class="dias">${bolinhas}</div>
       <p class="resultado pos">+${R$int(d.bonusPendente)}</p>
       <button class="btn grande ouro" data-acao="bonus-diario">Pegar o presente</button>`);

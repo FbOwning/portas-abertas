@@ -1114,6 +1114,13 @@
     }
     function minutosDeVenda(s, m) { return Math.round(baseSalesPerMin(s) * m); }
 
+    // Em que semana e dia da roda do presente cai a sequência (1º a 7º dia; depois semana 2, 3...)
+    function diaDoPresente(streak) {
+      const n = C.bonusDiario.length, i = Math.max(1, streak || 1) - 1;
+      const semana = Math.floor(i / n) + 1, cfg = C.bonusDiarioSemana || { extra: 0, max: 0 };
+      return { semana, dia: (i % n) + 1, extra: Math.round(Math.min((semana - 1) * cfg.extra, cfg.max) * 100) / 100 };
+    }
+
     // Chamar ao abrir o jogo (dayKey = data local 'AAAA-MM-DD')
     function startDay(s, dayKey) {
       const d = s.daily;
@@ -1125,8 +1132,8 @@
       s.stats.daysPlayed = (s.stats.daysPlayed || 0) + 1;
       if (!s.stats.firstDay) s.stats.firstDay = dayKey;
       d.day = dayKey;
-      const tabela = C.bonusDiario;
-      d.bonusPendente = Math.round(minutosDeVenda(s, tabela[Math.min(Math.max(1, d.streak), tabela.length) - 1]) * (1 + bonus(s, 'presenteExtra')));
+      const p = diaDoPresente(d.streak);
+      d.bonusPendente = Math.round(minutosDeVenda(s, C.bonusDiario[p.dia - 1]) * (1 + p.extra) * (1 + bonus(s, 'presenteExtra')));
       return { streak: d.streak, bonus: d.bonusPendente };
     }
 
@@ -1460,7 +1467,7 @@
       minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
-      setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
+      diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, makeSpecialEvent,

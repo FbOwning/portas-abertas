@@ -251,6 +251,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .dia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; text-align: center; padding: 6px 0; font-size: 12px; }
 .dia b { display: block; color: var(--suave); } .dia span { font-size: 16px; }
 .dia.feito { background: #e3f4ea; border-color: var(--menta); }
+.semana-presente { margin: 4px 0 0; font-size: 13px; color: var(--menta-escuro, #2f6b4f); }
 .dia.hoje { background: #fff3d6; border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(216,169,55,.35); transform: scale(1.08); }
 
 /* Missões */
