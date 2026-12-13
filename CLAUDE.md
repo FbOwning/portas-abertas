@@ -52,7 +52,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Interface com abas no rodapé (Loja, Crescer, Equipe, Progresso, Ajustes) e botão rápido com seletor ⭐ melhor / 💲 barato.
 - Sons do ambiente (música desligada por padrão), Faísca em pixel art 64×64.
 - Alfa encerra no domingo 13/12/2026 (`config.alfa.ate`).
-- Números atuais: cache `portas-abertas-v37` (`sw.js`), `NOVIDADES = 16` (`ui.js`), 257 testes passando (na branch `ajuste-presente-faisca`, aguardando OK).
+- Presente diário nunca diminui (do 8º dia em diante +10 min de vendas por dia, `bonusDiarioPorDia`; a tela mostra semana 2, 3...).
+  Faísca brilha a cada 3–5 min e espera 45 s.
+- Números atuais: cache `portas-abertas-v37` (`sw.js`), `NOVIDADES = 16` (`ui.js`), 257 testes passando.
 
 **Próximo:**
 - Atualização 5 "Dinheiro e dívidas", em duas entregas (5a: caloteiro com 3 jeitos, score de crédito, banco a qualquer
