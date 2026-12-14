@@ -768,8 +768,27 @@
       const def = C.problemas.tipos[type];
       const amount = Math.round(baseSalesPerMin(s) * def.valorEmMinutosDeVenda);
       const p = { id: s.nextId++, type, amount, createdAt: t };
-      if (type === 'boleto') p.juros = Math.round(amount * def.juros);
+      if (type === 'boleto') { p.juros = Math.round(amount * def.juros); p.jurosDesde = t; }
       return p;
+    }
+
+    // Boleto: juros que crescem a cada hora parado (até o teto)
+    function jurosAtuais(s, p) {
+      const b = C.boleto, desde = Number(p.jurosDesde);
+      const horas = isFinite(desde) ? Math.max(0, Math.min(b.jurosMaxHoras, (s.lastTick - desde) / (60 * MIN))) : 0;
+      return (p.juros || 0) * (1 + b.taxaPorHora * horas);
+    }
+    // Boletos parados há protestoHoras viram protesto (uma vez; também fechado e na crise)
+    function protestoTick(s, now, report) {
+      const b = C.boleto;
+      for (const p of s.problems) {
+        if (p.type !== 'boleto' || p.protestado || !isFinite(Number(p.jurosDesde))) continue;
+        if (now - p.jurosDesde < b.protestoHoras * 60 * MIN) continue;
+        p.protestado = true;
+        p.multa = Math.round(p.amount * b.multaProtesto);
+        mudarScore(s, -C.credito.perdas.protesto, 'boleto protestado');
+        report.protestos = (report.protestos || 0) + 1;
+      }
     }
 
     // Quanto o jogador perde ao resolver (o desconto vem dos minigames)
@@ -779,8 +798,9 @@
       const leve = 1 - bonus(s, 'danoMenor');
       const contador = 1 - nivel(s, 'contador') * (efeito('contador', 'multasMenores') || 0);
       if (p.type === 'boleto') {
-        const juros = p.juros * (1 - res) * (1 - discount) * leve;
-        return { total: (p.amount + juros) * contador, punishment: juros * contador };
+        const juros = jurosAtuais(s, p) * (1 - res) * (1 - discount) * leve;
+        const multa = Number(p.multa) || 0; // protesto: a multa não tem desconto
+        return { total: (p.amount + juros + multa) * contador, punishment: (juros + multa) * contador };
       }
       const dano = p.amount * (1 - res) * leve * (1 - discount) * contador;
       return { total: dano, punishment: dano };
@@ -961,6 +981,7 @@
         if (s.order) s.order.ate += dt;
         for (const p of s.problems) if (p.cobrador) p.cobrador.volta += dt; // loja parada: o cobrador espera
         if (s.aVista) s.aVista.ate += dt; // e o prazo do banco também
+        protestoTick(s, now, report);     // o cartório não espera
         s.lastTick = now;
         return report;
       }
@@ -1048,6 +1069,7 @@
       }
       if (s.crisis || s.bankrupt) { if (s.aVista) s.aVista.ate += now - t; }
       else aVistaVence(s, now, report);
+      protestoTick(s, now, report);
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
@@ -1539,6 +1561,13 @@
       s.aVista = av && typeof av === 'object' && isFinite(Number(av.saldo)) && Number(av.saldo) > 0 && isFinite(Number(av.ate))
         ? { saldo: Number(av.saldo), ate: Number(av.ate) } : null;
       for (const p of s.problems) {
+        if (p && p.type === 'boleto') {
+          // save de antes dos juros crescentes: começa a contar agora (sem protesto retroativo)
+          if (!isFinite(Number(p.jurosDesde)) || p.jurosDesde === null) p.jurosDesde = now;
+          p.jurosDesde = Number(p.jurosDesde);
+          p.multa = Math.max(0, Number(p.multa) || 0);
+          p.protestado = p.protestado === true;
+        }
         if (!p || !p.cobrador) continue;
         const v = Number(p.cobrador.volta), r = Number(p.cobrador.recupera);
         if (p.type !== 'calote' || !isFinite(v)) delete p.cobrador;
@@ -1633,7 +1662,7 @@
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,

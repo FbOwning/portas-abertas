@@ -541,6 +541,11 @@
       perdas: { protesto: 150, aVistaEstourado: 200 },
     },
 
+    // ---------- Boleto atrasado (Atualização 5a): juros crescem por hora, também com o jogo fechado ----------
+    // juros atuais = juros do boleto × (1 + taxaPorHora × horas, até jurosMaxHoras); em protestoHoras vira protesto:
+    // multa de multaProtesto × valor, o score cai e o banco nega até pagar.
+    boleto: { taxaPorHora: 0.25, jurosMaxHoras: 24, protestoHoras: 6, multaProtesto: 0.30 },
+
     // ---------- Banco a qualquer hora (Atualização 5a) ----------
     // Limite = minutos de vendas × (score / 700), menos o que já deve. Juros mudam com o score
     // (fator 1 em 700; menor com score alto, maior com baixo, entre fatorJurosMin e fatorJurosMax).
