@@ -668,11 +668,11 @@ test('cobrança: mais toques, menos prejuízo do calote', () => {
   const s = E.newGame(T0);
   const p = E.makeProblem(s, T0, 'calote');
   s.problems.push(p);
-  const r = E.cobrancaResult(s, 12);
-  assert.ok(Math.abs(r.discount - 0.4) < 1e-9);
+  const r = E.cobrancaResult(s, 16); // metade de 32 toques
+  assert.ok(Math.abs(r.discount - 0.325) < 1e-9);
   const c = E.resolveProblem(s, p.id, r.discount);
-  assert.ok(Math.abs(c.total - p.amount * 0.6) < 1e-9);
-  assert.ok(Math.abs(E.cobrancaResult(s, 99).discount - 0.8) < 1e-9);
+  assert.ok(Math.abs(c.total - p.amount * 0.675) < 1e-9);
+  assert.ok(Math.abs(E.cobrancaResult(s, 99).discount - 0.65) < 1e-9);
 });
 
 test('papelada: cada acerto reduz a multa', () => {

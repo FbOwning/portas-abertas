@@ -533,9 +533,18 @@
       },
     },
 
+    // ---------- Cliente que não paga: os outros dois jeitos de cobrar (Atualização 5a) ----------
+    calote: {
+      // Cobrador: demora alguns minutos (também com o jogo fechado), recupera 85–100% e fica com 25%
+      cobrador: { minutos: 15, recupera: [0.85, 1], comissao: 0.25 },
+      // Tirar satisfação: com "chance" recebe tudo + ganho; senão paga o calote cheio + multa e os clientes ficam com medo
+      satisfacao: { chance: 0.65, ganho: 0.20, multa: 0.30, penalidade: { tipo: 'medo', clientes: 0.70, minutos: 5 } },
+    },
+
     // ---------- Minigames ----------
     minigames: {
-      cobranca: { segundos: 4, toquesParaMaximo: 24, descontoMaximo: 0.8 },   // cliente que não paga
+      // cliente que não paga: até 65%; com Lábia e bônus, nunca passa de tetoComBonus (só neste minigame)
+      cobranca: { segundos: 4, toquesParaMaximo: 32, descontoMaximo: 0.65, tetoComBonus: 0.75 },
       papelada: { rodadas: 3, segundosPorRodada: 3, descontoMaximo: 0.9 },    // fiscalização
       estoque:  { segundos: 10, minutosDeVendaPorCaixa: 1.5 },                // evento "Entrega"
     },

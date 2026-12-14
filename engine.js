@@ -349,7 +349,7 @@
     function debuffActive(s, tipo) { return !!(s.debuffs && s.lastTick < (s.debuffs[tipo] || 0)); }
     function debuffFactor(s, tipo, prop) {
       if (!debuffActive(s, tipo)) return 1;
-      const a = Object.values(C.crise.acoes).find((x) => x.penalidade && x.penalidade.tipo === tipo);
+      const a = Object.values(C.crise.acoes).concat(C.calote ? [C.calote.satisfacao] : []).find((x) => x.penalidade && x.penalidade.tipo === tipo);
       if (!a) return 1;
       const v = a.penalidade[prop];
       if (!Array.isArray(v)) return v;
@@ -371,7 +371,8 @@
     // Clientes por minuto sem frenesi nem evento
     function baseClientsPerMin(s) {
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s);
+        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s)
+        * debuffFactor(s, 'medo', 'clientes');
     }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
@@ -790,11 +791,56 @@
     function resolveProblem(s, id, discount) {
       if (s.crisis || s.bankrupt) return null;
       const p = s.problems.find((x) => x.id === id);
-      if (!p) return null;
+      if (!p || p.cobrador) return null; // com o cobrador a caminho, só ele resolve
       const c = applyProblem(s, p, discount);
       s.stats.problemsResolved += 1;
       checkCrisis(s);
       return c;
+    }
+
+    // ---------- Cliente que não paga: cobrador e tirar satisfação (5a) ----------
+    function chamarCobrador(s, id) {
+      if (s.crisis || s.bankrupt) return false;
+      const p = s.problems.find((x) => x.id === id);
+      if (!p || p.type !== 'calote' || p.cobrador) return false;
+      const cc = C.calote.cobrador;
+      p.cobrador = { volta: s.lastTick + cc.minutos * MIN, recupera: between(cc.recupera[0], cc.recupera[1]) };
+      return true;
+    }
+    function proximaVoltaCobrador(s) {
+      let v = Infinity;
+      for (const p of s.problems) if (p.cobrador && p.cobrador.volta < v) v = p.cobrador.volta;
+      return v;
+    }
+    // Resolve os cobradores que já voltaram até "t" (o dinheiro que faltava sai do caixa com a comissão)
+    function cobradoresVoltam(s, t, report) {
+      for (const p of s.problems.filter((x) => x.cobrador && x.cobrador.volta <= t)) {
+        const c = applyProblem(s, p, p.cobrador.recupera * (1 - C.calote.cobrador.comissao));
+        s.stats.problemsResolved += 1;
+        s.stats.cobradores = (s.stats.cobradores || 0) + 1;
+        (report.cobrador = report.cobrador || []).push({ id: p.id, total: c.total });
+      }
+    }
+    function tirarSatisfacao(s, id) {
+      if (s.crisis || s.bankrupt) return null;
+      const p = s.problems.find((x) => x.id === id);
+      if (!p || p.type !== 'calote' || p.cobrador) return null;
+      const sat = C.calote.satisfacao;
+      s.problems = s.problems.filter((x) => x.id !== p.id);
+      s.stats.problemsResolved += 1;
+      if (rng() < sat.chance) {
+        const valor = p.amount * sat.ganho;
+        s.cash += valor;
+        s.stats.satisfacoes = (s.stats.satisfacoes || 0) + 1;
+        return { ok: true, valor };
+      }
+      const valor = problemCost(s, p, 0).total + p.amount * sat.multa;
+      s.cash -= valor;
+      s.punishments.calote += 1;
+      s.debuffs = s.debuffs || {};
+      s.debuffs[sat.penalidade.tipo] = s.lastTick + sat.penalidade.minutos * MIN;
+      checkCrisis(s);
+      return { ok: false, valor };
     }
 
     function checkCrisis(s) {
@@ -822,6 +868,7 @@
         s.nextEventAt += dt;
         s.nextOrderAt += dt;
         if (s.order) s.order.ate += dt;
+        for (const p of s.problems) if (p.cobrador) p.cobrador.volta += dt; // loja parada: o cobrador espera
         s.lastTick = now;
         return report;
       }
@@ -835,7 +882,7 @@
         const debt = debtPerMin(s);
         // a dívida acaba no meio do trecho: corta o trecho ali
         const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
-        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida));
+        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)));
         const mins = (segEnd - t) / MIN;
         const daLoja = salesPerMin(s), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
@@ -867,13 +914,17 @@
         }
         t = segEnd;
 
+        if (proximaVoltaCobrador(s) <= t) {
+          cobradoresVoltam(s, t, report);
+          if (checkCrisis(s)) { report.crisis = true; break; }
+        }
         if (t >= s.nextProblemAt) {
           if (!(report.offline && s.problems.length >= maxPending(s)) && guardiaoEspanta(s, report)) {
             // o Faísca espantou: o problema não nasce
           } else if (s.problems.length >= maxPending(s)) {
             if (!report.offline) {
               // Presente e sem espaço: o problema mais antigo cobra sozinho
-              const old = s.problems[0];
+              const old = s.problems.find((x) => !x.cobrador) || s.problems[0];
               const c = applyProblem(s, old);
               report.forced.push({ type: old.type, total: c.total });
               s.problems.push(makeProblem(s, t));
@@ -894,6 +945,9 @@
       const fatorOnline = 1 + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'bonusVendas'), extra = vendeuMs > 0 ? alemMs / vendeuMs : 0;
       report.lojaOnline = report.offline && nivel(s, 'lojaOnline') > 0
         ? vendasLoja * extra + vendasLoja * (1 - extra) * (1 - 1 / fatorOnline) : 0;
+      // O cobrador trabalha também além do limite de horas fora; na crise ele espera
+      if (s.crisis || s.bankrupt) { for (const p of s.problems) if (p.cobrador) p.cobrador.volta += now - t; }
+      else if (proximaVoltaCobrador(s) <= now) { cobradoresVoltam(s, now, report); if (checkCrisis(s)) report.crisis = true; }
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
@@ -998,7 +1052,7 @@
     // Cliente que não paga: toques rápidos convencem o cliente
     function cobrancaResult(s, toques) {
       const g = C.minigames.cobranca;
-      const discount = Math.min(1, Math.min(1, toques / g.toquesParaMaximo) * g.descontoMaximo + bonus(s, 'descontoExtra'));
+      const discount = Math.min(g.tetoComBonus || 1, Math.min(1, toques / g.toquesParaMaximo) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect: toques >= g.toquesParaMaximo };
     }
@@ -1376,6 +1430,12 @@
       s.debuffs = { ...(o.debuffs || {}) };
       delete s.debuffs.parcelas; // as parcelas viraram dívida
       s.divida = Math.max(0, Number(o.divida) || 0);
+      for (const p of s.problems) {
+        if (!p || !p.cobrador) continue;
+        const v = Number(p.cobrador.volta), r = Number(p.cobrador.recupera);
+        if (p.type !== 'calote' || !isFinite(v)) delete p.cobrador;
+        else p.cobrador = { volta: v, recupera: isFinite(r) ? Math.max(0, Math.min(1, r)) : C.calote.cobrador.recupera[0] };
+      }
       s.familiaDia = typeof o.familiaDia === 'string' ? o.familiaDia : '';
       s.crisesSeguidas = Math.max(0, Math.floor(Number(o.crisesSeguidas) || 0));
       s.ultimaCriseFim = Number(o.ultimaCriseFim) || 0;
@@ -1465,7 +1525,7 @@
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
