@@ -56,12 +56,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   Faísca brilha a cada 3–5 min e espera 45 s.
 - Números atuais: cache `portas-abertas-v37` (`sw.js`), `NOVIDADES = 16` (`ui.js`), 257 testes passando.
 
+**Pronto na branch `atualizacao-5a`, esperando o OK do dono para ir ao `main`:**
+- 5a: caloteiro com 3 jeitos (minigame até 65%/teto 75%, cobrador 15 min, tirar satisfação), score de crédito
+  (`credito`), banco a qualquer hora na aba Loja (`banco`), boleto com juros por hora e protesto em 6 h (`boleto`;
+  boleto que nasce com o jogo fechado só conta na volta). Cache v38, `NOVIDADES = 17`, 290 testes.
+
 **Próximo:**
-- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a: caloteiro com 3 jeitos, score de crédito, banco a qualquer
-  hora, boleto com juros e protesto; 5b: agiota, Shopping e Academia).
+- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a pronta na branch; 5b: agiota + 5 ramos, um por venda da
+  8ª à 12ª: Academia, Floricultura, Restaurante japonês, Pousada e Shopping). A 5b usa `NOVIDADES = 18`.
   - Desenho: `docs/superpowers/specs/2026-12-12-atualizacao-5-design.md`
   - Plano: `docs/superpowers/plans/2026-12-12-atualizacao-5.md`
-  - **Parada:** o usuário ainda não leu o plano. Só começar quando ele disser que vamos voltar à Atualização 5.
   - Uma mensagem só para o grupo, depois da 5b.
 - Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia, caixa passando da borda
   em 320 px, bolinha da Crescer sempre acesa, encomendas do Pet shop ~48%, som do iPhone após ligação).

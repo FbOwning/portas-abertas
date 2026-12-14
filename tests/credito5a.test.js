@@ -76,3 +76,10 @@ test('score: continua depois de vender a loja e de falir', () => {
   s.bankrupt = true;
   assert.equal(E.restart(s, T0 + 1000).score, 412);
 });
+
+test('score: se o estado já estiver estragado (NaN), a próxima mudança conserta', () => {
+  const E = eng(); const s = E.newGame(T0);
+  s.score = NaN;
+  E.mudarScore(s, 5, 'x');
+  assert.equal(s.score, K.inicial + 5);
+});

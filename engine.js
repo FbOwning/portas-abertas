@@ -836,7 +836,8 @@
     function mudarScore(s, delta, motivo) {
       if (!isFinite(delta) || !delta) return;
       const faixaAntes = scoreFaixa(s);
-      s.score = Math.max(0, Math.min(1000, Math.round(s.score + delta)));
+      const base = isFinite(s.score) ? s.score : C.credito.inicial;
+      s.score = Math.max(0, Math.min(1000, Math.round(base + delta)));
       s.scoreUltimo = { delta, motivo, faixaAntes, faixa: scoreFaixa(s) };
     }
     // Algo atrasado que segura o ganho de score por hora
