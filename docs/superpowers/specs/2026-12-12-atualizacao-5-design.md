@@ -1,7 +1,7 @@
 # Atualização 5: Dinheiro e dívidas (desenho)
 
 **Data:** 12/12/2026 · Duas entregas: **5a "o nome na praça"** (score, banco, boleto, caloteiro) e **5b "o lado escuro"**
-(agiota + 2 ramos novos).
+(agiota + 5 ramos novos, um por venda da 8ª à 12ª).
 
 ## Por quê
 Ideias 1, 2, 3 e 8 do dono, juntas: o dinheiro passa a ter consequência. Hoje o empréstimo só existe na crise, o boleto
@@ -54,15 +54,26 @@ satisfação" é desenho animado, nuvem de poeira); tirar algo que o jogador já
 - Algumas horas sem pagar → **visita do agiota**: personagem de óculos escuros na loja, leva uma evolução e assusta os
   clientes por alguns minutos. Na crise é mais uma saída (a mais rápida e a mais perigosa).
 
-## 5b — Dois ramos novos (escolhidos pelo Claude)
-Mesmo molde dos outros: toque opcional, poder com recarga, melhoria própria, nomes do 🎲, itens de encomenda.
-- **🏬 Shopping** — ramo final, libera com **10 lojas vendidas**. Muitos clientes e gasto alto, mas despesas maiores
-  (aluguel de shopping). Peça **Escada rolante**: "Lotou a escada!" → entram 3 clientes. Poder *Liquidação do
-  shopping*. Evento próprio *Feirão de fim de semana*.
-- **🏋️ Academia** — libera com **8 lojas vendidas**. Renda de **mensalidades**: parte das vendas não depende de
-  cliente na loja (rende igual com o jogo fechado); poucos clientes avulsos; picos 6h–9h e 18h–21h. Peça **Esteira**:
-  "Treino pesado!" → os próximos 3 clientes compram suplemento (gastam mais). Poder *Aula aberta*.
-- Calibração: Academia ≈ Loja de games; Shopping o maior lucro, mas o mais difícil; nenhuma loja passa de 2 dias.
+## 5b — Cinco ramos novos, um por venda (revisto em 14/12)
+**Por quê:** depois da Loja de games (7 vendas) nada de novo aparece; quem joga há mais tempo precisa de uma meta a cada
+loja vendida. Pedido do dono: 5 ramos que liberam **um de cada vez**, só depois do último. Academia e Shopping (já
+desenhados) entram nos 5; o Shopping continua sendo o grande final.
+
+| Vendas | Ramo | Jeito de vender | Peça (toque) | Poder |
+|---|---|---|---|---|
+| 8 | 🏋️ **Academia** | **mensalidades**: parte das vendas não depende de cliente (rende igual fechado); poucos avulsos; picos 6h–9h e 18h–21h | **Esteira** "Treino pesado!" → próximos 3 clientes compram suplemento (gastam mais) | *Aula aberta* (mais clientes) |
+| 9 | 🌸 **Floricultura** | movimento médio; **datas das flores** (evento só do ramo, como a Loja de roupas): Dia das Mães, Namorados, Finados, Dia da Mulher; mais forte nas datas reais | **Buquê pronto** "Buquê pronto! toque" → venda direta (entrega, como a moto) | *Semana das flores* |
+| 10 | 🍣 **Restaurante japonês** | gasto alto, VIP um pouco acima; **dois picos**: almoço 11h–14h e jantar 19h–23h, vazio de madrugada | **Esteira de sushi** "Rodízio! toque" → próximos 2 clientes gastam bem mais | *Festival de temaki* |
+| 11 | 🏨 **Pousada** | poucos hóspedes, diárias caras; **rende mais com o jogo fechado**: +2 h no limite de horas fora | **Recepção** "Check-in! toque" → entra 1 hóspede VIP | *Alta temporada* |
+| 12 | 🏬 **Shopping** | ramo final: muitos clientes e gasto alto, despesas maiores (aluguel); evento próprio *Feirão de fim de semana* | **Escada rolante** "Lotou a escada!" → entram 3 clientes | *Liquidação do shopping* |
+
+- Mesmo molde dos outros: toque opcional, poder com recarga, melhoria própria, nomes do 🎲, itens de encomenda, cena
+  própria (decoração, peça e cor do toldo).
+- A tela de escolher o ramo já mostra os trancados com 🔒 e "Venda mais N loja(s)"; continua assim, na ordem da fila.
+- Calibração: cada ramo novo rende um pouco mais que o anterior (Academia ≈ Loja de games; Shopping o maior lucro, mas o
+  mais difícil); nenhuma loja passa de 2 dias.
+- Conquista "Faz de tudo" (ramos diferentes): metas 3/6/10 continuam; avaliar uma 4ª meta em 17 na série.
+- **Não é:** um ramo que libera por outra coisa que não vendas; ramos que se substituem (todos continuam escolhíveis).
 
 ## Para quem constrói
 - Saves antigos abrem sem perder nada: score 700, dívida atual vira empréstimo parcelado, boletos pendentes começam a

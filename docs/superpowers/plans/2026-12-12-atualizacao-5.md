@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 5a: caloteiro com 3 jeitos de cobrar (minigame recalibrado, cobrador, tirar satisfação), score de crédito,
-banco a qualquer hora e boleto com juros crescentes e protesto. 5b: agiota com visita e os ramos 🏬 Shopping e 🏋️ Academia.
+banco a qualquer hora e boleto com juros crescentes e protesto. 5b: agiota com visita e 5 ramos novos, um por venda: 🏋️ Academia (8), 🌸 Floricultura (9), 🍣 Restaurante japonês (10), 🏨 Pousada (11) e 🏬 Shopping (12).
 
 **Architecture:** Números em `config.js` (`calote`, `credito`, `banco`, `boleto`, depois `agiota`). O motor ganha o score
 (`s.score`, persistente), o empréstimo à vista (`s.aVista`) ao lado da dívida parcelada que já existe (`s.divida`), o
@@ -102,14 +102,25 @@ que corre com o jogo fechado é resolvido no `advance`. A UI só desenha e chama
   score −; `pagarAgiota`; em `visitaHoras` sem pagar → visita: leva 1 nível de evolução, debuff `medo`, repete se
   continuar devendo. Testes incluindo jogo fechado e crise. Commit.
 
-### Task 8: Ramos 🏬 Shopping e 🏋️ Academia (motor + config)
-- Shopping: 10 vendas, clientes e gasto altos, despesa maior (`despesas` do ramo), peça Escada rolante (entram 3
-  clientes), poder Liquidação do shopping, evento Feirão de fim de semana (só no ramo).
+### Task 8: Ramos 🏋️ Academia e 🏬 Shopping (motor + config)
 - Academia: 8 vendas, `mensalidades` (parte das vendas automáticas não depende de cliente e vale fechado), picos
-  6–9 h e 18–21 h, peça Esteira (próximos 3 gastam mais), poder Aula aberta. Melhorias, nomes do 🎲, itens de
-  encomenda. Testes. Commit.
+  6–9 h e 18–21 h, peça Esteira (próximos 3 gastam mais), poder Aula aberta.
+- Shopping: **12** vendas, clientes e gasto altos, despesa maior (`despesas` do ramo), peça Escada rolante (entram 3
+  clientes), poder Liquidação do shopping, evento Feirão de fim de semana (só no ramo).
+- Melhorias, nomes do 🎲, itens de encomenda. Testes. Commit.
+
+### Task 8b: Ramos 🌸 Floricultura, 🍣 Restaurante japonês e 🏨 Pousada (motor + config)
+- Floricultura: 9 vendas, evento só do ramo *Datas das flores* (mesmo mecanismo da data especial da Loja de roupas,
+  `ramo: 'floricultura'`, `dataReal` mais forte nas datas reais), peça Buquê pronto (`vendaDireta`, como a moto),
+  poder Semana das flores.
+- Restaurante japonês: 10 vendas, gasto alto, `picoPorHora` com almoço 11–14 h e jantar 19–23 h, peça Esteira de
+  sushi (próximos 2 gastam muito mais), poder Festival de temaki.
+- Pousada: 11 vendas, poucos clientes e gasto alto, `horasForaExtra: 2` do ramo somado em `horasFora`, peça Recepção
+  (entra 1 VIP), poder Alta temporada.
+- Teste: a fila libera exatamente um ramo novo a cada venda da 8ª à 12ª. Melhorias, nomes do 🎲, itens de encomenda.
+  Commit.
 
 ### Task 9: Calibração, interface e fechamento 5b
-- [ ] Simulador (Academia ≈ Loja de games; Shopping o maior lucro e o mais difícil; agiota pune quem não paga);
-  cenas novas; personagem do agiota; FAQ; novidades nº 17; cache; navegador; revisão; OK do dono; mensagem única do
+- [ ] Simulador (Academia ≈ Loja de games, cada ramo novo um pouco acima do anterior; Shopping o maior lucro e o mais difícil; agiota pune quem não paga);
+  5 cenas novas; personagem do agiota; FAQ; novidades nº 17; cache; navegador; revisão; OK do dono; mensagem única do
   grupo (5a + 5b).

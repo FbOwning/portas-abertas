@@ -77,7 +77,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    banco a qualquer hora (parcelado ~30% ou à vista ~15% com prazo; nome sujo nega), boleto com juros crescentes e
    protesto em ~6 h, caloteiro com 3 jeitos (minigame até ~65%, teto 75% com Lábia; cobrador 85–100% menos 25%;
    tirar satisfação 120% com ~65% de chance ou dá ruim). 5b "o lado escuro": agiota com visita na loja + 2 ramos:
-   🏬 Shopping (10 vendas, ramo final) e 🏋️ Academia (8 vendas, mensalidades). Desenho:
+   🏬 Shopping (10 vendas, ramo final) e 🏋️ Academia (8 vendas, mensalidades). **Revisto em 14/12: 5 ramos, um por venda:** 🏋️ Academia (8), 🌸 Floricultura (9), 🍣 Restaurante japonês (10), 🏨 Pousada (11), 🏬 Shopping (12). Desenho:
    docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. Depois da 5: rebalanceamento geral.
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
