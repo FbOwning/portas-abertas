@@ -541,6 +541,16 @@
       perdas: { protesto: 150, aVistaEstourado: 200 },
     },
 
+    // ---------- Banco a qualquer hora (Atualização 5a) ----------
+    // Limite = minutos de vendas × (score / 700), menos o que já deve. Juros mudam com o score
+    // (fator 1 em 700; menor com score alto, maior com baixo, entre fatorJurosMin e fatorJurosMax).
+    banco: {
+      limiteMinutos: 120, jurosParcelado: 0.30, jurosAVista: 0.15, prazoHoras: 24,
+      jurosPorPontoScore: 1 / 600, fatorJurosMin: 0.5, fatorJurosMax: 1.5,
+      multaEstouro: 0.20,           // à vista vencido: vira dívida parcelada com +20%
+      quitarDescontoJuros: 0.5,     // quitar agora: metade dos juros restantes de desconto
+    },
+
     // ---------- Cliente que não paga: os outros dois jeitos de cobrar (Atualização 5a) ----------
     calote: {
       // Cobrador: demora alguns minutos (também com o jogo fechado), recupera 85–100% e fica com 25%

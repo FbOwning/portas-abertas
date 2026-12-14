@@ -63,6 +63,8 @@
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
         rede: carry.rede || [], // lojas vendidas que viraram filiais
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
+        dividaJuros: carry.dividaJuros || 0, // quanto da dívida é juros (para o desconto de quitar)
+        aVista: carry.aVista || null,        // empréstimo à vista { saldo, ate } (passa para a loja nova)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: { ...SETTINGS_PADRAO, ...(carry.settings || {}) },
@@ -174,6 +176,8 @@
       c.stars = (s.stars || 0) + C.metas.estrelasPorVenda;
       const nome = s.nomeLoja || `${(C.ramos[s.ramo] || C.ramos.loja).nome} nº ${s.run}`;
       c.divida = s.divida || 0; // vender não perdoa a dívida
+      c.dividaJuros = s.dividaJuros || 0;
+      c.aVista = s.aVista ? { ...s.aVista } : null;
       c.stats = { ...s.stats, vendasSemCrise: s.teveCrise ? 0 : (s.stats.vendasSemCrise || 0) + 1 };
       if (s.cash < goal(s) * 0.01) c.stats.vendaApertada = true;
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
@@ -818,6 +822,68 @@
     // Algo atrasado que segura o ganho de score por hora
     function temAtraso(s) { return s.problems.some((p) => p.protestado); }
 
+    // ---------- Banco a qualquer hora (5a) ----------
+    function fatorJuros(s) {
+      const b = C.banco;
+      return Math.max(b.fatorJurosMin, Math.min(b.fatorJurosMax, 1 + (C.credito.inicial - s.score) * b.jurosPorPontoScore));
+    }
+    function bankOffer(s) {
+      const b = C.banco, f = fatorJuros(s);
+      const o = { disponivel: true, motivo: '', limite: 0, jurosParcelado: b.jurosParcelado * f, jurosAVista: b.jurosAVista * f, prazoHoras: b.prazoHoras };
+      const bruto = baseSalesPerMin(s) * b.limiteMinutos * (s.score / C.credito.inicial);
+      o.limite = Math.max(0, Math.floor(bruto - (s.divida || 0) - (s.aVista ? s.aVista.saldo : 0)));
+      const nega = (m) => { o.disponivel = false; o.motivo = m; return o; };
+      if (s.bankrupt) return nega('A loja faliu');
+      if (s.crisis) return nega('Na crise, use as opções da crise');
+      if (scoreFaixa(s) === 'sujo') return nega('O banco não empresta para nome sujo');
+      if (s.problems.some((p) => p.protestado)) return nega('Boleto protestado: pague antes de pedir');
+      if (s.aVista) return nega('Pague o empréstimo à vista antes de pedir outro');
+      if (o.limite < 1) return nega('Sem limite agora');
+      return o;
+    }
+    function takeLoan(s, valor, forma) {
+      const o = bankOffer(s);
+      valor = Math.floor(Number(valor));
+      if (!o.disponivel || !isFinite(valor) || valor < 1 || valor > o.limite) return false;
+      if (forma === 'parcelado') {
+        const juros = valor * o.jurosParcelado;
+        s.divida = (s.divida || 0) + valor + juros;
+        s.dividaJuros = (s.dividaJuros || 0) + juros;
+      } else if (forma === 'avista') {
+        s.aVista = { saldo: valor * (1 + o.jurosAVista), ate: s.lastTick + o.prazoHoras * 60 * MIN };
+      } else return false;
+      s.cash += valor;
+      s.stats.emprestimos = (s.stats.emprestimos || 0) + 1;
+      return true;
+    }
+    function payAVista(s) {
+      if (!s.aVista || s.bankrupt || s.cash < s.aVista.saldo) return false;
+      s.cash -= s.aVista.saldo;
+      s.aVista = null;
+      mudarScore(s, C.credito.ganhos.pagarAVista, 'à vista pago');
+      return true;
+    }
+    function quitarPreco(s) { return Math.max(0, (s.divida || 0) - Math.min(s.divida || 0, s.dividaJuros || 0) * C.banco.quitarDescontoJuros); }
+    function quitarDivida(s) {
+      if (!(s.divida > 0) || s.bankrupt || s.crisis) return false;
+      const preco = quitarPreco(s);
+      if (s.cash < preco) return false;
+      s.cash -= preco;
+      s.divida = 0; s.dividaJuros = 0;
+      mudarScore(s, C.credito.ganhos.quitarEmprestimo, 'dívida quitada');
+      return true;
+    }
+    // À vista vencido: o score cai e o saldo vira dívida parcelada com multa (uma vez)
+    function aVistaVence(s, now, report) {
+      if (!s.aVista || now < s.aVista.ate) return;
+      const multa = s.aVista.saldo * C.banco.multaEstouro;
+      s.divida = (s.divida || 0) + s.aVista.saldo + multa;
+      s.dividaJuros = (s.dividaJuros || 0) + multa;
+      s.aVista = null;
+      mudarScore(s, -C.credito.perdas.aVistaEstourado, 'à vista estourou');
+      report.aVistaVenceu = true;
+    }
+
     // ---------- Cliente que não paga: cobrador e tirar satisfação (5a) ----------
     function chamarCobrador(s, id) {
       if (s.crisis || s.bankrupt) return false;
@@ -894,11 +960,13 @@
         s.nextOrderAt += dt;
         if (s.order) s.order.ate += dt;
         for (const p of s.problems) if (p.cobrador) p.cobrador.volta += dt; // loja parada: o cobrador espera
+        if (s.aVista) s.aVista.ate += dt; // e o prazo do banco também
         s.lastTick = now;
         return report;
       }
 
       const sim = report.offline ? Math.min(dt, maxOfflineHours(s) * 60 * MIN) : dt;
+      const dividaAntes = s.divida || 0;
       report.simulatedMs = sim;
       let t = s.lastTick, vendasLoja = 0; // vendasLoja: só a loja atual, sem a rede
       const end = s.lastTick + sim;
@@ -973,6 +1041,13 @@
       // O cobrador trabalha também além do limite de horas fora; na crise ele espera
       if (s.crisis || s.bankrupt) { for (const p of s.problems) if (p.cobrador) p.cobrador.volta += now - t; }
       else if (proximaVoltaCobrador(s) <= now) { cobradoresVoltam(s, now, report); if (checkCrisis(s)) report.crisis = true; }
+      // Dívida paga com as vendas: os juros diminuem junto; se acabou, conta como quitada
+      if (dividaAntes > 0 && s.divida < dividaAntes) {
+        s.dividaJuros = (s.dividaJuros || 0) * (s.divida / dividaAntes);
+        if (s.divida <= 0) { s.dividaJuros = 0; mudarScore(s, C.credito.ganhos.quitarEmprestimo, 'dívida quitada'); }
+      }
+      if (s.crisis || s.bankrupt) { if (s.aVista) s.aVista.ate += now - t; }
+      else aVistaVence(s, now, report);
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
@@ -1131,7 +1206,8 @@
       const b = baseSalesPerMin(s) * Math.pow(1 - C.crise.seguidas.perda, crisesSeguidas(s));
       const r = { min: Math.round(b * a.minimo), max: Math.round(b * a.maximo), chance: a.chanceSucesso, disponivel: true };
       const dia = dayKey || (s.daily && s.daily.day);
-      if (a.divida && s.divida > 0) { r.disponivel = false; r.motivo = 'O banco não empresta com dívida aberta'; }
+      if (a.divida && scoreFaixa(s) === 'sujo') { r.disponivel = false; r.motivo = 'O banco não empresta para nome sujo'; }
+      else if (a.divida && s.divida > 0) { r.disponivel = false; r.motivo = 'O banco não empresta com dívida aberta'; }
       else if (a.umaVezPorDia && dia && s.familiaDia === dia) { r.disponivel = false; r.motivo = 'A família já ajudou hoje'; }
       return r;
     }
@@ -1162,7 +1238,7 @@
           if (a.perdeNivelEstoque && s.upgrades.estoque > 0) s.upgrades.estoque -= 1;
         }
         s.cash += amount;
-        if (a.divida) s.divida = (s.divida || 0) + Math.round(amount * a.divida.fator);
+        if (a.divida) { s.divida = (s.divida || 0) + Math.round(amount * a.divida.fator); s.dividaJuros = (s.dividaJuros || 0) + Math.round(amount * (a.divida.fator - 1)); }
         if (a.penalidade) {
           s.debuffs = s.debuffs || {};
           s.debuffs[a.penalidade.tipo] = s.lastTick + a.penalidade.minutos * MIN;
@@ -1458,6 +1534,10 @@
       const sc = Number(o.score);
       s.score = o.score != null && o.score !== '' && isFinite(sc) ? Math.max(0, Math.min(1000, Math.round(sc))) : C.credito.inicial;
       s.scoreHoraMs = Math.max(0, Number(o.scoreHoraMs) || 0);
+      s.dividaJuros = Math.max(0, Math.min(s.divida, Number(o.dividaJuros) || 0));
+      const av = o.aVista;
+      s.aVista = av && typeof av === 'object' && isFinite(Number(av.saldo)) && Number(av.saldo) > 0 && isFinite(Number(av.ate))
+        ? { saldo: Number(av.saldo), ate: Number(av.ate) } : null;
       for (const p of s.problems) {
         if (!p || !p.cobrador) continue;
         const v = Number(p.cobrador.volta), r = Number(p.cobrador.recupera);
@@ -1553,7 +1633,7 @@
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
