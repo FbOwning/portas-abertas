@@ -156,7 +156,7 @@
     verificarEstado();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'banco' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
@@ -180,6 +180,9 @@
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
       ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
       ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}
+      ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
+      ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
+      ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
       ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
   }
@@ -291,7 +294,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 16;
+  const NOVIDADES = 17;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -323,13 +326,16 @@
     A prateleira esvazia com as vendas e, vazia, o cliente vai embora. <b>Toque nela para repor.</b></span></div>`;
   const PRESENTE_SEMANAS = `<div class="novidade"><b>🎁 Presente diário em semanas</b><span>Passou do 7º dia seguido? A tela mostra a <b>semana 2</b> (dias 8 a 14…) e o presente <b>nunca para de crescer</b>: cada dia seguido vale mais que o anterior. Só não pode pular um dia!</span></div>`;
   const FAISCA_RAPIDO = `<div class="novidade alfa"><b><i class="dragao">🐉</i> Faísca mais esperto</b><span>Agora ele brilha a cada <b>3 a 5 minutos</b> e espera seu toque por <b>45 segundos</b>.</span></div>`;
+  const DINHEIRO_5A = `<div class="novidade"><b>💳 Dinheiro e dívidas</b><span>Seu nome agora tem <b>score de crédito</b> (veja em ⭐ Progresso).
+    O <b>🏦 Banco</b> empresta a qualquer hora, parcelado ou à vista. O <b>boleto</b> parado fica mais caro a cada hora e, depois de ${C.boleto.protestoHoras} h, é <b>protestado</b>.
+    E o cliente que não paga tem 3 jeitos de cobrar: você mesmo, o <b>cobrador</b> ou <b>tirar satisfação</b>!</span></div>`;
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
     const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${PRESENTE_SEMANAS}${s.alfa ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${DINHEIRO_5A}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -827,6 +833,96 @@
     depoisDeAcao();
   }
 
+  // ----- Cliente que não paga: escolher como cobrar (5a) -----
+  function abrirCalote(id) {
+    const p = s.problems.find((x) => x.id === id);
+    if (!p || p.cobrador) return;
+    const g = C.minigames.cobranca, cc = C.calote.cobrador, sat = C.calote.satisfacao;
+    const cheio = E.problemCost(s, p, 0).total;
+    const comMini = E.problemCost(s, p, Math.min(g.tetoComBonus, g.descontoMaximo + E.bonus(s, 'descontoExtra'))).total;
+    const comCobrador = E.problemCost(s, p, (cc.recupera[0] + cc.recupera[1]) / 2 * (1 - cc.comissao)).total;
+    const ganho = p.amount * sat.ganho, perda = cheio + p.amount * sat.multa;
+    abrir('minigame', `
+      <h3>🙅 Cliente que não paga</h3>
+      <p>Ele deve <b>${R$int(cheio)}</b>. Como você quer cobrar?</p>
+      <div class="cartao acao-crise"><div class="emoji">🙋</div>
+        <div class="info"><div class="titulo">Você mesmo</div><div class="sub">Toques rápidos por ${g.segundos} s. Jogando bem, perde só <b>${R$int(comMini)}</b>.</div></div>
+        <div class="acoes"><button class="btn laranja" data-acao="calote-mini" data-id="${id}">Cobrar</button></div></div>
+      <div class="cartao acao-crise"><div class="emoji">🧑‍💼</div>
+        <div class="info"><div class="titulo">Cobrador</div><div class="sub">Volta em ${cc.minutos} min, mesmo com o jogo fechado. Fica com ${pct(cc.comissao)}: perda de uns <b>${R$int(comCobrador)}</b>.</div></div>
+        <div class="acoes"><button class="btn" data-acao="calote-cobrador" data-id="${id}">Chamar</button></div></div>
+      <div class="cartao acao-crise"><div class="emoji">😤</div>
+        <div class="info"><div class="titulo">Tirar satisfação</div><div class="sub">${pct(sat.chance)} de chance: recebe tudo <b class="pos">+${R$int(ganho)}</b>. Se der ruim: <b class="neg">−${R$int(perda)}</b> e clientes com medo por ${sat.penalidade.minutos} min.</div></div>
+        <div class="acoes"><button class="btn vermelho" data-acao="calote-satisfacao" data-id="${id}">Arriscar</button></div></div>
+      <button class="btn grande claro" data-acao="fechar">Depois</button>`);
+  }
+
+  // ----- Banco (5a) -----
+  let bancoUltimo = 0;
+  const FAIXAS_SCORE = { limpo: ['🟢', 'Nome limpo'], atencao: ['🟡', 'Atenção'], sujo: ['🔴', 'Nome sujo'] };
+  const faixaTxt = () => { const f = FAIXAS_SCORE[E.scoreFaixa(s)]; return `${f[0]} ${f[1]} · ${s.score}`; };
+  const horasTxt = (ms) => (ms <= 0 ? 'agora' : ms < 3600e3 ? `${Math.ceil(ms / 60000)} min` : `${Math.floor(ms / 3600e3)}h${String(Math.floor(ms / 60000) % 60).padStart(2, '0')}`);
+  function abrirBanco() {
+    const o = E.bankOffer(s);
+    const partes = [];
+    if (s.aVista) {
+      partes.push(`<div class="cartao"><div class="emoji">⏳</div><div class="info"><div class="titulo">À vista: ${R$int(s.aVista.saldo)}</div>
+        <div class="sub">Pague tudo em <b>${horasTxt(s.aVista.ate - Date.now())}</b>. Se o prazo estourar, o score cai muito e vira dívida com multa.</div></div>
+        <div class="acoes"><button class="btn ouro" data-acao="banco-pagar-avista" ${s.cash >= s.aVista.saldo ? '' : 'disabled'}>Pagar</button></div></div>`);
+    }
+    if (s.divida > 0) {
+      partes.push(`<div class="cartao"><div class="emoji">📉</div><div class="info"><div class="titulo">Dívida parcelada: ${R$int(s.divida)}</div>
+        <div class="sub">Paga com parte das vendas. Quitar agora sai por <b>${R$int(E.quitarPreco(s))}</b> (desconto nos juros).</div></div>
+        <div class="acoes"><button class="btn" data-acao="banco-quitar" ${s.cash >= E.quitarPreco(s) && !s.crisis ? '' : 'disabled'}>Quitar</button></div></div>`);
+    }
+    if (o.disponivel) {
+      const v = Math.max(1, Math.round(o.limite / 2));
+      partes.push(`<p>Quanto você quer? <b id="bancoValorTxt">${R$int(v)}</b> <small>(limite ${R$int(o.limite)})</small></p>
+        <input type="range" id="bancoValor" class="banco-valor" min="1" max="${o.limite}" value="${v}" step="1">
+        <button class="btn grande" data-acao="banco-pegar" data-forma="parcelado">Parcelado · juros ${pct(o.jurosParcelado)}<br><small id="bancoParc">devolve ${R$int(v * (1 + o.jurosParcelado))} com parte das vendas</small></button>
+        <button class="btn grande ouro" data-acao="banco-pegar" data-forma="avista">À vista · juros ${pct(o.jurosAVista)}<br><small id="bancoAVista">devolve ${R$int(v * (1 + o.jurosAVista))} em até ${o.prazoHoras} h</small></button>`);
+    } else partes.push(`<p class="resultado neg">🚫 ${esc(o.motivo)}</p>`);
+    abrir('banco', `<h3>🏦 Banco</h3>
+      <p>Seu score: <b>${faixaTxt()}</b>. Score melhor = limite maior e juros menores.</p>
+      ${partes.join('')}
+      <button class="btn grande claro" data-acao="fechar">Fechar</button>`);
+    const r = $('bancoValor');
+    if (r) r.addEventListener('input', () => {
+      const x = Number(r.value);
+      $('bancoValorTxt').textContent = R$int(x);
+      $('bancoParc').textContent = `devolve ${R$int(x * (1 + o.jurosParcelado))} com parte das vendas`;
+      $('bancoAVista').textContent = `devolve ${R$int(x * (1 + o.jurosAVista))} em até ${o.prazoHoras} h`;
+    });
+  }
+  function desenharBanco() {
+    $('faixaBanco').textContent = faixaTxt();
+    const linhas = [];
+    if (s.aVista) linhas.push(`⏳ À vista: ${R$int(s.aVista.saldo)} · vence em ${horasTxt(s.aVista.ate - Date.now())}`);
+    if (s.divida > 0) linhas.push(`📉 Dívida: ${R$int(s.divida)}`);
+    const o = E.bankOffer(s);
+    if (!linhas.length) linhas.push(o.disponivel ? `Limite de até ${R$int(o.limite)}` : o.motivo);
+    trocar('banco', `<div class="cartao"><div class="emoji">🏦</div><div class="info"><div class="titulo">Empréstimo</div>
+      <div class="sub">${linhas.map(esc).join('<br>')}</div></div>
+      <div class="acoes"><button class="btn claro" data-acao="banco" ${s.bankrupt ? 'disabled' : ''}>Abrir</button></div></div>`);
+  }
+  function desenharScore() {
+    const f = E.scoreFaixa(s), F = C.credito.faixas;
+    trocar('score', `<div class="score-medidor ${f}"><div class="score-topo"><b>${FAIXAS_SCORE[f][0]} ${FAIXAS_SCORE[f][1]}</b><b>${s.score} / 1000</b></div>
+      <div class="score-trilho"><i style="width:${s.score / 10}%"></i><span style="left:${F.sujo / 10}%"></span><span style="left:${F.limpo / 10}%"></span></div></div>
+      <p class="dica" style="margin:6px 0 0">Sobe pagando boleto (mais se for logo), quitando empréstimo e a cada hora jogada sem nada protestado. Cai com boleto protestado e empréstimo à vista fora do prazo. É o seu nome: continua nas lojas novas.</p>`);
+  }
+  // Aviso quando o score muda de faixa (uma vez por mudança)
+  function avisarScore() {
+    const u = s.scoreUltimo;
+    if (!u || u.avisado) return;
+    u.avisado = true;
+    if (u.faixa !== u.faixaAntes) {
+      const f = FAIXAS_SCORE[u.faixa];
+      aviso(`${f[0]} Score: ${f[1]} (${s.score})${u.faixa === 'sujo' ? ' · o banco não empresta' : ''}`, u.delta > 0 ? 'ouro' : '');
+      salvar();
+    }
+  }
+
   // ----- Cliente que não paga: toques rápidos -----
   function abrirCobranca(id) {
     const p = s.problems.find((x) => x.id === id);
@@ -1131,12 +1227,58 @@
       }
       case 'negociar': {
         const p = s.problems.find((x) => x.id === id);
-        if (p && p.type === 'calote') abrirCobranca(id);
+        if (p && p.type === 'calote') abrirCalote(id);
         else if (p && p.type === 'fiscal') abrirPapelada(id);
         else abrirMinigame(id);
         break;
       }
       case 'cobrar-toque': toqueCobranca(); break;
+      case 'calote-mini': abrirCobranca(id); break;
+      case 'calote-cobrador': {
+        if (E.chamarCobrador(s, id)) { aviso(`🧑‍💼 O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
+        fechar(); depoisDeAcao();
+        break;
+      }
+      case 'calote-satisfacao': {
+        const r = E.tirarSatisfacao(s, id);
+        if (!r) break;
+        if (!r.ok) cena.evento('pagar', { tipo: 'calote', valor: r.valor });
+        Som.tocar(r.ok ? 'vip' : 'falha');
+        if (r.ok) cena.festa('😤');
+        abrir('minigame', `<h3>😤 Tirar satisfação</h3>
+          <div class="cliente-devedor">${r.ok ? '😅💸' : '💨😠'}</div>
+          <p class="resultado ${r.ok ? 'pos' : 'neg'}">${r.ok ? `Ele pagou tudo e ainda deu um extra pelo susto: <b>+${R$int(r.valor)}</b>!`
+            : `Deu ruim! Ele saiu sem pagar, você levou multa e os clientes ficaram com medo por ${C.calote.satisfacao.penalidade.minutos} min: <b>−${R$int(r.valor)}</b>.`}</p>
+          <button class="btn grande" data-acao="fechar">Continuar</button>`);
+        salvar(); depoisDeAcao();
+        break;
+      }
+      case 'banco': abrirBanco(); break;
+      case 'banco-pegar': {
+        if (Date.now() - bancoUltimo < 800) break; // toque duplo não pega duas vezes
+        bancoUltimo = Date.now();
+        const v = Number(($('bancoValor') || {}).value), forma = b.dataset.forma;
+        if (E.takeLoan(s, v, forma)) {
+          aviso(forma === 'avista' ? `🏦 +${R$int(v)} · pague até ${C.banco.prazoHoras} h` : `🏦 +${R$int(v)} · parcelado nas vendas`);
+          Som.tocar('venda'); salvar();
+        }
+        abrirBanco(); depoisDeAcao();
+        break;
+      }
+      case 'banco-pagar-avista': {
+        if (Date.now() - bancoUltimo < 800) break;
+        bancoUltimo = Date.now();
+        if (E.payAVista(s)) { aviso('🏦 Empréstimo à vista pago. Score subiu!', 'ouro'); Som.tocar('sucesso'); salvar(); }
+        abrirBanco(); depoisDeAcao();
+        break;
+      }
+      case 'banco-quitar': {
+        if (Date.now() - bancoUltimo < 800) break;
+        bancoUltimo = Date.now();
+        if (E.quitarDivida(s)) { aviso('🏦 Dívida quitada. Score subiu!', 'ouro'); Som.tocar('sucesso'); salvar(); }
+        abrirBanco(); depoisDeAcao();
+        break;
+      }
       case 'papel': escolherPapel(Number(b.dataset.i)); break;
       case 'caixa-estoque': pegarCaixa(b); break;
       case 'entrega': abrirEstoque(); break;
@@ -1369,6 +1511,7 @@
       <p class="dica" style="margin:4px 0 0">As filiais rendem com o jogo aberto ou fechado, e param junto com a loja na crise.</p>` : '';
     trocar('rede', htmlRede);
     trocar('estatisticas', tabelaEstatisticas());
+    desenharScore();
   }
   function desenharAvisosAbas() {
     const a = E.avisosAbas(s);
@@ -1475,6 +1618,8 @@
     desenharEvento();
     desenharEncomenda();
     desenharTalentos();
+    desenharBanco();
+    avisarScore();
     $('caixa').textContent = R$(s.cash);
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
@@ -1500,12 +1645,19 @@
       const def = C.problemas.tipos[p.type];
       const c = E.problemCost(s, p);
       const res = E.resistance(s, p.type);
+      const subindo = p.type === 'boleto' && !p.protestado && p.jurosDesde < s.lastTick - 60000;
       const detalhe = p.type === 'boleto'
-        ? `${R$int(p.amount)} + ${R$int(c.punishment)} de juros`
+        ? `${R$int(p.amount)} + ${R$int(c.punishment)} de juros${subindo ? ' 📈' : ''}${p.protestado ? '' : ` · protesto em ${horasTxt(p.jurosDesde + C.boleto.protestoHoras * 3600e3 - s.lastTick)}`}`
         : `${def.punicao}: ${R$int(c.total)}`;
-      return `<div class="cartao problema">
-        <div class="emoji">${ICONES[p.type]}</div>
+      if (p.cobrador) {
+        return `<div class="cartao problema cobrador">
+        <div class="emoji">🧑‍💼</div>
         <div class="info"><div class="titulo">${def.nome}</div>
+          <div class="sub">Cobrador a caminho · volta em <b>${mmss(Math.max(0, p.cobrador.volta - s.lastTick))}</b></div></div></div>`;
+      }
+      return `<div class="cartao problema ${p.protestado ? 'protestado' : ''}">
+        <div class="emoji">${ICONES[p.type]}</div>
+        <div class="info"><div class="titulo">${def.nome}${p.protestado ? ' <span class="selo-protesto">PROTESTO</span>' : ''}</div>
           <div class="sub">${detalhe}${res ? ` · resistência −${pct(res)}` : ''}</div></div>
         <div class="acoes">
           <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis' }[p.type]}</button>
@@ -1630,7 +1782,10 @@
     for (const f of r.forced) aviso(`⚠️ ${C.problemas.tipos[f.type].nome} cobrado sozinho: −${R$int(f.total)}`);
     if (r.newProblems && !r.offline) aviso(`Novo problema: ${C.problemas.tipos[s.problems[s.problems.length - 1].type].nome}`);
     if (r.order === 'oferta') { aviso(`📋 ${s.order.cliente} quer fazer uma encomenda!`, 'ouro'); Som.tocar('sino'); }
-    if (r.newProblems || r.forced.length || r.crisis) salvar();
+    if (!r.offline && r.protestos) { aviso(`📛 Boleto protestado! Pague para o banco voltar a emprestar.`); Som.tocar('erro'); }
+    if (!r.offline && r.aVistaVenceu) { aviso('🏦 O prazo do à vista acabou: virou dívida com multa.'); Som.tocar('erro'); }
+    if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
+    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador) salvar();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }
