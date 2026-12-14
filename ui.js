@@ -158,6 +158,11 @@
   $('modal').addEventListener('click', (ev) => {
     if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'banco' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
   });
+  // Sem zoom de pinça nem de toque duplo: o Safari do iPhone ignora o "user-scalable=no" e
+  // entende toques rápidos com dois dedos (minigames) como gesto de zoom
+  for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, (ev) => ev.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (ev) => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', (ev) => { if (ev.touches.length > 1 && janelaAtual === 'minigame') ev.preventDefault(); }, { passive: false });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
   });
@@ -935,10 +940,12 @@
         <div class="cliente-devedor" id="devedor">🙅</div>
         <div class="meta-trilho grosso"><i id="cobrBarra"></i></div>
         <div class="legenda"><span id="cobrTempo">${g.segundos},0s</span><span id="cobrToques">0 toques</span></div>
-        <button class="btn grande laranja botao-gigante" data-acao="cobrar-toque">Cobrar! 📞</button>
+        <button class="btn grande laranja botao-gigante" id="botaoCobrar">Cobrar! 📞</button>
         <button class="btn grande claro" data-acao="fechar">Desistir</button>
       </div>`);
     jogo = { tipo: 'cobranca', id, toques: 0, inicio: 0, timers: [] };
+    // Conta no toque (cada dedo vale um), sem esperar o "clique" do navegador, e sem deixar virar zoom
+    $('botaoCobrar').addEventListener('pointerdown', (ev) => { ev.preventDefault(); toqueCobranca(); });
   }
   function toqueCobranca() {
     if (!jogo || jogo.tipo !== 'cobranca' || jogo.fim) return;
@@ -1232,7 +1239,6 @@
         else abrirMinigame(id);
         break;
       }
-      case 'cobrar-toque': toqueCobranca(); break;
       case 'calote-mini': abrirCobranca(id); break;
       case 'calote-cobrador': {
         if (E.chamarCobrador(s, id)) { aviso(`🧑‍💼 O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
