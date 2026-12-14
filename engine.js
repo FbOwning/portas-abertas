@@ -32,7 +32,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score'];
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
@@ -67,6 +67,8 @@
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: { ...SETTINGS_PADRAO, ...(carry.settings || {}) },
         alfa: !!carry.alfa,           // jogou o teste com amigos (Faísca)
+        score: typeof carry.score === 'number' ? carry.score : C.credito.inicial, // score de crédito do dono (0–1000)
+        scoreHoraMs: 0,               // tempo jogado sem atraso desde o último ponto por hora
         series: carry.series || {},     // conquistas em séries { serie: nível 1..3 }
         secretas: carry.secretas || {}, // conquistas secretas ganhas
         tutorialDone: !!carry.tutorialDone,
@@ -793,10 +795,28 @@
       const p = s.problems.find((x) => x.id === id);
       if (!p || p.cobrador) return null; // com o cobrador a caminho, só ele resolve
       const c = applyProblem(s, p, discount);
+      if (p.type === 'boleto') {
+        const g = C.credito.ganhos;
+        mudarScore(s, g.boletoPago + (s.lastTick - p.createdAt < g.boletoRapidoHoras * 60 * MIN ? g.boletoRapido : 0), 'boleto pago');
+      }
       s.stats.problemsResolved += 1;
       checkCrisis(s);
       return c;
     }
+
+    // ---------- Score de crédito (5a) ----------
+    function scoreFaixa(s) {
+      const f = C.credito.faixas, v = s.score;
+      return v >= f.limpo ? 'limpo' : v >= f.sujo ? 'atencao' : 'sujo';
+    }
+    function mudarScore(s, delta, motivo) {
+      if (!isFinite(delta) || !delta) return;
+      const faixaAntes = scoreFaixa(s);
+      s.score = Math.max(0, Math.min(1000, Math.round(s.score + delta)));
+      s.scoreUltimo = { delta, motivo, faixaAntes, faixa: scoreFaixa(s) };
+    }
+    // Algo atrasado que segura o ganho de score por hora
+    function temAtraso(s) { return s.problems.some((p) => p.protestado); }
 
     // ---------- Cliente que não paga: cobrador e tirar satisfação (5a) ----------
     function chamarCobrador(s, id) {
@@ -862,6 +882,11 @@
       report.elapsedMs = dt;
       report.offline = dt > C.segundosParaContarComoFora * 1000;
       if (!report.offline) s.stats.playMs = (s.stats.playMs || 0) + dt; // tempo com o jogo aberto
+      if (!report.offline && !s.crisis && !s.bankrupt && !temAtraso(s)) { // cada hora jogada sem atraso sobe o score
+        s.scoreHoraMs = (s.scoreHoraMs || 0) + dt;
+        const horas = Math.floor(s.scoreHoraMs / (60 * MIN));
+        if (horas > 0) { s.scoreHoraMs -= horas * 60 * MIN; mudarScore(s, horas * C.credito.ganhos.porHoraJogada, 'hora jogada'); }
+      }
 
       if (s.crisis || s.bankrupt) { // empresa parada esperando o jogador
         s.nextProblemAt += dt;
@@ -1430,6 +1455,9 @@
       s.debuffs = { ...(o.debuffs || {}) };
       delete s.debuffs.parcelas; // as parcelas viraram dívida
       s.divida = Math.max(0, Number(o.divida) || 0);
+      const sc = Number(o.score);
+      s.score = o.score != null && o.score !== '' && isFinite(sc) ? Math.max(0, Math.min(1000, Math.round(sc))) : C.credito.inicial;
+      s.scoreHoraMs = Math.max(0, Number(o.scoreHoraMs) || 0);
       for (const p of s.problems) {
         if (!p || !p.cobrador) continue;
         const v = Number(p.cobrador.volta), r = Number(p.cobrador.recupera);
@@ -1525,7 +1553,7 @@
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,

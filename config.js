@@ -533,6 +533,14 @@
       },
     },
 
+    // ---------- Score de crédito (Atualização 5a): o nome do dono, continua entre as lojas ----------
+    credito: {
+      inicial: 700,
+      faixas: { limpo: 700, sujo: 400 },   // 700+ Nome limpo · 400–699 Atenção · abaixo de 400 Nome sujo
+      ganhos: { boletoPago: 10, boletoRapido: 15, boletoRapidoHoras: 1, quitarEmprestimo: 40, pagarAVista: 30, porHoraJogada: 5 },
+      perdas: { protesto: 150, aVistaEstourado: 200 },
+    },
+
     // ---------- Cliente que não paga: os outros dois jeitos de cobrar (Atualização 5a) ----------
     calote: {
       // Cobrador: demora alguns minutos (também com o jogo fechado), recupera 85–100% e fica com 25%
