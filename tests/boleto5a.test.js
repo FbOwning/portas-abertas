@@ -6,7 +6,7 @@ const { createEngine } = require('../engine.js');
 
 const T0 = 1_700_000_000_000;
 const MIN = 60 * 1000, H = 60 * MIN;
-const eng = () => createEngine(CONFIG, () => 0.5);
+const eng = (rng) => createEngine(CONFIG, rng || (() => 0.5));
 const BO = CONFIG.boleto, K = CONFIG.credito;
 const quase = (a, b) => Math.abs(a - b) < 1e-6;
 
@@ -92,4 +92,14 @@ test('boleto: save com jurosDesde estranho não quebra', () => {
   o.problems[0].jurosDesde = 'abc'; o.problems[0].multa = 'x';
   const n = E.deserialize(JSON.stringify(o), T0 + H);
   assert.ok(isFinite(E.problemCost(n, n.problems[0]).total));
+});
+
+test('boleto: o que nasce com o jogo fechado só começa a contar quando o jogador volta', () => {
+  const E = eng(() => 0.1); const s = E.newGame(T0);
+  s.cash = 1e9; s.nextProblemAt = T0 + 10 * MIN;
+  const VOLTA = T0 + 10 * H;
+  E.advance(s, VOLTA);
+  const b = s.problems.filter((p) => p.type === 'boleto');
+  assert.ok(b.length > 0);
+  for (const p of b) { assert.equal(p.jurosDesde, VOLTA); assert.ok(!p.protestado); }
 });

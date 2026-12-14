@@ -1069,6 +1069,8 @@
       }
       if (s.crisis || s.bankrupt) { if (s.aVista) s.aVista.ate += now - t; }
       else aVistaVence(s, now, report);
+      // Boleto que nasceu com o jogo fechado: o relógio dos juros começa quando o jogador volta
+      if (report.offline) for (const p of s.problems) if (p.type === 'boleto' && p.createdAt > now - dt && p.jurosDesde < now) p.jurosDesde = now;
       protestoTick(s, now, report);
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;

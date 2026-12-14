@@ -14,6 +14,9 @@ const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e u
 const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes
 const SEMANA = process.env.SEMANA === '1';           // faz as missões semanais (resgata e pega a estrela)
 const SERIES = process.env.SERIES === '1';           // registra em que dia cai cada nível das séries de conquistas
+// COBRANCA=bom|medio|cobrador|satisfacao: como o jogador cobra o caloteiro (5a). Padrão: medio (minigame com 50%)
+const COBRANCA = process.env.COBRANCA || 'medio';
+const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -27,7 +30,7 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
+  const r = { satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
   let inicioLoja = T0;
   let crisesAntes = 0;
 
@@ -38,7 +41,14 @@ function jogar(seed) {
     // problemas: joga o minigame (desconto médio de 50%) se tiver caixa
     for (const p of [...s.problems]) {
       if (s.crisis) break;
-      if (GASTADOR || s.cash > E.problemCost(s, p, 0.5).total + 100) E.resolveProblem(s, p.id, 0.5);
+      if (p.cobrador) continue;
+      if (p.type === 'calote' && E.chamarCobrador && COBRANCA === 'cobrador') { E.chamarCobrador(s, p.id); continue; }
+      if (p.type === 'calote' && E.tirarSatisfacao && COBRANCA === 'satisfacao') {
+        if (GASTADOR || s.cash > E.problemCost(s, p, 0).total * 1.3 + 100) { const x = E.tirarSatisfacao(s, p.id); r.satisfacao[x.ok ? 0 : 1]++; }
+        continue;
+      }
+      const desc = p.type === 'calote' && COBRANCA === 'bom' ? 0.65 : 0.5;
+      if (GASTADOR || s.cash > E.problemCost(s, p, desc).total + 100) { r.perdaProblemas += E.resolveProblem(s, p.id, desc).total; }
     }
     if (s.crisis) return;
     // gasta estrelas na árvore (o talento liberado mais barato, alternando)
@@ -75,6 +85,10 @@ function jogar(seed) {
     for (let n = 0; n < 50; n++) {
       const k = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo && ((PECA_ATIVO && !process.env.SEM_MELHORIA_PECA) || !CONFIG.melhorias[k].ramo))
         .sort((a, b) => E.upgradeCost(s, a) - E.upgradeCost(s, b))[0];
+      if (k && BANCO && E.bankOffer && s.cash < E.upgradeCost(s, k)) { // banco com cuidado: só o que falta
+        const o = E.bankOffer(s), falta = Math.ceil(E.upgradeCost(s, k) * 1.3 + 150 - s.cash);
+        if (o.disponivel && falta > 0 && falta <= o.limite * 0.5 && s.divida === 0 && E.takeLoan(s, falta, 'parcelado')) r.emprestimos++;
+      }
       if (!k || s.cash < (GASTADOR ? E.upgradeCost(s, k) : E.upgradeCost(s, k) * 1.3 + 150)) break;
       E.buyUpgrade(s, k);
     }
@@ -93,7 +107,8 @@ function jogar(seed) {
   };
   const sessao = (inicio) => {
     let t = inicio;
-    E.advance(s, t);
+    const volta = E.advance(s, t);
+    r.protestos += volta.protestos || 0; r.aVistaVenceu += volta.aVistaVenceu ? 1 : 0;
     E.startDay(s, dia(t));
     E.refreshMissions(s, t);
     if (FAISCA) { E.markAlfa(s, dia(t)); E.setPet(s, 'faisca'); }
@@ -101,6 +116,7 @@ function jogar(seed) {
     for (let seg = 0; seg < MINUTOS_POR_SESSAO * 60; seg++) {
       t += 1000;
       const rep = E.advance(s, t);
+      r.protestos += rep.protestos || 0;
       if (s.crisis) { // escolhe saídas em ordem
         for (const k of ['emprestimo', 'liquidacao', 'familia', 'cortarCustos', 'equipamento']) {
           if (!s.crisis) break;
@@ -138,6 +154,7 @@ function jogar(seed) {
   r.estrelas = s.stars;
   r.lojaFinal = `${s.ramo} nº ${s.run}`;
   r.faturado = s.stats.totalEarned || 0;
+  r.score = s.score;
   return r;
 }
 
@@ -154,6 +171,10 @@ console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(
 console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
 console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
+if (res[0].score != null) {
+  console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
+  console.log(`Perda com problemas resolvidos na mão: R$ ${Math.round(media(res.map((r) => r.perdaProblemas))).toLocaleString('pt-BR')}${COBRANCA === 'satisfacao' ? ` · satisfação certo/errado: ${media(res.map((r) => r.satisfacao[0])).toFixed(1)}/${media(res.map((r) => r.satisfacao[1])).toFixed(1)}` : ''}`);
+}
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
 
 // Por loja: dias para vender, % da rede na renda e despesa ÷ vendas na hora da venda
