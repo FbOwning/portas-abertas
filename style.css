@@ -1188,3 +1188,6 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 .cena.peca-escada .peca .corrimao-esc { top: 0; background: #37474f; clip-path: polygon(0 93%, 74% 1%, 100% 1%, 100% 8%, 74% 8%, 0 100%); }
 .cena.peca-escada .peca .gente { left: 34%; top: 38%; font-size: 14px; }
 .cena.peca-escada .peca .placa-esc { left: 0; top: 4px; }
+.cena.peca-forno .peca, .cena.peca-elevador .peca, .cena.peca-balcao .peca, .cena.peca-sabores .peca, .cena.peca-banheira .peca,
+.cena.peca-espresso .peca, .cena.peca-fliperama .peca, .cena.peca-esteira .peca, .cena.peca-buque .peca, .cena.peca-sushi .peca,
+.cena.peca-recepcao .peca { left: calc(42% + 42px); right: 66px; }
