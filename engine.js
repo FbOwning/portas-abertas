@@ -65,6 +65,7 @@
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         dividaJuros: carry.dividaJuros || 0, // quanto da dívida é juros (para o desconto de quitar)
         aVista: carry.aVista || null,        // empréstimo à vista { saldo, ate } (passa para a loja nova)
+        agiota: carry.agiota || null,        // dívida com o agiota { principal, desde, proximaVisita } (nunca some)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
         crisesSeguidas: 0, ultimaCriseFim: 0,
         settings: { ...SETTINGS_PADRAO, ...(carry.settings || {}) },
@@ -102,6 +103,7 @@
     // Recomeço depois da falência
     function restart(s, now, ramo) {
       const c = carryOf(s);
+      c.agiota = s.agiota ? { ...s.agiota } : null; // o agiota não perdoa nem a falência
       if (ramo && ramoLiberado(s, ramo)) c.ramo = ramo;
       return newGame(now, c);
     }
@@ -178,6 +180,7 @@
       c.divida = s.divida || 0; // vender não perdoa a dívida
       c.dividaJuros = s.dividaJuros || 0;
       c.aVista = s.aVista ? { ...s.aVista } : null;
+      c.agiota = s.agiota ? { ...s.agiota } : null;
       c.stats = { ...s.stats, vendasSemCrise: s.teveCrise ? 0 : (s.stats.vendasSemCrise || 0) + 1 };
       if (s.cash < goal(s) * 0.01) c.stats.vendaApertada = true;
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
@@ -355,7 +358,7 @@
     function debuffActive(s, tipo) { return !!(s.debuffs && s.lastTick < (s.debuffs[tipo] || 0)); }
     function debuffFactor(s, tipo, prop) {
       if (!debuffActive(s, tipo)) return 1;
-      const a = Object.values(C.crise.acoes).concat(C.calote ? [C.calote.satisfacao] : []).find((x) => x.penalidade && x.penalidade.tipo === tipo);
+      const a = Object.values(C.crise.acoes).concat(C.calote ? [C.calote.satisfacao] : [], C.agiota ? [C.agiota] : []).find((x) => x.penalidade && x.penalidade.tipo === tipo);
       if (!a) return 1;
       const v = a.penalidade[prop];
       if (!Array.isArray(v)) return v;
@@ -378,7 +381,7 @@
     function baseClientsPerMin(s) {
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
         * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s)
-        * debuffFactor(s, 'medo', 'clientes');
+        * debuffFactor(s, 'medo', 'clientes') * debuffFactor(s, 'agiota', 'clientes');
     }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
@@ -905,6 +908,55 @@
       report.aVistaVenceu = true;
     }
 
+    // ---------- Agiota (5b) ----------
+    function agiotaOffer(s) {
+      const a = C.agiota;
+      const o = { disponivel: true, motivo: '', limite: Math.max(1, Math.floor(baseSalesPerMin(s) * a.limiteMinutos)), juros: a.jurosInicial, jurosPorHora: a.jurosPorHora };
+      if (s.bankrupt) { o.disponivel = false; o.motivo = 'A loja faliu'; }
+      else if (s.agiota) { o.disponivel = false; o.motivo = 'Você já deve para ele'; }
+      return o;
+    }
+    function agiotaSaldo(s) {
+      if (!s.agiota) return 0;
+      const a = C.agiota, horas = Math.max(0, Math.min(a.jurosMaxHoras, (s.lastTick - s.agiota.desde) / (60 * MIN)));
+      return s.agiota.principal * (1 + a.jurosInicial + a.jurosPorHora * horas);
+    }
+    function takeAgiota(s, valor) {
+      const o = agiotaOffer(s);
+      valor = Math.floor(Number(valor));
+      if (!o.disponivel || !isFinite(valor) || valor < 1 || valor > o.limite) return false;
+      s.agiota = { principal: valor, desde: s.lastTick, proximaVisita: s.lastTick + C.agiota.visitaHoras * 60 * MIN };
+      s.cash += valor;
+      mudarScore(s, -C.agiota.scorePerda, 'agiota');
+      s.stats.agiotaEmprestimos = (s.stats.agiotaEmprestimos || 0) + 1;
+      if (s.crisis && s.cash > 0) { // na crise é uma saída extra: tira da crise sem gastar ação
+        s.crisis = null;
+        s.stats.crisesSurvived += 1;
+        s.crisesSeguidas = crisesSeguidas(s) + 1;
+        s.ultimaCriseFim = s.lastTick;
+      }
+      return true;
+    }
+    function pagarAgiota(s) {
+      const saldo = agiotaSaldo(s);
+      if (!s.agiota || s.bankrupt || s.cash < saldo) return false;
+      s.cash -= saldo;
+      s.agiota = null;
+      return true;
+    }
+    // Visita: leva 1 nível da maior evolução e assusta os clientes; volta em repeteHoras se continuar devendo
+    function agiotaTick(s, now, report) {
+      if (!s.agiota || now < s.agiota.proximaVisita) return;
+      const k = maiorEvolucao(s);
+      if (k) s.upgrades[k] -= 1;
+      const pen = C.agiota.penalidade;
+      s.debuffs = s.debuffs || {};
+      s.debuffs[pen.tipo] = now + pen.minutos * MIN;
+      s.agiota.proximaVisita = now + C.agiota.repeteHoras * 60 * MIN;
+      s.stats.agiotaVisitas = (s.stats.agiotaVisitas || 0) + 1;
+      report.agiotaVisita = { evolucao: k || null };
+    }
+
     // ---------- Cliente que não paga: cobrador e tirar satisfação (5a) ----------
     function chamarCobrador(s, id) {
       if (s.crisis || s.bankrupt) return false;
@@ -984,6 +1036,7 @@
         if (s.aVista) s.aVista.ate += dt; // e o prazo do banco também
         protestoTick(s, now, report);     // o cartório não espera
         s.lastTick = now;
+        agiotaTick(s, now, report);       // nem o agiota
         return report;
       }
 
@@ -1073,6 +1126,7 @@
       // Boleto que nasceu com o jogo fechado: o relógio dos juros começa quando o jogador volta
       if (report.offline) for (const p of s.problems) if (p.type === 'boleto' && p.createdAt > now - dt && p.jurosDesde < now) p.jurosDesde = now;
       protestoTick(s, now, report);
+      agiotaTick(s, now, report);
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
@@ -1560,6 +1614,10 @@
       s.score = o.score != null && o.score !== '' && isFinite(sc) ? Math.max(0, Math.min(1000, Math.round(sc))) : C.credito.inicial;
       s.scoreHoraMs = Math.max(0, Number(o.scoreHoraMs) || 0);
       s.dividaJuros = Math.max(0, Math.min(s.divida, Number(o.dividaJuros) || 0));
+      const ag = o.agiota;
+      s.agiota = ag && typeof ag === 'object' && isFinite(Number(ag.principal)) && Number(ag.principal) > 0
+        ? { principal: Number(ag.principal), desde: isFinite(Number(ag.desde)) ? Number(ag.desde) : now,
+          proximaVisita: isFinite(Number(ag.proximaVisita)) ? Number(ag.proximaVisita) : now + C.agiota.visitaHoras * 60 * MIN } : null;
       const av = o.aVista;
       s.aVista = av && typeof av === 'object' && isFinite(Number(av.saldo)) && Number(av.saldo) > 0 && isFinite(Number(av.ate))
         ? { saldo: Number(av.saldo), ate: Number(av.ate) } : null;
@@ -1665,7 +1723,7 @@
       newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
