@@ -225,13 +225,13 @@
           poder: { nome: 'Noite de lançamento', icone: '🌙', duracaoSeg: 90, recargaSeg: 360, clientes: 1.4 } } },
       // Atualização 5b: um por venda, da 8ª à 12ª
       // mensalidades: essa fração das vendas automáticas não cai com as pendências (o aluno paga de qualquer jeito)
-      academia: { nome: 'Academia', icone: '🏋️', lojasVendidasParaLiberar: 8, descricao: 'Mensalidades: pendência pesa menos; picos 6h–9h e 18h–21h', clientes: 0.55, gasto: 1.4, vip: 1, vendas: 1.3,
+      academia: { nome: 'Academia', icone: '🏋️', lojasVendidasParaLiberar: 8, descricao: 'Mensalidades: pendência pesa menos; picos 6h–9h e 18h–21h', clientes: 0.75, gasto: 1.5, vip: 1, vendas: 1.3,
         mensalidades: 0.5,
         picoPorHora: [{ de: 6, ate: 9, x: 1.8 }, { de: 9, ate: 18, x: 0.9 }, { de: 18, ate: 21, x: 1.8 }, { de: 21, ate: 6, x: 0.5 }],
         peca: { id: 'esteira', nome: 'Esteira', icone: '🏃', frasePedido: 'Treino pesado! toque',
           toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 3, gasto: 1.5 } },
           poder: { nome: 'Aula aberta', icone: '📣', duracaoSeg: 90, recargaSeg: 300, clientes: 1.4 } } },
-      floricultura: { nome: 'Floricultura', icone: '🌸', lojasVendidasParaLiberar: 9, descricao: 'Datas das flores lotam a loja', clientes: 1, gasto: 1.15, vip: 1, vendas: 1.35,
+      floricultura: { nome: 'Floricultura', icone: '🌸', lojasVendidasParaLiberar: 9, descricao: 'Datas das flores lotam a loja', clientes: 1.1, gasto: 1.45, vip: 1, vendas: 1.35,
         peca: { id: 'buque', nome: 'Mesa de buquês', icone: '💐', frasePedido: 'Buquê pronto! toque',
           toque: { intervaloSeg: [45, 75], janelaSeg: 12, textoVenda: 'o buquê sai para entrega', bonus: { restam: 0, vendaDireta: 2 } },
           poder: { nome: 'Semana das flores', icone: '🌷', duracaoSeg: 90, recargaSeg: 300, clientes: 1.35 } } },
@@ -241,7 +241,7 @@
           toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 2, gasto: 2 } },
           poder: { nome: 'Festival de temaki', icone: '🥢', duracaoSeg: 90, recargaSeg: 360, clientes: 1.4 } } },
       // horasForaExtra: rende mais horas com o jogo fechado (as diárias correm de noite)
-      pousada: { nome: 'Pousada', icone: '🏨', lojasVendidasParaLiberar: 11, descricao: 'Poucos hóspedes, diárias caras; +2 h com o jogo fechado', clientes: 0.4, gasto: 3, vip: 1, vendas: 1.5,
+      pousada: { nome: 'Pousada', icone: '🏨', lojasVendidasParaLiberar: 11, descricao: 'Poucos hóspedes, diárias caras; +2 h com o jogo fechado', clientes: 0.4, gasto: 2.7, vip: 1, vendas: 1.5,
         horasForaExtra: 2,
         peca: { id: 'recepcao', nome: 'Recepção', icone: '🛎️', frasePedido: 'Check-in! toque',
           toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 1, vip: true, clientesNovos: 1 } },

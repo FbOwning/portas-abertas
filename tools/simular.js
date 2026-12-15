@@ -17,6 +17,8 @@ const SERIES = process.env.SERIES === '1';           // registra em que dia cai 
 // COBRANCA=bom|medio|cobrador|satisfacao: como o jogador cobra o caloteiro (5a). Padrão: medio (minigame com 50%)
 const COBRANCA = process.env.COBRANCA || 'medio';
 const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
+// AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
+const AGIOTA = process.env.AGIOTA || '';
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -67,7 +69,7 @@ function jogar(seed) {
     if (E.canSell(s)) {
       // ramos novos (Atualização 2) só quando forçados, para comparar com versões antigas
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1)
-        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop', 'cafeteria', 'games'].includes(k) || k === process.env.RAMO));
+        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop', 'cafeteria', 'games', 'academia', 'floricultura', 'japones', 'pousada', 'shopping'].includes(k) || k === process.env.RAMO));
       // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
       // padrão: o Salão quando liberado (base estável para comparar com versões antigas)
@@ -117,6 +119,8 @@ function jogar(seed) {
       t += 1000;
       const rep = E.advance(s, t);
       r.protestos += rep.protestos || 0;
+      if (s.crisis && AGIOTA && E.agiotaOffer(s).disponivel) E.takeAgiota(s, E.agiotaOffer(s).limite);
+      if (AGIOTA === 'paga' && s.agiota && s.cash >= E.agiotaSaldo(s)) E.pagarAgiota(s);
       if (s.crisis) { // escolhe saídas em ordem
         for (const k of ['emprestimo', 'liquidacao', 'familia', 'cortarCustos', 'equipamento']) {
           if (!s.crisis) break;
@@ -154,7 +158,7 @@ function jogar(seed) {
   r.estrelas = s.stars;
   r.lojaFinal = `${s.ramo} nº ${s.run}`;
   r.faturado = s.stats.totalEarned || 0;
-  r.score = s.score;
+  r.score = s.score; r.agiotaEmp = s.stats.agiotaEmprestimos || 0; r.agiotaVis = s.stats.agiotaVisitas || 0;
   return r;
 }
 
@@ -173,6 +177,7 @@ console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.pe
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
+  if (AGIOTA) console.log(`Agiota: empréstimos ${media(res.map((r) => r.agiotaEmp)).toFixed(1)} · visitas ${media(res.map((r) => r.agiotaVis)).toFixed(1)} por jogador`);
   console.log(`Perda com problemas resolvidos na mão: R$ ${Math.round(media(res.map((r) => r.perdaProblemas))).toLocaleString('pt-BR')}${COBRANCA === 'satisfacao' ? ` · satisfação certo/errado: ${media(res.map((r) => r.satisfacao[0])).toFixed(1)}/${media(res.map((r) => r.satisfacao[1])).toFixed(1)}` : ''}`);
 }
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
