@@ -1099,8 +1099,8 @@ body.escuro .cartao.problema.protestado { background: #3a2422; border-color: #7a
 .cena.ramo-shopping .prateleira { background: #7e57c2; }
 .cena.ramo-shopping .letreiro { color: #4527a0; }
 .cena.ramo-shopping .letreiro span::before { content: '🏬 '; }
-.cena.peca-esteira .janela, .cena.peca-buque .janela, .cena.peca-sushi .janela, .cena.peca-recepcao .janela, .cena.peca-escada .janela { display: none; }
-.cena.peca-esteira .peca .peca-balao, .cena.peca-buque .peca .peca-balao, .cena.peca-sushi .peca .peca-balao, .cena.peca-recepcao .peca .peca-balao, .cena.peca-escada .peca .peca-balao { z-index: 2; }
+.cena.peca-esteira .janela, .cena.peca-buque .janela, .cena.peca-sushi .janela, .cena.peca-recepcao .janela, .cena.peca-telao .janela { display: none; }
+.cena.peca-esteira .peca .peca-balao, .cena.peca-buque .peca .peca-balao, .cena.peca-sushi .peca .peca-balao, .cena.peca-recepcao .peca .peca-balao, .cena.peca-telao .peca .peca-balao { z-index: 2; }
 /* Esteira */
 .cena.peca-esteira .peca .painel-est { position: absolute; right: 6px; top: 4px; width: 30px; height: 18px; background: #263238; border-radius: 3px; text-align: center; font: 800 7px/18px system-ui, sans-serif; color: #76ff03; }
 .cena.peca-esteira .peca .forte { display: none; }
@@ -1136,16 +1136,7 @@ body.escuro .cartao.problema.protestado { background: #3a2422; border-color: #7a
 .cena.peca-recepcao .peca.pedindo .sino { animation: peca-pisca .35s ease-in-out infinite alternate; }
 .cena.peca-recepcao .peca .mala { position: absolute; right: -4px; bottom: 2px; font-size: 16px; opacity: 0; transition: opacity .3s; }
 .cena.peca-recepcao .peca.pedindo .mala { opacity: 1; }
-/* Escada rolante */
-.cena.peca-escada .peca .degraus { position: absolute; left: 0; right: 0; bottom: 0; top: 10px; background: repeating-linear-gradient(-35deg, #b0bec5 0 6px, #78909c 6px 8px); clip-path: polygon(0 100%, 100% 0, 100% 22%, 22% 100%); }
-.cena.peca-escada .peca.pedindo .degraus { animation: degraus .6s linear infinite; }
-.cena.peca-escada .peca .corrimao-esc { position: absolute; left: 0; right: 0; bottom: 0; top: 4px; background: #37474f; clip-path: polygon(0 88%, 100% 0, 100% 6%, 6% 100%, 0 100%); }
-.cena.peca-escada .peca .gente { position: absolute; left: 30%; top: 26px; font-size: 13px; line-height: 1; opacity: 0; transition: opacity .3s; }
-.cena.peca-escada .peca.pedindo .gente { opacity: 1; }
-.cena.peca-escada .peca .placa-esc { position: absolute; left: 0; top: 0; padding: 1px 3px; font: 900 7px/1 system-ui, sans-serif; color: #fff; background: #5e35b1; border-radius: 3px; opacity: 0; }
-.cena.peca-escada .peca.pedindo .placa-esc { opacity: 1; animation: peca-pisca .4s steps(2) infinite; }
-@keyframes degraus { from { background-position: 0 0; } to { background-position: 10px 0; } }
-body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .peca.pedindo .lona, body.menos-animacao .cena .peca.pedindo .trilha span, body.menos-animacao .cena .peca.pedindo .degraus { animation: none; }
+body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .peca.pedindo .lona, body.menos-animacao .cena .peca.pedindo .trilha span, body.menos-animacao .cena .peca.pedindo .liquida { animation: none; }
 
 .cartao.alerta { box-shadow: inset 4px 0 0 #c8452f; }
 
@@ -1153,13 +1144,13 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
    Na parede só ficam coisas de parede: janela, vitrine, espelho, placas e quadros. O balão de "toque" sobe para cima da peça. */
 .cena.peca-forno .peca, .cena.peca-elevador .peca, .cena.peca-balcao .peca, .cena.peca-sabores .peca, .cena.peca-banheira .peca,
 .cena.peca-espresso .peca, .cena.peca-fliperama .peca, .cena.peca-esteira .peca, .cena.peca-buque .peca, .cena.peca-sushi .peca,
-.cena.peca-recepcao .peca, .cena.peca-escada .peca { top: auto; bottom: 54px; z-index: 1; }
+.cena.peca-recepcao .peca, .cena.peca-telao .peca { top: auto; bottom: 54px; z-index: 1; }
 .cena.peca-forno .peca .peca-balao, .cena.peca-elevador .peca .peca-balao, .cena.peca-balcao .peca .peca-balao, .cena.peca-sabores .peca .peca-balao,
 .cena.peca-banheira .peca .peca-balao, .cena.peca-espresso .peca .peca-balao, .cena.peca-fliperama .peca .peca-balao, .cena.peca-esteira .peca .peca-balao,
-.cena.peca-buque .peca .peca-balao, .cena.peca-sushi .peca .peca-balao, .cena.peca-recepcao .peca .peca-balao, .cena.peca-escada .peca .peca-balao { top: auto; bottom: calc(100% + 5px); }
+.cena.peca-buque .peca .peca-balao, .cena.peca-sushi .peca .peca-balao, .cena.peca-recepcao .peca .peca-balao, .cena.peca-telao .peca .peca-balao { top: auto; bottom: calc(100% + 5px); }
 .cena.peca-forno .peca .peca-balao::after, .cena.peca-elevador .peca .peca-balao::after, .cena.peca-balcao .peca .peca-balao::after, .cena.peca-sabores .peca .peca-balao::after,
 .cena.peca-banheira .peca .peca-balao::after, .cena.peca-espresso .peca .peca-balao::after, .cena.peca-fliperama .peca .peca-balao::after, .cena.peca-esteira .peca .peca-balao::after,
-.cena.peca-buque .peca .peca-balao::after, .cena.peca-sushi .peca .peca-balao::after, .cena.peca-recepcao .peca .peca-balao::after, .cena.peca-escada .peca .peca-balao::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #c8452f; }
+.cena.peca-buque .peca .peca-balao::after, .cena.peca-sushi .peca .peca-balao::after, .cena.peca-recepcao .peca .peca-balao::after, .cena.peca-telao .peca .peca-balao::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #c8452f; }
 .cena.peca-forno .peca { height: 86px; }
 .cena.peca-elevador .peca { height: 92px; }
 .cena.peca-fliperama .peca { height: 92px; }
@@ -1168,9 +1159,6 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 .cena.peca-esteira .peca { height: 60px; }
 .cena.peca-buque .peca, .cena.peca-sushi .peca { height: 58px; }
 .cena.peca-recepcao .peca { height: 70px; }
-/* Escada rolante: sai do chão e sobe até o 2º piso, no alto da parede */
-.cena.peca-escada .peca { top: 34px; height: auto; width: 26%; }
-.cena.peca-escada .peca .segundo-piso { position: absolute; right: -6px; top: 0; width: 46%; height: 7px; background: #b0bec5; border-bottom: 3px solid #78909c; }
 /* Janela volta a aparecer em cima das peças baixas (mesa, balcões) */
 .cena.peca-buque .janela, .cena.peca-sushi .janela { display: block; height: 44px; }
 /* Peças no chão começam depois do balcão do caixa, para não ficarem escondidas atrás dele */
@@ -1181,13 +1169,19 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 .cena.peca-esteira .peca .lona { height: 12px; }
 .cena.peca-esteira .peca .corrimao { height: 44px; top: 4px; }
 .cena.peca-esteira .peca .painel-est { top: -8px; }
-/* Escada rolante, redesenhada: sai do chão (à esquerda) e sobe até o 2º piso (no alto, à direita) */
-.cena.peca-escada .peca { left: calc(42% + 50px); width: auto; right: 70px; top: 40px; height: auto; }
-.cena.peca-escada .peca .segundo-piso { right: -8px; top: 0; width: 34%; height: 8px; background: #cfd8dc; border-bottom: 3px solid #78909c; box-shadow: 0 -6px 0 -3px #90a4ae; }
-.cena.peca-escada .peca .degraus { top: 0; background: repeating-linear-gradient(0deg, #b0bec5 0 5px, #78909c 5px 7px); clip-path: polygon(0 100%, 30% 100%, 100% 16%, 100% 8%, 74% 8%); }
-.cena.peca-escada .peca .corrimao-esc { top: 0; background: #37474f; clip-path: polygon(0 93%, 74% 1%, 100% 1%, 100% 8%, 74% 8%, 0 100%); }
-.cena.peca-escada .peca .gente { left: 34%; top: 38%; font-size: 14px; }
-.cena.peca-escada .peca .placa-esc { left: 0; top: 4px; }
 .cena.peca-forno .peca, .cena.peca-elevador .peca, .cena.peca-balcao .peca, .cena.peca-sabores .peca, .cena.peca-banheira .peca,
 .cena.peca-espresso .peca, .cena.peca-fliperama .peca, .cena.peca-esteira .peca, .cena.peca-buque .peca, .cena.peca-sushi .peca,
 .cena.peca-recepcao .peca { left: calc(42% + 42px); right: 66px; }
+
+/* Telão de anúncio (Shopping): painel em pé no chão; pedindo toque, mostra a LIQUIDAÇÃO em neon */
+.cena.peca-telao .peca { left: calc(42% + 42px); width: auto; right: 66px; top: auto; height: 104px; }
+.cena.peca-telao .peca .painel-telao { position: absolute; left: 0; right: 0; top: 0; height: 58px; background: #263238; border: 3px solid #455a64; border-radius: 5px; box-sizing: border-box; padding: 3px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.cena.peca-telao .peca .tela-telao { position: relative; height: 100%; border-radius: 2px; overflow: hidden; background: linear-gradient(135deg, #3949ab, #8e24aa); text-align: center; }
+.cena.peca-telao .peca .anuncio { display: block; font: 800 8px/46px system-ui, sans-serif; color: #fff; letter-spacing: .5px; }
+.cena.peca-telao .peca .liquida { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; font: 900 7px/1.1 system-ui, sans-serif; color: #fff; background: #d81b60; text-shadow: 0 0 4px #ffeb3b; }
+.cena.peca-telao .peca .liquida b { font-size: 15px; color: #ffeb3b; }
+.cena.peca-telao .peca.pedindo .anuncio { display: none; }
+.cena.peca-telao .peca.pedindo .liquida { display: flex; animation: telao-pisca .5s steps(2) infinite; }
+.cena.peca-telao .peca .poste { position: absolute; left: 50%; top: 58px; bottom: 4px; width: 8px; margin-left: -4px; background: linear-gradient(90deg, #546e7a, #78909c, #546e7a); }
+.cena.peca-telao .peca .pe-telao { position: absolute; left: 22%; right: 22%; bottom: 0; height: 5px; border-radius: 3px; background: #37474f; }
+@keyframes telao-pisca { from { background: #d81b60; } to { background: #6a1b9a; } }

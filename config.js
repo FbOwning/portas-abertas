@@ -142,9 +142,9 @@
         descricao: '+8% no bônus da Alta temporada por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
       },
-      escadaRapida: {
-        nome: 'Escada mais rápida', ramo: 'shopping',
-        descricao: 'A escada lota 6% mais vezes por nível',
+      telaoHD: {
+        nome: 'Telão em HD', ramo: 'shopping',
+        descricao: 'O telão chama gente 6% mais vezes por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
       },
     },
@@ -249,7 +249,7 @@
       // despesas: multiplica a despesa fixa (aluguel de shopping)
       shopping: { nome: 'Shopping', icone: '🏬', lojasVendidasParaLiberar: 12, descricao: 'O maior movimento, mas o aluguel é caro', clientes: 1.6, gasto: 1.5, vip: 1.2, vendas: 1.6,
         despesas: 1.8,
-        peca: { id: 'escada', nome: 'Escada rolante', icone: '🛗', frasePedido: 'Lotou a escada! toque',
+        peca: { id: 'telao', nome: 'Telão de anúncio', icone: '📺', frasePedido: 'Anúncio no telão! toque',
           toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 0, clientesNovos: 3 } },
           poder: { nome: 'Liquidação do shopping', icone: '🏷️', duracaoSeg: 90, recargaSeg: 360, clientes: 1.5 } } },
     },

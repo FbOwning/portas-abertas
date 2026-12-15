@@ -76,7 +76,7 @@ test('5b: Pousada — +2 h com o jogo fechado; recepção traz um hóspede VIP',
   assert.equal(p.peca.bonus.vip, true);
 });
 
-test('5b: Shopping — despesas maiores; escada traz 3 clientes; Feirão só no fim de semana', () => {
+test('5b: Shopping — despesas maiores; telão traz 3 clientes; Feirão só no fim de semana', () => {
   const E = eng();
   const sh = E.newGame(T0, { ramo: 'shopping', wins: 12 }), l = E.newGame(T0, { wins: 12 });
   assert.ok(E.expensesPerMin(sh) > E.expensesPerMin(l));
@@ -110,5 +110,5 @@ test('5b: save com 12 lojas vendidas vende para o Shopping', () => {
   const E = eng(); const s = E.deserialize(E.serialize(E.newGame(T0, { wins: 12 })), T0);
   s.earnedThisRun = 1e15;
   const n = E.sellStore(s, T0 + 1000, 'shopping');
-  assert.equal(n.ramo, 'shopping'); assert.equal(E.pieceOf(n).id, 'escada');
+  assert.equal(n.ramo, 'shopping'); assert.equal(E.pieceOf(n).id, 'telao');
 });

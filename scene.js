@@ -79,7 +79,7 @@
     buque: '<div class="mesa-flor"></div><div class="vaso">🪴</div><div class="buque-pronto">💐</div><div class="laco"></div>',
     sushi: '<div class="placa-sushi">寿司</div><div class="trilha"><span>🍣</span><span>🍙</span><span>🍤</span><span>🍣</span></div><div class="balcao-jp"></div>',
     recepcao: '<div class="placa-rec2">RECEPÇÃO</div><div class="chaves"><i></i><i></i><i></i></div><div class="balcao-pou"><span class="sino">🛎️</span></div><div class="mala">🧳</div>',
-    escada: '<div class="segundo-piso"></div><div class="degraus"></div><div class="corrimao-esc"></div><div class="gente"><span>🛍️</span><span>🧍</span><span>🛍️</span></div><div class="placa-esc">LOTOU!</div>',
+    telao: '<div class="painel-telao"><div class="tela-telao"><span class="anuncio">🛍️ NOVIDADES</span><span class="liquida">LIQUIDAÇÃO<b>−50%</b></span></div></div><i class="poste"></i><i class="pe-telao"></i>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 

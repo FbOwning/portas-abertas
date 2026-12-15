@@ -105,7 +105,7 @@ que corre com o jogo fechado é resolvido no `advance`. A UI só desenha e chama
 ### Task 8: Ramos 🏋️ Academia e 🏬 Shopping (motor + config)
 - Academia: 8 vendas, `mensalidades` (parte das vendas automáticas não depende de cliente e vale fechado), picos
   6–9 h e 18–21 h, peça Esteira (próximos 3 gastam mais), poder Aula aberta.
-- Shopping: **12** vendas, clientes e gasto altos, despesa maior (`despesas` do ramo), peça Escada rolante (entram 3
+- Shopping: **12** vendas, clientes e gasto altos, despesa maior (`despesas` do ramo), peça Telão de anúncio, trocada da escada rolante em 15/12 (entram 3
   clientes), poder Liquidação do shopping, evento Feirão de fim de semana (só no ramo).
 - Melhorias, nomes do 🎲, itens de encomenda. Testes. Commit.
 

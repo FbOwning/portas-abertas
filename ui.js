@@ -9,7 +9,7 @@
   const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢',
     vitrineDecorada: '🪟', fornoMaior: '🔥', ilhaMaior: '🧺', espelhoGrande: '🪞', ferramentasNovas: '🧰', cadeiraPremium: '💺', motoRapida: '🛵', balcaoOrganizado: '📋',
     freezerMaior: '🧊', secadorPotente: '💨', moedorProfissional: '⚙️', fliperamaTurbo: '🕹️',
-    halteresNovos: '🏋️', estufa: '🌱', facaSushiman: '🔪', camaKing: '🛏️', escadaRapida: '⏫' };
+    halteresNovos: '🏋️', estufa: '🌱', facaSushiman: '🔪', camaKing: '🛏️', telaoHD: '📺' };
   const ICONES_CONQ = { faturamento: '💰', bombeiro: '🧯', fenix: '🔥', negociador: '🤝', expansao: '🏬',
     tapeteVermelho: '👑', freguesia: '🧍', blackFriday: '⚡', cascaGrossa: '🛡️', voltaPorCima: '🔁', cofreCheio: '🏦', lojaCompleta: '🌟', sempreNoPrazo: '📦' };
   // Texto do jogador vai para a tela sempre escapado
