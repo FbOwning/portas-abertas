@@ -42,7 +42,7 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
 
-## Estado atual (12/12/2026)
+## Estado atual (15/12/2026)
 
 Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
 
@@ -58,14 +58,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   crédito (`credito`), banco a qualquer hora na aba Loja (`banco`), boleto com juros por hora e protesto em 6 h
   (`boleto`; boleto que nasce com o jogo fechado só conta na volta).
 - Minigames sem zoom de pinça no iPhone (gestos bloqueados; o botão do caloteiro conta cada dedo no pointerdown).
-- Números atuais: cache `portas-abertas-v39` (`sw.js`), `NOVIDADES = 17` (`ui.js`), 290 testes passando.
+- Atualização 5b: agiota (`agiota`: empresta com nome sujo e na crise sem gastar ação; juros 50% + 10%/h; sem pagar
+  em 4 h ele visita, leva 1 nível da maior evolução e espanta clientes; a dívida passa por venda e falência) e 5 ramos,
+  um por venda: Academia (8), Floricultura (9), Restaurante japonês (10), Pousada (11), Shopping (12, peça Telão de anúncio).
+- Cenas: móveis e máquinas ficam no chão, depois do balcão do caixa, com o balão de toque em cima; na parede só janela,
+  vitrine, espelho e placas. O agiota usa o desenho dos clientes (terno, óculos escuros, corrente).
+- Números atuais: cache `portas-abertas-v40` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 308 testes passando.
+- Simulador: `AGIOTA=paga|calote` (5b) e `COBRANCA`/`BANCO` (5a).
 
 **Próximo:**
-- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a publicada; 5b: agiota + 5 ramos, um por venda da
-  8ª à 12ª: Academia, Floricultura, Restaurante japonês, Pousada e Shopping). A 5b usa `NOVIDADES = 18`.
-  - Desenho: `docs/superpowers/specs/2026-12-12-atualizacao-5-design.md`
-  - Plano: `docs/superpowers/plans/2026-12-12-atualizacao-5.md`
-  - Uma mensagem só para o grupo, depois da 5b.
+- Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia, caixa passando da borda
   em 320 px, bolinha da Crescer sempre acesa, encomendas do Pet shop ~48%, som do iPhone após ligação).
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
