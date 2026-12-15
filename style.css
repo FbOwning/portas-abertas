@@ -1067,3 +1067,92 @@ body.escuro .cartao.problema.protestado { background: #3a2422; border-color: #7a
 
 /* Minigames: toques rápidos com vários dedos não viram zoom nem rolagem */
 #jogoArea, .botao-gigante, .trilho { touch-action: none; }
+
+/* 🏋️🌸🍣🏨🏬 Os 5 ramos da Atualização 5b */
+.cena.ramo-academia { --toldo-a: #212121; --toldo-b: #ffca28; }
+.cena.ramo-academia .parede { background: linear-gradient(transparent 70%, rgba(255,202,40,.35) 70% 74%, transparent 74%), linear-gradient(#cfd8dc, #b0bec5); }
+.cena.ramo-academia .chao { background: repeating-linear-gradient(90deg, #37474f 0 24px, #2f3d44 24px 48px); }
+.cena.ramo-academia .prateleira { background: #455a64; }
+.cena.ramo-academia .letreiro { color: #212121; }
+.cena.ramo-academia .letreiro span::before { content: '🏋️ '; }
+.cena.ramo-floricultura { --toldo-a: #ec407a; --toldo-b: #fff8e1; }
+.cena.ramo-floricultura .parede { background: radial-gradient(circle at 12px 12px, rgba(236,64,122,.22) 0 3px, transparent 4px) 0 0 / 26px 26px, linear-gradient(#f1f8e9, #dcedc8); }
+.cena.ramo-floricultura .chao { background: repeating-linear-gradient(90deg, #a1887f 0 30px, #937a71 30px 60px); }
+.cena.ramo-floricultura .prateleira { background: #8d6e63; }
+.cena.ramo-floricultura .letreiro { color: #ad1457; }
+.cena.ramo-floricultura .letreiro span::before { content: '🌸 '; }
+.cena.ramo-japones { --toldo-a: #b71c1c; --toldo-b: #fbe9e7; }
+.cena.ramo-japones .parede { background: repeating-linear-gradient(90deg, transparent 0 34px, rgba(62,39,35,.35) 34px 37px), linear-gradient(#fff3e0, #ffe0b2); }
+.cena.ramo-japones .chao { background: repeating-linear-gradient(0deg, #a1887f 0 12px, #8d6e63 12px 13px); }
+.cena.ramo-japones .prateleira { background: #4e342e; }
+.cena.ramo-japones .letreiro { color: #b71c1c; }
+.cena.ramo-japones .letreiro span::before { content: '🍣 '; }
+.cena.ramo-pousada { --toldo-a: #00838f; --toldo-b: #fffde7; }
+.cena.ramo-pousada .parede { background: repeating-linear-gradient(0deg, #ffe0b2 0 16px, #ffd59a 16px 17px); }
+.cena.ramo-pousada .chao { background: repeating-linear-gradient(90deg, #bcaaa4 0 26px, #c8b7b1 26px 52px); }
+.cena.ramo-pousada .prateleira { background: #a1887f; }
+.cena.ramo-pousada .letreiro { color: #00695c; }
+.cena.ramo-pousada .letreiro span::before { content: '🏨 '; }
+.cena.ramo-shopping { --toldo-a: #5e35b1; --toldo-b: #fafafa; }
+.cena.ramo-shopping .parede { background: linear-gradient(90deg, rgba(255,255,255,.4) 0 2px, transparent 2px) 0 0 / 40px 100%, linear-gradient(#e8eaf6, #c5cae9); }
+.cena.ramo-shopping .chao { background: repeating-conic-gradient(#eceff1 0 25%, #cfd8dc 0 50%) 0 0 / 30px 30px; }
+.cena.ramo-shopping .prateleira { background: #7e57c2; }
+.cena.ramo-shopping .letreiro { color: #4527a0; }
+.cena.ramo-shopping .letreiro span::before { content: '🏬 '; }
+.cena.peca-esteira .janela, .cena.peca-buque .janela, .cena.peca-sushi .janela, .cena.peca-recepcao .janela, .cena.peca-escada .janela { display: none; }
+.cena.peca-esteira .peca .peca-balao, .cena.peca-buque .peca .peca-balao, .cena.peca-sushi .peca .peca-balao, .cena.peca-recepcao .peca .peca-balao, .cena.peca-escada .peca .peca-balao { z-index: 2; }
+/* Esteira */
+.cena.peca-esteira .peca .painel-est { position: absolute; right: 6px; top: 4px; width: 30px; height: 18px; background: #263238; border-radius: 3px; text-align: center; font: 800 7px/18px system-ui, sans-serif; color: #76ff03; }
+.cena.peca-esteira .peca .forte { display: none; }
+.cena.peca-esteira .peca.pedindo .km { display: none; }
+.cena.peca-esteira .peca.pedindo .forte { display: inline; font-size: 11px; animation: peca-pisca .4s ease-in-out infinite alternate; }
+.cena.peca-esteira .peca .corrimao { position: absolute; right: 18px; top: 20px; width: 4px; height: 38px; background: #607d8b; }
+.cena.peca-esteira .peca .corredor { position: absolute; left: 22%; bottom: 14px; font-size: 22px; line-height: 1; }
+.cena.peca-esteira .peca.pedindo .corredor { animation: corre .25s steps(2) infinite; }
+.cena.peca-esteira .peca .lona { position: absolute; left: 0; right: 0; bottom: 4px; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, #212121 0 6px, #424242 6px 12px); border: 2px solid #607d8b; box-sizing: border-box; }
+.cena.peca-esteira .peca.pedindo .lona { animation: lona-anda .3s linear infinite; }
+@keyframes corre { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes lona-anda { from { background-position: 0 0; } to { background-position: -12px 0; } }
+/* Mesa de buquês */
+.cena.peca-buque .peca .mesa-flor { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: #8d6e63; border-top: 4px solid #6d4c41; border-radius: 2px; }
+.cena.peca-buque .peca .vaso { position: absolute; left: 4px; bottom: 26px; font-size: 18px; line-height: 1; }
+.cena.peca-buque .peca .buque-pronto { position: absolute; right: 8px; bottom: 26px; font-size: 22px; line-height: 1; opacity: .35; filter: grayscale(.6); transition: opacity .3s; }
+.cena.peca-buque .peca.pedindo .buque-pronto { opacity: 1; filter: none; animation: peca-pisca .6s ease-in-out infinite alternate; }
+.cena.peca-buque .peca .laco { position: absolute; right: 14px; bottom: 26px; width: 10px; height: 4px; background: #ec407a; border-radius: 2px; opacity: 0; }
+.cena.peca-buque .peca.pedindo .laco { opacity: 1; }
+/* Esteira de sushi */
+.cena.peca-sushi .peca .placa-sushi { position: absolute; left: 0; right: 0; top: 0; height: 14px; text-align: center; font: 800 8px/14px system-ui, sans-serif; color: #fff; background: #b71c1c; border-radius: 4px 4px 0 0; }
+.cena.peca-sushi .peca .trilha { position: absolute; left: 0; right: 0; bottom: 20px; height: 16px; overflow: hidden; white-space: nowrap; font-size: 12px; line-height: 16px; background: #eceff1; border: 2px solid #90a4ae; box-sizing: border-box; border-radius: 8px; }
+.cena.peca-sushi .peca .trilha span { display: inline-block; margin-right: 4px; }
+.cena.peca-sushi .peca.pedindo .trilha span { animation: sushi-anda .8s linear infinite; }
+.cena.peca-sushi .peca .balcao-jp { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background: #4e342e; border-top: 3px solid #3e2723; }
+@keyframes sushi-anda { from { transform: translateX(0); } to { transform: translateX(-17px); } }
+/* Recepção da pousada */
+.cena.peca-recepcao .peca .placa-rec2 { position: absolute; left: 0; right: 0; top: 0; height: 12px; text-align: center; font: 800 7px/12px system-ui, sans-serif; color: #fff; background: #00838f; letter-spacing: .5px; border-radius: 3px; }
+.cena.peca-recepcao .peca .chaves { position: absolute; left: 10%; right: 10%; top: 16px; height: 14px; display: flex; justify-content: space-around; }
+.cena.peca-recepcao .peca .chaves i { width: 4px; height: 10px; background: #d8a937; border-radius: 2px 2px 0 0; }
+.cena.peca-recepcao .peca .balcao-pou { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #6d4c41; border-top: 4px solid #4e342e; }
+.cena.peca-recepcao .peca .sino { position: absolute; left: 50%; top: -14px; margin-left: -7px; font-size: 13px; line-height: 1; }
+.cena.peca-recepcao .peca.pedindo .sino { animation: peca-pisca .35s ease-in-out infinite alternate; }
+.cena.peca-recepcao .peca .mala { position: absolute; right: -4px; bottom: 2px; font-size: 16px; opacity: 0; transition: opacity .3s; }
+.cena.peca-recepcao .peca.pedindo .mala { opacity: 1; }
+/* Escada rolante */
+.cena.peca-escada .peca .degraus { position: absolute; left: 0; right: 0; bottom: 0; top: 10px; background: repeating-linear-gradient(-35deg, #b0bec5 0 6px, #78909c 6px 8px); clip-path: polygon(0 100%, 100% 0, 100% 22%, 22% 100%); }
+.cena.peca-escada .peca.pedindo .degraus { animation: degraus .6s linear infinite; }
+.cena.peca-escada .peca .corrimao-esc { position: absolute; left: 0; right: 0; bottom: 0; top: 4px; background: #37474f; clip-path: polygon(0 88%, 100% 0, 100% 6%, 6% 100%, 0 100%); }
+.cena.peca-escada .peca .gente { position: absolute; left: 30%; top: 26px; font-size: 13px; line-height: 1; opacity: 0; transition: opacity .3s; }
+.cena.peca-escada .peca.pedindo .gente { opacity: 1; }
+.cena.peca-escada .peca .placa-esc { position: absolute; left: 0; top: 0; padding: 1px 3px; font: 900 7px/1 system-ui, sans-serif; color: #fff; background: #5e35b1; border-radius: 3px; opacity: 0; }
+.cena.peca-escada .peca.pedindo .placa-esc { opacity: 1; animation: peca-pisca .4s steps(2) infinite; }
+@keyframes degraus { from { background-position: 0 0; } to { background-position: 10px 0; } }
+body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .peca.pedindo .lona, body.menos-animacao .cena .peca.pedindo .trilha span, body.menos-animacao .cena .peca.pedindo .degraus { animation: none; }
+
+/* 🕶️ Visita do agiota (5b) */
+.agiota-visita { position: absolute; bottom: 22px; width: 40px; text-align: center; z-index: 6; animation: agiota-vem 3.5s ease-in-out forwards; }
+.agiota-visita .corpo { display: block; font-size: 42px; line-height: 1; filter: grayscale(1) brightness(.55); }
+.agiota-visita .oculos { position: absolute; left: 50%; top: 4px; margin-left: -9px; font-size: 17px; line-height: 1; z-index: 1; }
+.agiota-visita .fala { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1 system-ui, sans-serif; color: #fff; background: #212121; padding: 3px 5px; border-radius: 6px; opacity: 0; animation: agiota-fala 3.5s forwards; }
+@keyframes agiota-vem { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 35%, 65% { transform: translateX(var(--ate)); } 90% { opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+@keyframes agiota-fala { 0%, 30% { opacity: 0; } 35%, 65% { opacity: 1; } 70%, 100% { opacity: 0; } }
+body.menos-animacao .agiota-visita { animation-duration: .01s; }
+.cartao.alerta { box-shadow: inset 4px 0 0 #c8452f; }

@@ -23,6 +23,11 @@
     petshop: ['🦴', '🥫', '🧸', '🐾', '🧴', '🦮'],
     cafeteria: ['☕', '🥐', '🍰', '🍪', '🧁', '🥤'],
     games: ['🎮', '🕹️', '💿', '🎧', '👾', '🃏'],
+    academia: ['🏋️', '🥤', '🧴', '🥊', '🎽', '⏱️'],
+    floricultura: ['🌹', '🌻', '🌷', '💐', '🪴', '🌵'],
+    japones: ['🍣', '🍙', '🍤', '🍜', '🥢', '🍵'],
+    pousada: ['🛏️', '🧳', '🗝️', '🧺', '☕', '🛎️'],
+    shopping: ['🛍️', '👟', '📱', '⌚', '🧸', '💍'],
   };
 
   // Falas de cada função (balõezinhos)
@@ -46,6 +51,11 @@
     petshop: { promo: ['Ração nova chegou!', 'Banho com perfume!'], recebe: ['Que fofura!', 'Como ele se chama?'], cobra: ['Ele vai sair cheiroso!'] },
     cafeteria: { promo: ['Pão de queijo saindo!', 'Prova o bolo de hoje!'], recebe: ['Bom dia! Cafezinho?', 'Pingado ou espresso?'], cobra: ['Vai querer pra viagem?'] },
     games: { promo: ['Lançamento chegou!', 'Edição de colecionador!'], recebe: ['Fala, gamer!', 'Procurando algum jogo?'], cobra: ['Quer a garantia estendida?'] },
+    academia: { promo: ['Plano anual com desconto!', 'Aula de spinning às 19h!'], recebe: ['Bora treinar!', 'Hoje é dia de perna!'], cobra: ['Mensalidade em dia!', 'Débito automático?'] },
+    floricultura: { promo: ['Rosas fresquinhas!', 'Monto um buquê pra você!'], recebe: ['É pra presente?', 'Qual a ocasião?'], cobra: ['Quer cartãozinho?', 'Entrego hoje mesmo!'] },
+    japones: { promo: ['Rodízio liberado!', 'Temaki saindo!'], recebe: ['Irasshaimase!', 'Mesa pra quantos?'], cobra: ['Mais um shoyu?', 'Volte sempre!'] },
+    pousada: { promo: ['Café da manhã incluso!', 'Quarto com vista pro mar!'], recebe: ['Fez reserva?', 'Bem-vindo à pousada!'], cobra: ['Check-out até meio-dia!', 'Boa estadia!'] },
+    shopping: { promo: ['Liquidação no 2º piso!', 'Tudo com 50% off!'], recebe: ['Bem-vindo ao shopping!', 'Procura alguma loja?'], cobra: ['Ticket do estacionamento?', 'Parcela em 10x!'] },
   };
   const FALAS_BASE = JSON.parse(JSON.stringify(FALAS));
   function falasDoRamo(ramo) {
@@ -65,6 +75,11 @@
     banheira: '<div class="espuma"><i></i><i></i><i></i></div><div class="cao">🐕</div><div class="banheira-corpo"></div><i class="pe-b b1"></i><i class="pe-b b2"></i><div class="limpo">✨🐕✨</div>',
     espresso: '<div class="placa-cafe">CAFÉ</div><div class="maquina"><i class="bico"></i><i class="xicara"></i><i class="botao b1"></i><i class="botao b2"></i></div><div class="vapor"><i></i><i></i><i></i></div><div class="balcao-cafe"></div>',
     fliperama: '<div class="arcade"><div class="tela"><span class="nave">👾</span><span class="recorde">RECORDE!</span></div><div class="painel"><i class="manche"></i><i class="bt b1"></i><i class="bt b2"></i></div><div class="base-arc"></div></div>',
+    esteira: '<div class="painel-est"><span class="km">0 km</span><span class="forte">💪</span></div><div class="corrimao"></div><div class="corredor">🏃</div><div class="lona"></div>',
+    buque: '<div class="mesa-flor"></div><div class="vaso">🪴</div><div class="buque-pronto">💐</div><div class="laco"></div>',
+    sushi: '<div class="placa-sushi">寿司</div><div class="trilha"><span>🍣</span><span>🍙</span><span>🍤</span><span>🍣</span></div><div class="balcao-jp"></div>',
+    recepcao: '<div class="placa-rec2">RECEPÇÃO</div><div class="chaves"><i></i><i></i><i></i></div><div class="balcao-pou"><span class="sino">🛎️</span></div><div class="mala">🧳</div>',
+    escada: '<div class="degraus"></div><div class="corrimao-esc"></div><div class="gente"><span>🛍️</span><span>🧍</span><span>🛍️</span></div><div class="placa-esc">LOTOU!</div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
@@ -984,6 +999,17 @@
           if (this.pet && this.pet.tipo === 'faisca') { this.pet.emote('🔥', 1600); this.pet.faiscas(); }
           this.flutuar('🐉 Espantou!', 'info', this.W * 0.5, 140);
           break;
+        case 'agiota': { // 5b: o agiota de óculos escuros vem cobrar
+          const a = document.createElement('div');
+          a.className = 'agiota-visita';
+          a.innerHTML = '<span class="oculos">🕶️</span><span class="corpo">🧍‍♂️</span><span class="fala">Cadê o meu?</span>';
+          a.style.left = (this.portaX - 20) + 'px';
+          a.style.setProperty('--ate', (this.balcaoX + 30 - this.portaX) + 'px');
+          this.camadas.efeitos.appendChild(a);
+          setTimeout(() => { this.tremer(); if (f) f.emote('😰', 1800); this.moeda(true); }, 1100);
+          setTimeout(() => a.remove(), 3600);
+          break;
+        }
         case 'toque':
           if (f) f.emote(sorteia(['👋', '😄', '🙌', '💼', '👍']), 1000);
           if (f) f.pular();

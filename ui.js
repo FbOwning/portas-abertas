@@ -189,6 +189,7 @@
       ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
       ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
+      ${r.agiotaVisita ? `<br><b class="neg">🕶️ O agiota passou na loja</b> e levou ${r.agiotaVisita.evolucao ? `1 nível de ${esc(C.melhorias[r.agiotaVisita.evolucao].nome)}` : 'o que achou'}. Pague para ele parar de vir.` : ''}
       ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
   }
@@ -217,7 +218,16 @@
       Escolha com cuidado: algumas saídas cobram um preço depois.</p>
       <p class="dica" style="margin:0">Você ainda pode escolher <b>${restantes}</b> ação(ões). Se o caixa não voltar ao positivo, a empresa quebra.</p>
       ${ultimoResultadoCrise ? `<p class="resultado">${ultimoResultadoCrise}</p>` : ''}
-      <div style="margin-top:12px">${acoes}</div>`, { classe: 'crise' });
+      <div style="margin-top:12px">${acoes}${cartaoAgiotaCrise()}</div>`, { classe: 'crise' });
+  }
+
+  function cartaoAgiotaCrise() {
+    if (!C.agiota) return '';
+    const o = E.agiotaOffer(s);
+    return `<div class="cartao acao-crise"><div class="emoji">🕶️</div>
+      <div class="info"><div class="titulo">Agiota</div><div class="sub">Dinheiro na hora, sem gastar ação. Juros altos e, se não pagar, ele visita a loja.</div>
+        <div class="faixa-valor">${o.disponivel ? `até +${R$int(o.limite)}` : `<span class="indisp">🚫 ${esc(o.motivo)}</span>`}</div></div>
+      <div class="acoes"><button class="btn ${o.disponivel ? 'vermelho' : 'claro'}" data-acao="agiota" ${o.disponivel ? '' : 'disabled'}>Ver</button></div></div>`;
   }
 
   function mostrarFalencia() {
@@ -300,7 +310,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 17;
+  const NOVIDADES = 18;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -335,13 +345,17 @@
   const DINHEIRO_5A = `<div class="novidade"><b>💳 Dinheiro e dívidas</b><span>Seu nome agora tem <b>score de crédito</b> (veja em ⭐ Progresso).
     O <b>🏦 Banco</b> empresta a qualquer hora, parcelado ou à vista. O <b>boleto</b> parado fica mais caro a cada hora e, depois de ${C.boleto.protestoHoras} h, é <b>protestado</b>.
     E o cliente que não paga tem 3 jeitos de cobrar: você mesmo, o <b>cobrador</b> ou <b>tirar satisfação</b>!</span></div>`;
+  const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
+    se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
+  const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
+    <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
     const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${DINHEIRO_5A}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${RAMOS_5B}${AGIOTA_5B}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -387,7 +401,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -629,8 +643,8 @@
 
   // Loja de roupas num dia de data real: avisa uma vez por dia
   function avisoDataReal() {
-    if (s.ramo !== 'roupas' || s.crisis || s.bankrupt) return;
-    const data = E.realSpecialDate(new Date());
+    if ((s.ramo !== 'roupas' && s.ramo !== 'floricultura') || s.crisis || s.bankrupt) return;
+    const data = s.ramo === 'floricultura' ? E.realFlowerDate(new Date()) : E.realSpecialDate(new Date());
     if (!data || s.settings.avisoDataReal === hoje()) return;
     s.settings.avisoDataReal = hoje(); salvar();
     aviso(`🎁 Hoje é ${data}! Datas especiais em dobro`, 'ouro');
@@ -900,6 +914,35 @@
       $('bancoAVista').textContent = `devolve ${R$int(x * (1 + o.jurosAVista))} em até ${o.prazoHoras} h`;
     });
   }
+  // ----- Agiota (5b): empresta até com nome sujo e na crise; juros sobem toda hora; não pagou, ele visita -----
+  let agiotaUltimo = 0;
+  function abrirAgiota() {
+    const a = C.agiota, o = E.agiotaOffer(s);
+    let corpo;
+    if (s.agiota) {
+      const saldo = E.agiotaSaldo(s), pode = s.cash >= saldo && !s.bankrupt;
+      corpo = `<div class="cartao"><div class="emoji">💰</div><div class="info"><div class="titulo">Você deve ${R$int(saldo)}</div>
+        <div class="sub">Pegou ${R$int(s.agiota.principal)}. Sobe ${pct(a.jurosPorHora)} por hora, mesmo com o jogo fechado.
+        ${s.agiota.proximaVisita > Date.now() ? `Ele passa na loja em <b>${horasTxt(s.agiota.proximaVisita - Date.now())}</b>.` : 'Ele está chegando!'}</div></div>
+        <div class="acoes"><button class="btn ouro" data-acao="agiota-pagar" ${pode ? '' : 'disabled'}>Pagar</button></div></div>
+        ${pode ? '' : '<p class="dica">Junte o dinheiro no caixa para pagar tudo de uma vez.</p>'}`;
+    } else if (o.disponivel) {
+      const v = Math.max(1, Math.round(o.limite / 2));
+      corpo = `<p>Ele não olha o score e empresta até na crise. Mas cobra <b>${pct(a.jurosInicial)}</b> na hora e mais <b>${pct(a.jurosPorHora)} por hora</b>.
+        Se não pagar em ${a.visitaHoras} h, ele <b>leva 1 nível da sua maior evolução</b> e espanta os clientes, e volta a cada ${a.repeteHoras} h.</p>
+        <p>Quanto? <b id="agiotaValorTxt">${R$int(v)}</b> <small>(até ${R$int(o.limite)})</small></p>
+        <input type="range" id="agiotaValor" class="banco-valor" min="1" max="${o.limite}" value="${v}" step="1">
+        <button class="btn grande vermelho" data-acao="agiota-pegar">Pegar do agiota<br><small id="agiotaDevolve">em ${a.visitaHoras} h você deve ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}</small></button>`;
+    } else corpo = `<p class="resultado neg">🚫 ${esc(o.motivo)}</p>`;
+    abrir('banco', `<h3>🕶️ Agiota</h3>${corpo}
+      <button class="btn grande claro" data-acao="fechar">${s.crisis ? 'Voltar' : 'Fechar'}</button>`);
+    const r = $('agiotaValor');
+    if (r) r.addEventListener('input', () => {
+      const x = Number(r.value);
+      $('agiotaValorTxt').textContent = R$int(x);
+      $('agiotaDevolve').textContent = `em ${a.visitaHoras} h você deve ${R$int(x * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}`;
+    });
+  }
   function desenharBanco() {
     $('faixaBanco').textContent = faixaTxt();
     const linhas = [];
@@ -907,9 +950,14 @@
     if (s.divida > 0) linhas.push(`📉 Dívida: ${R$int(s.divida)}`);
     const o = E.bankOffer(s);
     if (!linhas.length) linhas.push(o.disponivel ? `Limite de até ${R$int(o.limite)}` : o.motivo);
+    const ag = s.agiota ? `Você deve ${R$int(E.agiotaSaldo(s))} · ${s.agiota.proximaVisita > Date.now() ? `visita em ${horasTxt(s.agiota.proximaVisita - Date.now())}` : 'chegando!'}`
+      : 'Empresta até com nome sujo, mas os juros sobem toda hora';
     trocar('banco', `<div class="cartao"><div class="emoji">🏦</div><div class="info"><div class="titulo">Empréstimo</div>
       <div class="sub">${linhas.map(esc).join('<br>')}</div></div>
-      <div class="acoes"><button class="btn claro" data-acao="banco" ${s.bankrupt ? 'disabled' : ''}>Abrir</button></div></div>`);
+      <div class="acoes"><button class="btn claro" data-acao="banco" ${s.bankrupt ? 'disabled' : ''}>Abrir</button></div></div>
+      <div class="cartao ${s.agiota ? 'alerta' : ''}"><div class="emoji">🕶️</div><div class="info"><div class="titulo">Agiota</div>
+      <div class="sub">${esc(ag)}</div></div>
+      <div class="acoes"><button class="btn ${s.agiota ? 'ouro' : 'claro'}" data-acao="agiota" ${s.bankrupt ? 'disabled' : ''}>${s.agiota ? 'Pagar' : 'Abrir'}</button></div></div>`);
   }
   function desenharScore() {
     const f = E.scoreFaixa(s), F = C.credito.faixas;
@@ -1261,6 +1309,26 @@
         break;
       }
       case 'banco': abrirBanco(); break;
+      case 'agiota': abrirAgiota(); break;
+      case 'agiota-pegar': {
+        if (Date.now() - agiotaUltimo < 800) break; // toque duplo não pega duas vezes
+        agiotaUltimo = Date.now();
+        const v = Number(($('agiotaValor') || {}).value), naCrise = !!s.crisis;
+        if (E.takeAgiota(s, v)) {
+          aviso(`🕶️ +${R$int(v)} do agiota · pague em ${C.agiota.visitaHoras} h`);
+          Som.tocar('venda'); salvar();
+          if (naCrise && !s.crisis) { ultimoResultadoCrise = ''; fechar(); depoisDeAcao(); break; }
+        }
+        abrirAgiota(); depoisDeAcao();
+        break;
+      }
+      case 'agiota-pagar': {
+        if (Date.now() - agiotaUltimo < 800) break;
+        agiotaUltimo = Date.now();
+        if (E.pagarAgiota(s)) { aviso('🕶️ Agiota pago. Ele sumiu!', 'ouro'); Som.tocar('sucesso'); salvar(); }
+        abrirAgiota(); depoisDeAcao();
+        break;
+      }
       case 'banco-pegar': {
         if (Date.now() - bancoUltimo < 800) break; // toque duplo não pega duas vezes
         bancoUltimo = Date.now();
@@ -1791,8 +1859,12 @@
     if (r.order === 'oferta') { aviso(`📋 ${s.order.cliente} quer fazer uma encomenda!`, 'ouro'); Som.tocar('sino'); }
     if (!r.offline && r.protestos) { aviso(`📛 Boleto protestado! Pague para o banco voltar a emprestar.`); Som.tocar('erro'); }
     if (!r.offline && r.aVistaVenceu) { aviso('🏦 O prazo do à vista acabou: virou dívida com multa.'); Som.tocar('erro'); }
+    if (r.agiotaVisita) {
+      cena.evento('agiota');
+      if (!r.offline) { aviso(`🕶️ O agiota passou e levou ${r.agiotaVisita.evolucao ? `1 nível de ${C.melhorias[r.agiotaVisita.evolucao].nome}` : 'o que achou'}!`); Som.tocar('erro'); }
+    }
     if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
-    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador) salvar();
+    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita) salvar();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }
