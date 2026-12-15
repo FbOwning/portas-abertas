@@ -54,15 +54,14 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Alfa encerra no domingo 13/12/2026 (`config.alfa.ate`).
 - Presente diário nunca diminui (do 8º dia em diante +10 min de vendas por dia, `bonusDiarioPorDia`; a tela mostra semana 2, 3...).
   Faísca brilha a cada 3–5 min e espera 45 s.
-- Números atuais: cache `portas-abertas-v37` (`sw.js`), `NOVIDADES = 16` (`ui.js`), 257 testes passando.
-
-**Pronto na branch `atualizacao-5a`, esperando o OK do dono para ir ao `main`:**
-- 5a: caloteiro com 3 jeitos (minigame até 65%/teto 75%, cobrador 15 min, tirar satisfação), score de crédito
-  (`credito`), banco a qualquer hora na aba Loja (`banco`), boleto com juros por hora e protesto em 6 h (`boleto`;
-  boleto que nasce com o jogo fechado só conta na volta). Cache v38, `NOVIDADES = 17`, 290 testes.
+- Atualização 5a: caloteiro com 3 jeitos (minigame até 65%/teto 75%, cobrador 15 min, tirar satisfação), score de
+  crédito (`credito`), banco a qualquer hora na aba Loja (`banco`), boleto com juros por hora e protesto em 6 h
+  (`boleto`; boleto que nasce com o jogo fechado só conta na volta).
+- Minigames sem zoom de pinça no iPhone (gestos bloqueados; o botão do caloteiro conta cada dedo no pointerdown).
+- Números atuais: cache `portas-abertas-v39` (`sw.js`), `NOVIDADES = 17` (`ui.js`), 290 testes passando.
 
 **Próximo:**
-- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a pronta na branch; 5b: agiota + 5 ramos, um por venda da
+- Atualização 5 "Dinheiro e dívidas", em duas entregas (5a publicada; 5b: agiota + 5 ramos, um por venda da
   8ª à 12ª: Academia, Floricultura, Restaurante japonês, Pousada e Shopping). A 5b usa `NOVIDADES = 18`.
   - Desenho: `docs/superpowers/specs/2026-12-12-atualizacao-5-design.md`
   - Plano: `docs/superpowers/plans/2026-12-12-atualizacao-5.md`
