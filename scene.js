@@ -79,7 +79,7 @@
     buque: '<div class="mesa-flor"></div><div class="vaso">🪴</div><div class="buque-pronto">💐</div><div class="laco"></div>',
     sushi: '<div class="placa-sushi">寿司</div><div class="trilha"><span>🍣</span><span>🍙</span><span>🍤</span><span>🍣</span></div><div class="balcao-jp"></div>',
     recepcao: '<div class="placa-rec2">RECEPÇÃO</div><div class="chaves"><i></i><i></i><i></i></div><div class="balcao-pou"><span class="sino">🛎️</span></div><div class="mala">🧳</div>',
-    escada: '<div class="degraus"></div><div class="corrimao-esc"></div><div class="gente"><span>🛍️</span><span>🧍</span><span>🛍️</span></div><div class="placa-esc">LOTOU!</div>',
+    escada: '<div class="segundo-piso"></div><div class="degraus"></div><div class="corrimao-esc"></div><div class="gente"><span>🛍️</span><span>🧍</span><span>🛍️</span></div><div class="placa-esc">LOTOU!</div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
@@ -134,6 +134,8 @@
       ${h.frente}
       ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
       ${c.oculos ? `<g fill="none" stroke="#2a2522" stroke-width=".9"><circle cx="21.5" cy="15.5" r="2.6"/><circle cx="27.4" cy="15.5" r="2.6"/><path d="M24.1 15.5 h0.7"/></g>` : ''}
+      ${c.escuros ? `<g class="escuros"><path d="M17.6 13.6 h7.4 v2.2 q0 2.4 -3.7 2.4 q-3.7 0 -3.7 -2.4z M24.4 13.6 h6.2 v2.2 q0 2.4 -3.1 2.4 q-3.1 0 -3.1 -2.4z" fill="#111"/><path d="M11 14.6 h6.8 M24.6 14 h.4" stroke="#111" stroke-width="1"/><path d="M19 14.6 l1.6 0" stroke="rgba(255,255,255,.6)" stroke-width=".7" stroke-linecap="round"/></g>` : ''}
+      ${c.corrente ? `<path d="M15.5 27 q4.5 6.5 9 0" fill="none" stroke="#f2c230" stroke-width="1.4"/><circle cx="20" cy="31.6" r="1.6" fill="#f2c230"/>` : ''}
       <g class="olhos"><ellipse cx="21.5" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/><ellipse cx="27.2" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/>
         <circle cx="21.9" cy="15" r=".45" fill="#fff"/><circle cx="27.6" cy="15" r=".45" fill="#fff"/></g>
       <path class="sobrancelha" d="M20 12.2 q1.6 -1 3 -.2 M25.8 12 q1.6 -.8 3 .2" stroke="${c.cabelo}" stroke-width=".9" fill="none" stroke-linecap="round"/>
@@ -636,6 +638,7 @@
       if (info.crise && !antes.crise) {
         this.funcionarios.forEach((f) => f.emote('😰', 2500));
         this.clientes.forEach((c) => {
+          if (c === this.agiota) return; // o agiota vai embora sozinho
           if (c.el.classList.contains('com-item')) { c.el.classList.remove('com-item'); this.aoDevolver(); } // não pagou: o produto volta
           this.mandarEmbora(c);
         });
@@ -999,15 +1002,22 @@
           if (this.pet && this.pet.tipo === 'faisca') { this.pet.emote('🔥', 1600); this.pet.faiscas(); }
           this.flutuar('🐉 Espantou!', 'info', this.W * 0.5, 140);
           break;
-        case 'agiota': { // 5b: o agiota de óculos escuros vem cobrar
-          const a = document.createElement('div');
-          a.className = 'agiota-visita';
-          a.innerHTML = '<span class="oculos">🕶️</span><span class="corpo">🧍‍♂️</span><span class="fala">Cadê o meu?</span>';
-          a.style.left = (this.portaX - 20) + 'px';
-          a.style.setProperty('--ate', (this.balcaoX + 30 - this.portaX) + 'px');
-          this.camadas.efeitos.appendChild(a);
-          setTimeout(() => { this.tremer(); if (f) f.emote('😰', 1800); this.moeda(true); }, 1100);
-          setTimeout(() => a.remove(), 3600);
+        case 'agiota': { // 5b: o agiota (terno escuro, óculos escuros e corrente) entra, cobra e vai embora
+          if (this.agiota) break;
+          const a = this.agiota = new Boneco(this, { camada: 'frente', classe: 'agiota', x: this.portaX, vel: 70,
+            cores: { pele: sorteia(PELES), cabelo: '#1f1b18', roupa: '#26262e', calca: '#1b1b22', penteado: 'careca', escuros: true, corrente: true } });
+          this.abrirPorta();
+          this.clientes.push(a); // anda junto com os clientes (sem entrar na fila)
+          a.estado = 'agiota';
+          a.irPara(this.balcaoX + 46, () => {
+            a.olharPara('esq');
+            a.falar(['Cadê o meu?', 'Vim buscar o meu!', 'O prazo acabou!'], true);
+            setTimeout(() => { this.tremer(); if (f) f.emote('😰', 1800); this.moeda(true); }, 600);
+            setTimeout(() => a.irPara(this.portaX, () => {
+              this.abrirPorta();
+              a.remover(); this.clientes = this.clientes.filter((x) => x !== a); this.agiota = null;
+            }), 2200);
+          });
           break;
         }
         case 'toque':
