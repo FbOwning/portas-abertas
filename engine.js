@@ -368,7 +368,8 @@
 
     function salesPerMin(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
-      return baseSalesPerMin(s) * (1 - cut);
+      const mens = (C.ramos[s.ramo] || C.ramos.loja).mensalidades || 0; // Academia: essa parte não cai com pendências
+      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut));
     }
     // Parte das vendas que vai para a dívida do empréstimo (por minuto)
     function debtPerMin(s) {
@@ -411,9 +412,10 @@
     // Eventos de um ramo só (ex.: data especial da Loja de roupas) entram no sorteio só nele
     function pickEvent(s, now) {
       const tipos = C.eventos.tipos;
-      const ks = Object.keys(tipos).filter((k) => !tipos[k].ramo || (s && tipos[k].ramo === s.ramo));
-      const real = s && realSpecialDate(new Date(now != null ? now : s.lastTick));
-      const peso = (k) => tipos[k].peso * (real && tipos[k].dataReal ? tipos[k].dataReal.peso : 1);
+      const quando = new Date(now != null ? now : s ? s.lastTick : Date.now()), dow = quando.getDay();
+      const ks = Object.keys(tipos).filter((k) => (!tipos[k].ramo || (s && tipos[k].ramo === s.ramo))
+        && (!tipos[k].fimDeSemana || dow === 0 || dow === 6));
+      const peso = (k) => tipos[k].peso * (s && tipos[k].dataReal && realDateFor(k, quando) ? tipos[k].dataReal.peso : 1);
       let r = rng() * ks.reduce((a, k) => a + peso(k), 0);
       for (const k of ks) { r -= peso(k); if (r < 0) return k; }
       return ks[ks.length - 1];
@@ -429,10 +431,26 @@
       if (m === 12 && dia >= 18 && dia <= 24) return 'Natal';
       return null;
     }
-    function makeSpecialEvent(s, now) {
-      const T = C.eventos.tipos.dataEspecial;
-      return { type: 'dataEspecial', until: now + T.duracaoSeg * 1000,
-        nome: T.nomes[Math.min(T.nomes.length - 1, Math.floor(rng() * T.nomes.length))], real: realSpecialDate(new Date(now)) };
+    // Datas reais da Floricultura (5b)
+    function realFlowerDate(d) {
+      const m = d.getMonth() + 1, dia = d.getDate(), sem = d.getDay();
+      const nDomingo = Math.floor((dia - 1) / 7) + 1;
+      if (m === 3 && dia === 8) return 'Dia da Mulher';
+      if (m === 5 && sem === 0 && nDomingo === 2) return 'Dia das Mães';
+      if (m === 6 && dia === 12) return 'Dia dos Namorados';
+      if (m === 11 && dia === 2) return 'Finados';
+      return null;
+    }
+    function realDateFor(type, d) {
+      const T = C.eventos.tipos[type];
+      return T && T.datas === 'flores' ? realFlowerDate(d) : realSpecialDate(d);
+    }
+    // Evento com nomes sorteados (data especial da Loja de roupas, datas das flores)
+    function makeSpecialEvent(s, now, type) {
+      type = type || 'dataEspecial';
+      const T = C.eventos.tipos[type];
+      return { type, until: now + T.duracaoSeg * 1000,
+        nome: T.nomes[Math.min(T.nomes.length - 1, Math.floor(rng() * T.nomes.length))], real: realDateFor(type, new Date(now)) };
     }
 
     function vipChance(s) {
@@ -729,7 +747,7 @@
 
     function expensesPerMin(s) {
       const red = bonus(s, 'reducaoDespesas') + nivel(s, 'contador') * efeito('contador', 'menosDespesas');
-      const fixa = (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.pow(storeSize(s), C.despesa.aluguelExpoente);
+      const fixa = (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.pow(storeSize(s), C.despesa.aluguelExpoente) * ramoMod(s, 'despesas');
       return (fixa + taxPerMin(s)) * Math.max(0.1, 1 - red);
     }
     // Impostos e taxas: parte das vendas da loja atual (não da rede), da 3ª loja em diante
@@ -739,7 +757,8 @@
     }
 
     function maxOfflineHours(s) {
-      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra');
+      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra')
+        + ((C.ramos[s.ramo] || C.ramos.loja).horasForaExtra || 0);
     }
 
     function netPerMin(s) { return salesPerMin(s) + networkPerMin(s) - expensesPerMin(s) - debtPerMin(s); }
@@ -1151,7 +1170,7 @@
       if (!report.offline && !s.crisis && !s.bankrupt && now >= s.nextEventAt) {
         const type = pickEvent(s, now);
         const dur = C.eventos.tipos[type].duracaoSeg * 1000;
-        s.event = type === 'dataEspecial' ? makeSpecialEvent(s, now) : { type, until: now + dur };
+        s.event = C.eventos.tipos[type].nomes ? makeSpecialEvent(s, now, type) : { type, until: now + dur };
         s.nextEventAt = now + dur + eventInterval();
         report.event = type;
       }
@@ -1729,7 +1748,7 @@
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
-      pickEvent, realSpecialDate, makeSpecialEvent,
+      pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas,
       checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,

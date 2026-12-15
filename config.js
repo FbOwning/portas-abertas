@@ -121,6 +121,32 @@
         descricao: '+8% no bônus do Fliperama e da Noite de lançamento por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
       },
+      // Atualização 5b
+      halteresNovos: {
+        nome: 'Halteres novos', ramo: 'academia',
+        descricao: '+8% no bônus da Esteira e da Aula aberta por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
+      estufa: {
+        nome: 'Estufa', ramo: 'floricultura',
+        descricao: 'Buquês saem 6% mais vezes por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
+      facaSushiman: {
+        nome: 'Faca de sushiman', ramo: 'japones',
+        descricao: '+8% no bônus da Esteira de sushi e do Festival de temaki por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
+      camaKing: {
+        nome: 'Cama king size', ramo: 'pousada',
+        descricao: '+8% no bônus da Alta temporada por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, bonusMaior: 0.08,
+      },
+      escadaRapida: {
+        nome: 'Escada mais rápida', ramo: 'shopping',
+        descricao: 'A escada lota 6% mais vezes por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
     },
 
     // ---------- Funcionários ----------
@@ -197,6 +223,35 @@
         peca: { id: 'fliperama', nome: 'Fliperama', icone: '🕹️', frasePedido: 'Recorde! toque',
           toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 1, gasto: 1.8 } },
           poder: { nome: 'Noite de lançamento', icone: '🌙', duracaoSeg: 90, recargaSeg: 360, clientes: 1.4 } } },
+      // Atualização 5b: um por venda, da 8ª à 12ª
+      // mensalidades: essa fração das vendas automáticas não cai com as pendências (o aluno paga de qualquer jeito)
+      academia: { nome: 'Academia', icone: '🏋️', lojasVendidasParaLiberar: 8, descricao: 'Mensalidades: pendência pesa menos; picos 6h–9h e 18h–21h', clientes: 0.55, gasto: 1.4, vip: 1, vendas: 1.3,
+        mensalidades: 0.5,
+        picoPorHora: [{ de: 6, ate: 9, x: 1.8 }, { de: 9, ate: 18, x: 0.9 }, { de: 18, ate: 21, x: 1.8 }, { de: 21, ate: 6, x: 0.5 }],
+        peca: { id: 'esteira', nome: 'Esteira', icone: '🏃', frasePedido: 'Treino pesado! toque',
+          toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 3, gasto: 1.5 } },
+          poder: { nome: 'Aula aberta', icone: '📣', duracaoSeg: 90, recargaSeg: 300, clientes: 1.4 } } },
+      floricultura: { nome: 'Floricultura', icone: '🌸', lojasVendidasParaLiberar: 9, descricao: 'Datas das flores lotam a loja', clientes: 1, gasto: 1.15, vip: 1, vendas: 1.35,
+        peca: { id: 'buque', nome: 'Mesa de buquês', icone: '💐', frasePedido: 'Buquê pronto! toque',
+          toque: { intervaloSeg: [45, 75], janelaSeg: 12, textoVenda: 'o buquê sai para entrega', bonus: { restam: 0, vendaDireta: 2 } },
+          poder: { nome: 'Semana das flores', icone: '🌷', duracaoSeg: 90, recargaSeg: 300, clientes: 1.35 } } },
+      japones: { nome: 'Restaurante japonês', icone: '🍣', lojasVendidasParaLiberar: 10, descricao: 'Gasto alto; lota no almoço (11h–14h) e no jantar (19h–23h)', clientes: 0.85, gasto: 1.75, vip: 1.2, vendas: 1.4,
+        picoPorHora: [{ de: 11, ate: 14, x: 1.7 }, { de: 14, ate: 19, x: 0.8 }, { de: 19, ate: 23, x: 1.8 }, { de: 23, ate: 11, x: 0.5 }],
+        peca: { id: 'sushi', nome: 'Esteira de sushi', icone: '🍣', frasePedido: 'Rodízio! toque',
+          toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 2, gasto: 2 } },
+          poder: { nome: 'Festival de temaki', icone: '🥢', duracaoSeg: 90, recargaSeg: 360, clientes: 1.4 } } },
+      // horasForaExtra: rende mais horas com o jogo fechado (as diárias correm de noite)
+      pousada: { nome: 'Pousada', icone: '🏨', lojasVendidasParaLiberar: 11, descricao: 'Poucos hóspedes, diárias caras; +2 h com o jogo fechado', clientes: 0.4, gasto: 3, vip: 1, vendas: 1.5,
+        horasForaExtra: 2,
+        peca: { id: 'recepcao', nome: 'Recepção', icone: '🛎️', frasePedido: 'Check-in! toque',
+          toque: { intervaloSeg: [50, 80], janelaSeg: 12, bonus: { restam: 1, vip: true, clientesNovos: 1 } },
+          poder: { nome: 'Alta temporada', icone: '🏖️', duracaoSeg: 90, recargaSeg: 360, clientes: 1.5 } } },
+      // despesas: multiplica a despesa fixa (aluguel de shopping)
+      shopping: { nome: 'Shopping', icone: '🏬', lojasVendidasParaLiberar: 12, descricao: 'O maior movimento, mas o aluguel é caro', clientes: 1.6, gasto: 1.5, vip: 1.2, vendas: 1.6,
+        despesas: 1.8,
+        peca: { id: 'escada', nome: 'Escada rolante', icone: '🛗', frasePedido: 'Lotou a escada! toque',
+          toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 0, clientesNovos: 3 } },
+          poder: { nome: 'Liquidação do shopping', icone: '🏷️', duracaoSeg: 90, recargaSeg: 360, clientes: 1.5 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
@@ -313,6 +368,21 @@
         games: { tipos: ['Games', 'Game Store', 'Gamer Shop', 'Mundo Gamer'],
           estilos: ['Pixel', 'Fase Bônus', 'Continue', 'Joystick', 'Arcade', 'Level Up', 'Combo', 'Cartucho', 'Turbo', 'Chefão'],
           especiais: ['Game Over', 'Fliperama Feliz', 'Vida Extra', 'Aperta Start', 'Castelo dos Games', 'Ficha Dourada'] },
+        academia: { tipos: ['Academia', 'Studio', 'Fitness', 'Box'],
+          estilos: ['Força Total', 'Corpo em Forma', 'Ferro', 'Energia', 'Supino', 'Bombado', 'Pulso', 'Atleta', 'Músculo', 'Movimento'],
+          especiais: ['Saúde de Ferro', 'Puxa Ferro', 'Treino Sem Desculpa', 'Shape da Vila', 'Treino Pago', 'Suor & Cia'] },
+        floricultura: { tipos: ['Floricultura', 'Flores', 'Jardim', 'Ateliê'],
+          estilos: ['Primavera', 'Rosa Bela', 'Girassol', 'Orquídea', 'Margarida', 'Jasmim', 'Lírio', 'Flor de Lis', 'Violeta', 'Begônia'],
+          especiais: ['Buquê da Vila', 'Pétala & Cia', 'Bem-Me-Quer', 'Flor do Dia', 'Cheiro de Rosa', 'Jardim Secreto'] },
+        japones: { tipos: ['Restaurante', 'Temakeria', 'Sushi', 'Izakaya'],
+          estilos: ['Sakura', 'Nippon', 'Hashi', 'Samurai', 'Tokyo', 'Koi', 'Fuji', 'Oishii', 'Wasabi', 'Shoyu'],
+          especiais: ['Sushi da Esquina', 'Temaki & Cia', 'Rodízio Feliz', 'Peixe Cru', 'Hashi de Ouro', 'Arigatô'] },
+        pousada: { tipos: ['Pousada', 'Hotel', 'Hostel', 'Chalé'],
+          estilos: ['Recanto', 'Brisa do Mar', 'Pôr do Sol', 'Mirante', 'Serra Azul', 'Vila Bela', 'Sossego', 'Encanto', 'Lua Cheia', 'Beira-Mar'],
+          especiais: ['Dorme Bem', 'Casa da Praia', 'Rede & Café', 'Cantinho do Sossego', 'Hospeda Bem', 'Chave de Ouro'] },
+        shopping: { tipos: ['Shopping', 'Mall', 'Center', 'Galeria'],
+          estilos: ['Central', 'Plaza', 'Vila Nova', 'Boulevard', 'Grande Praça', 'Bairro Novo', 'Estação', 'Avenida', 'Jardins', 'Metrópole'],
+          especiais: ['Tudo num Lugar Só', 'Shopping da Gente', 'Praça de Alimentação', 'Escada Rolante', 'Vitrine Gigante', 'Corredor das Lojas'] },
       },
     },
 
@@ -383,7 +453,7 @@
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa
       clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
-      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos', cafeteria: 'cafés', games: 'jogos' },
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos', cafeteria: 'cafés', games: 'jogos', academia: 'matrículas', floricultura: 'buquês', japones: 'combinados', pousada: 'reservas', shopping: 'sacolas' },
     },
 
     // ---------- Missões do dia ----------
@@ -442,6 +512,13 @@
           nomes: ['Dia do Look Novo', 'Semana da Moda', 'Queima de Estoque', 'Festival de Verão', 'Dia da Amiga', 'Desfile na Rua'],
           dataReal: { peso: 2, clientes: 2.5 } },
         lancamento:    { nome: 'Lançamento', icone: '🎮', descricao: 'Jogo novo na praça: fila na porta', duracaoSeg: 120, peso: 12, clientes: 1.8, ramo: 'games' },
+        // Atualização 5b. Datas das flores: como a data especial da Loja de roupas, com as datas reais das flores
+        datasFlores:   { nome: 'Data das flores', icone: '💐', descricao: 'Todo mundo quer flores', duracaoSeg: 120, peso: 12, clientes: 1.8,
+          ramo: 'floricultura', datas: 'flores',
+          nomes: ['Dia do Buquê', 'Semana do Amor', 'Festa da Primavera', 'Dia da Vovó', 'Casamento na Praça', 'Dia da Amizade'],
+          dataReal: { peso: 2, clientes: 2.5 } },
+        // Só no Shopping e só sábado e domingo
+        feirao:        { nome: 'Feirão de fim de semana', icone: '🛍️', descricao: 'Shopping lotado', duracaoSeg: 120, peso: 14, clientes: 2, ramo: 'shopping', fimDeSemana: true },
       },
     },
 
