@@ -240,6 +240,12 @@ Cada ramo novo libera com mais lojas vendidas e muda o jeito de jogar, não só 
   de encomenda próprios.
 - Fechar em brainstorming: ordem de liberação, a mecânica especial de cada um e quais 2
   entram primeiro (sugestão: Mercadinho + Pizzaria).
+- 🍺 **Bar** (ideia do dono do jogo, 17/12; ainda não desenhado): o próximo ramo depois do
+  Shopping (13ª loja vendida). Movimento pela hora real: quase parado de manhã, pico das 18h
+  às 2h e mais forte na sexta e no sábado. Peça própria: **Chopeira** ("Chope gelado! toque").
+  Poder: **Happy hour** (mais clientes por um tempo). Evento próprio: **Jogo do Brasil na TV**
+  lota o bar. Problema com a cara do ramo: a **conta pendurada** (o "fiado", parente do
+  caloteiro). Cena: balcão com banquetas, TV e placas na parede, mesas no chão.
 
 ## 3. Pacote "Dinheiro e dívidas" (suas ideias 1, 2, 3 e 8 juntas)
 A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tudo.
