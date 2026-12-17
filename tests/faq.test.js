@@ -83,3 +83,12 @@ test('faq: botão rápido e música', () => {
   const txt = JSON.stringify(faq(JSON.parse(JSON.stringify(CONFIG))));
   assert.match(txt, /botão rápido de evolução/); assert.match(txt, /🎵 Música/);
 });
+
+test('faq: explica o concorrente com os números do config', () => {
+  const todas = faq(CONFIG).flatMap((t) => t.perguntas);
+  const q = todas.find((x) => x.p === 'O que é o concorrente?');
+  assert.ok(q, 'pergunta do concorrente');
+  assert.match(q.r, /20%/);
+  assert.match(q.r, /6 h/);
+  assert.match(q.r, /15 min/);
+});

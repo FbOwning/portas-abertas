@@ -1186,3 +1186,20 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 .cena.peca-telao .peca .poste { position: absolute; left: 50%; top: 58px; bottom: 4px; width: 8px; margin-left: -4px; background: linear-gradient(90deg, #546e7a, #78909c, #546e7a); }
 .cena.peca-telao .peca .pe-telao { position: absolute; left: 22%; right: 22%; bottom: 0; height: 5px; border-radius: 3px; background: #37474f; }
 @keyframes telao-pisca { from { background: #d81b60; } to { background: #6a1b9a; } }
+
+/* ---------- Concorrente na rua (17/12) ---------- */
+.cartao.rival { border-left: 5px solid #d9443b; animation: chega .35s ease-out; }
+.placar-disputa { display: flex; justify-content: space-between; align-items: center; font-size: 16px; margin: 8px 0; }
+.placar-disputa b { font-size: 22px; }
+.calcada { position: relative; height: 190px; border-radius: 14px; overflow: hidden; margin: 6px 0 12px;
+  background: repeating-linear-gradient(90deg, #d9d2c3 0 38px, #cfc7b6 38px 40px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.calcada .porta { position: absolute; top: 0; bottom: 0; width: 44px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.calcada .porta.sua { left: 0; background: rgba(127, 209, 163, .55); }
+.calcada .porta.dele { right: 0; background: rgba(217, 68, 59, .45); }
+.passante { position: absolute; left: 44px; width: 46px; height: 46px; margin-top: -23px; border: 0; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); font-size: 26px; line-height: 46px; padding: 0; touch-action: none;
+  animation: atravessa linear forwards; }
+.passante.puxado { animation: puxado .3s ease-in forwards !important; }
+@keyframes atravessa { from { left: 44px; } to { left: calc(100% - 90px); } }
+@keyframes puxado { to { left: 0; opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .passante.puxado { animation-duration: .01s !important; } }

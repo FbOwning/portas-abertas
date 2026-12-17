@@ -190,6 +190,8 @@
       ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
       ${r.agiotaVisita ? `<br><b class="neg">🕶️ O agiota passou na loja</b> e levou ${r.agiotaVisita.evolucao ? `1 nível de ${esc(C.melhorias[r.agiotaVisita.evolucao].nome)}` : 'o que achou'}. Pague para ele parar de vir.` : ''}
+      ${r.rivalAbriu ? `<br><b class="neg">🥊 Abriu a ${esc(r.rivalAbriu)}</b> do outro lado da rua. Dispute na aba Loja!` : ''}
+      ${r.rivalDesistiu ? `<br>🥊 A ${esc(r.rivalDesistiu)} não aguentou e fechou.` : ''}
       ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
   }
@@ -310,7 +312,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 21;
+  const NOVIDADES = 22;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -348,6 +350,7 @@
   const CONQ_SEMANA = `<div class="novidade"><b>🏆 Conquistas antigas pela semana</b><span>As conquistas da primeira lista pedem um pouco mais agora (ex.: <b>600 clientes</b>, <b>20 VIPs</b>, faturar <b>R$ 100.000</b> numa loja), para cada uma chegar num dia diferente da sua 1ª semana. Os bônus são os mesmos, e quem já tem não perde nenhuma.</span></div>`;
   const RESIST_CURVA = `<div class="novidade"><b>🛡️ Resistências que crescem aos poucos</b><span>Cada punição ainda deixa a loja mais resistente, mas agora as primeiras sobem rápido e, perto dos <b>50%</b>, cada vez mais devagar: é uma meta para a semana toda. A conquista <b>Casca grossa</b> pede 40%. Quem já tinha resistência <b>não perde nada</b>.</span></div>`;
   const MINIGAMES_TETO = `<div class="novidade"><b>🎯 Minigames mais justos</b><span>A <b>🤝 Lábia</b> agora dá +5% por nível. No fiscal, cada papel certo tira 25% da multa (até <b>85%</b> com bônus). No boleto, só a parada <b>perfeita</b> tira 100% dos juros. Jogar bem vale mais do que acumular bônus!</span></div>`;
+  const CONCORRENTE = `<div class="novidade"><b>🥊 Concorrente na rua</b><span>Da 2ª loja em diante, uma <b>loja rival</b> abre do outro lado da rua e leva parte do seu movimento. Toque em <b>🥊 Disputar</b> e puxe os clientes da calçada para a sua porta: venceu, ele fecha e você ganha um prêmio! Nova série de conquistas: <b>Briga de rua</b>.</span></div>`;
   const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
     se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
@@ -358,7 +361,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -404,7 +407,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -750,6 +753,7 @@
       ['⚡ Frenesis usados', st.frenzies || 0],
       ['📋 Problemas resolvidos', st.problemsResolved || 0],
       ['🎯 Negociações perfeitas', st.perfects || 0],
+      ['🥊 Rivais vencidos', st.rivaisVencidos || 0],
       ['💪 Crises superadas', st.crisesSurvived || 0],
       ['💥 Falências', st.bankruptcies || 0],
       ['🏪 Lojas abertas', s.run],
@@ -1027,6 +1031,70 @@
     concluirProblema(j.id, r, 'Ele pagou parte! Prejuízo {d} menor.', 'Ele não se convenceu. Prejuízo cheio.');
   }
 
+  // ----- Concorrente: disputa na calçada -----
+  // Clientes atravessam da esquerda (sua loja) para a direita (rival); tocar puxa o cliente para a sua porta.
+  function abrirDisputa() {
+    if (!E.rivalPodeDisputar(s, Date.now())) return;
+    const d = E.rivalDificuldade(s);
+    abrir('minigame', `
+      <h3>🥊 Disputa com a ${esc(s.rival.nome)}</h3>
+      <p>Os clientes vão passar na calçada. <b>Toque neles</b> antes que cheguem na loja rival! Quem levar mais em ${d.segundos} segundos vence.</p>
+      <div id="jogoArea">
+        <div class="placar-disputa"><span>🏪 Você <b id="dispMeus">0</b></span><span id="dispTempo">${d.segundos},0s</span><span><b id="dispDele">0</b> Rival 🥊</span></div>
+        <div class="calcada" id="calcada"><div class="porta sua">🏪</div><div class="porta dele">🥊</div></div>
+        <button class="btn grande laranja" id="dispComecar">Começar!</button>
+      </div>`);
+    jogo = { tipo: 'disputa', meus: 0, dele: 0, timers: [], fim: false };
+    $('dispComecar').addEventListener('click', () => { $('dispComecar').remove(); comecarDisputa(d); });
+  }
+  function comecarDisputa(d) {
+    const j = jogo, inicio = performance.now();
+    const ROSTOS = ['🧑', '👩', '👨', '👵', '🧔', '👧', '🧑‍🦱', '👩‍🦰'];
+    const nasce = () => {
+      if (!jogo || jogo !== j || j.fim) return;
+      const c = document.createElement('button');
+      c.className = 'passante'; c.textContent = ROSTOS[Math.floor(Math.random() * ROSTOS.length)];
+      c.style.top = (18 + Math.random() * 58) + '%';
+      c.style.animationDuration = d.travessiaSeg + 's';
+      c.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        if (c.dataset.fim || j.fim) return;
+        c.dataset.fim = '1'; c.classList.add('puxado'); j.meus++; $('dispMeus').textContent = j.meus; Som.tocar('pop');
+        setTimeout(() => c.remove(), 300);
+      });
+      c.addEventListener('animationend', () => {
+        if (c.dataset.fim) return;
+        c.dataset.fim = '1'; j.dele++; $('dispDele').textContent = j.dele; c.remove();
+      });
+      $('calcada').appendChild(c);
+    };
+    nasce();
+    j.timers.push(setInterval(nasce, 1000 / d.porSegundo));
+    j.timers.push(setInterval(() => {
+      const rest = Math.max(0, d.segundos - (performance.now() - inicio) / 1000);
+      $('dispTempo').textContent = rest.toFixed(1).replace('.', ',') + 's';
+      if (rest <= 0 && j.timers.length === 2) { clearInterval(j.timers[0]); j.timers.push(setTimeout(() => fimDisputa(), d.travessiaSeg * 1000 + 100)); }
+    }, 100));
+  }
+  function fimDisputa() {
+    const j = jogo;
+    if (!j || j.tipo !== 'disputa') return;
+    j.fim = true;
+    j.timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
+    jogo = null;
+    const nome = s.rival.nome;
+    const r = E.rivalDisputa(s, j.meus, j.dele, Date.now());
+    if (!r) { fechar(); return; }
+    if (r.venceu) { Som.tocar('vip'); cena.festa('🥊'); cena.evento('rival-fechou'); pulsarCaixa(1); }
+    else Som.tocar('falha');
+    $('jogoArea').innerHTML = `<p class="resultado ${r.venceu ? 'pos' : 'neg'}">${r.venceu
+      ? `🎉 Você ${j.meus} × ${j.dele}! A ${esc(nome)} fechou as portas. +${R$int(r.premio)}`
+      : `Você ${j.meus} × ${j.dele}. Ele levou essa… tente de novo em ${C.concorrente.tentarDeNovoMin} min.`}</p>
+      <button class="btn grande" data-acao="fechar">Continuar</button>`;
+    salvar();
+    depoisDeAcao();
+  }
+
   // ----- Fiscalização: achar o papel certo -----
   const PAPEIS = [['🧾', 'Nota fiscal'], ['📜', 'Alvará'], ['🪪', 'CNPJ'], ['📋', 'Contrato'], ['📒', 'Livro-caixa'], ['🧯', 'Laudo dos bombeiros']];
   function abrirPapelada(id) {
@@ -1292,6 +1360,7 @@
         break;
       }
       case 'calote-mini': abrirCobranca(id); break;
+      case 'disputar': abrirDisputa(); break;
       case 'calote-cobrador': {
         if (E.chamarCobrador(s, id)) { aviso(`🧑‍💼 O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
         fechar(); depoisDeAcao();
@@ -1695,7 +1764,7 @@
       upgrades: s.upgrades, pendentes: s.problems.length,
       nome: s.nomeLoja || (C.ramos[s.ramo] || C.ramos.loja).nome,
       encomenda: s.order ? { status: s.order.status, feitos: s.order.feitos, meta: E.orderMeta(s, s.order) } : null,
-      peca: infoPeca(),
+      peca: infoPeca(), rival: E.rivalAberto(s),
     });
     const fs = E.faiscaState(s);
     cena.faisca(!!fs && fs.pedindo && !s.crisis && !s.bankrupt);
@@ -1735,6 +1804,20 @@
     // O cartão só é redesenhado quando muda de verdade (problema novo, protesto, cobrador, botões travados).
     // O texto que muda sozinho (juros, contagem do protesto e do cobrador) entra em .sub sem recriar o cartão,
     // senão a animação de entrada do cartão repete a cada segundo e ele fica piscando.
+    // Concorrente: o cartão só muda com o status/botão; o tempo troca só o texto
+    const rv = s.rival, aberto = E.rivalAberto(s);
+    const podeDisp = aberto && E.rivalPodeDisputar(s, s.lastTick);
+    trocar('rival', aberto ? `<div class="cartao rival">
+        <div class="emoji">🥊</div>
+        <div class="info"><div class="titulo">${esc(rv.nome)}</div>
+          <div class="sub">Abriu do outro lado da rua · <b>−${pct(C.concorrente.roubaClientes)}</b> de vendas</div>
+          <div class="sub" id="rivalSub"></div></div>
+        <div class="acoes"><button class="btn laranja" data-acao="disputar" ${podeDisp ? '' : 'disabled'}>🥊 Disputar</button></div></div>` : '');
+    if (aberto) {
+      const h = (podeDisp ? '' : s.crisis || s.bankrupt ? 'Na crise não dá para disputar · ' : `Tente de novo em <b>${mmss(rv.tentarEm - s.lastTick)}</b> · `)
+        + `desiste em ${horasTxt(rv.ate - s.lastTick)}`;
+      if ($('rivalSub') && $('rivalSub').innerHTML !== h) $('rivalSub').innerHTML = h;
+    }
     const subs = {};
     trocar('problemas', s.problems.length ? s.problems.map((p) => {
       const def = C.problemas.tipos[p.type];
@@ -1889,8 +1972,10 @@
       cena.evento('agiota');
       if (!r.offline) { aviso(`🕶️ O agiota passou e levou ${r.agiotaVisita.evolucao ? `1 nível de ${C.melhorias[r.agiotaVisita.evolucao].nome}` : 'o que achou'}!`); Som.tocar('erro'); }
     }
+    if (r.rivalAbriu) { cena.evento('rival-abriu'); if (!r.offline) { aviso(`🥊 Abriu a ${r.rivalAbriu} do outro lado da rua!`); Som.tocar('alerta'); } }
+    if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);
     if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
-    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita) salvar();
+    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }
