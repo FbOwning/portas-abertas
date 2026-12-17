@@ -73,13 +73,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Resistências aos poucos (17/12): cada punição chega 3% mais perto dos 50% (`resistenciaCurva: 0.97`; 30% perto da 30ª,
   40% perto da 53ª). Casca grossa pede 40% (~7º dia). Saves antigos guardam a regra antiga como piso (`resistenciaPiso`).
   Ritmo no simulador: 13,7 lojas em 14 dias.
-- Números atuais: cache `portas-abertas-v44` (`sw.js`), `NOVIDADES = 20` (`ui.js`), 314 testes passando.
+- Minigames (17/12): Lábia +5% por nível (era +8%); fiscal 25% por papel, teto 85% com bônus (`papelada.tetoComBonus`);
+  boleto só tira 100% dos juros na parada perfeita, senão no máximo 90% (`minigame.tetoSemPerfeito`); caloteiro segue 75%.
+- Números atuais: cache `portas-abertas-v45` (`sw.js`), `NOVIDADES = 21` (`ui.js`), 315 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
-- Rebalanceamento geral: bugs pequenos, conquistas antigas e resistências feitos em 17/12. Falta: minigames e Lábia.
+- Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
+  Próximo da fila: ver o `IDEIAS.md` (Shopping já saiu; jogar com amigos, funcionários com nível, concorrente...).
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**
