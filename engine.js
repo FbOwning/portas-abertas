@@ -987,6 +987,14 @@
       const a = C.agiota, horas = Math.max(0, Math.min(a.jurosMaxHoras, (s.lastTick - s.agiota.desde) / (60 * MIN)));
       return s.agiota.principal * (1 + a.jurosInicial + a.jurosPorHora * horas);
     }
+    // Tudo o que o jogador deve e que passa para a loja nova ao vender (aviso na venda)
+    function dividasPendentes(s) {
+      const itens = [];
+      if ((s.divida || 0) > 0) itens.push({ tipo: 'divida', valor: s.divida });
+      if (s.aVista) itens.push({ tipo: 'aVista', valor: s.aVista.saldo });
+      if (s.agiota) itens.push({ tipo: 'agiota', valor: agiotaSaldo(s) });
+      return { itens, total: itens.reduce((t, i) => t + i.valor, 0) };
+    }
     function takeAgiota(s, valor) {
       const o = agiotaOffer(s);
       valor = Math.floor(Number(valor));
@@ -1806,7 +1814,7 @@
       newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
