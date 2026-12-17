@@ -87,11 +87,15 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   da regra segue com a meta antiga até a venda (`metaRitmo` 0). Substitui a regra antiga de "no máximo 2 dias por loja".
 - Porta de vidro (17/12): a rua (`.porta .vista`: céu, nuvens, prédios, calçada, passantes maiores) fica atrás da folha;
   aparece pelo vidro e inteira quando a porta abre. Estilos do minigame da calçada agora só em `#calcada`.
-- Números atuais: cache `portas-abertas-v48` (`sw.js`), `NOVIDADES = 24` (`ui.js`), 335 testes passando.
+- Contadores de uso (17/12, `s.uso`, só no save): toques por botão (`registrarToque`), evoluções compradas e ordem média
+  em que entram na loja (`contarEvolucao`, `ordemLoja`), tempo por aba (`registrarAba`). Enquete 2 em
+  `docs/formulario-testadores-2.gs`; relatório dos saves das respostas: `node tools/analisar-saves.js respostas.csv`.
+- Números atuais: cache `portas-abertas-v49` (`sw.js`), `NOVIDADES = 25` (`ui.js`), 338 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
+- Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
 - Concorrente na rua publicado em 17/12. Próximo da fila (`IDEIAS.md`): funcionários com nível e cansaço, clientes fixos
