@@ -82,7 +82,12 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Aviso de dívida na venda e toques (17/12): a janela "Meta batida!" lista banco, à vista e agiota pendentes
   (`dividasPendentes`) e sugere quitar antes. `trocar()` e a encomenda usam `remendar()`, que muda só o que mudou
   sem recriar botões (no iPhone, botão recriado sob o dedo cancelava o toque: o "às vezes precisa tocar 2 vezes").
-- Números atuais: cache `portas-abertas-v47` (`sw.js`), `NOVIDADES = 23` (`ui.js`), 333 testes passando.
+- Ritmo das lojas (17/12, `metas.ritmo`): cada loja demora mais (no simulador 1 dia na 1ª, 2 na 5ª, 3,6 na 10ª, 4 da
+  11ª em diante; Shopping por volta do 29º dia). A meta ganha o fator (1 + 0,2 × vendas, até 3)^2,3. Loja aberta antes
+  da regra segue com a meta antiga até a venda (`metaRitmo` 0). Substitui a regra antiga de "no máximo 2 dias por loja".
+- Porta de vidro (17/12): a rua (`.porta .vista`: céu, nuvens, prédios, calçada, passantes maiores) fica atrás da folha;
+  aparece pelo vidro e inteira quando a porta abre. Estilos do minigame da calçada agora só em `#calcada`.
+- Números atuais: cache `portas-abertas-v48` (`sw.js`), `NOVIDADES = 24` (`ui.js`), 335 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
