@@ -19,6 +19,7 @@ const COBRANCA = process.env.COBRANCA || 'medio';
 const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
 // AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
 const AGIOTA = process.env.AGIOTA || '';
+const RIVAL = process.env.RIVAL || 'disputa';       // RIVAL=disputa|ignora: o jogador disputa com o concorrente (vence ~60%) ou deixa ele desistir
 const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
 const RESIST = process.env.RESIST === '1';          // RESIST=1: punições e dia em que cada resistência chega a 10/30/50%
 const SEM_CONQ = process.env.SEM_CONQ === '1';      // SEM_CONQ=1: conquistas antigas não dão bônus (compara o peso delas)
@@ -36,7 +37,7 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
+  const r = { rivais: [0, 0], satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
   let inicioLoja = T0;
   let crisesAntes = 0;
 
@@ -57,6 +58,11 @@ function jogar(seed) {
       if (GASTADOR || s.cash > E.problemCost(s, p, desc).total + 100) { r.perdaProblemas += E.resolveProblem(s, p.id, desc).total; }
     }
     if (s.crisis) return;
+    // concorrente: disputa quando pode (placar sorteado, vence ~60%)
+    if (RIVAL === 'disputa' && E.rivalPodeDisputar && E.rivalPodeDisputar(s, t)) {
+      const x = E.rivalDisputa(s, rng() < 0.6 ? 9 : 4, 6, t);
+      if (x && x.venceu) r.rivais[0]++;
+    }
     // gasta estrelas na árvore (o talento liberado mais barato, alternando)
     if (E.buySkill) {
       for (let n = 0; n < 20; n++) {
@@ -81,6 +87,7 @@ function jogar(seed) {
       const vend = E.salesPerMin(s), rede = E.networkPerMin ? E.networkPerMin(s) : 0;
       r.lojas.push({ dias: (t - inicioLoja) / (24 * HORA), rede: rede / (vend + rede), despesa: E.expensesPerMin(s) / vend });
       inicioLoja = t;
+      if (s.rival && s.rival.status === 'desistiu') r.rivais[1]++;
       s = E.sellStore(s, t, forcado || padrao);
       s.tutorialDone = true;
       r.vendas++;
@@ -181,6 +188,7 @@ console.log(`Encomendas por jogador: entregues ${media(res.map((r) => r.encomend
 console.log('Progresso da meta (%) por dia, jogador 1:', res[0].metaPorDia.join(' '));
 console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' '));
 console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
+console.log(`Rivais por jogador: vencidos ${media(res.map((r) => r.rivais[0])).toFixed(1)} · desistiram ${media(res.map((r) => r.rivais[1])).toFixed(1)} (${RIVAL})`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
