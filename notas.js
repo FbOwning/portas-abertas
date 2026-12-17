@@ -1,0 +1,222 @@
+// Notas de atualização do Portas Abertas — a mais nova primeiro.
+// A cada entrega que muda o jogo, adicione uma versão no topo desta lista (a página notas.html lê daqui).
+// tipo de cada item: 'novo' (coisa nova), 'equilibrio' (números e ritmo), 'visual' (cena e tela), 'correcao' (erro consertado)
+(function (root) {
+  const NOTAS = [
+    {
+      versao: '5.7', data: '2026-12-17', icone: '📜', titulo: 'Notas de atualização',
+      resumo: 'Esta página! Tudo o que muda no jogo, às claras e num lugar só.',
+      itens: [
+        ['novo', 'Todas as versões do jogo, da mais nova para a mais antiga, com o que entrou, o que foi ajustado e o que foi consertado. Dá para buscar e filtrar.'],
+        ['novo', 'Fica em ⚙️ Ajustes → 📜 Notas de atualização, e a janela de novidades também leva até aqui. As versões que você ainda não viu aparecem com o selo <b>NOVO PRA VOCÊ</b>.'],
+      ],
+    },
+    {
+      versao: '5.6', data: '2026-12-17', icone: '📊', titulo: 'O jogo anota o que você mais usa',
+      resumo: 'Para equilibrar o jogo com dados de verdade.',
+      itens: [
+        ['novo', 'O jogo passa a contar, <b>só no seu save</b>, quantas vezes cada botão é tocado, quais evoluções você compra (e em que ordem) e quanto tempo fica em cada aba. Nada sai do celular e não tem nada pessoal.'],
+        ['novo', 'Quando você manda o save na enquete, esses números mostram o que todo mundo mais usa, o que fica de lado e o que precisa de ajuste.'],
+      ],
+    },
+    {
+      versao: '5.5', data: '2026-12-17', icone: '🚪', titulo: 'Lojas com mais calma e porta de vidro',
+      resumo: 'Cada loja agora dura mais que a anterior, e a porta mostra a rua de verdade.',
+      itens: [
+        ['equilibrio', 'Cada loja nova pede um pouco mais de tempo que a anterior: a 1ª continua em ~1 dia, a 5ª leva ~2 e, da 11ª em diante, ~4 dias. O Shopping vira uma conquista de verdade (por volta do 29º dia).'],
+        ['equilibrio', 'A loja que você estava tocando quando a regra chegou ficou com a meta antiga. A regra nova vale a partir da próxima.'],
+        ['visual', 'A <b>porta de vidro</b> mostra a rua: céu da hora, nuvens, prédios, calçada e gente passando bem pertinho. Quando a porta abre, aparece a rua inteira.'],
+        ['correcao', 'Os pedestres da janela voltaram a ser desenhados do jeito certo (o minigame da calçada atrapalhava o desenho deles).'],
+      ],
+    },
+    {
+      versao: '5.4', data: '2026-12-17', icone: '👆', titulo: 'Aviso de dívida e toques certeiros',
+      itens: [
+        ['novo', 'Ao vender a loja com <b>banco, empréstimo à vista ou agiota</b> pendente, a janela "Meta batida!" mostra quanto você deve, avisa que a dívida vai junto para a loja nova e tem botões para pagar antes.'],
+        ['correcao', 'Os botões não pedem mais <b>dois toques</b> às vezes no iPhone. Missões, banco e encomenda se redesenhavam sozinhos e o Safari cancelava o toque que pegava essa troca.'],
+      ],
+    },
+    {
+      versao: '5.3', data: '2026-12-17', icone: '🥊', titulo: 'Concorrente na rua',
+      resumo: 'Uma loja rival abre do outro lado da rua e disputa os seus clientes.',
+      itens: [
+        ['novo', 'Da 2ª loja em diante, quando você passa de 30% da meta, abre uma <b>loja rival</b> que leva 20% das suas vendas e clientes, com o jogo aberto ou fechado.'],
+        ['novo', 'Toque em <b>🥊 Disputar</b>: 10 segundos para puxar os clientes da calçada para a sua porta. Venceu, o rival fecha e você ganha 30 minutos de vendas. Perdeu, tenta de novo em 15 minutos. Se ninguém disputar, ele desiste em 6 horas.'],
+        ['novo', 'Série de conquistas <b>Briga de rua</b> (1, 5 e 15 rivais vencidos), com o título "Terror da concorrência".'],
+        ['visual', 'O panfleteiro de colete laranja do rival aparece na sua loja gritando "Promoção lá do lado!".'],
+      ],
+    },
+    {
+      versao: '5.2', data: '2026-12-17', icone: '⚖️', titulo: 'Rebalanceamento geral',
+      resumo: 'Conquistas, resistências e minigames repensados para durar a semana toda.',
+      itens: [
+        ['equilibrio', 'As conquistas da primeira lista pedem um pouco mais (600 clientes, 20 VIPs, faturar R$ 100 mil numa loja, abrir a 4ª loja…) e saem ao longo da 1ª semana. Os bônus são os mesmos e ninguém perdeu nenhuma.'],
+        ['equilibrio', 'As <b>resistências</b> sobem rápido no começo e cada vez mais devagar perto dos 50%. A Casca grossa pede 40%. Quem já tinha resistência não perdeu nada.'],
+        ['equilibrio', 'Minigames: a 🤝 Lábia dá +5% por nível; no fiscal, cada papel certo tira 25% (até 85% com bônus); no boleto, só a parada <b>perfeita</b> zera os juros.'],
+        ['correcao', 'O cartão do boleto parou de piscar.'],
+        ['correcao', 'Caixa muito grande agora diminui a letra e cabe na tela.'],
+        ['correcao', 'A bolinha da aba Crescer só acende quando aparece evolução nova para comprar.'],
+        ['correcao', 'O som volta depois de uma ligação no iPhone.'],
+      ],
+    },
+    {
+      versao: '5.1', data: '2026-12-15', icone: '🕶️', titulo: 'O agiota e 5 negócios novos',
+      resumo: 'O lado escuro do dinheiro e um negócio novo a cada loja vendida até o Shopping.',
+      itens: [
+        ['novo', 'O <b>agiota</b> empresta até com nome sujo e no meio da crise. Mas os juros sobem toda hora e, sem pagar em 4 horas, ele visita a loja, leva 1 nível da sua maior evolução e espanta os clientes.'],
+        ['novo', 'Cinco negócios novos, um a cada venda: <b>🏋️ Academia</b> (8ª), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder.'],
+        ['visual', 'Móveis e máquinas ficam no chão, depois do balcão; na parede, só janela, vitrine, espelho e placas. O Shopping ganhou o 📺 Telão de anúncio.'],
+      ],
+    },
+    {
+      versao: '5.0', data: '2026-12-14', icone: '💳', titulo: 'Dinheiro e dívidas',
+      resumo: 'Seu nome na praça: score, banco, boleto e três jeitos de cobrar o caloteiro.',
+      itens: [
+        ['novo', '<b>Score de crédito</b> de 0 a 1000 (veja em ⭐ Progresso). Pagar em dia sobe, atrasar desce.'],
+        ['novo', '<b>🏦 Banco</b> a qualquer hora: empréstimo parcelado ou à vista, com desconto para quitar.'],
+        ['novo', 'O <b>boleto</b> parado fica mais caro a cada hora e, depois de 6 horas, é protestado.'],
+        ['novo', 'O cliente que não paga tem 3 jeitos de cobrar: você mesmo no minigame, o <b>cobrador</b> ou <b>tirar satisfação</b>.'],
+        ['correcao', 'Minigames sem zoom: tocar rápido com dois dedos não aproxima mais a tela no iPhone.'],
+      ],
+    },
+    {
+      versao: '4.2', data: '2026-12-13', icone: '🎁', titulo: 'Presente diário que nunca para de crescer',
+      itens: [
+        ['equilibrio', 'Passou do 7º dia seguido? A tela mostra a semana 2, 3… e cada dia seguido vale mais que o anterior (+10 minutos de vendas por dia). Só não pode pular um dia.'],
+        ['equilibrio', 'O 🐉 Faísca brilha a cada 3 a 5 minutos e espera o seu toque por 45 segundos.'],
+      ],
+    },
+    {
+      versao: '4.1', data: '2026-12-12', icone: '☕', titulo: 'Cafeteria, Loja de games e talentos novos',
+      itens: [
+        ['novo', '<b>☕ Cafeteria</b> (4 lojas vendidas): lota de manhã e é a única que ganha clientes na Chuva. A máquina de espresso faz entrar 2 clientes de uma vez.'],
+        ['novo', '<b>🎮 Loja de games</b> (7 lojas vendidas): VIP 2× mais comum, o Fliperama e o evento Lançamento.'],
+        ['novo', 'A árvore ganhou os ramos <b>👥 Equipe</b> e <b>🛠️ Ofício</b>, e a <b>Maestria ♾️</b>: com tudo completo, cada nível dá +1% de vendas, sem limite.'],
+      ],
+    },
+    {
+      versao: '4.0', data: '2026-12-12', icone: '🏆', titulo: 'Conquistas em séries e pets especiais',
+      itens: [
+        ['novo', '<b>11 séries de conquistas</b> com 🥉 bronze (dinheiro), 🥈 prata (1 ⭐) e 🥇 ouro (um título para mostrar no topo), mais 6 secretas. Tudo com barra de progresso.'],
+        ['novo', 'O ouro de algumas séries libera <b>pets especiais</b> com bônus: 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia e 🐢 Tartaruga dourada.'],
+      ],
+    },
+    {
+      versao: '3.3', data: '2026-12-12', icone: '🗂️', titulo: 'Abas no rodapé',
+      itens: [
+        ['visual', 'A tela ficou organizada em abas: 🏪 Loja, ⬆️ Crescer, 👥 Equipe, ⭐ Progresso e ⚙️ Ajustes. A bolinha vermelha avisa quando tem algo para ver.'],
+        ['novo', 'O botão rápido ganhou um seletor: <b>⭐ melhor</b> compra o que mais rende e <b>💲 barato</b> compra o mais barato primeiro.'],
+        ['visual', 'O Faísca virou um dragãozinho em pixel art.'],
+      ],
+    },
+    {
+      versao: '3.2', data: '2026-12-11', icone: '🔊', titulo: 'Sons e botão rápido',
+      itens: [
+        ['novo', 'A loja tem som: sino da porta, burburinho dos clientes, chuva e um som para cada peça e pet. A música é opcional, em ⚙️ Ajustes.'],
+        ['novo', 'O <b>botão verde</b> embaixo do Frenesi compra a evolução que mais rende, sem descer a tela.'],
+      ],
+    },
+    {
+      versao: '3.1', data: '2026-12-11', icone: '🍦', titulo: 'Sorveteria e Pet shop',
+      itens: [
+        ['novo', '<b>🍦 Sorveteria</b> (2 lojas vendidas): lota à tarde, das 12h às 17h. Toque no Balcão de sabores para a cobertura extra.'],
+        ['novo', '<b>🐾 Pet shop</b> (3 lojas vendidas): a Banheira dá banho e dinheiro na hora. E tem cliente que chega com o bichinho!'],
+      ],
+    },
+    {
+      versao: '3.0', data: '2026-12-11', icone: '🐾', titulo: 'Pets, missões da semana e aparência',
+      itens: [
+        ['novo', 'Escolha o <b>pet da loja</b> (cachorro, papagaio, coelho, aquário…) e dê um nome com o 🎲.'],
+        ['novo', '<b>Missões da semana</b>: feche as 3 e ganhe ⭐.'],
+        ['novo', 'Quem jogou o alfa ganhou o <b>🐉 Faísca</b>, que chama um cliente dourado e espanta um problema por dia.'],
+        ['visual', 'Modo escuro, letra maior e menos animação, em ⚙️ Ajustes.'],
+        ['novo', 'Vender a loja agora pede confirmação.'],
+      ],
+    },
+    {
+      versao: '2.1', data: '2026-12-10', icone: '🛵', titulo: 'Peças em todos os ramos',
+      itens: [
+        ['novo', 'Todo ramo tem a sua peça: 🚗 Elevador na Oficina, 💺 Cadeira com espelho no Salão (o cliente vira VIP!), 🛵 Moto de entrega na Pizzaria e 📋 Balcão de receitas na Farmácia.'],
+        ['equilibrio', 'As melhorias das peças ficaram bem mais baratas.'],
+      ],
+    },
+    {
+      versao: '2.0', data: '2026-12-10', icone: '🪄', titulo: 'Peças dos ramos, Mercadinho e Loja de roupas',
+      itens: [
+        ['novo', 'Lojinha, Padaria, Mercadinho e Loja de roupas ganharam uma <b>peça</b>: toque quando ela pedir e ligue o <b>poder</b> no botão ao lado do Frenesi.'],
+        ['novo', 'Ramos novos: <b>🛒 Mercadinho</b> (já na 1ª venda) e <b>👗 Loja de roupas</b>, com datas especiais.'],
+      ],
+    },
+    {
+      versao: '1.1', data: '2026-12-09', icone: '❓', titulo: 'Perguntas frequentes',
+      itens: [
+        ['novo', 'Ficou com dúvida? ⚙️ Ajustes tem as perguntas frequentes, com busca.'],
+      ],
+    },
+    {
+      versao: '1.0', data: '2026-12-09', icone: '⚖️', titulo: 'Atualização Equilíbrio',
+      resumo: 'Quem jogava muito empacava na 3ª loja. Agora cada loja nova é maior.',
+      itens: [
+        ['equilibrio', 'Cada loja nova é um <b>ponto maior</b>: vende e cobra mais.'],
+        ['novo', 'A loja vendida vira <b>filial</b> e continua rendendo um pouco (veja em ⭐ Progresso).'],
+        ['equilibrio', 'Aluguel cresce com o ponto e tem imposto da 3ª loja em diante.'],
+        ['equilibrio', 'Na crise, o empréstimo vira dívida e a família ajuda 1 vez por dia.'],
+        ['equilibrio', 'Encomendas pedem tudo o que foi combinado (a chuva desconta o pedido). Contador e Loja online passaram a valer a compra.'],
+        ['novo', 'Missões novas a cada 8 horas.'],
+      ],
+    },
+    {
+      versao: '0.6', data: '2026-12-09', icone: '🎲', titulo: 'Loja nova, nome novo',
+      itens: [
+        ['novo', 'Ao vender a loja, você dá nome à próxima. O 🎲 sorteia nomes do ramo.'],
+        ['equilibrio', 'A Pizzaria lota das 17h às 3h.'],
+        ['correcao', 'A janela da loja não mostra mais barras de rolagem no computador.'],
+      ],
+    },
+    {
+      versao: '0.5', data: '2026-12-08', icone: '🧑‍🤝‍🧑', titulo: 'Funcionários em ação',
+      itens: [
+        ['novo', 'O Caixa cobra, a Vendedora recebe na porta e o Estoquista repõe.'],
+        ['novo', 'A prateleira esvazia com as vendas e, vazia, o cliente vai embora. Toque nela para repor.'],
+      ],
+    },
+    {
+      versao: '0.4', data: '2026-12-08', icone: '🍕', titulo: 'Pizzaria e Farmácia',
+      itens: [
+        ['novo', '<b>🍕 Pizzaria</b> (4 lojas vendidas): lota à noite e fica fraca de manhã.'],
+        ['novo', '<b>💊 Farmácia</b> (5 lojas vendidas): bem menos problemas, mas o frenesi rende menos.'],
+      ],
+    },
+    {
+      versao: '0.3', data: '2026-12-08', icone: '🎯', titulo: 'Metas mais justas',
+      itens: [
+        ['equilibrio', 'A meta de cada loja nova cresce bem menos (×1,7 em vez de ×2,4), e cada estrela vale mais.'],
+        ['novo', 'O jogo avisa as novidades quando você abre depois de uma atualização.'],
+      ],
+    },
+    {
+      versao: '0.2', data: '2026-12-06', icone: '🌳', titulo: 'A loja ganha vida',
+      resumo: 'Um dia inteiro de novidades logo depois da estreia.',
+      itens: [
+        ['visual', 'Lojinha animada com funcionário e clientes, janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira.'],
+        ['novo', 'Clientes pagam de verdade e às vezes aparece um <b>VIP</b> que gasta muito.'],
+        ['novo', '<b>⚡ Frenesi de vendas</b>, meta por loja com ⭐ estrelas, sons, tutorial e estatísticas.'],
+        ['novo', 'Missões do dia, presente por dias seguidos e eventos aleatórios.'],
+        ['novo', 'Crise com escolhas e minigames para resolver os problemas.'],
+        ['novo', 'Funcionários e os primeiros ramos: Lojinha, Padaria, Oficina e Salão.'],
+        ['novo', 'Nome da loja no letreiro, <b>árvore de talentos</b> e encomendas com prazo.'],
+      ],
+    },
+    {
+      versao: '0.1', data: '2026-12-05', icone: '🏪', titulo: 'As portas se abrem',
+      resumo: 'A primeira versão do jogo.',
+      itens: [
+        ['novo', 'Você abre uma loja e precisa mantê-la aberta: ela vende e gasta sozinha, até com o jogo fechado.'],
+        ['novo', 'Problemas aparecem de tempo em tempo; se acumular, vem a crise e, no pior caso, a falência.'],
+        ['novo', 'Funciona no celular, instala na tela inicial e abre sem internet.'],
+      ],
+    },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = NOTAS;
+  else root.NOTAS = NOTAS;
+})(typeof self !== 'undefined' ? self : this);

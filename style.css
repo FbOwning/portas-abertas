@@ -60,6 +60,7 @@ h2 small { font-size: 13px; color: var(--suave); font-weight: 500; }
 .btn.laranja { background: var(--laranja); }
 .btn.vermelho { background: var(--vermelho); }
 .btn.grande { width: 100%; font-size: 17px; min-height: 52px; margin-top: 10px; }
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn:disabled { opacity: .4; transform: none; }
 
 .vazio { text-align: center; color: var(--suave); padding: 18px; border: 2px dashed var(--linha); border-radius: var(--raio); font-size: 14px; }

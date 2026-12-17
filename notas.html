@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Notas de atualização · Portas Abertas</title>
+  <meta name="theme-color" content="#1f3b2d">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <style>
+    :root {
+      --verde: #1f3b2d; --verde2: #2d5a43; --menta: #7fd1a3; --papel: #f6f1e7; --cartao: #fffdf8;
+      --tinta: #22201c; --suave: #6d675d; --linha: #e4dccb; --ouro: #d8a937; --vermelho: #c8452f;
+      --t-novo: #2d7a52; --t-novo-f: #dff3e7; --t-eq: #9a6a12; --t-eq-f: #fbefd2;
+      --t-vis: #3d5fa8; --t-vis-f: #e2e9f8; --t-cor: #b04431; --t-cor-f: #f8e1dc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .escuro {
+      --papel: #171a18; --cartao: #222624; --tinta: #ece7dc; --suave: #a49e92; --linha: #343a36;
+      --t-novo: #8fdcb0; --t-novo-f: #1f3a2b; --t-eq: #f0c86a; --t-eq-f: #3a3018;
+      --t-vis: #9fb8ef; --t-vis-f: #232d45; --t-cor: #f0a091; --t-cor-f: #42241f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--papel); color: var(--tinta); }
+    body { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); }
+    a { color: inherit; }
+    .topo { position: sticky; top: 0; z-index: 3; background: var(--verde); color: #fff;
+      padding: calc(env(safe-area-inset-top) + 12px) 18px 14px; border-radius: 0 0 22px 22px; box-shadow: 0 6px 18px rgba(31,59,45,.25); }
+    .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 720px; margin: 0 auto; }
+    .voltar { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.14);
+      text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .voltar:active { transform: scale(.96); }
+    .marca { font-size: 13px; opacity: .8; text-align: right; }
+    .marca b { display: block; font-size: 17px; opacity: 1; }
+    main { max-width: 720px; margin: 0 auto; padding: 18px 16px 0; }
+    .capa { background: linear-gradient(135deg, var(--verde2), var(--verde)); color: #fff; border-radius: 20px; padding: 18px; position: relative; overflow: hidden; }
+    .capa::after { content: '🚪'; position: absolute; right: -6px; bottom: -14px; font-size: 92px; opacity: .14; transform: rotate(-8deg); }
+    .capa h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.01em; }
+    .capa p { margin: 0; opacity: .9; line-height: 1.4; font-size: 14.5px; max-width: 32em; }
+    .numeros { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .numeros span { background: rgba(255,255,255,.14); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; }
+    .numeros b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .ferramentas { position: sticky; top: calc(env(safe-area-inset-top) + 52px); z-index: 2; background: var(--papel); padding: 24px 0 8px; margin-top: -12px; }
+    .busca { width: 100%; padding: 11px 14px 11px 38px; border-radius: 14px; border: 1px solid var(--linha); background: var(--cartao) no-repeat 12px 50% / 16px;
+      color: var(--tinta); font: inherit; font-size: 15px; outline: none; }
+    .busca:focus { border-color: var(--verde2); }
+    .busca-caixa { position: relative; }
+    .busca-caixa::before { content: '🔎'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: .7; }
+    .filtros { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .filtros::-webkit-scrollbar { display: none; }
+    .filtro { flex: none; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); border-radius: 999px;
+      padding: 7px 12px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .filtro.ativo { background: var(--verde2); color: #fff; border-color: var(--verde2); }
+    .linha-tempo { position: relative; margin-top: 8px; padding-left: 26px; }
+    .linha-tempo::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; background: var(--linha); border-radius: 2px; }
+    .versao { position: relative; margin-bottom: 14px; animation: entra .35s ease-out both; }
+    @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+    .versao .ponto { position: absolute; left: -26px; top: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--cartao);
+      border: 2px solid var(--linha); display: grid; place-items: center; font-size: 12px; }
+    .versao.atual .ponto { border-color: var(--menta); box-shadow: 0 0 0 4px rgba(127,209,163,.25); }
+    .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden; }
+    .cabeca { width: 100%; display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: none; border: 0; color: inherit;
+      font: inherit; text-align: left; cursor: pointer; }
+    .emoji { font-size: 28px; line-height: 1; flex: none; width: 36px; text-align: center; padding-top: 2px; }
+    .info { flex: 1; min-width: 0; }
+    .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--suave); }
+    .num { font-weight: 800; color: var(--verde2); background: var(--t-novo-f); border-radius: 6px; padding: 1px 7px; }
+    .escuro .num { color: var(--menta); }
+    .selo { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; border-radius: 6px; padding: 2px 6px; }
+    .selo.agora { background: var(--menta); color: #133022; }
+    .selo.novo { background: var(--ouro); color: #2a1f05; }
+    .titulo { font-size: 17px; font-weight: 800; margin: 4px 0 0; line-height: 1.25; }
+    .resumo { margin: 4px 0 0; color: var(--suave); font-size: 14px; line-height: 1.35; }
+    .seta { flex: none; color: var(--suave); transition: transform .2s; padding-top: 4px; }
+    .versao.aberta .seta { transform: rotate(180deg); }
+    .corpo { display: none; padding: 0 14px 14px 62px; }
+    .versao.aberta .corpo { display: block; }
+    .corpo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+    .corpo li { font-size: 14.5px; line-height: 1.45; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px; margin-right: 5px; vertical-align: 1px; white-space: nowrap; }
+    .tag.novo { color: var(--t-novo); background: var(--t-novo-f); }
+    .tag.equilibrio { color: var(--t-eq); background: var(--t-eq-f); }
+    .tag.visual { color: var(--t-vis); background: var(--t-vis-f); }
+    .tag.correcao { color: var(--t-cor); background: var(--t-cor-f); }
+    mark { background: rgba(216,169,55,.35); color: inherit; border-radius: 3px; }
+    .vazio { text-align: center; color: var(--suave); padding: 30px 10px; }
+    .rodape { text-align: center; color: var(--suave); font-size: 13px; margin-top: 24px; line-height: 1.5; }
+    @media (prefers-reduced-motion: reduce) { .versao { animation: none; } }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <a class="voltar" href="./">← Voltar ao jogo</a>
+      <div class="marca">Portas Abertas<b>📜 Notas de atualização</b></div>
+    </div>
+  </header>
+  <main>
+    <section class="capa">
+      <h1 id="capaTitulo">Tudo o que mudou no jogo</h1>
+      <p>Cada versão, da mais nova para a mais antiga: o que entrou, o que foi ajustado e o que foi consertado. Toque numa versão para ver os detalhes.</p>
+      <div class="numeros" id="numeros"></div>
+    </section>
+    <div class="ferramentas">
+      <div class="busca-caixa"><input class="busca" id="busca" type="search" placeholder="Buscar (ex.: agiota, Shopping, frenesi)" autocomplete="off"></div>
+      <div class="filtros" id="filtros"></div>
+    </div>
+    <div class="linha-tempo" id="lista"></div>
+    <p class="rodape">Achou algo estranho ou tem uma ideia? Manda no grupo! 🙌<br>Portas Abertas · feito com carinho, uma versão por vez.</p>
+  </main>
+  <script src="notas.js"></script>
+  <script>
+    (function () {
+      const N = window.NOTAS || [];
+      const CHAVE_VISTA = 'portas-abertas-notas-vista';
+      const TIPOS = { novo: '✨ Novo', equilibrio: '⚖️ Equilíbrio', visual: '🎨 Visual', correcao: '🐛 Correção' };
+      const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+      const dataTxt = (d) => { const [a, m, dia] = d.split('-').map(Number); return `${dia} de ${MESES[m - 1]} de ${a}`; };
+      const num = (v) => v.split('.').map(Number);
+      const maior = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+      const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const semTags = (h) => h.replace(/<[^>]+>/g, '');
+
+      // Modo escuro: o mesmo do jogo (ou o do celular, se o jogo ainda não foi aberto)
+      let escuro = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      try { const s = JSON.parse(localStorage.getItem('portas-abertas-save-v1') || 'null'); if (s && s.settings && typeof s.settings.escuro === 'boolean') escuro = s.settings.escuro; } catch (e) { /* sem save */ }
+      document.documentElement.classList.toggle('escuro', !!escuro);
+
+      // O que é novo desde a última visita a esta página
+      const vista = localStorage.getItem(CHAVE_VISTA);
+      if (N[0]) localStorage.setItem(CHAVE_VISTA, N[0].versao);
+
+      const dias = N.length ? Math.round((new Date(N[0].data) - new Date(N[N.length - 1].data)) / 864e5) + 1 : 0;
+      const contar = (t) => N.reduce((s, v) => s + v.itens.filter((i) => i[0] === t).length, 0);
+      document.getElementById('numeros').innerHTML =
+        `<span><b>v${N[0] ? N[0].versao : '-'}</b>versão atual</span><span><b>${N.length}</b>versões</span><span><b>${dias}</b>dias de jogo</span>` +
+        `<span><b>${contar('novo')}</b>novidades</span><span><b>${contar('correcao')}</b>correções</span>`;
+
+      let filtro = 'tudo', busca = '';
+      const abertas = new Set(N.slice(0, 2).map((v) => v.versao));
+      const fEl = document.getElementById('filtros');
+      fEl.innerHTML = [['tudo', '📜 Tudo'], ...Object.entries(TIPOS)].map(([k, t]) => `<button class="filtro ${k === filtro ? 'ativo' : ''}" data-f="${k}">${t}</button>`).join('');
+      fEl.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f;
+        fEl.querySelectorAll('.filtro').forEach((x) => x.classList.toggle('ativo', x === b)); desenhar(); });
+      document.getElementById('busca').addEventListener('input', (e) => { busca = semAcento(e.target.value.trim()); desenhar(); });
+
+      const realce = (html) => {
+        if (!busca) return html;
+        return html.replace(/(^|>)([^<]+)/g, (m, a, txt) => {
+          const base = semAcento(txt); let out = '', i = 0, j;
+          while ((j = base.indexOf(busca, i)) >= 0) { out += txt.slice(i, j) + '<mark>' + txt.slice(j, j + busca.length) + '</mark>'; i = j + busca.length; }
+          return a + out + txt.slice(i);
+        });
+      };
+
+      function desenhar() {
+        const lista = document.getElementById('lista');
+        const html = N.map((v, idx) => {
+          const itens = v.itens.filter((i) => filtro === 'tudo' || i[0] === filtro)
+            .filter((i) => !busca || semAcento(semTags(i[1])).includes(busca) || semAcento(v.titulo + ' ' + (v.resumo || '')).includes(busca));
+          if (!itens.length) return '';
+          const aberta = busca || filtro !== 'tudo' || abertas.has(v.versao);
+          const nova = vista && maior(v.versao, vista);
+          return `<article class="versao ${idx === 0 ? 'atual' : ''} ${aberta ? 'aberta' : ''}" data-v="${v.versao}" style="animation-delay:${Math.min(idx, 8) * 40}ms">
+            <div class="ponto">${idx === 0 ? '●' : ''}</div>
+            <div class="cartao">
+              <button class="cabeca" aria-expanded="${aberta}">
+                <span class="emoji">${v.icone}</span>
+                <span class="info">
+                  <span class="meta"><span class="num">v${v.versao}</span>${dataTxt(v.data)}${idx === 0 ? '<span class="selo agora">ATUAL</span>' : ''}${nova ? '<span class="selo novo">NOVO PRA VOCÊ</span>' : ''}</span>
+                  <span class="titulo" style="display:block">${realce(v.titulo)}</span>
+                  ${v.resumo ? `<span class="resumo" style="display:block">${realce(v.resumo)}</span>` : ''}
+                </span>
+                <span class="seta">▾</span>
+              </button>
+              <div class="corpo"><ul>${itens.map((i) => `<li><span class="tag ${i[0]}">${TIPOS[i[0]]}</span>${realce(i[1])}</li>`).join('')}</ul></div>
+            </div>
+          </article>`;
+        }).join('');
+        lista.innerHTML = html || '<p class="vazio">Nada encontrado. Tente outra palavra. 🔎</p>';
+      }
+      document.getElementById('lista').addEventListener('click', (e) => {
+        const b = e.target.closest('.cabeca'); if (!b) return;
+        const art = b.closest('.versao'), v = art.dataset.v;
+        if (abertas.has(v)) abertas.delete(v); else abertas.add(v);
+        art.classList.toggle('aberta'); b.setAttribute('aria-expanded', art.classList.contains('aberta'));
+      });
+      desenhar();
+    })();
+  </script>
+</body>
+</html>
