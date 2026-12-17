@@ -1716,6 +1716,10 @@
       ? `Cada pendência corta ${pct(C.problemas.quedaVendasPorPendente)} das vendas. Com ${max} pendentes, a próxima cobra a mais antiga sozinha.`
       : '';
     const travado = s.crisis || s.bankrupt;
+    // O cartão só é redesenhado quando muda de verdade (problema novo, protesto, cobrador, botões travados).
+    // O texto que muda sozinho (juros, contagem do protesto e do cobrador) entra em .sub sem recriar o cartão,
+    // senão a animação de entrada do cartão repete a cada segundo e ele fica piscando.
+    const subs = {};
     trocar('problemas', s.problems.length ? s.problems.map((p) => {
       const def = C.problemas.tipos[p.type];
       const c = E.problemCost(s, p);
@@ -1724,21 +1728,27 @@
       const detalhe = p.type === 'boleto'
         ? `${R$int(p.amount)} + ${R$int(c.punishment)} de juros${subindo ? ' 📈' : ''}${p.protestado ? '' : ` · protesto em ${horasTxt(p.jurosDesde + C.boleto.protestoHoras * 3600e3 - s.lastTick)}`}`
         : `${def.punicao}: ${R$int(c.total)}`;
+      subs[p.id] = p.cobrador ? `Cobrador a caminho · volta em <b>${mmss(Math.max(0, p.cobrador.volta - s.lastTick))}</b>`
+        : `${detalhe}${res ? ` · resistência −${pct(res)}` : ''}`;
       if (p.cobrador) {
         return `<div class="cartao problema cobrador">
         <div class="emoji">🧑‍💼</div>
         <div class="info"><div class="titulo">${def.nome}</div>
-          <div class="sub">Cobrador a caminho · volta em <b>${mmss(Math.max(0, p.cobrador.volta - s.lastTick))}</b></div></div></div>`;
+          <div class="sub" data-sub="${p.id}"></div></div></div>`;
       }
       return `<div class="cartao problema ${p.protestado ? 'protestado' : ''}">
         <div class="emoji">${ICONES[p.type]}</div>
         <div class="info"><div class="titulo">${def.nome}${p.protestado ? ' <span class="selo-protesto">PROTESTO</span>' : ''}</div>
-          <div class="sub">${detalhe}${res ? ` · resistência −${pct(res)}` : ''}</div></div>
+          <div class="sub" data-sub="${p.id}"></div></div>
         <div class="acoes">
           <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis' }[p.type]}</button>
           <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar</button>
         </div></div>`;
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
+    for (const el of $('problemas').querySelectorAll('[data-sub]')) {
+      const h = subs[el.dataset.sub];
+      if (h != null && el.innerHTML !== h) el.innerHTML = h;
+    }
 
     // Melhorias
     trocar('melhorias', E.upgradesForRamo(s).map((k) => {
