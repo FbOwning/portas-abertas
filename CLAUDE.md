@@ -39,6 +39,10 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
   avisar depois.
 - A fila de ideias (documento "Fila de ideias" + `IDEIAS.md`) é atualizada junto e o `IDEIAS.md` vai para o
   `main` sem perguntar (é só anotação).
+- **Notas de atualização:** a cada entrega que muda o jogo, acrescentar a versão nova no TOPO de `notas.js`
+  (número: atualização grande sobe o 1º número, entrega menor sobe o 2º; data; ícone; título; resumo; itens com tipo
+  `novo`/`equilibrio`/`visual`/`correcao`, escritos para o jogador). A página `notas.html` lê daí; `tests/notas.test.js`
+  confere a ordem. Assim o grupo não precisa receber cada atualização.
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
 
@@ -90,7 +94,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Contadores de uso (17/12, `s.uso`, só no save): toques por botão (`registrarToque`), evoluções compradas e ordem média
   em que entram na loja (`contarEvolucao`, `ordemLoja`), tempo por aba (`registrarAba`). Enquete 2 em
   `docs/formulario-testadores-2.gs`; relatório dos saves das respostas: `node tools/analisar-saves.js respostas.csv`.
-- Números atuais: cache `portas-abertas-v49` (`sw.js`), `NOVIDADES = 25` (`ui.js`), 338 testes passando.
+- Notas de atualização (17/12): página `notas.html` (dados em `notas.js`, versões 0.1 a 5.7), em ⚙️ Ajustes e nas
+  janelas de novidades; busca, filtro por tipo, selo "NOVO PRA VOCÊ", modo escuro do jogo, funciona sem internet.
+- Números atuais: cache `portas-abertas-v50` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.7` (`notas.js`), 340 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
@@ -107,7 +113,7 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Desenhos e planos: `docs/superpowers/specs/` e `docs/superpowers/plans/`.
 - Simulador de equilíbrio: `node tools/simular.js DIAS SEMENTES` (variáveis: `PECA=ativo`, `SEMANA=1`, `SERIES=1`, `RAMO=x`).
 - Teste no navegador: `python3 -m http.server 8766` na pasta do repositório + Playwright (já instalado).
-- A cada entrega que muda o jogo: subir a versão do cache em `sw.js` e o contador `NOVIDADES` em `ui.js`.
+- A cada entrega que muda o jogo: subir a versão do cache em `sw.js`, o contador `NOVIDADES` em `ui.js` e acrescentar a versão em `notas.js`.
 - Se o git acusar commits "não enviados" que já estão no GitHub, confira `git config remote.origin.fetch`
   (deve ser `+refs/heads/*:refs/remotes/origin/*`).
 - Para gastar menos: comece uma conversa nova a cada atualização; esta seção e o `IDEIAS.md` trazem o contexto.
