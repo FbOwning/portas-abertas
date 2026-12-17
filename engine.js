@@ -949,6 +949,31 @@
       s.rival = { nome, desde: now, ate: now + K.desisteHoras * 60 * MIN, tentarEm: now, status: 'aberto' };
       report.rivalAbriu = nome;
     }
+    // Dificuldade da disputa: cresce com o número da loja até o limite
+    function rivalDificuldade(s) {
+      const D = C.concorrente.disputa, n = Math.max(0, (s.run || 1) - C.concorrente.aPartirDaLoja);
+      const f = ([base, passo, lim]) => (passo >= 0 ? Math.min(lim, base + passo * n) : Math.max(lim, base + passo * n));
+      return { segundos: D.segundos, porSegundo: f(D.porSegundo), travessiaSeg: f(D.travessiaSeg) };
+    }
+    function rivalPodeDisputar(s, now) {
+      return rivalAberto(s) && !s.crisis && !s.bankrupt && now >= s.rival.tentarEm;
+    }
+    // Resultado do minigame: meus = clientes puxados para a sua loja, dele = os que foram para o rival
+    function rivalDisputa(s, meus, dele, now) {
+      if (!rivalPodeDisputar(s, now)) return null;
+      const d = rivalDificuldade(s), total = Math.ceil(d.segundos * d.porSegundo) + 1;
+      const limpa = (x) => { const v = Math.floor(Number(x)); return isFinite(v) ? Math.max(0, Math.min(total, v)) : 0; };
+      meus = limpa(meus); dele = limpa(dele);
+      if (meus > dele) {
+        const premio = baseSalesPerMin(s) * C.concorrente.premioMinutos;
+        s.cash += premio; s.earnedThisRun += premio; s.stats.totalEarned += premio;
+        s.rival.status = 'vencido';
+        s.stats.rivaisVencidos = (s.stats.rivaisVencidos || 0) + 1;
+        return { venceu: true, premio };
+      }
+      s.rival.tentarEm = now + C.concorrente.tentarDeNovoMin * MIN;
+      return { venceu: false, tentarEm: s.rival.tentarEm };
+    }
 
     function agiotaOffer(s) {
       const a = C.agiota;
@@ -1512,6 +1537,7 @@
         case 'ramos': return (st.ramosJogados || []).length;
         case 'encomendas': return st.orders || 0;
         case 'pecas': return st.pecaToques || 0;
+        case 'rivais': return st.rivaisVencidos || 0;
         case 'sequencia': return Math.max(st.melhorSequencia || 0, (s.daily && s.daily.streak) || 0);
         default: return 0;
       }
@@ -1775,7 +1801,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, rivalAberto, rivalTick, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
+      newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,

@@ -88,3 +88,75 @@ test('rival: save antigo sem o campo carrega', () => {
   const t = loja(E, 2, 0.1); t.rival = 'lixo';
   assert.equal(E.deserialize(E.serialize(t), T0).rival, null);
 });
+
+// ---------------- Disputa (Task 2) ----------------
+function comRival(E, run) {
+  const s = loja(E, run || 2, 0.3);
+  E.advance(s, T0 + 10 * 1000);
+  return s;
+}
+
+test('disputa: vencer fecha o rival e paga 30 min de vendas', () => {
+  const E = eng(); const s = comRival(E);
+  const now = T0 + 20 * 1000, caixa = s.cash;
+  const r = E.rivalDisputa(s, 8, 5, now);
+  assert.equal(r.venceu, true);
+  assert.ok(Math.abs(r.premio - E.baseSalesPerMin(s) * 30) < 1e-6);
+  assert.ok(Math.abs(s.cash - (caixa + r.premio)) < 1e-6);
+  assert.equal(s.rival.status, 'vencido');
+  assert.equal(s.stats.rivaisVencidos, 1);
+  assert.equal(E.rivalAberto(s), false);
+});
+
+test('disputa: empate ou derrota espera 15 min', () => {
+  const E = eng(); const s = comRival(E);
+  const now = T0 + 20 * 1000;
+  const r = E.rivalDisputa(s, 5, 5, now);
+  assert.equal(r.venceu, false);
+  assert.equal(r.tentarEm, now + 15 * MIN);
+  assert.equal(E.rivalPodeDisputar(s, now + 14 * MIN), false);
+  assert.equal(E.rivalDisputa(s, 9, 0, now + 14 * MIN), null);
+  assert.equal(E.rivalPodeDisputar(s, now + 15 * MIN), true);
+  assert.equal(E.rivalDisputa(s, 9, 0, now + 15 * MIN).venceu, true);
+});
+
+test('disputa: sem rival, na crise ou já vencido não faz nada', () => {
+  const E = eng();
+  const sem = loja(E, 2, 0.1);
+  assert.equal(E.rivalDisputa(sem, 9, 0, T0), null);
+  const cri = comRival(E); cri.crisis = { used: {}, startedAt: T0 };
+  assert.equal(E.rivalPodeDisputar(cri, T0 + MIN), false);
+  assert.equal(E.rivalDisputa(cri, 9, 0, T0 + MIN), null);
+  const ven = comRival(E); E.rivalDisputa(ven, 9, 0, T0 + MIN);
+  assert.equal(E.rivalDisputa(ven, 9, 0, T0 + 2 * MIN), null);
+  assert.equal(ven.stats.rivaisVencidos, 1);
+});
+
+test('disputa: placar inválido vira zero e não quebra', () => {
+  const E = eng();
+  const a = comRival(E);
+  assert.equal(E.rivalDisputa(a, -3, NaN, T0 + MIN).venceu, false);
+  const b = comRival(E);
+  assert.equal(E.rivalDisputa(b, 1e9, 0, T0 + MIN).venceu, true);
+  const c = comRival(E);
+  assert.equal(E.rivalDisputa(c, 'x', undefined, T0 + MIN).venceu, false);
+});
+
+test('disputa: dificuldade cresce com a loja até o limite', () => {
+  const E = eng();
+  const d2 = E.rivalDificuldade(loja(E, 2, 0));
+  assert.equal(d2.segundos, 10);
+  assert.ok(Math.abs(d2.porSegundo - 1.2) < 1e-9 && Math.abs(d2.travessiaSeg - 2.4) < 1e-9);
+  const d4 = E.rivalDificuldade(loja(E, 4, 0));
+  assert.ok(Math.abs(d4.porSegundo - 1.36) < 1e-9 && Math.abs(d4.travessiaSeg - 2.24) < 1e-9);
+  const d30 = E.rivalDificuldade(loja(E, 30, 0));
+  assert.ok(Math.abs(d30.porSegundo - 2.2) < 1e-9 && Math.abs(d30.travessiaSeg - 1.4) < 1e-9);
+});
+
+test('série Briga de rua: bronze ao vencer o 1º rival', () => {
+  const E = eng(); const s = comRival(E);
+  E.rivalDisputa(s, 8, 1, T0 + MIN);
+  const n = E.checkSeries(s);
+  assert.ok(n.some((x) => x.serie === 'rivais' && x.nivel === 1));
+  assert.equal(CONFIG.series.rivais.titulo, 'Terror da concorrência');
+});

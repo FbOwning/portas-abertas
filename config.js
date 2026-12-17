@@ -692,6 +692,7 @@
       ramos:      { nome: 'Faz de tudo',           icone: '🧭', categoria: 'Lojas', unidade: 'ramos diferentes', metas: [3, 6, 10], titulo: 'Explorador de negócios' },
       encomendas: { nome: 'Entrega garantida',     icone: '📦', categoria: 'Loja', unidade: 'encomendas entregues', metas: [10, 100, 500], titulo: 'Lenda das encomendas' },
       pecas:      { nome: 'Mão na massa',          icone: '🪄', categoria: 'Loja', unidade: 'toques nas peças', metas: [50, 400, 2500], titulo: 'Artesão' },
+      rivais:     { nome: 'Briga de rua',          icone: '🥊', categoria: 'Lojas', unidade: 'rivais vencidos', metas: [1, 5, 15], titulo: 'Terror da concorrência' },
       sequencia:  { nome: 'Todo santo dia',        icone: '📅', categoria: 'Constância', unidade: 'dias seguidos (recorde)', metas: [3, 7, 30], titulo: 'Fiel escudeiro' },
     },
     // Secretas: a descrição só aparece depois de ganhar; prêmio é um título
