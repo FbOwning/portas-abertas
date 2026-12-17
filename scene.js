@@ -135,6 +135,8 @@
       ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
       ${c.oculos ? `<g fill="none" stroke="#2a2522" stroke-width=".9"><circle cx="21.5" cy="15.5" r="2.6"/><circle cx="27.4" cy="15.5" r="2.6"/><path d="M24.1 15.5 h0.7"/></g>` : ''}
       ${c.escuros ? `<g class="escuros"><path d="M17.6 13.6 h7.4 v2.2 q0 2.4 -3.7 2.4 q-3.7 0 -3.7 -2.4z M24.4 13.6 h6.2 v2.2 q0 2.4 -3.1 2.4 q-3.1 0 -3.1 -2.4z" fill="#111"/><path d="M11 14.6 h6.8 M24.6 14 h.4" stroke="#111" stroke-width="1"/><path d="M19 14.6 l1.6 0" stroke="rgba(255,255,255,.6)" stroke-width=".7" stroke-linecap="round"/></g>` : ''}
+      ${c.colete ? `<path d="M11.5 32 q0 -5 5 -5.6 l3.5 6 l3.5 -6 q5 .6 5 5.6 v13 q0 4 -4 4 h-9 q-4 0 -4 -4z" fill="${c.colete}" stroke="${CONTORNO}" stroke-width=".6"/><path d="M12.5 41 h15" stroke="#fff3a0" stroke-width="1.6"/>` : ''}
+      ${c.panfletos ? `<g class="panfletos"><rect x="27" y="38" width="9" height="11" rx="1" fill="#fff" stroke="#c9c2b4" stroke-width=".6" transform="rotate(-12 31 43)"/><rect x="28.5" y="40.5" width="6" height="2" fill="#d9443b" transform="rotate(-12 31 43)"/></g>` : ''}
       ${c.corrente ? `<path d="M15.5 27 q4.5 6.5 9 0" fill="none" stroke="#f2c230" stroke-width="1.4"/><circle cx="20" cy="31.6" r="1.6" fill="#f2c230"/>` : ''}
       <g class="olhos"><ellipse cx="21.5" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/><ellipse cx="27.2" cy="15.6" rx="1.3" ry="1.7" fill="#2a2522"/>
         <circle cx="21.9" cy="15" r=".45" fill="#fff"/><circle cx="27.6" cy="15" r=".45" fill="#fff"/></g>
@@ -638,7 +640,7 @@
       if (info.crise && !antes.crise) {
         this.funcionarios.forEach((f) => f.emote('😰', 2500));
         this.clientes.forEach((c) => {
-          if (c === this.agiota) return; // o agiota vai embora sozinho
+          if (c === this.agiota || c === this.panfleteiro) return; // o agiota e o panfleteiro vão embora sozinhos
           if (c.el.classList.contains('com-item')) { c.el.classList.remove('com-item'); this.aoDevolver(); } // não pagou: o produto volta
           this.mandarEmbora(c);
         });
@@ -691,6 +693,11 @@
           } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
         }
       }
+      // Concorrente: de vez em quando o panfleteiro do rival entra para levar clientes
+      if (info.rival && aberta) {
+        this.proximoPanfleto = (this.proximoPanfleto == null ? 4 : this.proximoPanfleto) - dt;
+        if (this.proximoPanfleto <= 0) { this.proximoPanfleto = 25 + Math.random() * 15; this.panfletar(); }
+      } else this.proximoPanfleto = null;
       // Gente passando na rua (vista pela janela)
       this.proximoPassante -= dt;
       if (this.proximoPassante <= 0) {
@@ -871,6 +878,33 @@
       p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
     }
 
+    // Panfleteiro do rival: entra, faz propaganda no meio da loja e sai; às vezes leva um cliente da fila
+    panfletar() {
+      if (this.panfleteiro) return;
+      const a = this.panfleteiro = new Boneco(this, { camada: 'frente', classe: 'panfleteiro', x: this.portaX, vel: 80,
+        cores: { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#f6f1e6', calca: '#3b4a6b', penteado: sorteia(PENTEADOS), bone: '#d9443b', colete: '#f08a24', panfletos: true } });
+      this.abrirPorta();
+      this.clientes.push(a);
+      a.estado = 'panfleteiro';
+      a.irPara(this.balcaoX + 70, () => {
+        a.olharPara('dir');
+        a.falar(['Promoção lá do lado!', 'Pega um panfleto!', 'Lá é tudo mais barato!'], true);
+        const f = this.funcionarios[0];
+        if (f) setTimeout(() => f.emote('😠', 1600), 500);
+        const alvo = Math.random() < 0.5 && this.clientes.find((c) => c.estado === 'esperando' && !c.atendido);
+        if (alvo) setTimeout(() => {
+          if (alvo.estado !== 'esperando' || alvo.atendido) return;
+          if (alvo.el.classList.contains('com-item')) { alvo.el.classList.remove('com-item'); this.aoDevolver(); }
+          alvo.falar(['Lá do lado tá mais barato!', 'Vou lá ver!'], true);
+          this.mandarEmbora(alvo);
+        }, 900);
+        setTimeout(() => a.irPara(this.portaX, () => {
+          this.abrirPorta();
+          a.remover(); this.clientes = this.clientes.filter((x) => x !== a); this.panfleteiro = null;
+        }), 2000);
+      });
+    }
+
     mandarEmbora(c) {
       c.estado = 'saindo';
       c.irPara(this.portaX, () => {
@@ -998,6 +1032,8 @@
           if (dados && dados.valor) { this.moeda(); this.flutuar('+' + this.formatar(dados.valor), 'ganho', this.portaX - 30, 150); }
           break;
         }
+        case 'rival-abriu': this.proximoPanfleto = 1.5; break;
+        case 'rival-fechou': this.flutuar('🎉 O rival fechou!', 'ganho', this.W * 0.5, 140); break;
         case 'guardiao': // o Faísca espantou um problema
           if (this.pet && this.pet.tipo === 'faisca') { this.pet.emote('🔥', 1600); this.pet.faiscas(); }
           this.flutuar('🐉 Espantou!', 'info', this.W * 0.5, 140);
