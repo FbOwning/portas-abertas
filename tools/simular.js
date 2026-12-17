@@ -8,7 +8,7 @@ const DIAS = Number(process.argv[2] || 14);
 const SEMENTES = Number(process.argv[3] || 20);
 const MIN = 60 * 1000, HORA = 60 * MIN;
 const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
-const MINUTOS_POR_SESSAO = 4;
+const MINUTOS_POR_SESSAO = Number(process.env.SESSAO) || 4; // SESSAO=30: sessões longas (mede encomendas sem as largadas ao fechar)
 const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
 const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
 const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes

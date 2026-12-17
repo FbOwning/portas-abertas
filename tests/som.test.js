@@ -29,3 +29,27 @@ test('som: escondido, tocar não reacende o áudio', () => {
   Som.pausar(false);
   assert.equal(Som._estado(), 'running');
 });
+
+test('som: depois de uma ligação no iPhone ("interrupted") o toque religa o áudio', () => {
+  const { Som, ouvintes } = carregar();
+  ouvintes.pointerdown();
+  assert.equal(Som._estado(), 'running');
+  Som._forcarEstado('interrupted');            // ligação: o Safari deixa o áudio "interrupted"
+  ouvintes.pointerdown();
+  assert.equal(Som._estado(), 'running');
+});
+
+test('som: se o áudio não volta depois do toque, o próximo toque cria um áudio novo', async () => {
+  const { Som, ouvintes, FakeAC } = carregar();
+  ouvintes.pointerdown();
+  const antes = FakeAC.criados;
+  FakeAC.prototype.resume = function () { /* preso: não volta */ };
+  FakeAC.prototype.close = function () { this.state = 'closed'; };
+  Som._forcarEstado('interrupted');
+  ouvintes.pointerdown();                       // tenta religar e não consegue
+  await new Promise((r) => setTimeout(r, 600));
+  FakeAC.prototype.resume = function () { this.state = 'running'; };
+  ouvintes.pointerdown();                       // troca por um áudio novo
+  assert.equal(FakeAC.criados, antes + 1);
+  assert.equal(Som._estado(), 'running');
+});

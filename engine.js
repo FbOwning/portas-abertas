@@ -1450,9 +1450,12 @@
     }
 
     // Bolinhas de aviso das abas (a de novidades é da interface)
+    function marcarCrescerVisto(s) { s.settings.crescerVisto = { run: s.run, caixa: Math.max(0, s.cash) }; }
     function marcarConquistasVistas(s) { s.settings.conquistasVistas = Object.keys(s.achievements || {}).length; }
     function avisosAbas(s) {
-      const crescer = !s.crisis && !s.bankrupt && upgradesForRamo(s).some((k) => canBuy(s, k));
+      // Crescer: só acende quando dá para comprar uma evolução que não dava na última visita à aba (nesta loja)
+      const v = s.settings.crescerVisto, viu = v && typeof v === 'object' && v.run === s.run && isFinite(v.caixa) ? v.caixa : -Infinity;
+      const crescer = !s.crisis && !s.bankrupt && upgradesForRamo(s).some((k) => canBuy(s, k) && upgradeCost(s, k) > viu);
       const diaria = (s.daily.missions || []).some((m) => !m.claimed && C.missoes.tipos[m.tipo] && missionProgress(s, m).pronto);
       const sem = s.daily.semana;
       const semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && weeklyProgress(s, m).pronto)
@@ -1749,7 +1752,7 @@
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
-      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas,
+      pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };

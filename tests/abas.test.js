@@ -73,3 +73,21 @@ test('save antigo sem conquistasVistas não acende bolinha falsa', () => {
   assert.equal(r.settings.conquistasVistas, 2);
   assert.equal(E.avisosAbas(r).progresso, false);
 });
+
+test('bolinha da Crescer: só acende quando dá para comprar algo que não dava na última visita à aba', () => {
+  const E = eng(); const s = E.newGame(T0); s.tutorialDone = true;
+  const k = E.upgradesForRamo(s)[0], custo = E.upgradeCost(s, k);
+  s.cash = custo * 1.5;
+  assert.equal(E.avisosAbas(s).crescer, true);      // nunca abriu a aba nesta loja
+  E.marcarCrescerVisto(s);
+  assert.equal(E.avisosAbas(s).crescer, false);     // viu e não comprou: apaga
+  s.cash = custo * 1.6;
+  assert.equal(E.avisosAbas(s).crescer, false);     // o mesmo continua comprável: segue apagada
+  s.cash = 1e12;
+  assert.equal(E.avisosAbas(s).crescer, true);      // agora dá para algo que antes não dava
+  E.marcarCrescerVisto(s);
+  s.run += 1;                                       // loja nova volta a acender s.cash = custo * 1.5;
+  assert.equal(E.avisosAbas(s).crescer, true);
+  s.settings.crescerVisto = 'lixo';                 // save estranho não quebra
+  assert.equal(E.avisosAbas(s).crescer, true);
+});

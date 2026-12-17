@@ -1592,6 +1592,7 @@
     const a = E.avisosAbas(s);
     a.ajustes = (s.settings.novidades || 0) < NOVIDADES;
     if (abaAtual === 'progresso') E.marcarConquistasVistas(s), Object.assign(a, { progresso: E.avisosAbas(s).progresso });
+    if (abaAtual === 'crescer') E.marcarCrescerVisto(s), a.crescer = false;
     for (const k of ['crescer', 'progresso', 'ajustes']) {
       const p = document.querySelector(`#abas [data-aba="${k}"] .ponto`);
       if (p) p.hidden = !a[k] || abaAtual === k && k !== 'progresso';
@@ -1648,6 +1649,17 @@
 
   // ---------- Desenho ----------
   const ultimo = {};
+  // Caixa com valor enorme: a letra diminui até caber na largura (só recalcula quando muda o número de letras)
+  let caixaLetras = 0;
+  function ajustarCaixa() {
+    const el = $('caixa'), n = el.textContent.length;
+    if (n === caixaLetras) return;
+    caixaLetras = n;
+    el.style.fontSize = '';
+    const cabe = el.clientWidth, precisa = el.scrollWidth;
+    if (precisa > cabe && cabe > 0) el.style.fontSize = Math.max(16, Math.floor(38 * cabe / precisa)) + 'px';
+  }
+  addEventListener('resize', () => { caixaLetras = 0; });
   function trocar(id, html) { if (ultimo[id] !== html) { ultimo[id] = html; $(id).innerHTML = html; } }
 
   function desenhar() {
@@ -1696,6 +1708,7 @@
     desenharBanco();
     avisarScore();
     $('caixa').textContent = R$(s.cash);
+    ajustarCaixa();
     $('caixa').classList.toggle('neg', s.cash < 0);
     $('vendas').textContent = s.crisis || s.bankrupt ? R$(0) : R$(E.salesPerMin(s));
     $('despesas').textContent = R$(E.expensesPerMin(s));

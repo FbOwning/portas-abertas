@@ -13,13 +13,25 @@
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended' && !oculto) ctx.resume();
+    if (parado() && !oculto) retomar();
     return ctx;
   }
+  // No iPhone, uma ligação (ou o Siri, ou outro app tocando) deixa o áudio "interrupted", não "suspended"
+  const parado = () => ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted');
+  function retomar() { try { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* Safari antigo */ } }
+  let falhouAntes = false;
 
-  // Desbloqueia o áudio no primeiro toque (exigência do iPhone)
+  // Desbloqueia o áudio no toque (exigência do iPhone). Se o toque anterior tentou religar e o som
+  // continuou parado (acontece depois de uma ligação), troca o áudio por um novo, dentro deste toque.
   function desbloquear() {
+    if (oculto) return;
+    if (ctx && falhouAntes && ctx.state !== 'running') {
+      try { ctx.close(); } catch (e) { /* já fechado */ }
+      ctx = null; amb = null; falhouAntes = false;
+    }
+    if (ctx && ctx.state === 'closed') { ctx = null; amb = null; }
     const c = contexto();
+    if (c && c.state !== 'running') setTimeout(() => { falhouAntes = !!ctx && ctx.state !== 'running' && !oculto; }, 500);
     if (c) {
       const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
       s.buffer = b; s.connect(c.destination); s.start(0);
@@ -160,9 +172,10 @@
       oculto = !!esconder;
       if (!ctx) return;
       if (oculto) { if (ctx.state === 'running') ctx.suspend(); }
-      else if (ctx.state === 'suspended') ctx.resume();
+      else if (parado()) retomar();
     },
     _estado() { return ctx ? ctx.state : 'sem-audio'; },
+    _forcarEstado(e) { if (ctx) ctx.state = e; }, // só para os testes
     get nosAmbiente() { return amb ? 2 : 0; },
     tocar(nome) {
       if (!ligado || oculto || !SONS[nome]) return;
