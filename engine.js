@@ -66,6 +66,7 @@
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         dividaJuros: carry.dividaJuros || 0, // quanto da dívida é juros (para o desconto de quitar)
         aVista: carry.aVista || null,        // empréstimo à vista { saldo, ate } (passa para a loja nova)
+        rival: null,                         // concorrente da loja atual { nome, desde, ate, tentarEm, status } (só desta loja)
         agiota: carry.agiota || null,        // dívida com o agiota { principal, desde, proximaVisita } (nunca some)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
         crisesSeguidas: 0, ultimaCriseFim: 0,
@@ -370,7 +371,8 @@
     function salesPerMin(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       const mens = (C.ramos[s.ramo] || C.ramos.loja).mensalidades || 0; // Academia: essa parte não cai com pendências
-      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut));
+      const rival = rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1; // o rival leva o movimento, aberto ou fechado
+      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut)) * rival;
     }
     // Parte das vendas que vai para a dívida do empréstimo (por minuto)
     function debtPerMin(s) {
@@ -383,7 +385,8 @@
     function baseClientsPerMin(s) {
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
         * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s)
-        * debuffFactor(s, 'medo', 'clientes') * debuffFactor(s, 'agiota', 'clientes');
+        * debuffFactor(s, 'medo', 'clientes') * debuffFactor(s, 'agiota', 'clientes')
+        * (rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1);
     }
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
@@ -933,6 +936,20 @@
     }
 
     // ---------- Agiota (5b) ----------
+    // ---------- Concorrente na rua ----------
+    function rivalAberto(s) { return !!(s.rival && s.rival.status === 'aberto' && s.lastTick < s.rival.ate); }
+    function rivalTick(s, now, report) {
+      const K = C.concorrente, r = s.rival;
+      if (r) {
+        if (r.status === 'aberto' && now >= r.ate) { r.status = 'desistiu'; report.rivalDesistiu = r.nome; }
+        return;
+      }
+      if (s.crisis || s.bankrupt || (s.run || 1) < K.aPartirDaLoja || goalProgress(s) < K.metaPct) return;
+      const nome = storeNameIdea(s.ramo, s.nomeLoja);
+      s.rival = { nome, desde: now, ate: now + K.desisteHoras * 60 * MIN, tentarEm: now, status: 'aberto' };
+      report.rivalAbriu = nome;
+    }
+
     function agiotaOffer(s) {
       const a = C.agiota;
       const o = { disponivel: true, motivo: '', limite: Math.max(1, Math.floor(baseSalesPerMin(s) * a.limiteMinutos)), juros: a.jurosInicial, jurosPorHora: a.jurosPorHora };
@@ -1061,6 +1078,7 @@
         protestoTick(s, now, report);     // o cartório não espera
         s.lastTick = now;
         agiotaTick(s, now, report);       // nem o agiota
+        rivalTick(s, now, report);        // o rival continua contando o prazo para desistir
         return report;
       }
 
@@ -1151,6 +1169,7 @@
       if (report.offline) for (const p of s.problems) if (p.type === 'boleto' && p.createdAt > now - dt && p.jurosDesde < now) p.jurosDesde = now;
       protestoTick(s, now, report);
       agiotaTick(s, now, report);
+      rivalTick(s, now, report);
       // Tempo além do limite (ou após a crise) não conta: desloca o agendamento
       s.nextProblemAt += now - t;
       s.lastTick = now;
@@ -1647,6 +1666,9 @@
       s.score = o.score != null && o.score !== '' && isFinite(sc) ? Math.max(0, Math.min(1000, Math.round(sc))) : C.credito.inicial;
       s.scoreHoraMs = Math.max(0, Number(o.scoreHoraMs) || 0);
       s.dividaJuros = Math.max(0, Math.min(s.divida, Number(o.dividaJuros) || 0));
+      const rv = o.rival, num = (x) => isFinite(Number(x)) ? Number(x) : null;
+      s.rival = rv && typeof rv === 'object' && ['aberto', 'vencido', 'desistiu'].includes(rv.status) && num(rv.ate) != null
+        ? { nome: cleanStoreName(rv.nome) || 'Loja rival', desde: num(rv.desde) ?? now, ate: num(rv.ate), tentarEm: num(rv.tentarEm) ?? now, status: rv.status } : null;
       const ag = o.agiota;
       s.agiota = ag && typeof ag === 'object' && isFinite(Number(ag.principal)) && Number(ag.principal) > 0
         ? { principal: Number(ag.principal), desde: isFinite(Number(ag.desde)) ? Number(ag.desde) : now,
@@ -1753,7 +1775,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
+      newGame, restart, ramoLiberado, rivalAberto, rivalTick, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,

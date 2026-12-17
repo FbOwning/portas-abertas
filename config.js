@@ -645,6 +645,14 @@
       penalidade: { tipo: 'agiota', clientes: 0.60, minutos: 10 },
     },
 
+    // ---------- Concorrente na rua (17/12) ----------
+    // Uma vez por loja, a partir da 2ª, ao chegar a metaPct da meta: rouba clientes até perder a disputa ou desistir.
+    // Dificuldade da disputa: [base, passo por loja depois da 2ª, limite]
+    concorrente: {
+      aPartirDaLoja: 2, metaPct: 0.30, roubaClientes: 0.20, desisteHoras: 6, tentarDeNovoMin: 15, premioMinutos: 30,
+      disputa: { segundos: 10, porSegundo: [1.2, 0.08, 2.2], travessiaSeg: [2.4, -0.08, 1.4] },
+    },
+
     // ---------- Cliente que não paga: os outros dois jeitos de cobrar (Atualização 5a) ----------
     calote: {
       // Cobrador: demora alguns minutos (também com o jogo fechado), recupera 85–100% e fica com 25%
