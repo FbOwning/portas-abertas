@@ -413,7 +413,7 @@
         itens: {
           turbo:  { nome: 'Turbo', icone: '🔥', efeito: 'Frenesi dura +5s', custo: 1, max: 4, frenesiSegExtra: 5 },
           folego: { nome: 'Fôlego', icone: '⏱️', efeito: 'Frenesi recarrega 8% mais rápido', custo: 1, max: 4, frenesiRecargaMenor: 0.08, requer: { turbo: 1 } },
-          labia:  { nome: 'Lábia', icone: '🤝', efeito: '+8% de desconto nos minigames', custo: 2, max: 3, descontoExtra: 0.08, requer: { folego: 1 } },
+          labia:  { nome: 'Lábia', icone: '🤝', efeito: '+5% de desconto nos minigames', custo: 2, max: 3, descontoExtra: 0.05, requer: { folego: 1 } },
           planoB: { nome: 'Plano B', icone: '🛟', efeito: '+1 tentativa na crise', custo: 3, max: 1, acoesCriseExtra: 1, requer: { labia: 1 } },
         },
       },
@@ -657,7 +657,7 @@
     minigames: {
       // cliente que não paga: até 65%; com Lábia e bônus, nunca passa de tetoComBonus (só neste minigame)
       cobranca: { segundos: 4, toquesParaMaximo: 32, descontoMaximo: 0.65, tetoComBonus: 0.75 },
-      papelada: { rodadas: 3, segundosPorRodada: 3, descontoMaximo: 0.9 },    // fiscalização
+      papelada: { rodadas: 3, segundosPorRodada: 3, descontoMaximo: 0.75, tetoComBonus: 0.85 }, // fiscalização: 25% por papel; com Lábia e bônus, até 85%
       estoque:  { segundos: 10, minutosDeVendaPorCaixa: 1.5 },                // evento "Entrega"
     },
 
@@ -666,6 +666,7 @@
       voltasPorSegundo: 0.9,        // velocidade do ponteiro
       zonaPerfeita: 0.08,           // distância do centro (0 a 1) para "perfeito"
       distanciaSemDesconto: 0.75,   // a partir daqui não há desconto
+      tetoSemPerfeito: 0.90,        // com Lábia e bônus, sem parada perfeita, os juros caem no máximo 90%
     },
 
     // ---------- Conquistas (bônus permanentes) ----------

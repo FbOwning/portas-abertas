@@ -24,7 +24,7 @@ test('cobrança: minigame vai até 65% e com Lábia e bônus nunca passa de 75%'
   assert.ok(Math.abs(E.cobrancaResult(s, 999).discount - 0.65) < 1e-9);
   assert.ok(Math.abs(E.cobrancaResult(s, g.toquesParaMaximo / 2).discount - 0.325) < 1e-9);
   assert.equal(E.cobrancaResult(s, g.toquesParaMaximo - 1).perfect, false);
-  s.skills.labia = 3; // +24%
+  s.skills.labia = 3; // +15%
   for (const k of Object.keys(CONFIG.conquistas)) if (CONFIG.conquistas[k].descontoExtra) s.achievements[k] = true;
   assert.ok(Math.abs(E.cobrancaResult(s, 999).discount - 0.75) < 1e-9, 'teto de 75%');
 });

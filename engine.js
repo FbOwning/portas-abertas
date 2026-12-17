@@ -1245,8 +1245,7 @@
       const d = Math.abs(distance);
       const perfect = d <= g.zonaPerfeita;
       let discount = perfect ? 1 : Math.max(0, 1 - (d - g.zonaPerfeita) / (g.distanciaSemDesconto - g.zonaPerfeita));
-      discount += bonus(s, 'descontoExtra');
-      discount = Math.min(1, discount);
+      if (!perfect) discount = Math.min(g.tetoSemPerfeito || 1, discount + bonus(s, 'descontoExtra')); // 100% só na perfeita
       if (perfect) s.stats.perfects += 1;
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect };
@@ -1263,7 +1262,7 @@
     // Fiscalização: achar o papel certo em cada rodada
     function papeladaResult(s, acertos) {
       const g = C.minigames.papelada;
-      const discount = Math.min(1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
+      const discount = Math.min(g.tetoComBonus || 1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect: acertos >= g.rodadas };
     }

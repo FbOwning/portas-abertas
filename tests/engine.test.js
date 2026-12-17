@@ -678,11 +678,25 @@ test('cobrança: mais toques, menos prejuízo do calote', () => {
 test('papelada: cada acerto reduz a multa', () => {
   const E = engine();
   const s = E.newGame(T0);
-  assert.ok(Math.abs(E.papeladaResult(s, 2).discount - 0.6) < 1e-9);
+  assert.ok(Math.abs(E.papeladaResult(s, 2).discount - 0.5) < 1e-9);
   const r = E.papeladaResult(s, 3);
   assert.equal(r.perfect, true);
-  assert.ok(Math.abs(r.discount - 0.9) < 1e-9);
+  assert.ok(Math.abs(r.discount - 0.75) < 1e-9);
   assert.equal(s.stats.negotiations, 2);
+});
+
+test('minigames: Lábia e Negociador ajudam, mas com teto', () => {
+  const E = engine();
+  const s = E.newGame(T0, { skills: { labia: 3 }, achievements: { negociador: true } }); // +15% e +10%
+  const papel = (n) => E.papeladaResult(s, n).discount;
+  [0.25, 0.5, 0.75, 0.85].forEach((v, n) => assert.ok(Math.abs(papel(n) - v) < 1e-9, `papelada ${n}`));
+  // boleto: 100% só na parada perfeita; fora dela, no máximo 90%
+  assert.equal(E.minigameResult(s, 0.02).discount, 1);
+  assert.ok(Math.abs(E.minigameResult(s, 0.1).discount - 0.9) < 1e-9);
+  const meio = E.minigameResult(s, 0.5).discount;
+  assert.ok(meio > 0.6 && meio < 0.65, String(meio));
+  // caloteiro continua com teto de 75%
+  assert.ok(Math.abs(E.cobrancaResult(s, 100).discount - 0.75) < 1e-9);
 });
 
 test('estoque: caixas viram dinheiro e encerram o evento de entrega', () => {
