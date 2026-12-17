@@ -32,7 +32,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso', 'uso'];
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
@@ -59,7 +59,9 @@
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
         wins: carry.wins || 0,          // lojas vendidas (metas batidas)
-        metaRitmo: 1,                   // 1 = meta do ritmo novo (17/12); 0 = loja aberta antes, meta antiga
+        metaRitmo: 1,
+        uso: carry.uso || novoUso(),    // contadores de uso (só no save; vão junto no backup da enquete)
+        ordemLoja: [],                  // evoluções na ordem em que entraram nesta loja                   // 1 = meta do ritmo novo (17/12); 0 = loja aberta antes, meta antiga
         stars: carry.stars || 0,        // estrelas ganhas (gastas na árvore de talentos)
         skills,                         // talentos comprados { id: nível }
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
@@ -168,6 +170,35 @@
     }
 
     // ---------- Meta da loja ----------
+    // ---------- Contadores de uso (para equilibrar o jogo com os saves da enquete) ----------
+    function novoUso() { return { botoes: {}, evolucoes: {}, ordemMedia: {}, ordemN: {}, abasMs: {} }; }
+    function somar(mapa, k, v) {
+      if (!k || Object.keys(mapa).length >= 300 && !(k in mapa)) return; // nunca cresce sem limite
+      mapa[k] = (mapa[k] || 0) + v;
+    }
+    function registrarToque(s, acao) { somar(s.uso.botoes, String(acao).slice(0, 40), 1); }
+    function registrarAba(s, aba, ms) { if (ms > 0 && ms < 3600e3) somar(s.uso.abasMs, String(aba).slice(0, 20), Math.round(ms)); }
+    function contarEvolucao(s, key) {
+      const u = s.uso;
+      somar(u.evolucoes, key, 1);
+      s.ordemLoja = s.ordemLoja || [];
+      if (s.ordemLoja.includes(key)) return;
+      s.ordemLoja.push(key);
+      const n = (u.ordemN[key] || 0) + 1, pos = s.ordemLoja.length;
+      u.ordemMedia[key] = ((u.ordemMedia[key] || 0) * (n - 1) + pos) / n;
+      u.ordemN[key] = n;
+    }
+    function limparUso(o) {
+      const u = novoUso();
+      if (!o || typeof o !== 'object') return u;
+      for (const campo of Object.keys(u)) {
+        const m = o[campo];
+        if (!m || typeof m !== 'object' || Array.isArray(m)) continue;
+        for (const [k, v] of Object.entries(m).slice(0, 300)) if (typeof v === 'number' && isFinite(v) && v >= 0) u[campo][k] = v;
+      }
+      return u;
+    }
+
     // Meta da loja. Lojas abertas antes do ritmo novo (17/12) ficam com a meta antiga até a venda.
     function goalForWins(wins, ritmoNovo) {
       const M = C.metas, R = M.ritmo, w = wins || 0;
@@ -1258,6 +1289,7 @@
       if (!canBuy(s, key)) return false;
       s.cash -= upgradeCost(s, key);
       s.upgrades[key] += 1;
+      contarEvolucao(s, key);
       s.stats.upgradesBought = (s.stats.upgradesBought || 0) + 1;
       const recentes = (s.comprasRecentes || []).filter((t) => s.lastTick - t < 60000);
       recentes.push(s.lastTick); s.comprasRecentes = recentes.slice(-10);
@@ -1693,6 +1725,8 @@
         const v = pisoVelho ? Number(pisoVelho[t]) : Math.min(C.resistenciaMaxima, (Number(s.punishments[t]) || 0) * C.resistenciaPorPunicaoAntiga);
         if (isFinite(v) && v > 0) s.resistenciaPiso[t] = Math.min(C.resistenciaMaxima, v);
       }
+      s.uso = limparUso(o.uso);
+      s.ordemLoja = Array.isArray(o.ordemLoja) ? o.ordemLoja.filter((k) => typeof k === 'string').slice(0, 50) : [];
       s.metaRitmo = o.metaRitmo === 1 ? 1 : 0; // loja aberta antes do ritmo novo segue com a meta antiga
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
@@ -1820,7 +1854,7 @@
       newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      goalForWins, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      goalForWins, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
