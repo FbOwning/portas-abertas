@@ -19,6 +19,8 @@ const COBRANCA = process.env.COBRANCA || 'medio';
 const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
 // AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
 const AGIOTA = process.env.AGIOTA || '';
+const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
+const SEM_CONQ = process.env.SEM_CONQ === '1';      // SEM_CONQ=1: conquistas antigas não dão bônus (compara o peso delas)
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -28,7 +30,8 @@ const dia = (t) => new Date(t).toISOString().slice(0, 10);
 
 function jogar(seed) {
   const rng = rngDe(seed);
-  const E = createEngine(CONFIG, rng);
+  const cfg = SEM_CONQ ? { ...CONFIG, conquistas: Object.fromEntries(Object.entries(CONFIG.conquistas).map(([k, c]) => [k, { nome: c.nome, descricao: c.descricao, meta: c.meta, bonus: '' }])) } : CONFIG;
+  const E = createEngine(cfg, rng);
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
@@ -142,6 +145,7 @@ function jogar(seed) {
       if (rng() < E.clientsPerMin(s) / 60) cliente();
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
+      if (CONQ && seg % 30 === 0) for (const k of Object.keys(s.achievements)) if (!(r.conq = r.conq || {})[k]) r.conq[k] = (t - T0) / (24 * HORA);
       if (SERIES && seg % 30 === 0) for (const n of E.checkSeries(s)) { r.series = r.series || {}; r.series[`${n.serie}:${n.nivel}`] = (t - T0) / (24 * HORA); if (n.premio.estrelas) r.estrelasSeries = (r.estrelasSeries || 0) + n.premio.estrelas; }
     }
     if (s.order && s.order.status === 'ativa') r.encCortadas++; // fechou o jogo no meio
@@ -179,6 +183,12 @@ if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
   if (AGIOTA) console.log(`Agiota: empréstimos ${media(res.map((r) => r.agiotaEmp)).toFixed(1)} · visitas ${media(res.map((r) => r.agiotaVis)).toFixed(1)} por jogador`);
   console.log(`Perda com problemas resolvidos na mão: R$ ${Math.round(media(res.map((r) => r.perdaProblemas))).toLocaleString('pt-BR')}${COBRANCA === 'satisfacao' ? ` · satisfação certo/errado: ${media(res.map((r) => r.satisfacao[0])).toFixed(1)}/${media(res.map((r) => r.satisfacao[1])).toFixed(1)}` : ''}`);
+}
+if (CONQ) {
+  const ks = Object.keys(require('../config.js').conquistas);
+  console.log('Conquistas antigas (dia médio em que sai · % dos jogadores):');
+  for (const k of ks) { const ds = res.map((r) => (r.conq || {})[k]).filter((x) => x != null);
+    console.log(`  ${k.padEnd(15)} ${ds.length ? media(ds).toFixed(2).padStart(6) : '     —'} · ${Math.round(100 * ds.length / res.length)}%`); }
 }
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
 

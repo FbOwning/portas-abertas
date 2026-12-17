@@ -695,12 +695,12 @@
 
     conquistas: {
       faturamento: {
-        nome: 'Primeiro milhão... de centavos', descricao: 'Faturar R$ 10.000 numa empresa',
-        meta: 10000, bonus: '+5% de vendas', bonusVendas: 0.05,
+        nome: 'Dez milhões... de centavos', descricao: 'Faturar R$ 100.000 numa empresa',
+        meta: 100000, bonus: '+5% de vendas', bonusVendas: 0.05,
       },
       bombeiro: {
-        nome: 'Apaga-incêndio', descricao: 'Resolver 10 problemas (no total)',
-        meta: 10, bonus: '-10% de despesas', reducaoDespesas: 0.10,
+        nome: 'Apaga-incêndio', descricao: 'Resolver 25 problemas (no total)',
+        meta: 25, bonus: '-10% de despesas', reducaoDespesas: 0.10,
       },
       fenix: {
         nome: 'Fênix', descricao: 'Sair de uma crise',
@@ -715,24 +715,24 @@
         meta: 3, bonus: '+10% de vendas', bonusVendas: 0.10,
       },
       tapeteVermelho: {
-        nome: 'Tapete vermelho', descricao: 'Atender 5 clientes VIP',
-        meta: 5, bonus: '+2% de chance de VIP', vipExtra: 0.02,
+        nome: 'Tapete vermelho', descricao: 'Atender 20 clientes VIP',
+        meta: 20, bonus: '+2% de chance de VIP', vipExtra: 0.02,
       },
       freguesia: {
-        nome: 'Freguesia fiel', descricao: 'Atender 200 clientes (no total)',
-        meta: 200, bonus: 'Clientes gastam +10%', gastoExtra: 0.10,
+        nome: 'Freguesia fiel', descricao: 'Atender 600 clientes (no total)',
+        meta: 600, bonus: 'Clientes gastam +10%', gastoExtra: 0.10,
       },
       blackFriday: {
-        nome: 'Black Friday', descricao: 'Usar o frenesi 10 vezes',
-        meta: 10, bonus: 'Frenesi dura +5s', frenesiSegExtra: 5,
+        nome: 'Black Friday', descricao: 'Usar o frenesi 20 vezes',
+        meta: 20, bonus: 'Frenesi dura +5s', frenesiSegExtra: 5,
       },
       cascaGrossa: {
         nome: 'Casca grossa', descricao: 'Chegar à resistência máxima em algum tipo de problema',
         bonus: 'Problemas 10% mais leves', danoMenor: 0.10,
       },
       voltaPorCima: {
-        nome: 'Volta por cima', descricao: 'Abrir a sua 3ª loja',
-        meta: 3, bonus: '+R$ 200 de caixa inicial', caixaExtra: 200,
+        nome: 'Volta por cima', descricao: 'Abrir a sua 4ª loja',
+        meta: 4, bonus: '+R$ 200 de caixa inicial', caixaExtra: 200,
       },
       cofreCheio: {
         nome: 'Cofre cheio', descricao: 'Ter R$ 50.000 em caixa',

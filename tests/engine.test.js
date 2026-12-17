@@ -398,8 +398,8 @@ test('save antigo ganha as evoluções novas no nível 0', () => {
 test('novas conquistas e seus bônus', () => {
   const E = engine();
   const s = E.newGame(T0);
-  s.stats.vips = 5; s.stats.customers = 200; s.stats.frenzies = 10;
-  s.punishments.calote = 5; s.run = 3; s.cash = 50000;
+  s.stats.vips = 20; s.stats.customers = 600; s.stats.frenzies = 20;
+  s.punishments.calote = 5; s.run = 4; s.cash = 50000;
   for (const k of Object.keys(s.upgrades)) s.upgrades[k] = 5;
   const got = E.checkAchievements(s);
   for (const k of ['tapeteVermelho', 'freguesia', 'blackFriday', 'cascaGrossa', 'voltaPorCima', 'cofreCheio', 'lojaCompleta']) {
@@ -1188,4 +1188,19 @@ test('nome da loja: o dado não repete o nome que já está escrito', () => {
     assert.notEqual(E.storeNameIdea('salao', a), a);
   }
   assert.ok(E.storeNameIdea('ramo-que-nao-existe').length > 0); // ramo novo sem lista usa a da lojinha
+});
+
+test('conquistas antigas pedem metas da 1ª semana (rebalanceamento)', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  s.stats.vips = 5; s.stats.customers = 200; s.stats.frenzies = 10; s.stats.problemsResolved = 10;
+  s.earnedThisRun = 10000; s.run = 3;
+  const got = E.checkAchievements(s);
+  for (const k of ['tapeteVermelho', 'freguesia', 'blackFriday', 'bombeiro', 'faturamento', 'voltaPorCima']) {
+    assert.ok(!got.includes(k), k);
+  }
+  // quem já tinha a conquista continua com ela
+  s.achievements.freguesia = true;
+  E.checkAchievements(s);
+  assert.equal(s.achievements.freguesia, true);
 });
