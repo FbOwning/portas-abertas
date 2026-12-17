@@ -1117,7 +1117,8 @@
         const debt = debtPerMin(s);
         // a dívida acaba no meio do trecho: corta o trecho ali
         const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
-        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)));
+        const fimRival = rivalAberto(s) ? s.rival.ate : Infinity; // o rival desiste no meio do trecho
+        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)), Math.max(t, fimRival));
         const mins = (segEnd - t) / MIN;
         const daLoja = salesPerMin(s), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
@@ -1148,6 +1149,7 @@
           report.divida = (report.divida || 0) + pago;
         }
         t = segEnd;
+        if (s.rival) rivalTick(s, t, report);
 
         if (proximaVoltaCobrador(s) <= t) {
           cobradoresVoltam(s, t, report);

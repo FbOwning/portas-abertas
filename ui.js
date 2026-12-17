@@ -1082,8 +1082,8 @@
     j.fim = true;
     j.timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
     jogo = null;
-    const nome = s.rival.nome;
-    const r = E.rivalDisputa(s, j.meus, j.dele, Date.now());
+    const nome = s.rival ? s.rival.nome : '';
+    const r = s.rival ? E.rivalDisputa(s, j.meus, j.dele, Date.now()) : null;
     if (!r) { fechar(); return; }
     if (r.venceu) { Som.tocar('vip'); cena.festa('🥊'); cena.evento('rival-fechou'); pulsarCaixa(1); }
     else Som.tocar('falha');

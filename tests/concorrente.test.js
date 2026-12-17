@@ -160,3 +160,15 @@ test('série Briga de rua: bronze ao vencer o 1º rival', () => {
   assert.ok(n.some((x) => x.serie === 'rivais' && x.nivel === 1));
   assert.equal(CONFIG.series.rivais.titulo, 'Terror da concorrência');
 });
+
+test('rival: com o jogo fechado, o corte para na hora em que ele desiste', () => {
+  const E = eng();
+  const cedo = loja(E, 2, 0.1), tarde = loja(E, 2, 0.1), sem = loja(E, 2, 0.1);
+  cedo.rival = { nome: 'A', desde: T0, ate: T0 + H, tentarEm: T0, status: 'aberto' };
+  tarde.rival = { nome: 'B', desde: T0, ate: T0 + 10 * H, tentarEm: T0, status: 'aberto' };
+  const a = E.advance(cedo, T0 + 5 * H), b = E.advance(tarde, T0 + 5 * H), c = E.advance(sem, T0 + 5 * H);
+  // só 1 h de 5 com o corte: ~4% a menos que sem rival (e bem mais que o rival o tempo todo)
+  assert.ok(a.sales > b.sales * 1.1, `${a.sales} > ${b.sales}`);
+  assert.ok(Math.abs(a.sales / c.sales - (1 - 0.2 / 5)) < 0.01, String(a.sales / c.sales));
+  assert.equal(cedo.rival.status, 'desistiu');
+});
