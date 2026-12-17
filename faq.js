@@ -152,7 +152,7 @@
         icone: '🏆', titulo: 'Vender a loja e a rede',
         perguntas: [
           { p: 'Quando posso vender a loja?',
-            r: `Quando bater a meta de faturamento da loja. A meta cresce ${String(C.metas.crescimento).replace('.', ',')}× a cada loja vendida. Vender rende +${C.metas.estrelasPorVenda} ⭐.` },
+            r: `Quando bater a meta de faturamento da loja. A meta cresce a cada loja vendida, e cada loja nova pede um pouco mais de tempo que a anterior (as grandes levam uns 4 dias). Vender rende +${C.metas.estrelasPorVenda} ⭐.` },
           { p: 'O que eu levo para a loja nova?',
             r: 'Nome (dá para trocar na hora), estrelas, talentos, resistências, conquistas e a rede. Dinheiro, evoluções e funcionários ficam na loja vendida.' },
           { p: 'O que é o ponto maior?',

@@ -59,6 +59,7 @@
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
         wins: carry.wins || 0,          // lojas vendidas (metas batidas)
+        metaRitmo: 1,                   // 1 = meta do ritmo novo (17/12); 0 = loja aberta antes, meta antiga
         stars: carry.stars || 0,        // estrelas ganhas (gastas na árvore de talentos)
         skills,                         // talentos comprados { id: nível }
         nomeLoja: carry.nomeLoja || '', // nome que o jogador deu
@@ -167,9 +168,13 @@
     }
 
     // ---------- Meta da loja ----------
-    function goal(s) {
-      return Math.round(C.metas.faturamentoInicial * Math.pow(C.metas.crescimento, s.wins || 0));
+    // Meta da loja. Lojas abertas antes do ritmo novo (17/12) ficam com a meta antiga até a venda.
+    function goalForWins(wins, ritmoNovo) {
+      const M = C.metas, R = M.ritmo, w = wins || 0;
+      const fator = ritmoNovo && R ? Math.pow(Math.min(R.maxDias, 1 + R.porLoja * w), R.expoente) : 1;
+      return Math.round(M.faturamentoInicial * Math.pow(M.crescimento, w) * fator);
     }
+    function goal(s) { return goalForWins(s.wins, s.metaRitmo !== 0); }
     function goalProgress(s) { return Math.min(1, s.earnedThisRun / goal(s)); }
     function canSell(s) { return !s.crisis && !s.bankrupt && s.earnedThisRun >= goal(s); }
     // Vender a loja: ganha estrelas e abre outra, com meta maior
@@ -1688,6 +1693,7 @@
         const v = pisoVelho ? Number(pisoVelho[t]) : Math.min(C.resistenciaMaxima, (Number(s.punishments[t]) || 0) * C.resistenciaPorPunicaoAntiga);
         if (isFinite(v) && v > 0) s.resistenciaPiso[t] = Math.min(C.resistenciaMaxima, v);
       }
+      s.metaRitmo = o.metaRitmo === 1 ? 1 : 0; // loja aberta antes do ritmo novo segue com a meta antiga
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
@@ -1814,7 +1820,7 @@
       newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      goalForWins, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,

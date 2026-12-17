@@ -282,6 +282,10 @@
       faturamentoInicial: 25000,    // meta da 1ª loja vendida
       crescimento: 1.7,             // cada loja vendida multiplica a próxima meta (era 2,4: muro na 3ª loja)
       estrelasPorVenda: 2,
+      // Ritmo (17/12): cada loja demora um pouco mais que a anterior. Alvo do jogador comum:
+      // 1 + porLoja × lojas vendidas dias, até maxDias. A meta cresce por (alvo)^expoente
+      // (o expoente compensa a renda que sobe durante a loja; calibrado no simulador).
+      ritmo: { porLoja: 0.2, maxDias: 3, expoente: 2.3 },
       // save de antes da árvore: cada estrela antiga (+20% de vendas e gasto) vira 4,
       // o bastante para comprar talentos que valham o mesmo (ex.: Vitrine 4 + Simpatia 4 com 2 antigas)
       estrelasPorEstrelaAntiga: 4,

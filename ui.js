@@ -312,7 +312,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 23;
+  const NOVIDADES = 24;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -350,6 +350,7 @@
   const CONQ_SEMANA = `<div class="novidade"><b>🏆 Conquistas antigas pela semana</b><span>As conquistas da primeira lista pedem um pouco mais agora (ex.: <b>600 clientes</b>, <b>20 VIPs</b>, faturar <b>R$ 100.000</b> numa loja), para cada uma chegar num dia diferente da sua 1ª semana. Os bônus são os mesmos, e quem já tem não perde nenhuma.</span></div>`;
   const RESIST_CURVA = `<div class="novidade"><b>🛡️ Resistências que crescem aos poucos</b><span>Cada punição ainda deixa a loja mais resistente, mas agora as primeiras sobem rápido e, perto dos <b>50%</b>, cada vez mais devagar: é uma meta para a semana toda. A conquista <b>Casca grossa</b> pede 40%. Quem já tinha resistência <b>não perde nada</b>.</span></div>`;
   const MINIGAMES_TETO = `<div class="novidade"><b>🎯 Minigames mais justos</b><span>A <b>🤝 Lábia</b> agora dá +5% por nível. No fiscal, cada papel certo tira 25% da multa (até <b>85%</b> com bônus). No boleto, só a parada <b>perfeita</b> tira 100% dos juros. Jogar bem vale mais do que acumular bônus!</span></div>`;
+  const RITMO_PORTA = `<div class="novidade"><b>🐢 Lojas que crescem com calma</b><span>Cada loja nova agora pede um pouco mais de tempo que a anterior: a 1ª continua em ~1 dia, a 5ª leva ~2 e as grandes, ~4. A loja que você está tocando agora fica com a meta de antes. E a <b>porta de vidro</b> mostra a rua de verdade, com gente passando!</span></div>`;
   const VENDA_DIVIDA = `<div class="novidade"><b>🏦 Aviso de dívida e toques</b><span>Ao vender a loja com <b>empréstimo ou agiota</b> pendente, o jogo avisa quanto você deve: a dívida vai junto para a loja nova, então vale quitar antes. E os botões não pedem mais <b>dois toques</b> às vezes.</span></div>`;
   const CONCORRENTE = `<div class="novidade"><b>🥊 Concorrente na rua</b><span>Da 2ª loja em diante, uma <b>loja rival</b> abre do outro lado da rua e leva parte do seu movimento. Toque em <b>🥊 Disputar</b> e puxe os clientes da calçada para a sua porta: venceu, ele fecha e você ganha um prêmio! Nova série de conquistas: <b>Briga de rua</b>.</span></div>`;
   const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
@@ -362,7 +363,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -408,7 +409,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
 
@@ -692,7 +693,7 @@
 
   function mostrarMeta() {
     if (!E.canSell(s)) return;
-    const proxima = Math.round(C.metas.faturamentoInicial * Math.pow(C.metas.crescimento, (s.wins || 0) + 1));
+    const proxima = E.goalForWins((s.wins || 0) + 1, true);
     abrir('meta', `
       <h3>🏆 Meta batida!</h3>
       <p>A loja nº ${s.run} faturou <b>${R$int(s.earnedThisRun)}</b>. Você conseguiu!</p>

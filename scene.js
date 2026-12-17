@@ -410,7 +410,9 @@
         <div class="toldo"><div class="letreiro"><span></span></div></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
         <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div></div>
-        <div class="porta"><div class="sininho">🔔</div><div class="folha"><div class="vidro"><div class="ceu-porta"></div><div class="predios"></div><div class="calcada"></div><i class="reflexo"></i></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
+        <div class="porta"><div class="vista"><div class="ceu-porta"><div class="estrelas"></div><i class="nuvemzinha n1"></i><i class="nuvemzinha n2"></i></div>
+          <div class="predios"></div><div class="calcada"></div><div class="passantes"></div><div class="chuva-fora"></div></div>
+          <div class="sininho">🔔</div><div class="folha"><div class="vidro"><i class="reflexo"></i></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
         <div class="gato-camada"></div>
         <div class="camada fundo-bonecos"></div>
         <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
@@ -798,8 +800,15 @@
       p.style.setProperty('--pele', sorteia(PELES));
       p.style.animationDuration = (5 + Math.random() * 3) + 's';
       p.innerHTML = '<i class="pc"></i><i class="pb"></i>';
-      this.el.querySelector('.passantes').appendChild(p);
+      this.el.querySelector('.janela .passantes').appendChild(p);
       setTimeout(() => p.remove(), 8500);
+      // A mesma rua vista pela porta de vidro: a pessoa passa bem perto, maior e mais rápida
+      if (Math.random() < 0.7) setTimeout(() => {
+        const q = p.cloneNode(true);
+        q.style.animationDuration = (3.2 + Math.random() * 1.5) + 's';
+        this.el.querySelector('.porta .passantes').appendChild(q);
+        setTimeout(() => q.remove(), 5200);
+      }, 400 + Math.random() * 1500);
     }
 
     // info.peca = { id, frase, pedindo, poderAtivo } ou null (ramo sem peça)
