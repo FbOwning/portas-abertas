@@ -20,6 +20,7 @@ const BANCO = process.env.BANCO === '1';             // pega empréstimo parcela
 // AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
 const AGIOTA = process.env.AGIOTA || '';
 const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
+const RESIST = process.env.RESIST === '1';          // RESIST=1: punições e dia em que cada resistência chega a 10/30/50%
 const SEM_CONQ = process.env.SEM_CONQ === '1';      // SEM_CONQ=1: conquistas antigas não dão bônus (compara o peso delas)
 
 function rngDe(seed) { // gerador previsível
@@ -146,6 +147,7 @@ function jogar(seed) {
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
       if (CONQ && seg % 30 === 0) for (const k of Object.keys(s.achievements)) if (!(r.conq = r.conq || {})[k]) r.conq[k] = (t - T0) / (24 * HORA);
+      if (RESIST && seg % 30 === 0) for (const k of E.TIPOS) { const v = E.resistance(s, k); r.res = r.res || {}; for (const m of [0.1, 0.3, 0.5]) if (v >= m - 1e-9 && r.res[`${k}:${m}`] == null) r.res[`${k}:${m}`] = (t - T0) / (24 * HORA); }
       if (SERIES && seg % 30 === 0) for (const n of E.checkSeries(s)) { r.series = r.series || {}; r.series[`${n.serie}:${n.nivel}`] = (t - T0) / (24 * HORA); if (n.premio.estrelas) r.estrelasSeries = (r.estrelasSeries || 0) + n.premio.estrelas; }
     }
     if (s.order && s.order.status === 'ativa') r.encCortadas++; // fechou o jogo no meio
@@ -159,6 +161,7 @@ function jogar(seed) {
     r.caixaPorDia.push(Math.round(s.cash));
     r.metaPorDia.push(Math.round(E.goalProgress(s) * 100));
   }
+  r.punicoes = { ...s.punishments };
   r.estrelas = s.stars;
   r.lojaFinal = `${s.ramo} nº ${s.run}`;
   r.faturado = s.stats.totalEarned || 0;
@@ -189,6 +192,13 @@ if (CONQ) {
   console.log('Conquistas antigas (dia médio em que sai · % dos jogadores):');
   for (const k of ks) { const ds = res.map((r) => (r.conq || {})[k]).filter((x) => x != null);
     console.log(`  ${k.padEnd(15)} ${ds.length ? media(ds).toFixed(2).padStart(6) : '     —'} · ${Math.round(100 * ds.length / res.length)}%`); }
+}
+if (RESIST) {
+  console.log('Resistências (dia médio em que chega a 10% / 30% / 50% · punições no fim):');
+  for (const k of ['boleto', 'calote', 'fiscal']) {
+    const col = (m) => { const ds = res.map((r) => (r.res || {})[`${k}:${m}`]).filter((x) => x != null); return ds.length ? `${media(ds).toFixed(2)} (${Math.round(100 * ds.length / res.length)}%)` : '—'; };
+    console.log(`  ${k.padEnd(7)} ${col(0.1).padStart(12)} ${col(0.3).padStart(12)} ${col(0.5).padStart(12)} · ${media(res.map((r) => r.punicoes[k])).toFixed(1)}`);
+  }
 }
 console.log('Loja final dos 5 primeiros:', res.slice(0, 5).map((r) => r.lojaFinal).join(' | '));
 

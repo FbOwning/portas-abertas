@@ -83,7 +83,7 @@
           { p: 'Por que o boleto ficou mais caro?',
             r: `Os juros do boleto crescem ${pct(C.boleto.taxaPorHora)} a cada hora parado (até ${C.boleto.jurosMaxHoras} h), também com o jogo fechado. Boleto que chega com o jogo fechado só começa a contar quando você volta. Depois de <b>${C.boleto.protestoHoras} h</b> ele é <b>protestado</b>: multa de ${pct(C.boleto.multaProtesto)} do valor, o score cai e o banco não empresta até você pagar.` },
           { p: 'O que é a resistência?',
-            r: `Cada punição que você sofre deixa a loja ${pct(C.resistenciaPorPunicao)} mais resistente àquele tipo de problema, até ${pct(C.resistenciaMaxima)}. Vale para sempre, inclusive nas lojas novas.` },
+            r: `Cada punição que você sofre deixa a loja mais resistente àquele tipo de problema, até ${pct(C.resistenciaMaxima)}. As primeiras sobem rápido e, perto do máximo, cada vez mais devagar: uns ${pct(C.resistenciaMaxima * (1 - Math.pow(C.resistenciaCurva, 10)))} com 10 punições, ${pct(C.resistenciaMaxima * (1 - Math.pow(C.resistenciaCurva, 30)))} com 30 e ${pct(C.resistenciaMaxima * (1 - Math.pow(C.resistenciaCurva, 60)))} com 60. Vale para sempre, inclusive nas lojas novas.` },
         ],
       },
       {

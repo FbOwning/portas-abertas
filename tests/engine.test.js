@@ -87,7 +87,7 @@ test('fora do jogo a empresa não quebra: no máximo entra em crise e espera', (
 });
 
 // ---------------- Problemas e resistência ----------------
-test('resistência cresce 10% por punição, até 50%', () => {
+test('cada punição resolvida aumenta a resistência daquele tipo', () => {
   const E = engine();
   const s = E.newGame(T0);
   s.cash = 1e9;
@@ -97,7 +97,7 @@ test('resistência cresce 10% por punição, até 50%', () => {
     s.problems.push(p);
     danos.push(E.resolveProblem(s, p.id).total / p.amount);
   }
-  const esperado = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.5];
+  const esperado = danos.map((_, i) => 1 - 0.5 * (1 - Math.pow(0.97, i)));
   danos.forEach((d, i) => assert.ok(Math.abs(d - esperado[i]) < 1e-9, `punição ${i + 1}`));
 });
 
@@ -210,7 +210,7 @@ test('recomeço zera a empresa e mantém resistências e conquistas', () => {
   assert.deepEqual(n.punishments, { boleto: 3, calote: 1, fiscal: 0 });
   assert.deepEqual(n.achievements, { fenix: true, faturamento: true });
   assert.equal(n.stats.bankruptcies, 1);
-  assert.equal(E.resistance(n, 'boleto'), 0.30000000000000004);
+  assert.ok(Math.abs(E.resistance(n, 'boleto') - 0.5 * (1 - Math.pow(0.97, 3))) < 1e-12);
   // bônus de vendas da conquista vale na nova empresa
   assert.ok(Math.abs(E.salesPerMin(n) - 12 * 1.05) < 1e-9);
 });
@@ -399,7 +399,7 @@ test('novas conquistas e seus bônus', () => {
   const E = engine();
   const s = E.newGame(T0);
   s.stats.vips = 20; s.stats.customers = 600; s.stats.frenzies = 20;
-  s.punishments.calote = 5; s.run = 4; s.cash = 50000;
+  s.punishments.calote = 53; s.run = 4; s.cash = 50000;
   for (const k of Object.keys(s.upgrades)) s.upgrades[k] = 5;
   const got = E.checkAchievements(s);
   for (const k of ['tapeteVermelho', 'freguesia', 'blackFriday', 'cascaGrossa', 'voltaPorCima', 'cofreCheio', 'lojaCompleta']) {
@@ -1203,4 +1203,42 @@ test('conquistas antigas pedem metas da 1ª semana (rebalanceamento)', () => {
   s.achievements.freguesia = true;
   E.checkAchievements(s);
   assert.equal(s.achievements.freguesia, true);
+});
+
+test('resistência cresce cada vez mais devagar até 50%', () => {
+  const E = engine();
+  const s = E.newGame(T0);
+  const r = (n) => { s.punishments.boleto = n; return E.resistance(s, 'boleto'); };
+  assert.equal(r(0), 0);
+  assert.ok(r(1) > 0.014 && r(1) < 0.016);
+  assert.ok(r(30) > 0.29 && r(30) < 0.31);
+  assert.ok(r(53) > 0.39 && r(53) < 0.41); // perto de 40%
+  assert.ok(r(1000) <= 0.5 && r(1000) > 0.499);
+  for (let n = 1; n < 120; n++) assert.ok(r(n) > r(n - 1) || r(n) === 0.5, `n=${n}`);
+  // Casca grossa pede 40%
+  s.punishments.boleto = 40; assert.ok(!E.checkAchievements(s).includes('cascaGrossa'));
+  s.punishments.boleto = 60; assert.ok(E.checkAchievements(s).includes('cascaGrossa'));
+});
+
+test('quem jogava antes da curva nova não perde resistência', () => {
+  const E = engine();
+  const velho = E.newGame(T0);
+  delete velho.resistenciaPiso; // save de antes de 17/12
+  velho.punishments = { boleto: 20, calote: 3, fiscal: 0 };
+  const s = E.deserialize(E.serialize(velho), T0);
+  assert.equal(E.resistance(s, 'boleto'), 0.5);            // regra antiga: 20 × 10%, teto 50%
+  assert.ok(Math.abs(E.resistance(s, 'calote') - 0.3) < 1e-9); // 3 × 10%
+  assert.equal(E.resistance(s, 'fiscal'), 0);
+  // o piso passa para a próxima loja e não é recalculado no próximo load
+  const n = E.restart(s, T0 + HORA);
+  n.punishments.calote = 0;
+  const n2 = E.deserialize(E.serialize(n), T0 + HORA);
+  assert.ok(Math.abs(E.resistance(n2, 'calote') - 0.3) < 1e-9);
+  // acima do piso, volta a subir pela curva
+  n2.punishments.calote = 100;
+  assert.ok(E.resistance(n2, 'calote') > 0.47);
+  // jogador novo: sem piso, mesmo depois de salvar e carregar
+  const novo = E.newGame(T0); novo.punishments.boleto = 5;
+  const novo2 = E.deserialize(E.serialize(novo), T0);
+  assert.ok(E.resistance(novo2, 'boleto') < 0.08);
 });

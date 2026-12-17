@@ -568,8 +568,10 @@
     },
 
     // ---------- Resistência ----------
-    resistenciaPorPunicao: 0.10,    // 10% menos dano a cada punição do mesmo tipo
+    // Cada punição do mesmo tipo chega 3% mais perto do máximo: 30% perto da 30ª, 40% perto da 53ª.
+    resistenciaCurva: 0.97,
     resistenciaMaxima: 0.50,        // até 50%
+    resistenciaPorPunicaoAntiga: 0.10, // regra até 17/12 (10% por punição): vira piso para quem já jogava
 
     // ---------- Crise ----------
     // Caixa chegou a zero (ou menos) com você presente: vendas param e
@@ -727,8 +729,8 @@
         meta: 20, bonus: 'Frenesi dura +5s', frenesiSegExtra: 5,
       },
       cascaGrossa: {
-        nome: 'Casca grossa', descricao: 'Chegar à resistência máxima em algum tipo de problema',
-        bonus: 'Problemas 10% mais leves', danoMenor: 0.10,
+        nome: 'Casca grossa', descricao: 'Chegar a 40% de resistência em algum tipo de problema',
+        meta: 0.40, bonus: 'Problemas 10% mais leves', danoMenor: 0.10,
       },
       voltaPorCima: {
         nome: 'Volta por cima', descricao: 'Abrir a sua 4ª loja',

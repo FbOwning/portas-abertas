@@ -32,7 +32,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso'];
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
@@ -55,6 +55,7 @@
         crisis: null,       // { used: {acao: true}, startedAt }
         bankrupt: false,    // falência: espera o recomeço
         punishments: carry.punishments || { boleto: 0, calote: 0, fiscal: 0 },
+        resistenciaPiso: carry.resistenciaPiso || {}, // resistência de quem jogava antes da curva nova (17/12): ninguém perde
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
         wins: carry.wins || 0,          // lojas vendidas (metas batidas)
@@ -764,7 +765,11 @@
     function netPerMin(s) { return salesPerMin(s) + networkPerMin(s) - expensesPerMin(s) - debtPerMin(s); }
 
     function resistance(s, type) {
-      return Math.min(C.resistenciaMaxima, s.punishments[type] * C.resistenciaPorPunicao);
+      const n = Math.max(0, Number(s.punishments[type]) || 0);
+      // cada punição chega um pouco mais perto do máximo, cada vez mais devagar
+      const curva = C.resistenciaMaxima * (1 - Math.pow(C.resistenciaCurva, n));
+      const piso = Number((s.resistenciaPiso || {})[type]) || 0;
+      return Math.min(C.resistenciaMaxima, Math.max(curva, piso));
     }
 
     // ---------- Problemas ----------
@@ -1597,7 +1602,7 @@
         tapeteVermelho: () => (s.stats.vips || 0) >= A.tapeteVermelho.meta,
         freguesia: () => (s.stats.customers || 0) >= A.freguesia.meta,
         blackFriday: () => (s.stats.frenzies || 0) >= A.blackFriday.meta,
-        cascaGrossa: () => TIPOS.some((t) => resistance(s, t) >= C.resistenciaMaxima),
+        cascaGrossa: () => TIPOS.some((t) => resistance(s, t) >= (A.cascaGrossa.meta || C.resistenciaMaxima) - 1e-9),
         voltaPorCima: () => s.run >= A.voltaPorCima.meta,
         cofreCheio: () => s.cash >= A.cofreCheio.meta,
         lojaCompleta: () => MELHORIAS.every((k) => C.melhorias[k].ramo || nivel(s, k) >= A.lojaCompleta.meta), // peças não contam
@@ -1622,6 +1627,13 @@
       const s = { ...base, ...o };
       s.upgrades = { ...base.upgrades, ...o.upgrades };
       s.punishments = { ...base.punishments, ...o.punishments };
+      // Save de antes da curva nova: guarda a resistência da regra antiga como piso (ninguém perde)
+      const pisoVelho = o.resistenciaPiso && typeof o.resistenciaPiso === 'object' ? o.resistenciaPiso : null;
+      s.resistenciaPiso = {};
+      for (const t of TIPOS) {
+        const v = pisoVelho ? Number(pisoVelho[t]) : Math.min(C.resistenciaMaxima, (Number(s.punishments[t]) || 0) * C.resistenciaPorPunicaoAntiga);
+        if (isFinite(v) && v > 0) s.resistenciaPiso[t] = Math.min(C.resistenciaMaxima, v);
+      }
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
       s.daily = { ...base.daily, ...(o.daily || {}) };
