@@ -79,7 +79,10 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   20% das vendas e dos clientes, aberto ou fechado; disputa de 10 s na calçada (tocar nos clientes); vencer fecha e paga
   30 min de vendas, perder espera 15 min; sem disputa desiste em 6 h. Estado `s.rival` só da loja atual. Série 🥊 Briga
   de rua (1/5/15). Panfleteiro de colete laranja na cena. Simulador `RIVAL=disputa|ignora` (13,8 / 13,1 lojas).
-- Números atuais: cache `portas-abertas-v46` (`sw.js`), `NOVIDADES = 22` (`ui.js`), 331 testes passando.
+- Aviso de dívida na venda e toques (17/12): a janela "Meta batida!" lista banco, à vista e agiota pendentes
+  (`dividasPendentes`) e sugere quitar antes. `trocar()` e a encomenda usam `remendar()`, que muda só o que mudou
+  sem recriar botões (no iPhone, botão recriado sob o dedo cancelava o toque: o "às vezes precisa tocar 2 vezes").
+- Números atuais: cache `portas-abertas-v47` (`sw.js`), `NOVIDADES = 23` (`ui.js`), 333 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
@@ -87,7 +90,7 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
 - Concorrente na rua publicado em 17/12. Próximo da fila (`IDEIAS.md`): funcionários com nível e cansaço, clientes fixos
-  com álbum, decoração; jogar com amigos (precisa de servidor).
+  com álbum, decoração; 🍺 Bar (ramo depois do Shopping, ideia de 17/12); jogar com amigos (precisa de servidor).
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**
