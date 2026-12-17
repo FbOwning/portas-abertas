@@ -68,13 +68,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Bugs pequenos (17/12): caixa enorme diminui a letra até caber (`ajustarCaixa`); bolinha da Crescer só acende com evolução
   que não dava para comprar na última visita à aba (`settings.crescerVisto`); som do iPhone religa do estado "interrupted"
   (ligação) e, se não voltar, o toque seguinte cria um áudio novo. Pet shop cumpre 98% das encomendas (`SESSAO=30` no simulador).
-- Números atuais: cache `portas-abertas-v42` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 311 testes passando.
-- Simulador: `AGIOTA=paga|calote` (5b) e `COBRANCA`/`BANCO` (5a).
+- Conquistas antigas espalhadas pela 1ª semana (17/12): metas maiores, bônus iguais (VIPs 20, clientes 600, frenesi 20,
+  problemas 25, faturar R$ 100 mil numa loja, abrir a 4ª loja). Ritmo no simulador: 14,0 lojas em 14 dias (era 14,4).
+- Números atuais: cache `portas-abertas-v43` (`sw.js`), `NOVIDADES = 19` (`ui.js`), 312 testes passando.
+- Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga) e
+  `SEM_CONQ=1` (sem os bônus delas).
 
 **Próximo:**
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
-- Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia). Os bugs pequenos
-  dessa lista já foram corrigidos em 17/12.
+- Rebalanceamento geral: bugs pequenos e conquistas antigas feitos em 17/12. Falta: resistências (a Casca grossa ainda
+  sai no 1º dia), minigames e Lábia.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**

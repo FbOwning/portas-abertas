@@ -78,7 +78,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    protesto em ~6 h, caloteiro com 3 jeitos (minigame até ~65%, teto 75% com Lábia; cobrador 85–100% menos 25%;
    tirar satisfação 120% com ~65% de chance ou dá ruim). 5b "o lado escuro": agiota com visita na loja + 2 ramos:
    🏬 Shopping (10 vendas, ramo final) e 🏋️ Academia (8 vendas, mensalidades). **Revisto em 14/12: 5 ramos, um por venda:** 🏋️ Academia (8), 🌸 Floricultura (9), 🍣 Restaurante japonês (10), 🏨 Pousada (11), 🏬 Shopping (12). Desenho:
-   docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. **5a publicada em 14/12 e 5b publicada em 15/12** (o Shopping ganhou o 📺 Telão de anúncio no lugar da escada rolante). Depois da 5: rebalanceamento geral (**bugs pequenos corrigidos em 17/12**: caixa enorme cabe na tela, bolinha da Crescer só com evolução nova, som do iPhone após ligação; Pet shop já cumpre 98% das encomendas com sessões longas. Falta: conquistas antigas, resistências, minigames e Lábia).
+   docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. **5a publicada em 14/12 e 5b publicada em 15/12** (o Shopping ganhou o 📺 Telão de anúncio no lugar da escada rolante). Depois da 5: rebalanceamento geral (**bugs pequenos corrigidos em 17/12**: caixa enorme cabe na tela, bolinha da Crescer só com evolução nova, som do iPhone após ligação; Pet shop já cumpre 98% das encomendas com sessões longas. **Conquistas antigas espalhadas pela 1ª semana em 17/12**: metas maiores, bônus iguais. Falta: resistências (Casca grossa ainda sai no 1º dia), minigames e Lábia).
 Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
 
