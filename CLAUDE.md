@@ -42,7 +42,7 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
 
-## Estado atual (15/12/2026)
+## Estado atual (17/12/2026)
 
 Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
 
@@ -65,13 +65,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   vitrine, espelho e placas. O agiota usa o desenho dos clientes (terno, óculos escuros, corrente).
 - Pendências: o cartão só é redesenhado quando muda de verdade; juros e contagens trocam só o texto de `.sub` (senão a animação
   de entrada repete e o cartão pisca, corrigido em 17/12).
-- Números atuais: cache `portas-abertas-v41` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 308 testes passando.
+- Bugs pequenos (17/12): caixa enorme diminui a letra até caber (`ajustarCaixa`); bolinha da Crescer só acende com evolução
+  que não dava para comprar na última visita à aba (`settings.crescerVisto`); som do iPhone religa do estado "interrupted"
+  (ligação) e, se não voltar, o toque seguinte cria um áudio novo. Pet shop cumpre 98% das encomendas (`SESSAO=30` no simulador).
+- Números atuais: cache `portas-abertas-v42` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 311 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b) e `COBRANCA`/`BANCO` (5a).
 
 **Próximo:**
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
-- Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia, caixa passando da borda
-  em 320 px, bolinha da Crescer sempre acesa, encomendas do Pet shop ~48%, som do iPhone após ligação).
+- Depois: rebalanceamento geral (bônus das conquistas antigas, resistências, minigames e Lábia). Os bugs pequenos
+  dessa lista já foram corrigidos em 17/12.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**
