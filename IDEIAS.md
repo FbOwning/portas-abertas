@@ -79,7 +79,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    tirar satisfação 120% com ~65% de chance ou dá ruim). 5b "o lado escuro": agiota com visita na loja + 2 ramos:
    🏬 Shopping (10 vendas, ramo final) e 🏋️ Academia (8 vendas, mensalidades). **Revisto em 14/12: 5 ramos, um por venda:** 🏋️ Academia (8), 🌸 Floricultura (9), 🍣 Restaurante japonês (10), 🏨 Pousada (11), 🏬 Shopping (12). Desenho:
    docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. **5a publicada em 14/12 e 5b publicada em 15/12** (o Shopping ganhou o 📺 Telão de anúncio no lugar da escada rolante). Depois da 5: rebalanceamento geral (**bugs pequenos corrigidos em 17/12**: caixa enorme cabe na tela, bolinha da Crescer só com evolução nova, som do iPhone após ligação; Pet shop já cumpre 98% das encomendas com sessões longas. **Conquistas antigas espalhadas pela 1ª semana em 17/12**: metas maiores, bônus iguais. **Resistências crescendo aos poucos em 17/12** (3% mais perto dos 50% a cada punição; Casca grossa pede 40%; ninguém perde). **Minigames e Lábia em 17/12** (Lábia +5%/nível; fiscal 25% por papel, teto 85%; boleto 100% só na perfeita). Rebalanceamento geral concluído).
-Depois: Shopping, jogar com amigos, funcionários com nível, concorrente, clientes fixos, PA2.
+Depois: Shopping ✅, concorrente ✅ (17/12), funcionários com nível, clientes fixos, jogar com amigos, PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
 
 
@@ -280,7 +280,8 @@ A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tud
 - Funcionários com nível e cansaço.
 - Aparência do dono e decoração (piso, letreiro, vitrine), só visual.
 - Clientes fixos com nome e um álbum de clientes.
-- Concorrente que abre na rua e rouba clientes até você vencer uma disputa.
+- ✅ **Concorrente na rua (publicado em 17/12):** rival uma vez por loja (da 2ª, aos 30% da meta), −20% de vendas,
+  disputa de 10 s na calçada, prêmio de 30 min de vendas, desiste em 6 h; série 🥊 Briga de rua.
 - Notificações e vibração (precisam do app nas lojas, via Capacitor).
 - Ranking, salvar na nuvem e anúncios/compras (precisam de servidor).
 
