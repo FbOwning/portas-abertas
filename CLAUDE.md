@@ -70,14 +70,16 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   (ligação) e, se não voltar, o toque seguinte cria um áudio novo. Pet shop cumpre 98% das encomendas (`SESSAO=30` no simulador).
 - Conquistas antigas espalhadas pela 1ª semana (17/12): metas maiores, bônus iguais (VIPs 20, clientes 600, frenesi 20,
   problemas 25, faturar R$ 100 mil numa loja, abrir a 4ª loja). Ritmo no simulador: 14,0 lojas em 14 dias (era 14,4).
-- Números atuais: cache `portas-abertas-v43` (`sw.js`), `NOVIDADES = 19` (`ui.js`), 312 testes passando.
-- Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga) e
-  `SEM_CONQ=1` (sem os bônus delas).
+- Resistências aos poucos (17/12): cada punição chega 3% mais perto dos 50% (`resistenciaCurva: 0.97`; 30% perto da 30ª,
+  40% perto da 53ª). Casca grossa pede 40% (~7º dia). Saves antigos guardam a regra antiga como piso (`resistenciaPiso`).
+  Ritmo no simulador: 13,7 lojas em 14 dias.
+- Números atuais: cache `portas-abertas-v44` (`sw.js`), `NOVIDADES = 20` (`ui.js`), 314 testes passando.
+- Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
+  `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
-- Rebalanceamento geral: bugs pequenos e conquistas antigas feitos em 17/12. Falta: resistências (a Casca grossa ainda
-  sai no 1º dia), minigames e Lábia.
+- Rebalanceamento geral: bugs pequenos, conquistas antigas e resistências feitos em 17/12. Falta: minigames e Lábia.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**
