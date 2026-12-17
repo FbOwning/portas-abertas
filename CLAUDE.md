@@ -63,7 +63,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   um por venda: Academia (8), Floricultura (9), Restaurante japonês (10), Pousada (11), Shopping (12, peça Telão de anúncio).
 - Cenas: móveis e máquinas ficam no chão, depois do balcão do caixa, com o balão de toque em cima; na parede só janela,
   vitrine, espelho e placas. O agiota usa o desenho dos clientes (terno, óculos escuros, corrente).
-- Números atuais: cache `portas-abertas-v40` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 308 testes passando.
+- Pendências: o cartão só é redesenhado quando muda de verdade; juros e contagens trocam só o texto de `.sub` (senão a animação
+  de entrada repete e o cartão pisca, corrigido em 17/12).
+- Números atuais: cache `portas-abertas-v41` (`sw.js`), `NOVIDADES = 18` (`ui.js`), 308 testes passando.
 - Simulador: `AGIOTA=paga|calote` (5b) e `COBRANCA`/`BANCO` (5a).
 
 **Próximo:**
