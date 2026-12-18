@@ -158,6 +158,16 @@
     </svg>`;
   }
 
+  // Dono personalizado (6.3): escolhas de s.settings.visual.dono viram as cores do boneco
+  function coresDono(v) {
+    const d = (v && v.dono) || {};
+    return { pele: d.pele || PELES[0], cabelo: d.cabelo || CABELOS[0], penteado: d.corte || 'curto',
+      roupa: d.roupa === 'terno' ? '#2b2f3a' : d.camisa || '#2d5a43', calca: '#3b3b4a',
+      avental: !d.roupa || d.roupa === 'avental', terno: d.roupa === 'terno', florida: d.roupa === 'florida',
+      bone: !d.chapeu || d.chapeu === 'bone' ? '#e8833a' : null, chapeu: d.chapeu,
+      oculos: d.oculos === 'grau', escuros: d.oculos === 'escuros', corrente: d.acessorio === 'corrente', dono: true };
+  }
+
   const svgGato = `<svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true">
     <path class="rabo" d="M8 22 q-7 -2 -5 -10 q1 -3 3 -1 q-2 6 3 8z" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
     <ellipse cx="20" cy="21" rx="12" ry="7" fill="#e39a4f" stroke="rgba(60,30,10,.4)" stroke-width=".6"/>
@@ -733,9 +743,9 @@
         const i = this.funcionarios.length;
         const f = new Boneco(this, {
           camada: 'fundo', classe: 'funcionario', x: this.casa(i), vel: 60,
-          cores: { pele: i === 0 ? PELES[0] : sorteia(PELES), cabelo: i === 0 ? CABELOS[0] : sorteia(CABELOS),
-            roupa: i === 0 ? '#2d5a43' : (this.roupas && this.roupas[i - 1]) || sorteia(ROUPAS), calca: '#3b3b4a',
-            avental: true, bone: i === 0 ? '#e8833a' : null, penteado: penteados[i % penteados.length] },
+          cores: i === 0 ? coresDono(this.visual) : { pele: sorteia(PELES), cabelo: sorteia(CABELOS),
+            roupa: (this.roupas && this.roupas[i - 1]) || sorteia(ROUPAS), calca: '#3b3b4a',
+            avental: true, bone: null, penteado: penteados[i % penteados.length] },
         });
         f.indice = i; f.ocupado = false; f.papel = i === 0 ? 'dono' : (this.papeis && this.papeis[i - 1]) || 'ajudante';
         this.funcionarios.push(f);
@@ -760,6 +770,13 @@
     }
 
     // Pet da loja: troca o bicho (ou tira, com 'nenhum'); nome aparece no title do toque
+    // Personalização (6.3): redesenha o dono e marca os itens da loja na cena
+    definirVisual(v) {
+      this.visual = v;
+      const dono = this.funcionarios[0];
+      if (dono) dono.el.querySelector('.corpo').innerHTML = svgBoneco(coresDono(v));
+      if (this.desenharLojaVisual) this.desenharLojaVisual(v);
+    }
     definirPet(tipo, nome) {
       if (tipo === this.petTipo && this.pet) { this.pet.el.title = nome || ''; return; }
       if (this.pet) this.pet.remover();
@@ -1321,5 +1338,6 @@
     }
   }
 
+  Cena.svgDono = (v) => svgBoneco(coresDono(v));
   root.Cena = Cena;
 })(typeof self !== 'undefined' ? self : this);

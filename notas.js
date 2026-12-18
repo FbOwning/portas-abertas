@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.3', data: '2026-12-18', icone: '🎨', titulo: 'Personalização',
+      resumo: 'Monte a cara do dono e da sua loja, com itens especiais que saem das conquistas e dão bônus.',
+      itens: [
+        ['novo', 'Em ⚙️ Ajustes → <b>🎨 Personalizar</b>: escolha pele, cabelo, corte, camisa, chapéu, óculos, roupa e acessório do dono, e o letreiro, o tapete, a planta, o quadro e o enfeite do balcão da loja. A escolha vale para todas as lojas.'],
+        ['novo', '<b>12 itens especiais</b> liberados pelas conquistas (🥈 prata, 🥇 ouro e secretas), como 👒 chapéu de palha, 👑 coroa, 💡 letreiro neon e 🐱 gato da sorte. Cada um dá um bônus enquanto está em uso.'],
+        ['visual', 'Os itens aparecem na cena, no traço da loja. O piso, a parede e o toldo continuam sendo de cada ramo.'],
+      ],
+    },
+    {
       versao: '6.2', data: '2026-12-18', icone: '🍺', titulo: 'Bar',
       resumo: 'Depois do Shopping, um boteco bem brasileiro: lota de noite, no fim de semana e em dia de jogo.',
       itens: [
