@@ -49,7 +49,7 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
 
-## Estado atual (17/12/2026)
+## Estado atual (18/12/2026)
 
 Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
 
@@ -107,12 +107,25 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Pets redesenhados (18/12): SVG no traço do gato (`PET_SVG` em `scene.js`), com comportamentos (cachorro/raposa passeiam,
   sentam e deitam; papagaio voa do poleiro ao balcão; astronauta flutua; coruja no balcão vira a cabeça; tartaruga anda e se
   esconde). Balão dos pets agora é absoluto (antes empurrava o desenho). Faísca segue em pixel art.
-- Números atuais: cache `portas-abertas-v54` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.11` (`notas.js`), 341 testes.
+- Save na nuvem (18/12, versão 6.0): conta opcional, login por código de 6 números no e-mail (Supabase OTP, e-mail pela
+  Brevo SMTP, remetente portasabertasidle@gmail.com). `nuvem.js` (decisão subir/trazer/perguntar + sincronizador com checagem
+  de versão `atualizado_em`), `lib/supabase.js` (supabase-js 2.120.1 UMD), cartão em ⚙️ Ajustes, tela "Dois saves diferentes",
+  reserva em `localStorage['portas-abertas-nuvem-reserva']`, `privacidade.html`, convite único (`settings.conviteNuvem`).
+  Projeto Supabase `vqsmyijixehufqkppohr` (São Paulo); só URL + chave anon em `config.js`. SQL em `docs/nuvem/supabase.sql`
+  (RLS por `auth.uid()`, gatilho de datas, `apagar_minha_conta()`), guia do dono em `docs/nuvem/passo-a-passo.md`.
+  Testado de ponta a ponta com o projeto real. NUNCA pôr service_role nem senha do banco no repositório ou na sessão.
+- Números atuais: cache `portas-abertas-v55` (`sw.js`), `NOVIDADES = 27` (`ui.js`), versão `6.0` (`notas.js`), 377 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
-- Save na nuvem (Fase 1 do servidor, Supabase): usuário aprovou começar pelo desenho (18/12), depois dos pets.
+- ⚠️ PENDENTE DO USUÁRIO (quando estiver no PC): apagar o token de acesso do Supabase em
+  supabase.com/dashboard/account/tokens e tirar o segredo "api.supabase.com" do ambiente "portas-abertas" no Claude
+  (Network secrets). Lembrar o usuário no começo da próxima conversa. Sem o token, mexer no Supabase volta a ser pelo painel.
+- Equilíbrio pelos saves da nuvem: consulta de exportação comentada no fim de `docs/nuvem/supabase.sql` (sem e-mail);
+  o usuário roda no SQL Editor, baixa o CSV e manda; depois `node tools/analisar-saves.js`.
+- Pequenos deixados da revisão da nuvem: aviso "a escolha vale quando a conexão voltar" é impreciso (na volta pergunta de
+  novo); a marca de mudança ignora toques na cena e renda offline; reserva gravada na nuvem não tem botão de recuperar.
 - Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
