@@ -1822,6 +1822,12 @@
         aplicarAparencia(); salvar(); abrirMenu();
         break;
       case 'aba-missoes': abaMissoes = b.dataset.aba; desenharMissoes(); break;
+      case 'ir-sec': {
+        if (b.dataset.missoes) { abaMissoes = b.dataset.missoes; desenharMissoes(); }
+        const alvo = $(b.dataset.sec);
+        if (alvo) { alvo.scrollIntoView({ behavior: s.settings.menosAnimacao ? 'auto' : 'smooth', block: 'center' }); alvo.classList.remove('piscar'); void alvo.offsetWidth; alvo.classList.add('piscar'); }
+        break;
+      }
       case 'semanal': {
         const v = E.claimWeekly(s, Number(b.dataset.i));
         if (v) { Som.tocar('caixa'); cena.moeda(false, 5); aviso(`📅 Missão da semana: +${R$int(v)}`, 'ouro'); salvar(); desenharMissoes(); }
@@ -1952,7 +1958,7 @@
     document.querySelectorAll('#abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
     if (!mesma) window.scrollTo(0, 0);
     if (nome === 'loja' && !mesma) { cena.medir(); cena.reposicionar(); }
-    if (nome === 'progresso') { E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); }
+    if (nome === 'progresso') { conqNovas = Object.keys(s.achievements || {}).slice(s.settings.conquistasVistas || 0); E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); }
     if (nome === 'ajustes' && !semDesenharAjustes) abrirMenu();
     desenharAvisosAbas();
   }
@@ -1965,11 +1971,27 @@
     trocar('estatisticas', tabelaEstatisticas());
     desenharScore();
   }
+  // Por que a bolinha da aba Progresso acendeu: uma linha no topo da aba, com atalho para cada coisa
+  let conqNovas = [];
+  function desenharAvisoProgresso() {
+    const itens = [], disp = E.starsAvailable(s);
+    if (E.podeGastarEstrelas(s)) itens.push(`<button data-acao="ir-sec" data-sec="secTalentos">⭐ ${disp} ${disp === 1 ? 'estrela' : 'estrelas'} para gastar nos talentos</button>`);
+    const diaria = (s.daily.missions || []).some((m) => !m.claimed && C.missoes.tipos[m.tipo] && E.missionProgress(s, m).pronto);
+    const sem = s.daily.semana, semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && E.weeklyProgress(s, m).pronto) || (!sem.estrela && sem.missions.length > 0 && sem.missions.every((m) => m.claimed)));
+    if (diaria) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="dia">✅ Missão do dia pronta para resgatar</button>');
+    if (semanal) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="semana">✅ Missão da semana pronta para resgatar</button>');
+    const novas = conqNovas.filter((k) => C.conquistas[k]);
+    if (novas.length) itens.push(`<button data-acao="ir-sec" data-sec="conq-nova">🏆 Conquista nova: ${novas.map((k) => esc(C.conquistas[k].nome)).join(', ')}</button>`);
+    const el = $('avisoProgresso');
+    el.hidden = !itens.length;
+    trocar('avisoProgresso', itens.length ? `<b>🔴 Novidade aqui</b>${itens.join('')}` : '');
+  }
   function desenharAvisosAbas() {
     const a = E.avisosAbas(s);
     a.ajustes = (s.settings.novidades || 0) < NOVIDADES;
     if (abaAtual === 'progresso') E.marcarConquistasVistas(s), Object.assign(a, { progresso: E.avisosAbas(s).progresso });
     if (abaAtual === 'crescer') E.marcarCrescerVisto(s), a.crescer = false;
+    if (abaAtual === 'progresso') desenharAvisoProgresso();
     for (const k of ['crescer', 'progresso', 'ajustes']) {
       const p = document.querySelector(`#abas [data-aba="${k}"] .ponto`);
       if (p) p.hidden = !a[k] || abaAtual === k && k !== 'progresso';
@@ -2244,8 +2266,8 @@
     }
     h += '<h3 class="cat-conq">Clássicas</h3>';
     for (const k of ks) {
-      const a = C.conquistas[k], on = !!s.achievements[k], pr = PROG_CONQ[k];
-      h += `<div class="cartao conq ${on ? 'on' : ''}">
+      const a = C.conquistas[k], on = !!s.achievements[k], pr = PROG_CONQ[k], nova = conqNovas.includes(k);
+      h += `<div class="cartao conq ${on ? 'on' : ''} ${nova ? 'nova' : ''}" ${nova && k === conqNovas.find((x) => C.conquistas[x]) ? 'id="conq-nova"' : ''}>
         <div class="emoji">${ICONES_CONQ[k] || '🏆'}</div>
         <div class="info"><div class="titulo">${a.nome}</div><div class="sub">${a.descricao}</div>
         ${!on && pr && a.meta ? barra(pr(s), a.meta) : ''}

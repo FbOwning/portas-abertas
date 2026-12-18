@@ -1422,3 +1422,17 @@ body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: trans
 .linha-fiado:active { background: #fff3c4; }
 .linha-fiado.certo { background: #d9f2df; }
 .linha-fiado.errado { background: #fbe0db; text-decoration: line-through; }
+
+/* Aviso do topo da aba Progresso: por que a bolinha acendeu */
+#avisoProgresso { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: #fff4d6; border: 2px solid var(--ouro, #e2b33c);
+  display: flex; flex-direction: column; gap: 6px; }
+#avisoProgresso b { font-size: 14px; }
+#avisoProgresso button { text-align: left; font: inherit; font-size: 14px; font-weight: 700; color: var(--tinta); background: var(--cartao);
+  border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+body.escuro #avisoProgresso { background: #3a3320; }
+.cartao.conq.nova { border-color: var(--ouro, #e2b33c); box-shadow: 0 0 0 3px rgba(216,169,55,.3); position: relative; }
+.cartao.conq.nova::after { content: 'NOVA'; position: absolute; top: 6px; right: 8px; font: 900 10px/1 system-ui; color: #fff;
+  background: #d9443b; padding: 3px 6px; border-radius: 6px; }
+.piscar { animation: piscar 1.2s ease-out; }
+@keyframes piscar { 0%, 40% { box-shadow: 0 0 0 4px rgba(216,169,55,.8); } 100% { box-shadow: 0 0 0 0 rgba(216,169,55,0); } }
+body.menos-animacao .piscar { animation: none; }

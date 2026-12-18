@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.3', data: '2026-12-18', icone: '🔴', titulo: 'Bolinha da aba Progresso explicada',
+      resumo: 'Agora a aba Progresso diz por que a bolinha vermelha acendeu.',
+      itens: [
+        ['correcao', 'Quando a bolinha vermelha da <b>⭐ Progresso</b> acende, o topo da aba mostra o motivo: estrelas para gastar nos talentos, missão pronta para resgatar ou conquista nova (com o nome). Toque no aviso para ir direto até ela.'],
+        ['visual', 'A conquista que você acabou de ganhar aparece com o selo <b>NOVA</b> na lista.'],
+      ],
+    },
+    {
       versao: '6.2', data: '2026-12-18', icone: '🍺', titulo: 'Bar',
       resumo: 'Depois do Shopping, um boteco bem brasileiro: lota de noite, no fim de semana e em dia de jogo.',
       itens: [
