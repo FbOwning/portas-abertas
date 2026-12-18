@@ -1278,3 +1278,20 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 @keyframes atravessa { from { left: 44px; } to { left: calc(100% - 90px); } }
 @keyframes puxado { to { left: 0; opacity: 0; transform: scale(.6); } }
 @media (prefers-reduced-motion: reduce) { #calcada .passante.puxado { animation-duration: .01s !important; } }
+
+/* Save na nuvem (cartão em Ajustes e escolha entre dois saves) */
+.nuvem-status { margin: 4px 0 8px; line-height: 1.4; }
+.nuvem-msg { margin: 8px 0 0; font-weight: 700; color: var(--vermelho); }
+.campo.codigo { font-size: 26px; letter-spacing: 6px; text-align: center; margin-bottom: 8px; }
+#nvEmail { margin-bottom: 8px; }
+label.aceite { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 0 0 10px; }
+label.aceite input { width: 20px; height: 20px; flex: none; }
+label.aceite a { color: var(--verde2); font-weight: 700; }
+body.escuro label.aceite a, body.escuro button.link { color: #8fd6a8; }
+button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--verde2); text-decoration: underline; cursor: pointer; }
+button.link:disabled { color: var(--suave); text-decoration: none; cursor: default; }
+.btn.vermelho-txt { color: var(--vermelho); width: 100%; margin-top: 6px; }
+.escolha-nuvem { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.lado-nuvem { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 2px solid var(--linha); border-radius: 12px; background: var(--cartao); font-size: 14px; }
+.lado-nuvem b { font-size: 14px; }
+.lado-nuvem .btn { margin-top: auto; padding: 10px 6px; font-size: 14px; }

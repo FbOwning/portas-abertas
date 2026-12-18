@@ -130,6 +130,166 @@
     try { localStorage.setItem(SAVE_KEY, E.serialize(s)); } catch (e) { /* sem espaço */ }
   }
 
+  // ---------- Save na nuvem (desenho: docs/superpowers/specs/2026-12-18-save-na-nuvem-design.md) ----------
+  // Nada aqui trava o jogo: tudo é assíncrono e, sem internet, fica pendente para a próxima chance.
+  const nuvem = (() => {
+    if (typeof Nuvem === 'undefined' || !Nuvem.ativa(C)) return null;
+    const con = Nuvem.conectar(C);
+    return con && Nuvem.criarSincronia({ auth: con.auth, repo: con.repo, E, C, armazenamento: localStorage, agora: () => Date.now(),
+      versaoJogo: typeof NOTAS !== 'undefined' && NOTAS[0] ? NOTAS[0].versao : '' });
+  })();
+  let nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
+  let nuvemConflito = null;
+  const redesenharNuvem = () => { if (abaAtual === 'ajustes' && !janelaAtual) abrirMenu(); };
+
+  function quandoTxt(t) {
+    if (!t) return '';
+    const min = Math.floor((Date.now() - t) / 60000);
+    if (min < 1) return 'agora há pouco';
+    if (min < 60) return `há ${min} min`;
+    return 'em ' + new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function cartaoNuvem() {
+    if (!nuvem) return '';
+    const st = nuvem.estado(), t = nuvemTela;
+    let corpo;
+    if (st.logado) {
+      const status = st.pendente
+        ? (st.erro === 'offline' || !navigator.onLine ? '⏳ Vai salvar quando a internet voltar' : '⏳ Salvando…')
+        : st.ultimoEnvio ? `✅ Salvo na nuvem ${quandoTxt(st.ultimoEnvio)}` : '✅ Conectado';
+      corpo = `<p class="nuvem-status"><b>${status}</b><br><span class="dica">${esc(Nuvem.mascararEmail(st.email))}</span></p>
+        <div class="linha-btn"><button class="btn" data-acao="nuvem-salvar">Salvar agora</button>
+        <button class="btn claro" data-acao="nuvem-sair">Sair</button></div>
+        <button class="btn claro vermelho-txt" data-acao="nuvem-apagar">Apagar minha conta</button>`;
+    } else if (t.passo === 'codigo') {
+      const falta = Math.max(0, 60 - Math.floor((Date.now() - t.enviadoEm) / 1000));
+      corpo = `<p>Digite o código que chegou em <b>${esc(t.email)}</b>:</p>
+        <input class="campo codigo" id="nvCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="123456" value="${esc(t.codigo)}">
+        <button class="btn grande" data-acao="nuvem-confirmar">Entrar</button>
+        <p class="dica">Não chegou? Veja o spam. ·
+          <button class="link" data-acao="nuvem-reenviar" ${falta ? 'disabled' : ''}>${falta ? `Reenviar em ${falta}s` : 'Reenviar'}</button> ·
+          <button class="link" data-acao="nuvem-trocar-email">Trocar e-mail</button></p>`;
+      if (falta) setTimeout(() => { if (nuvemTela === t && t.passo === 'codigo') redesenharNuvem(); }, falta * 1000 + 50);
+    } else {
+      corpo = `<p class="dica" style="margin:0 0 8px">Entre com seu e-mail e o jogo salva sozinho na nuvem. Se o celular apagar o jogo
+          ou você trocar de aparelho, é só entrar de novo que o progresso volta.</p>
+        <input class="campo" id="nvEmail" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com" value="${esc(t.email)}">
+        <label class="aceite"><input type="checkbox" id="nvAceite" ${t.aceite ? 'checked' : ''}> Li e aceito a
+          <a href="privacidade.html">política de privacidade</a></label>
+        <button class="btn grande" data-acao="nuvem-enviar" id="nvEnviar">Enviar código</button>`;
+    }
+    return `<h3 style="font-size:18px">☁️ Salvar na nuvem</h3>${corpo}${t.msg ? `<p class="nuvem-msg">${esc(t.msg)}</p>` : ''}<hr>`;
+  }
+  // depois de desenhar Ajustes: guarda o que foi digitado e liga/desliga o "Enviar código"
+  function ligarCartaoNuvem() {
+    const em = $('nvEmail'), ac = $('nvAceite'), bt = $('nvEnviar'), cod = $('nvCodigo');
+    const conferir = () => { if (bt) bt.disabled = !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuvemTela.email.trim()) && nuvemTela.aceite); };
+    if (em) em.addEventListener('input', () => { nuvemTela.email = em.value; conferir(); });
+    if (ac) ac.addEventListener('change', () => { nuvemTela.aceite = ac.checked; conferir(); });
+    if (cod) cod.addEventListener('input', () => { nuvemTela.codigo = cod.value; });
+    conferir();
+  }
+  const MSG_ERRO = {
+    email: 'Confira o e-mail.', limite: 'Muitos pedidos agora. Espere uns minutos e tente de novo.',
+    offline: 'Sem internet agora. Tente de novo quando a conexão voltar.', codigo: 'Código errado ou vencido. Confira ou peça outro.',
+    outro: 'Não deu certo. Tente de novo.',
+  };
+  async function nuvemEnviar() {
+    nuvemTela.msg = 'Enviando…'; redesenharNuvem();
+    const r = await nuvem.enviarCodigo(nuvemTela.email);
+    if (r.ok) nuvemTela = { passo: 'codigo', email: nuvemTela.email.trim(), aceite: true, codigo: '', enviadoEm: Date.now(), msg: '' };
+    else nuvemTela.msg = MSG_ERRO[r.erro] || MSG_ERRO.outro;
+    redesenharNuvem();
+  }
+  async function nuvemConfirmar() {
+    nuvemTela.msg = 'Conferindo…'; redesenharNuvem();
+    const r = await nuvem.confirmarCodigo(nuvemTela.email, nuvemTela.codigo);
+    if (!r.ok) { nuvemTela.msg = MSG_ERRO[r.erro] || MSG_ERRO.outro; redesenharNuvem(); return; }
+    nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
+    aviso('☁️ Conectado!');
+    redesenharNuvem();
+    verificarNuvem();
+  }
+  // compara aparelho × nuvem e faz o que a regra mandar
+  async function verificarNuvem() {
+    if (!nuvem || !nuvem.estado().logado) return;
+    const r = await nuvem.verificar(s);
+    if (r.acao === 'subir') await subirNuvem();
+    else if (r.acao === 'trazer') trazerNuvem(r.nuvem, true);
+    else if (r.acao === 'perguntar') mostrarEscolhaNuvem(r.nuvem);
+    redesenharNuvem();
+  }
+  function trazerNuvem(linha, avisar) {
+    try {
+      s = nuvem.trazer(linha, s);
+    } catch (e) {
+      aviso('O save da nuvem não abriu. O deste aparelho continua.');
+      return false;
+    }
+    aplicarPet(); aplicarAparencia(); Som.ligar(s.settings.som);
+    salvar();
+    if (avisar) aviso('☁️ Progresso trazido da nuvem');
+    iniciarSessao();
+    return true;
+  }
+  async function subirNuvem() {
+    if (!nuvem || !nuvem.estado().logado) return null;
+    salvar();
+    const r = await nuvem.subir(s);
+    if (!r.ok && r.motivo === 'conflito') await verificarNuvem();
+    redesenharNuvem();
+    return r;
+  }
+  function mostrarEscolhaNuvem(linha) {
+    let daNuvem = null;
+    try { daNuvem = E.importBackup(linha.save, Date.now()); } catch (e) { /* estragado: só dá para ficar com o daqui */ }
+    nuvemConflito = linha;
+    const lado = (sv, quando, k) => {
+      const r = sv ? Nuvem.resumo(sv, C) : null;
+      return `<div class="lado-nuvem"><b>${k === 'aqui' ? '📱 Aqui neste aparelho' : '☁️ Na nuvem'}</b>
+        ${r ? `<span>${r.icone} ${esc(r.ramo)} · loja nº ${r.loja}</span><span>${R$int(r.dinheiro)}</span><span class="dica">${quando}</span>`
+          : '<span class="dica">Não deu para abrir este save.</span>'}
+        <button class="btn ${k === 'aqui' ? '' : 'claro'}" data-acao="nuvem-escolher" data-lado="${k}" ${r ? '' : 'disabled'}>Ficar com este</button></div>`;
+    };
+    const quandoNuvem = linha.atualizado_em ? new Date(linha.atualizado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    abrir('nuvem-escolha', `<h3>☁️ Dois saves diferentes</h3>
+      <p>Este aparelho e a nuvem têm jogos diferentes. Qual fica? O outro vira uma reserva, que dá para recuperar em ⚙️ Ajustes → 💾 Backup.</p>
+      <div class="escolha-nuvem">${lado(s, 'agora', 'aqui')}${lado(daNuvem, quandoNuvem, 'nuvem')}</div>`);
+  }
+  async function nuvemEscolher(lado) {
+    const linha = nuvemConflito; if (!linha) return;
+    nuvemConflito = null;
+    fechar();
+    if (lado === 'nuvem') { trazerNuvem(linha, true); salvar(); }
+    else {
+      const r = await nuvem.manterLocal(s, linha);
+      if (r.ok) aviso('☁️ Ficou o deste aparelho. O da nuvem virou reserva.');
+      else if (r.motivo === 'conflito') await verificarNuvem();
+      else aviso('Sem internet agora: a escolha vale quando a conexão voltar.');
+    }
+    redesenharNuvem();
+  }
+  function usarReservaNuvem() {
+    const r = nuvem && nuvem.reserva();
+    if (!r || !confirm('Trocar o jogo de agora pelo save que ficou de fora? O de agora vira a reserva.')) return;
+    const atual = E.exportBackup(s);
+    try { E.importBackup(r, Date.now()); } catch (e) { aviso('A reserva não abriu.'); return; }
+    importar(r);
+    nuvem.guardarReserva(atual);
+    subirNuvem();
+  }
+  // ganchos: a cada intervalo (se mudou), ao esconder/fechar, ao voltar a internet
+  if (nuvem) {
+    nuvem.iniciar().then(() => { redesenharNuvem(); verificarNuvem(); });
+    setInterval(() => {
+      const st = nuvem.estado();
+      if (st.logado && (st.pendente || Nuvem.marca(s) !== nuvem.marcaVista())) subirNuvem();
+    }, (C.nuvem.intervaloMin || 2) * 60000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) subirNuvem(); });
+    window.addEventListener('pagehide', () => { subirNuvem(); });
+    window.addEventListener('online', () => { if (nuvem.estado().pendente) subirNuvem(); });
+  }
+
   // ---------- Avisos ----------
   function aviso(txt, classe) {
     const d = document.createElement('div');
@@ -1309,6 +1469,7 @@
       <button class="btn claro grande" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
       <hr>
+      ${cartaoNuvem()}
       <h3 style="font-size:18px">💾 Backup</h3>
       <p class="dica" style="margin:0">O jogo salva sozinho neste aparelho. Guarde um backup se for limpar o Safari, trocar de celular ou <b>remover o jogo da tela inicial</b> (no iPhone, isso apaga o progresso).</p>
       <p><b>Exportar</b>: copie o código abaixo e guarde (Notas, WhatsApp para você mesmo…).</p>
@@ -1317,6 +1478,7 @@
         <button class="btn" data-acao="copiar">Copiar</button>
         <button class="btn claro" data-acao="baixar">Salvar arquivo</button>
       </div>
+      ${nuvem && nuvem.reserva() ? '<button class="btn claro grande" data-acao="nuvem-reserva">↩️ Recuperar o save que ficou de fora</button>' : ''}
       <hr>
       <p><b>Importar</b>: cole um código de backup ou escolha o arquivo.</p>
       <textarea id="bkpIn" placeholder="EMPREENDEDOR1:..."></textarea>
@@ -1330,6 +1492,7 @@
         <button class="btn vermelho" data-acao="apagar">Apagar tudo</button>
       </div>`;
     if (digitado) $('bkpIn').value = digitado;
+    ligarCartaoNuvem();
     $('bkpArquivo').addEventListener('change', async (ev) => {
       const f = ev.target.files[0];
       if (f) importar(await f.text());
@@ -1515,8 +1678,24 @@
         salvar();
         fechar();
         aviso(`Loja nº ${s.run} aberta. Boa sorte!`);
+        subirNuvem();
         break;
       case 'menu': abrirMenu(); break;
+      case 'nuvem-enviar': case 'nuvem-reenviar': if (nuvem) nuvemEnviar(); break;
+      case 'nuvem-confirmar': if (nuvem) nuvemConfirmar(); break;
+      case 'nuvem-trocar-email': nuvemTela = { ...nuvemTela, passo: 'email', codigo: '', msg: '' }; redesenharNuvem(); break;
+      case 'nuvem-salvar': if (nuvem) {
+        const r = await subirNuvem();
+        aviso(r && r.ok ? '☁️ Salvo na nuvem!' : r && r.motivo === 'grande' ? 'O save ficou grande demais para a nuvem.' : r && r.motivo === 'conflito' ? '☁️ A nuvem tinha outro save.' : 'Sem internet: salva quando a conexão voltar.');
+      } break;
+      case 'nuvem-sair': if (nuvem && confirm('Sair da conta? O progresso continua neste aparelho e na nuvem.')) { await nuvem.sair(); redesenharNuvem(); } break;
+      case 'nuvem-apagar': if (nuvem && prompt('Isso apaga seu e-mail e o save da nuvem (o jogo continua neste aparelho). Digite APAGAR para confirmar.') === 'APAGAR') {
+        const r = await nuvem.apagarConta();
+        aviso(r.ok ? 'Conta apagada. O jogo continua neste aparelho.' : 'Não deu para apagar agora. Tente de novo com internet.');
+        redesenharNuvem();
+      } break;
+      case 'nuvem-escolher': nuvemEscolher(b.dataset.lado); break;
+      case 'nuvem-reserva': usarReservaNuvem(); break;
       case 'aba': irAba(b.dataset.aba); break;
       case 'titulos': mostrarTitulos(); break;
       case 'titulo-escolher':
@@ -1629,6 +1808,7 @@
         const loja = s.run;
         s = novo;
         salvar();
+        subirNuvem();
         Som.tocar('vitoria');
         cena.festa('🏆');
         aviso(`Negócio nº ${loja} vendido e virou filial! Agora você tem: ${nomeNegocio()} (ponto ${tamanhoTxt(E.storeSize(s))})!`, 'ouro');

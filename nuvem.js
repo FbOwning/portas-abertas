@@ -148,6 +148,7 @@
     }
     function reserva() { return armazenamento.getItem(RESERVA); }
     function limparReserva() { armazenamento.removeItem(RESERVA); }
+    function guardarReserva(codigo) { armazenamento.setItem(RESERVA, codigo); }
 
     async function sair() {
       try { await comTempo(auth.sair()); } catch (e) { /* sai do mesmo jeito */ }
@@ -159,7 +160,7 @@
       return { ok: true };
     }
 
-    return { iniciar, estado, enviarCodigo, confirmarCodigo, subir, manterLocal, verificar, trazer, reserva, limparReserva,
+    return { iniciar, estado, enviarCodigo, confirmarCodigo, subir, manterLocal, verificar, trazer, reserva, limparReserva, guardarReserva,
       sair, apagarConta, marcaVista: () => meta.marca || null };
   }
 
