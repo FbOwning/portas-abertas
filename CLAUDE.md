@@ -114,7 +114,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   Projeto Supabase `vqsmyijixehufqkppohr` (São Paulo); só URL + chave anon em `config.js`. SQL em `docs/nuvem/supabase.sql`
   (RLS por `auth.uid()`, gatilho de datas, `apagar_minha_conta()`), guia do dono em `docs/nuvem/passo-a-passo.md`.
   Testado de ponta a ponta com o projeto real. NUNCA pôr service_role nem senha do banco no repositório ou na sessão.
-- Números atuais: cache `portas-abertas-v55` (`sw.js`), `NOVIDADES = 27` (`ui.js`), versão `6.0` (`notas.js`), 377 testes.
+- Barra de abas no iPhone (18/12, 6.1): com a página mais curta que a tela, o iPhone (app da tela inicial) subia a barra
+  fixa e deixava uma sobra embaixo; `main` tem `min-height: 100lvh`. Não confirmado no aparelho ainda (sem WebKit aqui).
+- Números atuais: cache `portas-abertas-v56` (`sw.js`), `NOVIDADES = 27` (`ui.js`), versão `6.1` (`notas.js`), 377 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
