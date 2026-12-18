@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '5.10', data: '2026-12-18', icone: '⚠️', titulo: 'Cuidado ao remover o jogo da tela inicial',
+      resumo: 'No iPhone, remover o ícone da tela inicial apaga o progresso.',
+      itens: [
+        ['correcao', 'A nota do ícone novo sugeria remover o jogo da tela inicial e adicionar de novo. <b>Não faça isso sem backup:</b> no iPhone, o jogo da tela inicial guarda o progresso só nele, e remover o ícone apaga tudo. O ícone novo aparece sozinho com o tempo.'],
+        ['novo', 'O aviso agora está também em ⚙️ Ajustes → 💾 Backup e nas perguntas frequentes.'],
+      ],
+    },
+    {
       versao: '5.9', data: '2026-12-18', icone: '🏃', titulo: 'Disputa mais difícil',
       resumo: 'A briga com o concorrente agora pede reflexo de verdade.',
       itens: [
@@ -15,7 +23,7 @@
       versao: '5.8', data: '2026-12-18', icone: '🏪', titulo: 'Ícone novo',
       resumo: 'O jogo ganhou um ícone novo: a lojinha de toldo laranja, de porta aberta.',
       itens: [
-        ['visual', 'Ícone novo na tela inicial do celular e na aba do navegador. Se o seu celular ainda mostrar o antigo, remova o atalho e adicione o jogo de novo à tela inicial.'],
+        ['visual', 'Ícone novo na tela inicial do celular e na aba do navegador. Ele troca sozinho com o tempo. <b>Não remova o jogo da tela inicial para trocar o ícone:</b> no iPhone, isso apaga o progresso. Se for remover, faça antes um backup em ⚙️ Ajustes → 💾 Backup.'],
       ],
     },
     {

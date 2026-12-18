@@ -247,6 +247,8 @@
         perguntas: [
           { p: 'O jogo salva sozinho?',
             r: 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, guarde um backup.' },
+          { p: 'Posso remover o jogo da tela inicial e adicionar de novo?',
+            r: '<b>No iPhone, não sem backup:</b> o jogo da tela inicial guarda o progresso só nele, e o iPhone apaga tudo quando você remove o ícone. Antes, vá em ⚙︎ Ajustes → Backup e toque em <b>Copiar</b>. Depois de adicionar de novo, cole em <b>Importar código</b>.' },
           { p: 'Como passo o jogo para outro celular?',
             r: 'Na aba ⚙︎ Ajustes → Backup, toque em <b>Copiar</b> e guarde o código (no WhatsApp, por exemplo). No outro aparelho, cole em <b>Importar código</b>. Também dá para salvar e abrir como arquivo.' },
           { p: 'O jogo não atualizou. E agora?',

@@ -1310,7 +1310,7 @@
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
       <hr>
       <h3 style="font-size:18px">💾 Backup</h3>
-      <p class="dica" style="margin:0">O jogo salva sozinho neste aparelho. Guarde um backup se for limpar o Safari ou trocar de celular.</p>
+      <p class="dica" style="margin:0">O jogo salva sozinho neste aparelho. Guarde um backup se for limpar o Safari, trocar de celular ou <b>remover o jogo da tela inicial</b> (no iPhone, isso apaga o progresso).</p>
       <p><b>Exportar</b>: copie o código abaixo e guarde (Notas, WhatsApp para você mesmo…).</p>
       <textarea readonly id="bkpOut">${codigo}</textarea>
       <div class="linha-btn">
