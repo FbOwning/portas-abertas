@@ -27,6 +27,7 @@
       if (sk.maestria > 0 && C.maestria && C.maestria[prop]) b += C.maestria[prop] * sk.maestria;
       const pet = s && s.settings && C.pets.tipos[s.settings.pet];
       if (pet && pet.especial && pet[prop] && petGanho(s, s.settings.pet)) b += pet[prop];
+      if (s && s.settings && s.settings.visual && C.visual) b += bonusVisual(s, prop);
       return b;
     }
 
@@ -1666,6 +1667,65 @@
       s.settings.titulo = id || ''; return true;
     }
     function tituloAtual(s) { const t = titulos(s).find((x) => x.id === s.settings.titulo); return t ? t.nome : ''; }
+    // ---------- 🎨 Personalização: dono e loja ----------
+    const LADOS = ['dono', 'loja'];
+    function visualGanho(s, lado, esp, id) {
+      const d = C.visual[lado] && C.visual[lado][esp];
+      const it = d && d.itens && d.itens[id];
+      if (!it) return false;
+      if (it.basico) return true;
+      const l = it.libera || {};
+      if (l.serie) return ((s.series || {})[l.serie] || 0) >= l.nivel;
+      if (l.secreta) return !!(s.secretas || {})[l.secreta];
+      return false;
+    }
+    function visualValido(s, lado, esp, v) {
+      const d = C.visual[lado] && C.visual[lado][esp];
+      if (!d || typeof v !== 'string') return false;
+      if (d.cor) return C.visual.cores[d.cor].includes(v);
+      if (d.lista) return C.visual[d.lista].includes(v);
+      return visualGanho(s, lado, esp, v);
+    }
+    // Escolhas válidas de agora (o que não vale cai no padrão do espaço: save antigo, item que deixou de ser ganho)
+    function visualAtual(s) {
+      const v = (s.settings && s.settings.visual) || {}, out = {};
+      for (const lado of LADOS) {
+        out[lado] = {};
+        for (const [esp, d] of Object.entries(C.visual[lado])) {
+          const x = v[lado] && v[lado][esp];
+          out[lado][esp] = visualValido(s, lado, esp, x) ? x : d.padrao;
+        }
+      }
+      return out;
+    }
+    function setVisual(s, lado, esp, valor) {
+      if (!visualValido(s, lado, esp, valor)) return false;
+      const v = s.settings.visual = (s.settings.visual && typeof s.settings.visual === 'object') ? s.settings.visual : {};
+      v[lado] = (v[lado] && typeof v[lado] === 'object') ? v[lado] : {};
+      v[lado][esp] = valor;
+      return true;
+    }
+    function bonusVisual(s, prop) {
+      const a = visualAtual(s); let b = 0;
+      for (const lado of LADOS) for (const [esp, id] of Object.entries(a[lado])) {
+        const d = C.visual[lado][esp], it = d.itens && d.itens[id];
+        if (it && !it.basico && it[prop]) b += it[prop];
+      }
+      return b;
+    }
+    function visualEspeciais() {
+      const l = [];
+      for (const lado of LADOS) for (const [esp, d] of Object.entries(C.visual[lado])) for (const [id, it] of Object.entries(d.itens || {})) if (!it.basico) l.push({ lado, espaco: esp, id });
+      return l;
+    }
+    function visualNovos(s) {
+      const visto = Array.isArray(s.settings.visualVisto) ? s.settings.visualVisto : [];
+      return visualEspeciais().filter((x) => visualGanho(s, x.lado, x.espaco, x.id) && !visto.includes(`${x.lado}.${x.espaco}.${x.id}`));
+    }
+    function marcarVisualVisto(s) {
+      s.settings.visualVisto = visualEspeciais().filter((x) => visualGanho(s, x.lado, x.espaco, x.id)).map((x) => `${x.lado}.${x.espaco}.${x.id}`);
+    }
+
     function petGanho(s, tipo) {
       const p = C.pets.tipos[tipo];
       if (!p) return false;
@@ -1811,6 +1871,18 @@
       const cv = o.settings && o.settings.conquistasVistas;
       s.settings.conquistasVistas = typeof cv === 'number' && isFinite(cv) ? cv : Object.keys(s.achievements).length;
       if (!petOptions(s).includes(s.settings.pet)) s.settings.pet = 'gato';
+      // Personalização: só strings nos lugares certos (o resto cai no padrão em visualAtual)
+      const vis = s.settings.visual;
+      if (vis && typeof vis === 'object') {
+        const limpo = {};
+        for (const lado of LADOS) if (vis[lado] && typeof vis[lado] === 'object') {
+          limpo[lado] = {};
+          for (const esp of Object.keys(C.visual[lado])) if (typeof vis[lado][esp] === 'string') limpo[lado][esp] = vis[lado][esp];
+        }
+        s.settings.visual = limpo;
+      } else delete s.settings.visual;
+      if ('visualVisto' in s.settings && !Array.isArray(s.settings.visualVisto)) delete s.settings.visualVisto;
+      else if (s.settings.visualVisto) s.settings.visualVisto = s.settings.visualVisto.filter((x) => typeof x === 'string').slice(0, 100);
       if (o.skills === undefined && (o.stars || 0) > 0) {
         // save de antes da árvore: a estrela antiga valia bem mais que uma estrela de talento
         s.stars = o.stars * C.metas.estrelasPorEstrelaAntiga;
@@ -1883,7 +1955,7 @@
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
       pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
-      checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      checkSeries, seriesProgress, visualGanho, visualAtual, setVisual, visualNovos, marcarVisualVisto, visualEspeciais, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
