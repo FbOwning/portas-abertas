@@ -69,6 +69,7 @@
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         dividaJuros: carry.dividaJuros || 0, // quanto da dívida é juros (para o desconto de quitar)
         aVista: carry.aVista || null,        // empréstimo à vista { saldo, ate } (passa para a loja nova)
+        caderninho: [],                      // fiados do Bar { id, valor, recebido, inicio, pagoAte, fim, someEm } (só desta loja)
         rival: null,                         // concorrente da loja atual { nome, desde, ate, tentarEm, status } (só desta loja)
         agiota: carry.agiota || null,        // dívida com o agiota { principal, desde, proximaVisita } (nunca some)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
@@ -231,7 +232,9 @@
       if (s.cash < goal(s) * 0.01) c.stats.vendaApertada = true;
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
-      return newGame(now, c);
+      const n = newGame(now, c);
+      n.cash += caderninhoAReceber(s) * C.calote.pendurar.vendaRecebe; // o fiado que falta: a loja nova recebe 80% na hora
+      return n;
     }
 
     // ---------- Nome da loja ----------
@@ -1121,6 +1124,43 @@
       return { ok: false, valor };
     }
 
+    // ---------- Pendurar na conta (Bar, 6.2) ----------
+    function pendurarConta(s, id) {
+      const cp = C.calote.pendurar;
+      if (!cp || s.ramo !== cp.ramo || s.crisis || s.bankrupt) return null;
+      const p = s.problems.find((x) => x.id === id);
+      if (!p || p.type !== 'calote' || p.cobrador) return null;
+      const valor = problemCost(s, p, 0).total, inicio = s.lastTick, fim = inicio + cp.horas * 60 * MIN;
+      const someEm = rng() < cp.chanceSumir ? inicio + rng() * cp.sumirAte * (fim - inicio) : null;
+      s.problems = s.problems.filter((x) => x.id !== p.id);
+      s.stats.problemsResolved += 1;
+      s.caderninho = s.caderninho || [];
+      s.caderninho.push({ id: p.id, valor, recebido: 0, inicio, pagoAte: inicio, fim, someEm });
+      return { valor };
+    }
+    function caderninhoAReceber(s) {
+      return (s.caderninho || []).reduce((a, f) => a + f.valor - f.recebido, 0);
+    }
+    // Paga o fiado até "t" (linear entre inicio e fim; quem some leva o resto)
+    function caderninhoTick(s, t, report) {
+      if (!s.caderninho || !s.caderninho.length) return;
+      let recebido = 0; const sumiram = [];
+      for (const f of s.caderninho) {
+        const ate = Math.min(t, f.fim, f.someEm == null ? Infinity : f.someEm);
+        if (ate > f.pagoAte) { const v = f.valor * (ate - f.pagoAte) / (f.fim - f.inicio); f.recebido += v; f.pagoAte = ate; recebido += v; }
+        if (f.someEm != null && t >= f.someEm) sumiram.push({ id: f.id, perdido: f.valor - f.recebido });
+      }
+      s.caderninho = s.caderninho.filter((f) => !(f.someEm != null && t >= f.someEm) && t < f.fim);
+      if (!recebido && !sumiram.length) return;
+      s.cash += recebido;
+      const r = report.caderninho = report.caderninho || { recebido: 0 };
+      r.recebido += recebido;
+      if (sumiram.length) r.sumiram = (r.sumiram || []).concat(sumiram);
+    }
+    function caderninhoEspera(s, dt) { // loja parada (crise/falência): o fiado espera
+      for (const f of s.caderninho || []) { f.inicio += dt; f.pagoAte += dt; f.fim += dt; if (f.someEm != null) f.someEm += dt; }
+    }
+
     function checkCrisis(s) {
       if (!s.crisis && !s.bankrupt && s.cash <= 0) {
         s.crisis = { used: {}, startedAt: s.lastTick };
@@ -1152,6 +1192,7 @@
         s.nextOrderAt += dt;
         if (s.order) s.order.ate += dt;
         for (const p of s.problems) if (p.cobrador) p.cobrador.volta += dt; // loja parada: o cobrador espera
+        caderninhoEspera(s, dt);          // e o fiado também
         if (s.aVista) s.aVista.ate += dt; // e o prazo do banco também
         protestoTick(s, now, report);     // o cartório não espera
         s.lastTick = now;
@@ -1238,6 +1279,9 @@
       // O cobrador trabalha também além do limite de horas fora; na crise ele espera
       if (s.crisis || s.bankrupt) { for (const p of s.problems) if (p.cobrador) p.cobrador.volta += now - t; }
       else if (proximaVoltaCobrador(s) <= now) { cobradoresVoltam(s, now, report); if (checkCrisis(s)) report.crisis = true; }
+      // O fiado também corre além do limite de horas fora; na crise ele espera
+      if (s.crisis || s.bankrupt) { caderninhoTick(s, t, report); caderninhoEspera(s, now - t); }
+      else caderninhoTick(s, now, report);
       // Dívida paga com as vendas: os juros diminuem junto; se acabou, conta como quitada
       if (dividaAntes > 0 && s.divida < dividaAntes) {
         s.dividaJuros = (s.dividaJuros || 0) * (s.divida / dividaAntes);
@@ -1872,6 +1916,7 @@
       pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
+      pendurarConta, caderninhoAReceber,
       ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }

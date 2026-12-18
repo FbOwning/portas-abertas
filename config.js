@@ -686,6 +686,9 @@
       cobrador: { minutos: 15, recupera: [0.85, 1], comissao: 0.25 },
       // Tirar satisfação: com "chance" recebe tudo + ganho; senão paga o calote cheio + multa e os clientes ficam com medo
       satisfacao: { chance: 0.65, ganho: 0.20, multa: 0.30, penalidade: { tipo: 'medo', clientes: 0.70, minutos: 5 } },
+      // Pendurar na conta (só no Bar, 6.2): o fiado volta aos poucos em "horas"; com "chanceSumir" o cliente some num momento
+      // da 1ª parte ("sumirAte" das horas) e o resto se perde. Média ~80%. Na venda da loja, a nova recebe "vendaRecebe" do que falta.
+      pendurar: { ramo: 'bar', horas: 4, chanceSumir: 0.25, sumirAte: 0.5, vendaRecebe: 0.8 },
     },
 
     // ---------- Minigames ----------

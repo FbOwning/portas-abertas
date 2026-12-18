@@ -83,3 +83,101 @@ test('bar: tempo fora rende igual em qualquer dia (como a hora da Pizzaria)', ()
   const sex = ganho(em('sex', 19)), qua = ganho(em('qua', 19));
   assert.ok(Math.abs(sex / qua - 1) < 1e-9, `sexta ${sex} × quarta ${qua}`);
 });
+
+// ---------- Caderninho (pendurar na conta) ----------
+const H = 3600e3;
+function comCalote(E, ramo) {
+  const s = E.newGame(T0, { ramo: ramo || 'bar', wins: 13 });
+  s.nextProblemAt = s.nextEventAt = s.nextOrderAt = T0 + 1e12;
+  s.cash = 1e6;
+  const p = E.makeProblem(s, T0, 'calote'); s.problems.push(p);
+  return { s, p };
+}
+const naoSome = () => 0.99;           // rng alto: não some
+const someEm1h = (() => { let i = 0; return () => (i++ === 0 ? 0.1 : 0.5); }); // 1º sorteio some; 2º: meio da 1ª metade (1 h)
+
+test('caderninho: pendurar tira o problema sem punição e sem custo agora', () => {
+  const E = eng(naoSome); const { s, p } = comCalote(E);
+  const valor = E.problemCost(s, p, 0).total, caixa = s.cash, pun = s.punishments.calote, res = s.stats.problemsResolved;
+  const r = E.pendurarConta(s, p.id);
+  assert.ok(r && Math.abs(r.valor - valor) < 1e-9);
+  assert.equal(s.cash, caixa); assert.equal(s.punishments.calote, pun); assert.equal(s.stats.problemsResolved, res + 1);
+  assert.ok(!s.problems.some((x) => x.id === p.id));
+  assert.ok(Math.abs(E.caderninhoAReceber(s) - valor) < 1e-9);
+});
+
+test('caderninho: só no Bar, só calote e só sem cobrador', () => {
+  const E = eng(naoSome);
+  const a = comCalote(E, 'loja'); assert.equal(E.pendurarConta(a.s, a.p.id), null);
+  const b = comCalote(E); b.p.cobrador = { volta: T0 + 1, recupera: 1 }; assert.equal(E.pendurarConta(b.s, b.p.id), null);
+  const c = comCalote(E); const bo = E.makeProblem(c.s, T0, 'boleto'); c.s.problems.push(bo); assert.equal(E.pendurarConta(c.s, bo.id), null);
+  const d = comCalote(E); d.s.crisis = { used: {}, startedAt: T0 }; assert.equal(E.pendurarConta(d.s, d.p.id), null);
+});
+
+test('caderninho: devolve aos poucos em 4 h', () => {
+  const E = eng(naoSome); const { s, p } = comCalote(E);
+  const { valor } = E.pendurarConta(s, p.id);
+  const ganhoEm = (dt) => { const c = s.cash, d = E.expensesPerMin(s), v = E.salesPerMin(s) + E.networkPerMin(s); E.advance(s, s.lastTick + dt); return s.cash - c - (v - d) * dt / 60e3; };
+  const r1 = ganhoEm(H);
+  assert.ok(Math.abs(r1 - valor * 0.25) < valor * 0.01, `1 h: ${r1} de ${valor}`);
+  E.advance(s, T0 + 5 * H);
+  assert.equal(s.caderninho.length, 0);
+  assert.equal(E.caderninhoAReceber(s), 0);
+});
+
+test('caderninho: quem some leva o resto', () => {
+  const E = eng(someEm1h()); const { s, p } = comCalote(E);
+  const { valor } = E.pendurarConta(s, p.id);
+  const pago = []; let sumiu = null;
+  for (let h = 1; h <= 4; h++) { const r = E.advance(s, T0 + h * H); if (r.caderninho) { pago.push(r.caderninho.recebido); if (r.caderninho.sumiram) sumiu = sumiu || r.caderninho.sumiram; } }
+  const total = pago.reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(total - valor * 0.25) < valor * 0.01, `recebido ${total} de ${valor}`);
+  assert.equal(sumiu.length, 1);
+  assert.ok(Math.abs(sumiu[0].perdido - valor * 0.75) < valor * 0.01);
+  assert.equal(s.caderninho.length, 0);
+});
+
+test('caderninho: com o jogo fechado também', () => {
+  const E = eng(naoSome); const { s, p } = comCalote(E);
+  const { valor } = E.pendurarConta(s, p.id);
+  const r = E.advance(s, T0 + 6 * H);
+  assert.ok(r.offline);
+  assert.ok(Math.abs(r.caderninho.recebido - valor) < valor * 0.01);
+  assert.equal(s.caderninho.length, 0);
+});
+
+test('caderninho: média perto de 80%', () => {
+  const E = createEngine(CONFIG, Math.random);
+  let valor = 0, recebido = 0;
+  for (let i = 0; i < 2000; i++) {
+    const { s, p } = comCalote(E);
+    valor += E.pendurarConta(s, p.id).valor;
+    const r = E.advance(s, T0 + 5 * H); recebido += (r.caderninho && r.caderninho.recebido) || 0;
+  }
+  const m = recebido / valor;
+  assert.ok(m > 0.76 && m < 0.84, `média ${m}`);
+});
+
+test('caderninho: venda recebe 80% do que falta; loja nova sem caderninho; falência perde', () => {
+  const E = eng(naoSome); const { s, p } = comCalote(E);
+  const { valor } = E.pendurarConta(s, p.id);
+  s.earnedThisRun = 1e15;
+  const semFiado = JSON.parse(JSON.stringify(s)); semFiado.caderninho = [];
+  const n0 = E.sellStore(semFiado, T0 + 1000, 'bar');
+  const n = E.sellStore(s, T0 + 1000, 'bar');
+  assert.ok(n);
+  assert.deepEqual(n.caderninho, []);
+  assert.ok(Math.abs(n.cash - n0.cash - valor * CONFIG.calote.pendurar.vendaRecebe) < valor * 0.01, 'os 80% entram no caixa da loja nova');
+  const q = comCalote(E); E.pendurarConta(q.s, q.p.id);
+  const nova = E.restart(q.s, T0 + 1000);
+  assert.deepEqual(nova.caderninho || [], []);
+});
+
+test('caderninho: save antigo sem o campo', () => {
+  const E = eng(naoSome); const { s, p } = comCalote(E);
+  delete s.caderninho;
+  const v = E.deserialize(E.serialize(s), T0);
+  assert.doesNotThrow(() => E.advance(v, T0 + H));
+  assert.ok(E.pendurarConta(v, p.id));
+  assert.equal(E.caderninhoAReceber(v) > 0, true);
+});
