@@ -147,6 +147,11 @@
         descricao: 'O telão chama gente 6% mais vezes por nível',
         custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
       },
+      chopeiraDupla: {
+        nome: 'Chopeira dupla', ramo: 'bar',
+        descricao: 'A chopeira pede toque 6% mais vezes por nível',
+        custoBase: 40, multiplicadorCusto: 2.0, nivelMaximo: 5, intervaloMenor: 0.06,
+      },
     },
 
     // ---------- Funcionários ----------
@@ -252,6 +257,14 @@
         peca: { id: 'telao', nome: 'Telão de anúncio', icone: '📺', frasePedido: 'Anúncio no telão! toque',
           toque: { intervaloSeg: [45, 70], janelaSeg: 10, bonus: { restam: 0, clientesNovos: 3 } },
           poder: { nome: 'Liquidação do shopping', icone: '🏷️', duracaoSeg: 90, recargaSeg: 360, clientes: 1.5 } } },
+      // 🍺 Bar (6.2): boteco que lota de noite e no fim de semana. porDiaDaSemana: getDay() (0 = domingo) → multiplicador
+      bar: { nome: 'Bar', icone: '🍺', lojasVendidasParaLiberar: 13, descricao: 'Lota de noite e no fim de semana', clientes: 1.5, gasto: 1.6, vip: 1.1, vendas: 1.7,
+        despesas: 1.5,
+        picoPorHora: [{ de: 18, ate: 2, x: 1.9 }, { de: 2, ate: 6, x: 0.5 }, { de: 6, ate: 12, x: 0.4 }, { de: 12, ate: 18, x: 1 }],
+        porDiaDaSemana: { 5: 1.3, 6: 1.3, 0: 0.8, 1: 0.8 },
+        peca: { id: 'chopeira', nome: 'Chopeira', icone: '🍺', frasePedido: 'Chope gelado! toque',
+          toque: { intervaloSeg: [60, 90], janelaSeg: 12, bonus: { restam: 3, itens: 2 } },
+          poder: { nome: 'Happy hour', icone: '🍻', duracaoSeg: 90, recargaSeg: 360, clientes: 1.5 } } },
     },
 
     // ---------- Prateleira (só com o jogo aberto) ----------
@@ -390,6 +403,9 @@
         shopping: { tipos: ['Shopping', 'Mall', 'Center', 'Galeria'],
           estilos: ['Central', 'Plaza', 'Vila Nova', 'Boulevard', 'Grande Praça', 'Bairro Novo', 'Estação', 'Avenida', 'Jardins', 'Metrópole'],
           especiais: ['Tudo num Lugar Só', 'Shopping da Gente', 'Praça de Alimentação', 'Escada Rolante', 'Vitrine Gigante', 'Corredor das Lojas'] },
+        bar: { tipos: ['Bar', 'Boteco', 'Botequim', 'Choperia', 'Bar e Lanches'],
+          estilos: ['do Zé', 'do Português', 'da Esquina', 'do Seu Jorge', 'Ponto Certo', 'Copo Sujo', 'Pé-Sujo', 'Gelada', 'Sinuca', 'da Vila', 'do Bigode', 'Saideira'],
+          especiais: ['Bar do Alemão', 'Cantinho do Chopp', 'Boteco da Vila', 'Esquina do Samba', 'Fiado Só Amanhã', 'Bar da Saideira'] },
       },
     },
 
@@ -460,7 +476,7 @@
       vipVale: 3,                   // cliente VIP conta como 3 compras
       minutosDeVenda: 25,           // recompensa
       clientes: ['Dona Cida', 'Seu Jorge', 'Bia', 'Tio Zé', 'Marina', 'Rafa', 'Dona Lurdes', 'Kaique'],
-      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos', cafeteria: 'cafés', games: 'jogos', academia: 'matrículas', floricultura: 'buquês', japones: 'combinados', pousada: 'reservas', shopping: 'sacolas' },
+      itens: { loja: 'pedidos', padaria: 'pães', oficina: 'consertos', salao: 'atendimentos', pizzaria: 'pizzas', farmacia: 'receitas', mercadinho: 'caixas de compras', roupas: 'looks', sorveteria: 'casquinhas', petshop: 'banhos', cafeteria: 'cafés', games: 'jogos', academia: 'matrículas', floricultura: 'buquês', japones: 'combinados', pousada: 'reservas', shopping: 'sacolas', bar: 'rodadas' },
     },
 
     // ---------- Missões do dia ----------
@@ -526,6 +542,8 @@
           dataReal: { peso: 2, clientes: 2.5 } },
         // Só no Shopping e só sábado e domingo
         feirao:        { nome: 'Feirão de fim de semana', icone: '🛍️', descricao: 'Shopping lotado', duracaoSeg: 120, peso: 14, clientes: 2, ramo: 'shopping', fimDeSemana: true },
+        // Só no Bar e só das 16h às 23h (horas: [de, até), hora local)
+        jogoTv:        { nome: 'Jogo do Brasil na TV', icone: '⚽', descricao: 'Bar lotado pro jogo', duracaoSeg: 120, peso: 12, clientes: 2, ramo: 'bar', horas: [16, 23] },
       },
     },
 

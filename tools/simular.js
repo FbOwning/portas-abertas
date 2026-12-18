@@ -79,7 +79,7 @@ function jogar(seed) {
     if (E.canSell(s)) {
       // ramos novos (Atualização 2) só quando forçados, para comparar com versões antigas
       const ramos = Object.keys(CONFIG.ramos).filter((k) => E.ramoLiberado(s, k, 1)
-        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop', 'cafeteria', 'games', 'academia', 'floricultura', 'japones', 'pousada', 'shopping'].includes(k) || k === process.env.RAMO));
+        && (!['mercadinho', 'roupas', 'sorveteria', 'petshop', 'cafeteria', 'games', 'academia', 'floricultura', 'japones', 'pousada', 'shopping', 'bar'].includes(k) || k === process.env.RAMO));
       // RAMO=pizzaria força um ramo (quando liberado) para comparar ramos
       const forcado = process.env.RAMO && ramos.includes(process.env.RAMO) ? process.env.RAMO : null;
       // padrão: o Salão quando liberado (base estável para comparar com versões antigas)

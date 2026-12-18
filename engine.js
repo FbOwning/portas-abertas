@@ -127,12 +127,20 @@
       return faixas.find((x) => (x.de < x.ate ? h >= x.de && h < x.ate : h >= x.de || h < x.ate)) || null;
     }
     function ramoHourFactor(s, t) { const f = ramoHourBand(s, t); return f ? f.x : 1; }
+    // Regra do dia da semana (bar): multiplicador pelo dia local do celular (getDay: 0 = domingo)
+    function ramoDayFactor(s, t) {
+      const d = (C.ramos[s.ramo] || C.ramos.loja).porDiaDaSemana;
+      if (!d) return 1;
+      const x = d[new Date(t == null ? s.lastTick : t).getDay()];
+      return x == null ? 1 : x;
+    }
+    const ramoTimeFactor = (s, t) => ramoHourFactor(s, t) * ramoDayFactor(s, t);
     const isPeakHour = (s) => ramoHourFactor(s) > 1;
     // Menor movimento entre agora e o fim de um prazo (encomenda não fica impossível na virada da hora)
     function minHourFactor(s, de, ate) {
-      let m = ramoHourFactor(s, de);
-      for (let t = de + MIN; t < ate; t += MIN) m = Math.min(m, ramoHourFactor(s, t));
-      return Math.min(m, ramoHourFactor(s, ate));
+      let m = ramoTimeFactor(s, de);
+      for (let t = de + MIN; t < ate; t += MIN) m = Math.min(m, ramoTimeFactor(s, t));
+      return Math.min(m, ramoTimeFactor(s, ate));
     }
     // Frenesi do ramo: a farmácia aproveita só parte do ganho extra
     function frenzyRamoMult(s, m) {
@@ -420,7 +428,7 @@
     // Clientes por minuto sem frenesi nem evento
     function baseClientsPerMin(s) {
       return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
-        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoHourFactor(s)
+        * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoTimeFactor(s)
         * debuffFactor(s, 'medo', 'clientes') * debuffFactor(s, 'agiota', 'clientes')
         * (rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1);
     }
@@ -454,7 +462,8 @@
       const tipos = C.eventos.tipos;
       const quando = new Date(now != null ? now : s ? s.lastTick : Date.now()), dow = quando.getDay();
       const ks = Object.keys(tipos).filter((k) => (!tipos[k].ramo || (s && tipos[k].ramo === s.ramo))
-        && (!tipos[k].fimDeSemana || dow === 0 || dow === 6));
+        && (!tipos[k].fimDeSemana || dow === 0 || dow === 6)
+        && (!tipos[k].horas || (quando.getHours() >= tipos[k].horas[0] && quando.getHours() < tipos[k].horas[1])));
       const peso = (k) => tipos[k].peso * (s && tipos[k].dataReal && realDateFor(k, quando) ? tipos[k].dataReal.peso : 1);
       let r = rng() * ks.reduce((a, k) => a + peso(k), 0);
       for (const k of ks) { r -= peso(k); if (r < 0) return k; }
@@ -718,7 +727,7 @@
     function makeOrder(s, now) {
       const E = C.encomendas;
       const fim = now + (E.ofertaSeg + E.prazoSeg) * 1000;
-      const ritmo = baseClientsPerMin(s) / ramoHourFactor(s, s.lastTick) * minHourFactor(s, now, fim);
+      const ritmo = baseClientsPerMin(s) / ramoTimeFactor(s, s.lastTick) * minHourFactor(s, now, fim);
       const meta = Math.max(E.metaMinima, Math.round(ritmo * E.prazoSeg / 60 * E.fatorMeta));
       return {
         cliente: E.clientes[Math.min(E.clientes.length - 1, Math.floor(rng() * E.clientes.length))],
@@ -1863,7 +1872,7 @@
       pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
-      ramoHourFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
+      ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
 
