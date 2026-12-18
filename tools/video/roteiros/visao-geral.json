@@ -1,0 +1,124 @@
+{
+  "video": "visao-geral",
+  "titulo": "Portas Abertas: tudo o que dá pra fazer",
+  "semVoz": true,
+  "observacao": "Vídeo para o cantinho do story do Instagram: SEM narração, só o jogo e as legendas (pedido do dono do jogo em 17/12). A duração de cada legenda fica em 'segundos'.",
+  "falas": [
+    {
+      "id": "f01",
+      "momento": "abertura na cena, zoom",
+      "segundos": 2.6,
+      "tela": "PORTAS ABERTAS 🚪",
+      "sub": "o jogo da sua lojinha",
+      "efeitos": [
+        "zoom"
+      ]
+    },
+    {
+      "id": "f02",
+      "momento": "toca na peça",
+      "segundos": 2.2,
+      "tela": "Toque na loja ✨",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f03",
+      "momento": "frenesi",
+      "segundos": 2.6,
+      "tela": "⚡ FRENESI!",
+      "sub": "a loja lota",
+      "cor": "#e8833a",
+      "efeitos": [
+        "flash",
+        "treme"
+      ]
+    },
+    {
+      "id": "f04",
+      "momento": "botão rápido comprando evoluções",
+      "segundos": 2.6,
+      "tela": "Evolua tudo ⬆️",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f05",
+      "momento": "minigame do boleto",
+      "segundos": 3.0,
+      "tela": "Resolva problemas 🧾",
+      "sub": "nos minigames",
+      "cor": "#c8452f"
+    },
+    {
+      "id": "f06",
+      "momento": "disputa na calçada",
+      "segundos": 4.2,
+      "tela": "Enfrente o rival 🥊",
+      "cor": "#e8833a"
+    },
+    {
+      "id": "f07",
+      "momento": "agiota visitando a loja",
+      "segundos": 3.0,
+      "tela": "Banco e agiota 🕶️",
+      "sub": "cuidado com os juros!",
+      "cor": "#2b2b2b"
+    },
+    {
+      "id": "f08",
+      "momento": "conquistas na aba Progresso",
+      "segundos": 2.6,
+      "tela": "Conquistas e títulos 🏆",
+      "cor": "#d8a937"
+    },
+    {
+      "id": "f09",
+      "momento": "sorveteria",
+      "segundos": 1.3,
+      "tela": "16 negócios! 🍦",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f10",
+      "momento": "pizzaria",
+      "segundos": 1.1,
+      "tela": "16 negócios! 🍕",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f11",
+      "momento": "academia",
+      "segundos": 1.1,
+      "tela": "16 negócios! 🏋️",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f12",
+      "momento": "restaurante japonês",
+      "segundos": 1.1,
+      "tela": "16 negócios! 🍣",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f13",
+      "momento": "shopping",
+      "segundos": 1.6,
+      "tela": "até o Shopping 🏬",
+      "cor": "#d8a937"
+    },
+    {
+      "id": "f14",
+      "momento": "meta batida, vender a loja",
+      "segundos": 2.6,
+      "tela": "Venda e cresça 💰",
+      "sub": "ganhe ⭐ e abra outra",
+      "cor": "#3c9d77"
+    },
+    {
+      "id": "f15",
+      "momento": "tela final",
+      "segundos": 3.2,
+      "tela": "Portas Abertas · jogue no celular",
+      "final": "<div class=\"ico\">🛍️</div><div class=\"t\">Portas Abertas</div><div class=\"s\">Jogo de lojinha</div><div class=\"c\">no celular, de graça<br>e funciona até sem internet</div>"
+    }
+  ]
+}

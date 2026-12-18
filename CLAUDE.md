@@ -28,6 +28,9 @@ Todo vídeo gerado para o TikTok do jogo sai **com narração em português do B
    de cada uma. Se a voz ou o ffmpeg falharem: avisar o usuário e entregar o vídeo sem áudio (o script
    não trava; o motivo fica em `duracoes.json`).
 
+**Exceção — vídeo sem voz:** só quando o usuário pedir (ex.: para story). Roteiro com `"semVoz": true` e
+`segundos` em cada fala; gerar com `tools/video/fazer_video_mudo.sh <video>` (sem áudio, velocidade normal).
+
 Cenas e ações de cada vídeo ficam em `tools/video/videos/<video>.js`; o visual (legendas grandes que
 entram pulando, flash, tremida, tela final) fica em `gravador.js`.
 
