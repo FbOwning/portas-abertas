@@ -102,7 +102,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Ícone novo (18/12): lojinha de toldo laranja em `icons/` (180, 192, 512) + `icon-512-maskable.png` com margem para o Android.
 - Disputa mais difícil (18/12): clientes 🏃 apressados (`concorrente.disputa.apressado`: 30%, 2,6× mais rápidos, 35% em dupla);
   travessia 2,0 s na 2ª loja até 1,3 s. Medido com robô de reação 550 ms: ~10×3 na 2ª loja, ~11×9 na 8ª.
-- Números atuais: cache `portas-abertas-v52` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.9` (`notas.js`), 341 testes.
+- Aviso (18/12): no iPhone, remover o jogo da tela inicial apaga o save (o app da tela inicial tem armazenamento próprio).
+  NUNCA sugerir remover/readicionar o atalho sem backup. Aviso na nota 5.10, no Backup e no FAQ.
+- Números atuais: cache `portas-abertas-v53` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.10` (`notas.js`), 341 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
