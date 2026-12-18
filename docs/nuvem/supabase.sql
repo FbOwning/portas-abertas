@@ -40,6 +40,7 @@ create policy "mudar o meu" on public.saves for update to authenticated
 -- (sem política de delete: apagar só pela função abaixo, que apaga a conta inteira)
 revoke all on public.saves from anon;
 revoke truncate, references, trigger on public.saves from authenticated; -- o jogo só lê, cria e muda
+grant select, insert, update on public.saves to authenticated; -- explícito: vale mesmo com "Automatically expose new tables" desmarcado
 
 -- 4) "Apagar minha conta": apaga o usuário e, em cascata, o save
 create or replace function public.apagar_minha_conta() returns void

@@ -366,4 +366,5 @@ test('revisão: SQL limita o tamanho dos textos pequenos e tira o truncate', () 
   const sql = fs.readFileSync(path.join(__dirname, '..', 'docs', 'nuvem', 'supabase.sql'), 'utf8');
   for (const c of ['ramo', 'versao_jogo', 'aparelho']) assert.match(sql, new RegExp(`length\\(${c}\\) <= \\d+`));
   assert.match(sql, /revoke truncate/i);
+  assert.match(sql, /grant select, insert, update on public\.saves to authenticated/);
 });
