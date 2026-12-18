@@ -104,11 +104,15 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   travessia 2,0 s na 2ª loja até 1,3 s. Medido com robô de reação 550 ms: ~10×3 na 2ª loja, ~11×9 na 8ª.
 - Aviso (18/12): no iPhone, remover o jogo da tela inicial apaga o save (o app da tela inicial tem armazenamento próprio).
   NUNCA sugerir remover/readicionar o atalho sem backup. Aviso na nota 5.10, no Backup e no FAQ.
-- Números atuais: cache `portas-abertas-v53` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.10` (`notas.js`), 341 testes.
+- Pets redesenhados (18/12): SVG no traço do gato (`PET_SVG` em `scene.js`), com comportamentos (cachorro/raposa passeiam,
+  sentam e deitam; papagaio voa do poleiro ao balcão; astronauta flutua; coruja no balcão vira a cabeça; tartaruga anda e se
+  esconde). Balão dos pets agora é absoluto (antes empurrava o desenho). Faísca segue em pixel art.
+- Números atuais: cache `portas-abertas-v54` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.11` (`notas.js`), 341 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
+- Save na nuvem (Fase 1 do servidor, Supabase): usuário aprovou começar pelo desenho (18/12), depois dos pets.
 - Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
