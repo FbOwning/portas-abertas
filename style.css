@@ -1343,7 +1343,7 @@ button.link:disabled { color: var(--suave); text-decoration: none; cursor: defau
 .cena.ramo-bar .tv { position: absolute; left: 53%; width: 18%; top: 58px; height: 38px; }
 .cena.ramo-bar .tela-tv { position: absolute; inset: 0; border: 3px solid #1b1b1b; border-radius: 4px; background: #37474f; overflow: hidden; box-sizing: border-box; }
 .cena.ramo-bar .tv .suporte { position: absolute; left: 50%; top: -8px; width: 4px; height: 8px; margin-left: -2px; background: #424242; }
-.cena.ramo-bar .tv .novela { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px;
+.cena.ramo-bar .tv .novela { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1;
   background: linear-gradient(135deg, #4f7cac, #8a6bbf); animation: tv-luz 3s ease-in-out infinite alternate; }
 @keyframes tv-luz { from { filter: brightness(.9); } to { filter: brightness(1.15); } }
 .cena.ramo-bar .tv .campo { position: absolute; inset: 0; display: none; background: repeating-linear-gradient(90deg, #2e8b3e 0 8px, #34a047 8px 16px); }
@@ -1409,3 +1409,5 @@ body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: trans
   border: 1px solid #1e9b4a; border-radius: 2px; font: 900 5.5px/1.15 system-ui, sans-serif; text-align: center; white-space: nowrap; z-index: 1; }
 .cena .boneco .pano, .cena svg .pano { display: none; }
 .cena.ramo-bar .funcionario .pano { display: inline; }
+.cena.ramo-bar .tv .prog-ico { font-style: normal; }
+.cena.ramo-bar .tv .prog-txt { margin-top: 2px; padding: 0 3px; font: 800 5.5px/8px system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.4); border-radius: 2px; letter-spacing: .3px; }

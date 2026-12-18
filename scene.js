@@ -86,6 +86,14 @@
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
+  // TV do Bar fora do dia de jogo: programas sorteados (nada de canal ou programa de verdade)
+  const PROGRAMAS_TV = [
+    ['💔', 'NOVELA', '#d86a9a', '#8a3b6b'], ['📰', 'PLANTÃO', '#1f4f9c', '#0d2a5c'], ['⛅', 'TEMPO', '#4fa3d9', '#2b6ea3'],
+    ['🦖', 'DESENHO', '#7cc46a', '#3a8a3e'], ['🍳', 'CULINÁRIA', '#f0a35a', '#b8612a'], ['🏎️', 'CORRIDA', '#5a5f6e', '#2a2d36'],
+    ['🎶', 'PAGODE', '#e0a03a', '#a0601a'], ['🏐', 'VÔLEI', '#2f8f9d', '#1a5a66'], ['🎤', 'AUDITÓRIO', '#8a6bbf', '#4f3a80'],
+    ['🐟', 'PESCARIA', '#3c9d77', '#1f5f47'],
+  ];
+
   // Cumprimento conforme a hora do relógio
   function saudacao() {
     const h = new Date().getHours();
@@ -612,7 +620,7 @@
           <div class="chuva-fora"></div><div class="caminhao">🚚</div></div>
           <div class="caixilho"></div><div class="peitoril"><span class="vaso">🌵</span></div></div>
         <div class="bar-parede"><div class="quadro-giz"><b>CARDÁPIO</b><span>Pastel R$ 8</span><span>Chope · Porção</span><span>Caldo</span></div><div class="placa-jogo">HOJE TEM<br>JOGO ⚽</div>
-          <div class="tv"><div class="tela-tv"><span class="novela">📺</span><div class="campo"><i class="meio"></i><i class="bola"></i><b class="placar">BRA 1×0</b></div></div><i class="suporte"></i></div>
+          <div class="tv"><div class="tela-tv"><span class="novela"><i class="prog-ico">💔</i><b class="prog-txt">NOVELA</b></span><div class="campo"><i class="meio"></i><i class="bola"></i><b class="placar">BRA 1×0</b></div></div><i class="suporte"></i></div>
           <span class="gol">GOOOL!</span><div class="ventilador"><i class="haste"></i><i class="pas"></i></div></div>
         <div class="peca" hidden><div class="peca-arte"></div><div class="peca-balao"></div></div>
         <div class="relogio"><i class="ph"></i><i class="pm"></i></div>
@@ -640,6 +648,8 @@
         efeitos: el.querySelector('.efeitos'),
       };
       this.medir();
+      this.trocarPrograma();
+      this.tPrograma = setInterval(() => { if (this.ramoAtual === 'bar' && !this.el.classList.contains('ev-jogoTv')) this.trocarPrograma(); }, 12000);
       window.addEventListener('resize', () => { this.medir(); this.reposicionar(); });
 
       this.funcionarios = [];
@@ -767,6 +777,17 @@
       p.classList.remove('abre'); void p.offsetWidth; p.classList.add('abre');
       clearTimeout(this.tPorta);
       this.tPorta = setTimeout(() => p.classList.remove('abre'), 900);
+    }
+
+    trocarPrograma() {
+      const n = this.el.querySelector('.tv .novela');
+      if (!n) return;
+      let p;
+      do { p = sorteia(PROGRAMAS_TV); } while (PROGRAMAS_TV.length > 1 && p[1] === this.programa);
+      this.programa = p[1];
+      n.querySelector('.prog-ico').textContent = p[0];
+      n.querySelector('.prog-txt').textContent = p[1];
+      n.style.background = `linear-gradient(135deg, ${p[2]}, ${p[3]})`;
     }
 
     // ---------- Estado vindo do jogo ----------
