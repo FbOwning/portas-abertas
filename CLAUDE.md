@@ -99,7 +99,8 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   `docs/formulario-testadores-2.gs`; relatório dos saves das respostas: `node tools/analisar-saves.js respostas.csv`.
 - Notas de atualização (17/12): página `notas.html` (dados em `notas.js`, versões 0.1 a 5.7), em ⚙️ Ajustes e nas
   janelas de novidades; busca, filtro por tipo, selo "NOVO PRA VOCÊ", modo escuro do jogo, funciona sem internet.
-- Números atuais: cache `portas-abertas-v50` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.7` (`notas.js`), 340 testes.
+- Ícone novo (18/12): lojinha de toldo laranja em `icons/` (180, 192, 512) + `icon-512-maskable.png` com margem para o Android.
+- Números atuais: cache `portas-abertas-v51` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.8` (`notas.js`), 340 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
