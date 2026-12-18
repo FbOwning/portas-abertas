@@ -28,6 +28,7 @@
     japones: ['🍣', '🍙', '🍤', '🍜', '🥢', '🍵'],
     pousada: ['🛏️', '🧳', '🗝️', '🧺', '☕', '🛎️'],
     shopping: ['🛍️', '👟', '📱', '⌚', '🧸', '💍'],
+    bar: ['🍺', '🥟', '🍗', '🧀', '🥤', '🍢'],
   };
 
   // Falas de cada função (balõezinhos)
@@ -55,6 +56,7 @@
     floricultura: { promo: ['Rosas fresquinhas!', 'Monto um buquê pra você!'], recebe: ['É pra presente?', 'Qual a ocasião?'], cobra: ['Quer cartãozinho?', 'Entrego hoje mesmo!'] },
     japones: { promo: ['Rodízio liberado!', 'Temaki saindo!'], recebe: ['Irasshaimase!', 'Mesa pra quantos?'], cobra: ['Mais um shoyu?', 'Volte sempre!'] },
     pousada: { promo: ['Café da manhã incluso!', 'Quarto com vista pro mar!'], recebe: ['Fez reserva?', 'Bem-vindo à pousada!'], cobra: ['Check-out até meio-dia!', 'Boa estadia!'] },
+    bar: { promo: ['Desce mais uma?', 'Vai uma porção?', 'Tá saindo o pastel!'], recebe: ['Mesa pra quantos?', 'Chegou gelada!'], cobra: ['Pendura aí, Zé?', 'Volte sempre, freguês!'] },
     shopping: { promo: ['Liquidação no 2º piso!', 'Tudo com 50% off!'], recebe: ['Bem-vindo ao shopping!', 'Procura alguma loja?'], cobra: ['Ticket do estacionamento?', 'Parcela em 10x!'] },
   };
   const FALAS_BASE = JSON.parse(JSON.stringify(FALAS));
@@ -80,6 +82,7 @@
     sushi: '<div class="placa-sushi">寿司</div><div class="trilha"><span>🍣</span><span>🍙</span><span>🍤</span><span>🍣</span></div><div class="balcao-jp"></div>',
     recepcao: '<div class="placa-rec2">RECEPÇÃO</div><div class="chaves"><i></i><i></i><i></i></div><div class="balcao-pou"><span class="sino">🛎️</span></div><div class="mala">🧳</div>',
     telao: '<div class="painel-telao"><div class="tela-telao"><span class="anuncio">🛍️ NOVIDADES</span><span class="liquida">LIQUIDAÇÃO<b>−50%</b></span></div></div><i class="poste"></i><i class="pe-telao"></i>',
+    chopeira: '<div class="torre"><i class="cabeca"></i><i class="bica b1"></i><i class="bica b2"></i><i class="alavanca a1"></i><i class="alavanca a2"></i></div><div class="tulipa"><i class="espuma"></i></div><div class="transborda"><i></i><i></i><i></i></div><div class="balcao-chope"><i class="azulejo-chope"></i></div>',
     balcao: '<div class="tampo"></div><div class="frascos">💊🧴💊</div><div class="receita">📄</div><div class="placa-rec">RECEITAS</div>',
   };
 
@@ -124,8 +127,8 @@
       <g class="perna p2"><rect x="20.5" y="47" width="5.5" height="19" rx="2.7" fill="${c.calca}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="20" y="63" width="8.5" height="4.2" rx="2.1" fill="#2a2522"/></g>
       ${h.atras}
       <path d="M10 33 q0 -7 7 -7 h6 q7 0 7 7 v13 q0 5 -5 5 h-10 q-5 0 -5 -5z" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".7"/>
-      <path d="M16 26.4 l4 4 l4 -4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/>
-      ${c.avental ? `<path d="M13 33 h14 v13 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".5"/><rect x="16" y="39" width="8" height="5" rx="1.5" fill="none" stroke="${c.roupa}" stroke-width=".9"/>` : ''}
+      <path d="M16 26.4 l4 4 l4 -4" fill="none" stroke="${c.gola || 'rgba(255,255,255,.55)'}" stroke-width="${c.gola ? 2 : 1.2}" stroke-linecap="round"/>
+      ${c.avental ? `<path d="M13 33 h14 v13 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".5"/><rect x="16" y="39" width="8" height="5" rx="1.5" fill="none" stroke="${c.roupa}" stroke-width=".9"/><g class="pano"><path d="M25 26.5 q4 .5 5 4 l-1.5 7 l-3.2 -.6z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".4"/><path d="M26.6 28.5 l3 .9 M26 31.5 l3 .9" stroke="#2c5fb3" stroke-width=".8"/></g>` : ''}
       <g class="sacola"><rect x="27" y="40" width="10" height="11" rx="2" fill="#d8a937" stroke="#a37b1f" stroke-width=".7"/><path d="M29.5 40 v-3 a2.5 2.5 0 0 1 5 0 v3" stroke="#a37b1f" stroke-width="1.4" fill="none"/></g>
       <g class="braco"><rect x="26" y="28" width="5.5" height="16" rx="2.7" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".6"/><circle cx="28.7" cy="44" r="3" fill="${c.pele}"/></g>
       <rect x="17.5" y="22" width="5" height="5" fill="${c.pele}"/>
@@ -602,11 +605,15 @@
       el.innerHTML = `
         <div class="parede"></div><div class="rodape"></div><div class="chao"></div>
         <div class="tapete"></div>
+        <div class="bar-chao"><div class="mesa-bar"><i class="cad c1"></i><i class="cad c2"></i><i class="tampo-mesa"></i><i class="pe-mesa"></i><span class="na-mesa">🍺🥟</span></div><div class="engradado"><i></i><i></i><i></i></div></div>
         <div class="janela"><div class="ceu"><div class="astro"></div><div class="estrelas"></div>
           <i class="nuvemzinha n1"></i><i class="nuvemzinha n2"></i>
           <div class="predios"></div><div class="calcada"></div><div class="passantes"></div>
           <div class="chuva-fora"></div><div class="caminhao">🚚</div></div>
           <div class="caixilho"></div><div class="peitoril"><span class="vaso">🌵</span></div></div>
+        <div class="bar-parede"><div class="quadro-giz"><b>CARDÁPIO</b><span>Pastel R$ 8</span><span>Chope · Porção</span><span>Caldo</span></div><div class="placa-jogo">HOJE TEM<br>JOGO ⚽</div>
+          <div class="tv"><div class="tela-tv"><span class="novela">📺</span><div class="campo"><i class="meio"></i><i class="bola"></i><b class="placar">BRA 1×0</b></div></div><i class="suporte"></i></div>
+          <span class="gol">GOOOL!</span><div class="ventilador"><i class="haste"></i><i class="pas"></i></div></div>
         <div class="peca" hidden><div class="peca-arte"></div><div class="peca-balao"></div></div>
         <div class="relogio"><i class="ph"></i><i class="pm"></i></div>
         <div class="quadro-encomenda"><b class="qe-ico">📋</b><span class="qe-txt"></span><i class="qe-barra"><i></i></i></div>
@@ -622,7 +629,7 @@
           <div class="sininho">🔔</div><div class="folha"><div class="vidro"><i class="reflexo"></i></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
         <div class="gato-camada"></div>
         <div class="camada fundo-bonecos"></div>
-        <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div></div>
+        <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div><div class="estufa"><span>🍗🥟🥚</span></div><div class="placa-fiado">FIADO SÓ<br>AMANHÃ</div></div>
         <div class="camada frente-bonecos"></div>
         <div class="camada efeitos"></div>
         <div class="escuro"><div class="nuvem">🌧️</div></div>
@@ -771,10 +778,11 @@
       this.el.classList.toggle('falida', info.falida);
       this.el.classList.toggle('frenesi', !!info.frenesi);
       if (info.evento !== antes.evento) {
-        ['chuva', 'feriado', 'influenciador', 'fornecedor'].forEach((e) => this.el.classList.toggle('ev-' + e, info.evento === e));
+        ['chuva', 'feriado', 'influenciador', 'fornecedor', 'jogoTv'].forEach((e) => this.el.classList.toggle('ev-' + e, info.evento === e));
         if (info.evento === 'chuva') this.funcionarios.forEach((f) => f.emote(this.ramoAtual === 'cafeteria' ? '☕' : '☔', 1800));
         if (info.evento === 'lancamento') { this.festa('🎮'); this.funcionarios.forEach((f) => f.emote('🤩', 1800)); }
         if (info.evento === 'feriado') this.festa('🎉');
+        if (info.evento === 'jogoTv') { this.festa('⚽'); this.funcionarios.forEach((f) => f.emote('⚽', 1800)); }
         if (info.evento === 'influenciador') this.funcionarios.forEach((f) => f.emote('🤩', 1800));
         if (info.evento === 'fornecedor') { this.caixaEntrega(); this.funcionarios.forEach((f) => f.emote('🚚', 1800)); }
       }
@@ -1042,7 +1050,10 @@
         camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: (vip ? 45 : 50 + Math.random() * 20) * (this.info.frenesi ? 1.6 : 1),
         cores: vip
           ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#2a2a33', calca: '#2a2a33', penteado: sorteia(['curto', 'coque', 'longo']), oculos: true }
-          : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
+          : this.info.evento === 'jogoTv' && Math.random() < 0.7
+            // Dia de jogo: camisa amarela de gola verde (sem escudo) e bermuda azul
+            ? { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: '#f5c518', calca: '#1f4fa0', gola: '#1e9b4a', penteado: sorteia(PENTEADOS), bone: null, oculos: false }
+            : { pele: sorteia(PELES), cabelo: sorteia(CABELOS), roupa: sorteia(ROUPAS), calca: sorteia(['#3b3b4a', '#2f4f6f', '#5b4636']),
             penteado: sorteia(PENTEADOS), bone: Math.random() < 0.15 ? sorteia(ROUPAS) : null, oculos: Math.random() < 0.15 },
       });
       c.estado = 'prateleira';

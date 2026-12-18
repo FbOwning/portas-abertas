@@ -1298,3 +1298,114 @@ button.link:disabled { color: var(--suave); text-decoration: none; cursor: defau
 .lado-nuvem { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 2px solid var(--linha); border-radius: 12px; background: var(--cartao); font-size: 14px; }
 .lado-nuvem b { font-size: 14px; }
 .lado-nuvem .btn { margin-top: auto; padding: 10px 6px; font-size: 14px; }
+
+/* 🍺 Bar: boteco brasileiro (toldo vermelho e branco, azulejo com faixa azul, parede mostarda, ladrilho hidráulico) */
+.cena .bar-chao, .cena .bar-parede, .cena .balcao .estufa, .cena .balcao .placa-fiado { display: none; }
+.cena.ramo-bar .bar-chao, .cena.ramo-bar .bar-parede { display: block; }
+.cena.ramo-bar .balcao .estufa, .cena.ramo-bar .balcao .placa-fiado { display: block; }
+.cena.ramo-bar { --toldo-a: #c62828; --toldo-b: #fffdf8; }
+.cena.ramo-bar .parede { background:
+  linear-gradient(transparent 52%, #1f4f9c 52% 55%, transparent 55%),
+  repeating-linear-gradient(90deg, transparent 0 15px, rgba(31,79,156,.18) 15px 16px) 0 0 / 100% 100%,
+  linear-gradient(transparent 55%, transparent 55%),
+  repeating-linear-gradient(0deg, transparent 0 15px, rgba(31,79,156,.18) 15px 16px),
+  linear-gradient(#e0a526 0 52%, #f7f5ef 52%); }
+.cena.ramo-bar .parede::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 52%; background: linear-gradient(#e0a526, #d4961c); }
+.cena.ramo-bar .parede::before { content: ''; position: absolute; left: 0; right: 0; top: calc(52% + 1px); height: 8px;
+  background: radial-gradient(circle at 6px 4px, #fff 0 1.6px, transparent 2px) 0 0 / 12px 8px, #2c5fb3; z-index: 1; }
+.cena.ramo-bar .rodape { background: linear-gradient(#1f4f9c, #173c78); }
+.cena.ramo-bar .chao { background:
+  linear-gradient(rgba(0,0,0,.12), transparent 40%),
+  repeating-conic-gradient(from 45deg, #232323 0 25%, #f2efe6 0 50%) 0 0 / 20px 20px; }
+.cena.ramo-bar .tapete, .cena.ramo-bar .balcao .planta { display: none; }
+.cena.ramo-bar .prateleira { background: #4a2c1a; }
+.cena.ramo-bar .letreiro { color: #c62828; }
+.cena.ramo-bar .letreiro span::before { content: '🍺 '; }
+.cena.ramo-bar .bandeirinhas { opacity: 1; left: 28%; right: 46%; top: 37px; height: 11px; transform-origin: top center; background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='11'%3E%3Cpath d='M0 1 H20' stroke='%23555' stroke-width='.8'/%3E%3Cpath d='M1 1 H9 L5 10z' fill='%231e9b4a'/%3E%3Cpath d='M11 1 H19 L15 10z' fill='%23f5c518'/%3E%3C/svg%3E") 0 0 / 20px 11px repeat-x; }
+.cena.ramo-bar.ev-jogoTv .bandeirinhas { animation: bandeira-balanca 1.2s ease-in-out infinite alternate; }
+@keyframes bandeira-balanca { from { transform: skewX(-6deg) translateX(-2px); } to { transform: skewX(6deg) translateX(2px); } }
+.cena.ramo-bar .cartazes { top: 112px; }
+.cena.ramo-bar .parede-itens { top: 132px; }
+/* Ventilador de teto no lugar do 1º lustre */
+.cena.ramo-bar .lustre { display: none; }
+.cena.ramo-bar .ventilador { position: absolute; left: 62%; top: 38px; width: 46px; height: 16px; margin-left: -23px; z-index: 1; }
+.cena.ramo-bar .ventilador .haste { position: absolute; left: 22px; top: 0; width: 2px; height: 9px; background: #3a2a20; }
+.cena.ramo-bar .ventilador .haste::after { content: ''; position: absolute; left: -4px; top: 8px; width: 10px; height: 6px; border-radius: 3px; background: #5d4037; }
+.cena.ramo-bar .ventilador .pas { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 3px; background: #8d6e63; animation: ventila .5s linear infinite; }
+@keyframes ventila { 0% { transform: scaleX(1); } 50% { transform: scaleX(.15); } 100% { transform: scaleX(1); } }
+/* Quadro de giz */
+.cena.ramo-bar .quadro-giz { position: absolute; left: 30%; width: 19%; top: 51px; height: 44px; box-sizing: border-box; border: 3px solid #8a5a36; border-radius: 3px;
+  background: #2e3b33; color: #f4f1e8; text-align: center; font: 600 6.5px/1.25 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif; padding-top: 3px; overflow: hidden; }
+.cena.ramo-bar .quadro-giz b { display: block; font-size: 7px; color: #ffe082; letter-spacing: .3px; }
+.cena.ramo-bar .quadro-giz span { display: block; white-space: nowrap; }
+/* TV no alto da parede */
+.cena.ramo-bar .tv { position: absolute; left: 53%; width: 18%; top: 58px; height: 38px; }
+.cena.ramo-bar .tela-tv { position: absolute; inset: 0; border: 3px solid #1b1b1b; border-radius: 4px; background: #37474f; overflow: hidden; box-sizing: border-box; }
+.cena.ramo-bar .tv .suporte { position: absolute; left: 50%; top: -8px; width: 4px; height: 8px; margin-left: -2px; background: #424242; }
+.cena.ramo-bar .tv .novela { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px;
+  background: linear-gradient(135deg, #4f7cac, #8a6bbf); animation: tv-luz 3s ease-in-out infinite alternate; }
+@keyframes tv-luz { from { filter: brightness(.9); } to { filter: brightness(1.15); } }
+.cena.ramo-bar .tv .campo { position: absolute; inset: 0; display: none; background: repeating-linear-gradient(90deg, #2e8b3e 0 8px, #34a047 8px 16px); }
+.cena.ramo-bar .tv .meio { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.8); }
+.cena.ramo-bar .tv .meio::after { content: ''; position: absolute; left: -6px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border: 1px solid rgba(255,255,255,.8); border-radius: 50%; }
+.cena.ramo-bar .tv .bola { position: absolute; left: 20%; top: 60%; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: bola-rola 2.6s ease-in-out infinite alternate; }
+@keyframes bola-rola { 0% { transform: translate(0, 0); } 50% { transform: translate(20px, -10px); } 100% { transform: translate(36px, 2px); } }
+.cena.ramo-bar .tv .placar { position: absolute; left: 2px; top: 1px; padding: 0 2px; font: 800 5.5px/8px system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.55); border-radius: 2px; }
+.cena.ramo-bar.ev-jogoTv .tv .novela { display: none; }
+.cena.ramo-bar.ev-jogoTv .tv .campo { display: block; }
+.cena.ramo-bar .gol { position: absolute; left: 62%; top: 46px; transform: translateX(-50%) scale(0); z-index: 4; padding: 2px 6px; border-radius: 8px;
+  background: #f5c518; color: #1e7a3a; border: 2px solid #1e9b4a; font: 900 10px/1.2 system-ui, sans-serif; white-space: nowrap; opacity: 0; }
+.cena.ramo-bar.ev-jogoTv .gol { animation: gol 7s ease-out infinite 1.5s; }
+@keyframes gol { 0%, 72% { opacity: 0; transform: translateX(-50%) scale(0); } 76% { opacity: 1; transform: translateX(-50%) scale(1.2) rotate(-4deg); }
+  80%, 92% { opacity: 1; transform: translateX(-50%) scale(1) rotate(3deg); } 100% { opacity: 0; transform: translateX(-50%) scale(.8); } }
+/* No balcão: estufa de salgados e a placa do fiado */
+.cena.ramo-bar .balcao .estufa { position: absolute; left: 6px; top: -20px; width: 34px; height: 20px; box-sizing: border-box; border: 2px solid #b0bec5; border-bottom: 0;
+  border-radius: 6px 6px 0 0; background: linear-gradient(rgba(255,236,179,.55), rgba(255,213,79,.4)); text-align: center; font-size: 9px; line-height: 17px; }
+.cena.ramo-bar .balcao .placa-fiado { position: absolute; left: 50%; top: 24px; transform: translateX(-50%) rotate(-3deg); padding: 2px 4px; background: #fffdf8;
+  border: 1px solid #c62828; border-radius: 2px; color: #c62828; font: 900 6px/1.1 system-ui, sans-serif; text-align: center; white-space: nowrap; }
+/* Chão: mesa de plástico amarela, cadeiras e engradado */
+.cena.ramo-bar .mesa-bar { position: absolute; left: 4%; bottom: 8px; width: 58px; height: 34px; }
+.cena.ramo-bar .mesa-bar .tampo-mesa { position: absolute; left: 10px; right: 10px; top: 10px; height: 6px; border-radius: 3px; background: #f5c518; border-bottom: 2px solid #c99a0c; }
+.cena.ramo-bar .mesa-bar .pe-mesa { position: absolute; left: 14px; right: 14px; top: 17px; bottom: 0; border: 3px solid #e0b010; border-top: 0; border-bottom: 0; }
+.cena.ramo-bar .mesa-bar .cad { position: absolute; bottom: 0; width: 12px; height: 22px; border: 3px solid #e8b812; border-bottom: 0; border-radius: 4px 4px 0 0; box-sizing: border-box; }
+.cena.ramo-bar .mesa-bar .cad::after { content: ''; position: absolute; left: -3px; right: -3px; top: 10px; height: 3px; background: #f5c518; }
+.cena.ramo-bar .mesa-bar .c1 { left: 0; } .cena.ramo-bar .mesa-bar .c2 { right: 0; }
+.cena.ramo-bar .mesa-bar .na-mesa { position: absolute; left: 0; right: 0; top: -2px; text-align: center; font-size: 10px; line-height: 1; }
+.cena.ramo-bar .engradado { position: absolute; left: calc(73% + 2px); bottom: 54px; width: 20px; height: 14px; background: #c62828; border-radius: 2px;
+  box-shadow: inset 0 0 0 2px #9a1d1d; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 1px; box-sizing: border-box; }
+.cena.ramo-bar .engradado i { width: 3px; height: 6px; margin-top: -5px; background: #6d4c1a; border-radius: 1px 1px 0 0; }
+/* Peça: chopeira no balcãozinho de azulejo */
+.cena.peca-chopeira .janela { display: none; }
+.cena.peca-chopeira .peca { top: auto; bottom: 54px; z-index: 1; height: 56px; left: 53%; width: 18%; }
+.cena.peca-chopeira .peca .peca-balao { top: auto; bottom: calc(100% + 5px); z-index: 2; }
+.cena.peca-chopeira .peca .peca-balao::after { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #c8452f; }
+.cena.peca-chopeira .peca .balcao-chope { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #4e342e; border-top: 4px solid #3e2723; box-sizing: border-box; }
+.cena.peca-chopeira .peca .azulejo-chope { position: absolute; left: 4px; right: 4px; top: 3px; bottom: 3px; background: repeating-linear-gradient(90deg, #f7f5ef 0 7px, #2c5fb3 7px 8px); }
+.cena.peca-chopeira .peca .torre { position: absolute; left: 22%; width: 34%; bottom: 22px; height: 30px; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, #90a4ae, #eceff1, #90a4ae); }
+.cena.peca-chopeira .peca .cabeca { position: absolute; left: -3px; right: -3px; top: 0; height: 6px; border-radius: 3px; background: #b0bec5; }
+.cena.peca-chopeira .peca .bica { position: absolute; top: 8px; width: 5px; height: 9px; background: #607d8b; border-radius: 0 0 2px 2px; }
+.cena.peca-chopeira .peca .b1 { left: 2px; } .cena.peca-chopeira .peca .b2 { right: 2px; }
+.cena.peca-chopeira .peca .alavanca { position: absolute; top: -7px; width: 4px; height: 9px; background: #1b1b1b; border-radius: 2px; transform-origin: bottom center; }
+.cena.peca-chopeira .peca .a1 { left: 2px; } .cena.peca-chopeira .peca .a2 { right: 2px; }
+.cena.peca-chopeira .peca.pedindo .a1 { animation: alavanca .5s ease-in-out infinite alternate; }
+@keyframes alavanca { from { transform: rotate(0); } to { transform: rotate(-35deg); } }
+.cena.peca-chopeira .peca .tulipa { position: absolute; right: 12%; bottom: 22px; width: 11px; height: 17px; border-radius: 2px 2px 4px 4px; background: linear-gradient(#f5b400, #e09200); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.cena.peca-chopeira .peca .espuma { position: absolute; left: -1px; right: -1px; top: -3px; height: 5px; border-radius: 3px; background: #fffdf3; }
+.cena.peca-chopeira .peca .transborda { position: absolute; right: 12%; bottom: 36px; width: 11px; height: 12px; opacity: 0; }
+.cena.peca-chopeira .peca .transborda i { position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: #fffdf3; }
+.cena.peca-chopeira .peca .transborda i:nth-child(1) { left: 0; } .cena.peca-chopeira .peca .transborda i:nth-child(2) { left: 4px; animation-delay: .25s; } .cena.peca-chopeira .peca .transborda i:nth-child(3) { right: 0; animation-delay: .5s; }
+.cena.peca-chopeira .peca.pedindo .transborda { opacity: 1; }
+.cena.peca-chopeira .peca.pedindo .transborda i { animation: espuma-sobe .8s ease-out infinite; }
+@keyframes espuma-sobe { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-9px) scale(.5); opacity: 0; } }
+body.menos-animacao .cena.ramo-bar .ventilador .pas, body.menos-animacao .cena.ramo-bar .bandeirinhas, body.menos-animacao .cena.ramo-bar .gol,
+body.menos-animacao .cena.ramo-bar .tv .bola, body.menos-animacao .cena.ramo-bar .tv .novela,
+body.menos-animacao .cena.peca-chopeira .peca.pedindo .a1, body.menos-animacao .cena.peca-chopeira .peca.pedindo .transborda i { animation: none; }
+body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: translateX(-50%) scale(1); }
+@media (prefers-reduced-motion: reduce) { .cena.ramo-bar.ev-jogoTv .gol { animation: none; opacity: 1; transform: translateX(-50%) scale(1); } }
+
+.cena .bar-parede .placa-jogo { display: none; }
+.cena.ramo-bar.ev-jogoTv .placa-jogo { display: block; position: absolute; left: 62%; top: 100px; transform: translateX(-50%) rotate(-3deg); padding: 2px 3px; background: #f5c518; color: #1e7a3a;
+  border: 1px solid #1e9b4a; border-radius: 2px; font: 900 5.5px/1.15 system-ui, sans-serif; text-align: center; white-space: nowrap; z-index: 1; }
+.cena .boneco .pano, .cena svg .pano { display: none; }
+.cena.ramo-bar .funcionario .pano { display: inline; }
