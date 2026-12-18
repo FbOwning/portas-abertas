@@ -1459,3 +1459,32 @@ body.menos-animacao .piscar { animation: none; }
 .boneco .grupo { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); font: 900 10px/1 system-ui; color: #fff;
   background: #2d5a43; border: 1.5px solid #fff; border-radius: 8px; padding: 2px 5px; box-shadow: 0 1px 2px rgba(0,0,0,.3); white-space: nowrap; }
 .boneco.vip .grupo { top: -26px; }
+/* Personalização (6.3) */
+.previa-dono { display: flex; justify-content: center; margin: 4px 0; }
+.previa-dono svg { width: 80px; height: 144px; }
+.previa-loja { position: relative; margin: 4px auto; max-width: 260px; height: 96px; border-radius: 10px; overflow: hidden;
+  background: linear-gradient(#f3e6cf 70%, #c9a77c 70%); border: 1px solid var(--linha); }
+.pl-letreiro { margin: 6px auto 0; width: 80%; text-align: center; color: #fff; font-weight: 800; font-size: 13px; padding: 3px 6px;
+  border-radius: 6px; background: #3b2a1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-letreiro.neon { background: #1b1030; color: #ff7ae0; text-shadow: 0 0 6px #ff4fd8, 0 0 12px #ff4fd8; box-shadow: 0 0 8px #b23bff; }
+.pl-itens { display: flex; justify-content: center; gap: 18px; font-size: 24px; margin-top: 8px; min-height: 30px; }
+.pl-tapete { position: absolute; left: 30%; right: 30%; bottom: 4px; height: 12px; border-radius: 3px; background: #8a5a3b; }
+.pl-tapete.t-listrado { background: repeating-linear-gradient(90deg, #c8452f 0 8px, #f2e3c6 8px 16px); }
+.pl-tapete.t-liso { background: #4f6b5a; }
+.pl-tapete.t-vermelho { background: #b3141c; box-shadow: 0 0 0 2px #e2b33c inset; }
+.vis-titulo { margin: 10px 0 4px; }
+.vis-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: start; }
+.vis-fila.cores { display: flex; flex-wrap: wrap; gap: 8px; }
+.vis-cor { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--linha); cursor: pointer; padding: 0; }
+.vis-cor.ativo { box-shadow: 0 0 0 3px var(--verde2); border-color: #fff; }
+.vis-op { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 3px; border-radius: 12px; min-height: 44px;
+  border: 2px solid var(--linha); background: var(--cartao); color: var(--tinta); cursor: pointer; font: inherit; }
+.vis-op b { font-size: 22px; line-height: 1; }
+.vis-op span { font-size: 12px; font-weight: 700; text-align: center; }
+.vis-op small { font-size: 10px; color: #9a7400; font-weight: 700; text-align: center; }
+.vis-op.ativo { border-color: var(--verde2); box-shadow: 0 0 0 2px rgba(45,90,67,.25); }
+.vis-op.especial { border-color: var(--ouro, #e2b33c); }
+.vis-op.especial.ativo { border-color: var(--verde2); }
+.vis-op.bloqueado { opacity: .6; cursor: default; }
+.vis-amostra { display: block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.2); }
+body.escuro .previa-loja { background: linear-gradient(#3a342b 70%, #5a4630 70%); }

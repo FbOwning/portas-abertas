@@ -127,6 +127,7 @@
     cena.reduzido = !!s.settings.menosAnimacao;
   }
   aplicarPet();
+  aplicarVisual();
   aplicarAparencia();
   function salvar() {
     try { localStorage.setItem(SAVE_KEY, E.serialize(s)); } catch (e) { /* sem espaço */ }
@@ -229,7 +230,7 @@
       aviso('O save da nuvem não abriu. O deste aparelho continua.');
       return false;
     }
-    aplicarPet(); aplicarAparencia(); Som.ligar(s.settings.som);
+    aplicarPet(); aplicarVisual(); aplicarAparencia(); Som.ligar(s.settings.som);
     salvar();
     if (avisar) aviso('☁️ Progresso trazido da nuvem');
     iniciarSessao();
@@ -321,7 +322,7 @@
     if (!janelaAtual && conviteNuvemPronto()) mostrarConviteNuvem();
   }
   $('modal').addEventListener('click', (ev) => {
-    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'banco' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
+    if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'banco' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'personalizar' || janelaAtual === 'titulos')) fechar();
   });
   // Sem zoom de pinça nem de toque duplo: o Safari do iPhone ignora o "user-scalable=no" e
   // entende toques rápidos com dois dedos (minigames) como gesto de zoom
@@ -478,7 +479,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 30;
+  const NOVIDADES = 31;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -523,6 +524,7 @@
   const CONCORRENTE = `<div class="novidade"><b>🥊 Concorrente na rua</b><span>Da 2ª loja em diante, uma <b>loja rival</b> abre do outro lado da rua e leva parte do seu movimento. Toque em <b>🥊 Disputar</b> e puxe os clientes da calçada para a sua porta: venceu, ele fecha e você ganha um prêmio! Nova série de conquistas: <b>Briga de rua</b>.</span></div>`;
   const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
     se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
+  const PERSONALIZAR_63 = `<div class="novidade"><b>🎨 Personalização</b><span>Em <b>⚙︎ Ajustes → 🎨 Personalizar</b> você monta a cara do dono (pele, cabelo, camisa, chapéu, óculos...) e da loja (letreiro, tapete, planta, quadro e balcão). Os <b>itens especiais</b> saem das conquistas e dão bônus enquanto estão em uso.</span></div>`;
   const BAR_62 = `<div class="novidade"><b>🍺 Bar</b><span>Depois do Shopping (13ª venda) chega o <b>Bar</b>: boteco que lota de noite e mais ainda na sexta e no sábado.
     Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E cuidado com a <b>📒 conta pendurada</b>: ache o nome do freguês no caderninho para ele pagar!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
@@ -556,7 +558,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -574,6 +576,53 @@
       <div class="novidade"><b>🐈 Loja mais viva</b><span>Janela com o céu da hora de verdade, gente passando na rua e um gato que mora na prateleira (toque nele!).</span></div>
       ${E.starsAvailable(s) ? '<button class="btn grande ouro" data-acao="talentos">Ver talentos ⭐</button>' : ''}
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+  }
+
+  // ---------- Personalização (6.3) ----------
+  let abaVisual = 'dono';
+  const avisadosVisual = new Set();
+  function aplicarVisual() { cena.definirVisual(E.visualAtual(s)); }
+  function liberaTexto(l) {
+    if (l.secreta) return '❓ Conquista secreta';
+    const se = C.series[l.serie];
+    return `${l.nivel === 3 ? '🥇 ouro' : '🥈 prata'} em ${se.nome}: ${se.dinheiro ? 'R$ ' : ''}${Number(se.metas[l.nivel - 1]).toLocaleString('pt-BR')} ${se.unidade}`;
+  }
+  function previaLoja(a) {
+    const l = C.visual.loja, let_ = l.letreiro.itens[a.letreiro];
+    const ic = (esp) => { const it = l[esp].itens[a[esp]]; return it && a[esp] !== 'nenhum' ? `<span title="${esc(it.nome)}">${it.icone}</span>` : ''; };
+    return `<div class="previa-loja"><div class="pl-letreiro ${a.letreiro === 'neon' ? 'neon' : ''}" style="${let_ && let_.cor ? `background:${let_.cor}` : ''}">${esc(s.nomeLoja || "Minha loja")}</div>
+      <div class="pl-itens">${ic('quadro')}${ic('planta')}${ic('balcao')}</div><div class="pl-tapete t-${a.tapete}"></div></div>`;
+  }
+  function mostrarPersonalizar() {
+    const a = E.visualAtual(s), lado = abaVisual, cat = C.visual[lado];
+    const filas = Object.entries(cat).map(([esp, d]) => {
+      let bts;
+      if (d.cor) bts = C.visual.cores[d.cor].map((cor, i) => `<button class="vis-cor ${a[lado][esp] === cor ? 'ativo' : ''}" style="background:${cor}" data-acao="vis" data-lado="${lado}" data-esp="${esp}" data-v="${cor}" aria-label="${d.nome} ${i + 1}"></button>`).join('');
+      else if (d.lista) bts = C.visual[d.lista].map((k) => `<button class="vis-op ${a[lado][esp] === k ? 'ativo' : ''}" data-acao="vis" data-lado="${lado}" data-esp="${esp}" data-v="${k}"><span>${k[0].toUpperCase() + k.slice(1)}</span></button>`).join('');
+      else bts = Object.entries(d.itens).map(([id, it]) => {
+        if (it.basico) return `<button class="vis-op ${a[lado][esp] === id ? 'ativo' : ''}" data-acao="vis" data-lado="${lado}" data-esp="${esp}" data-v="${id}">${it.cor ? `<i class="vis-amostra" style="background:${it.cor}"></i>` : `<b>${it.icone}</b>`}<span>${esc(it.nome)}</span></button>`;
+        if (!E.visualGanho(s, lado, esp, id)) return `<button class="vis-op especial bloqueado" disabled><b>${it.icone}</b><span>🔒 ${esc(it.nome)}</span><small>${esc(liberaTexto(it.libera))}<br>${esc(it.efeito)}</small></button>`;
+        return `<button class="vis-op especial ${a[lado][esp] === id ? 'ativo' : ''}" data-acao="vis" data-lado="${lado}" data-esp="${esp}" data-v="${id}"><b>${it.icone}</b><span>${esc(it.nome)}</span><small>⭐ ${esc(it.efeito)}</small></button>`;
+      }).join('');
+      return `<p class="vis-titulo"><b>${d.nome}</b></p><div class="vis-fila ${d.cor ? 'cores' : ''}">${bts}</div>`;
+    }).join('');
+    const previa = lado === 'dono' ? `<div class="previa-dono">${window.Cena.svgDono(a)}</div>` : previaLoja(a.loja);
+    abrir('personalizar', `
+      <h3>🎨 Personalizar</h3>
+      <div class="abas-missoes"><button class="${lado === 'dono' ? 'ativa' : ''}" data-acao="vis-aba" data-aba="dono">👤 Dono</button><button class="${lado === 'loja' ? 'ativa' : ''}" data-acao="vis-aba" data-aba="loja">🏪 Loja</button></div>
+      ${previa}
+      <p class="dica" style="margin:6px 0 0">Vale para todas as lojas. Itens com ⭐ saem das conquistas e dão bônus enquanto estão em uso. O piso, a parede e o toldo continuam sendo do ramo.</p>
+      ${filas}
+      <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'personalizar' });
+    E.marcarVisualVisto(s); salvar(); desenharAvisosAbas();
+  }
+  function checarVisualNovo() {
+    const novos = E.visualNovos(s).filter((x) => !avisadosVisual.has(`${x.lado}.${x.espaco}.${x.id}`));
+    if (!novos.length) return;
+    novos.forEach((x) => avisadosVisual.add(`${x.lado}.${x.espaco}.${x.id}`));
+    const it = C.visual[novos[0].lado][novos[0].espaco].itens[novos[0].id];
+    aviso(novos.length === 1 ? `🎁 Item novo para personalizar: ${it.icone} ${it.nome}` : `🎁 ${novos.length} itens novos para personalizar! Veja em ⚙︎ Ajustes → Personalizar.`, 'ouro');
+    desenharAvisosAbas();
   }
 
   // ---------- Pet da loja ----------
@@ -607,7 +656,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1581,6 +1630,7 @@
       <button class="btn grande" data-acao="faq">❓ Dúvidas (perguntas frequentes)</button>
       ${linkNotas('claro')}
       <div class="linha-btn">
+        <button class="btn claro" data-acao="personalizar">🎨 Personalizar${E.visualNovos(s).length ? ' <i class="ponto"></i>' : ''}</button>
         <button class="btn claro" data-acao="pet"><i class="${s.settings.pet === 'faisca' ? 'dragao' : ''}">${(C.pets.tipos[s.settings.pet] || { icone: '🚫' }).icone}</i> Pet da loja</button>
         <button class="btn claro" data-acao="novidades-todas">📰 Novidades${(s.settings.novidades || 0) < NOVIDADES ? ' <i class="ponto"></i>' : ''}</button>
       </div>
@@ -1625,7 +1675,7 @@
   function importar(texto) {
     try {
       const novo = E.importBackup(texto, Date.now());
-      s = novo; aplicarPet(); aplicarAparencia();
+      s = novo; aplicarPet(); aplicarVisual(); aplicarAparencia();
       Som.ligar(s.settings.som);
       salvar();
       fechar();
@@ -1854,6 +1904,11 @@
         break;
       }
       case 'pet': mostrarPet(); break;
+      case 'personalizar': mostrarPersonalizar(); break;
+      case 'vis-aba': abaVisual = b.dataset.aba === 'loja' ? 'loja' : 'dono'; mostrarPersonalizar(); break;
+      case 'vis':
+        if (E.setVisual(s, b.dataset.lado, b.dataset.esp, b.dataset.v)) { aplicarVisual(); salvar(); Som.tocar('pop'); mostrarPersonalizar(); }
+        break;
       case 'novidades-todas': mostrarTodasNovidades(); break;
       case 'pet-escolher':
         if (E.setPet(s, b.dataset.pet)) {
@@ -1993,7 +2048,7 @@
       case 'importar': importar($('bkpIn').value); break;
       case 'apagar':
         if (confirm('Apagar todo o progresso, inclusive resistências e conquistas? Não dá para desfazer.')) {
-          s = E.newGame(Date.now()); aplicarPet(); aplicarAparencia();
+          s = E.newGame(Date.now()); aplicarPet(); aplicarVisual(); aplicarAparencia();
           salvar();
           fechar();
           if (abaAtual === 'ajustes') abrirMenu();
@@ -2044,7 +2099,7 @@
   }
   function desenharAvisosAbas() {
     const a = E.avisosAbas(s);
-    a.ajustes = (s.settings.novidades || 0) < NOVIDADES;
+    a.ajustes = (s.settings.novidades || 0) < NOVIDADES || E.visualNovos(s).length > 0;
     if (abaAtual === 'progresso') E.marcarConquistasVistas(s), Object.assign(a, { progresso: E.avisosAbas(s).progresso });
     if (abaAtual === 'crescer') E.marcarCrescerVisto(s), a.crescer = false;
     if (abaAtual === 'progresso') desenharAvisoProgresso();
@@ -2088,6 +2143,7 @@
     }
     if (total > 1 && novas.some((n) => n.premio.pet)) aviso('🐾 Pet especial liberado! Escolha em ⚙︎ Ajustes → Pet da loja.', 'ouro');
     cena.evento('conquista'); Som.tocar('conquista'); salvar();
+    checarVisualNovo();
   }
   function depoisDeAcao() {
     checarConquistasNovas();
