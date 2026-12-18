@@ -100,7 +100,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Notas de atualização (17/12): página `notas.html` (dados em `notas.js`, versões 0.1 a 5.7), em ⚙️ Ajustes e nas
   janelas de novidades; busca, filtro por tipo, selo "NOVO PRA VOCÊ", modo escuro do jogo, funciona sem internet.
 - Ícone novo (18/12): lojinha de toldo laranja em `icons/` (180, 192, 512) + `icon-512-maskable.png` com margem para o Android.
-- Números atuais: cache `portas-abertas-v51` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.8` (`notas.js`), 340 testes.
+- Disputa mais difícil (18/12): clientes 🏃 apressados (`concorrente.disputa.apressado`: 30%, 2,6× mais rápidos, 35% em dupla);
+  travessia 2,0 s na 2ª loja até 1,3 s. Medido com robô de reação 550 ms: ~10×3 na 2ª loja, ~11×9 na 8ª.
+- Números atuais: cache `portas-abertas-v52` (`sw.js`), `NOVIDADES = 26` (`ui.js`), versão `5.9` (`notas.js`), 341 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
