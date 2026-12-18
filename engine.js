@@ -989,7 +989,7 @@
     function rivalDificuldade(s) {
       const D = C.concorrente.disputa, n = Math.max(0, (s.run || 1) - C.concorrente.aPartirDaLoja);
       const f = ([base, passo, lim]) => (passo >= 0 ? Math.min(lim, base + passo * n) : Math.max(lim, base + passo * n));
-      return { segundos: D.segundos, porSegundo: f(D.porSegundo), travessiaSeg: f(D.travessiaSeg) };
+      return { segundos: D.segundos, porSegundo: f(D.porSegundo), travessiaSeg: f(D.travessiaSeg), apressado: D.apressado };
     }
     function rivalPodeDisputar(s, now) {
       return rivalAberto(s) && !s.crisis && !s.bankrupt && now >= s.rival.tentarEm;
@@ -997,7 +997,7 @@
     // Resultado do minigame: meus = clientes puxados para a sua loja, dele = os que foram para o rival
     function rivalDisputa(s, meus, dele, now) {
       if (!rivalPodeDisputar(s, now)) return null;
-      const d = rivalDificuldade(s), total = Math.ceil(d.segundos * d.porSegundo) + 1;
+      const d = rivalDificuldade(s), total = 2 * Math.ceil(d.segundos * d.porSegundo) + 2; // apressados em dupla: até 2 por vez
       const limpa = (x) => { const v = Math.floor(Number(x)); return isFinite(v) ? Math.max(0, Math.min(total, v)) : 0; };
       meus = limpa(meus); dele = limpa(dele);
       if (meus > dele) {

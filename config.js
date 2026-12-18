@@ -654,7 +654,9 @@
     // Dificuldade da disputa: [base, passo por loja depois da 2ª, limite]
     concorrente: {
       aPartirDaLoja: 2, metaPct: 0.30, roubaClientes: 0.20, desisteHoras: 6, tentarDeNovoMin: 15, premioMinutos: 30,
-      disputa: { segundos: 10, porSegundo: [1.2, 0.08, 2.2], travessiaSeg: [2.4, -0.08, 1.4] },
+      disputa: { segundos: 10, porSegundo: [1.2, 0.08, 2.2], travessiaSeg: [2.0, -0.07, 1.3],
+        // cliente apressado: atravessa 2,6× mais rápido; às vezes vem outro junto (dupla)
+        apressado: { chance: 0.3, velocidade: 2.6, dupla: 0.35 } },
     },
 
     // ---------- Cliente que não paga: os outros dois jeitos de cobrar (Atualização 5a) ----------

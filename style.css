@@ -1216,6 +1216,8 @@ body.menos-animacao .cena .peca.pedindo .corredor, body.menos-animacao .cena .pe
 #calcada .passante { position: absolute; left: 44px; width: 46px; height: 46px; margin-top: -23px; border: 0; border-radius: 50%;
   background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); font-size: 26px; line-height: 46px; padding: 0; touch-action: none;
   animation: atravessa linear forwards; }
+#calcada .passante.apressado { box-shadow: 0 0 0 3px #f08a24, 0 2px 6px rgba(0,0,0,.25); }
+#calcada .passante.apressado span { display: inline-block; transform: scaleX(-1); }
 #calcada .passante.puxado { animation: puxado .3s ease-in forwards !important; }
 @keyframes atravessa { from { left: 44px; } to { left: calc(100% - 90px); } }
 @keyframes puxado { to { left: 0; opacity: 0; transform: scale(.6); } }

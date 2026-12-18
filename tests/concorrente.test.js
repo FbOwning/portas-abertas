@@ -146,11 +146,20 @@ test('disputa: dificuldade cresce com a loja até o limite', () => {
   const E = eng();
   const d2 = E.rivalDificuldade(loja(E, 2, 0));
   assert.equal(d2.segundos, 10);
-  assert.ok(Math.abs(d2.porSegundo - 1.2) < 1e-9 && Math.abs(d2.travessiaSeg - 2.4) < 1e-9);
+  assert.ok(Math.abs(d2.porSegundo - 1.2) < 1e-9 && Math.abs(d2.travessiaSeg - 2.0) < 1e-9);
   const d4 = E.rivalDificuldade(loja(E, 4, 0));
-  assert.ok(Math.abs(d4.porSegundo - 1.36) < 1e-9 && Math.abs(d4.travessiaSeg - 2.24) < 1e-9);
+  assert.ok(Math.abs(d4.porSegundo - 1.36) < 1e-9 && Math.abs(d4.travessiaSeg - 1.86) < 1e-9);
   const d30 = E.rivalDificuldade(loja(E, 30, 0));
-  assert.ok(Math.abs(d30.porSegundo - 2.2) < 1e-9 && Math.abs(d30.travessiaSeg - 1.4) < 1e-9);
+  assert.ok(Math.abs(d30.porSegundo - 2.2) < 1e-9 && Math.abs(d30.travessiaSeg - 1.3) < 1e-9);
+  assert.deepEqual(d2.apressado, { chance: 0.3, velocidade: 2.6, dupla: 0.35 });
+});
+
+test('disputa: placar com apressados em dupla cabe no limite, exagero é cortado', () => {
+  const E = eng();
+  const a = comRival(E);   // loja 2: 1,2 por segundo em 10 s → até 13 nascidos, 26 com duplas
+  assert.equal(E.rivalDisputa(a, 26, 25, T0 + MIN).venceu, true);
+  const b = comRival(E);
+  assert.equal(E.rivalDisputa(b, 1e9, 1e9, T0 + MIN).venceu, false);  // os dois no teto: empate
 });
 
 test('série Briga de rua: bronze ao vencer o 1º rival', () => {

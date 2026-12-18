@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '5.9', data: '2026-12-18', icone: '🏃', titulo: 'Disputa mais difícil',
+      resumo: 'A briga com o concorrente agora pede reflexo de verdade.',
+      itens: [
+        ['equilibrio', 'Na disputa da calçada aparecem os <b>🏃 apressados</b>: mais ou menos 1 em cada 3 clientes passa correndo, bem mais rápido que os outros, e às vezes vêm dois juntos.'],
+        ['equilibrio', 'Os outros clientes também atravessam um pouco mais rápido. Dá para vencer, mas não dá mais para fazer 21 × 0 tão fácil.'],
+      ],
+    },
+    {
       versao: '5.8', data: '2026-12-18', icone: '🏪', titulo: 'Ícone novo',
       resumo: 'O jogo ganhou um ícone novo: a lojinha de toldo laranja, de porta aberta.',
       itens: [

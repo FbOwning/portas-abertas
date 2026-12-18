@@ -1063,7 +1063,7 @@
     const d = E.rivalDificuldade(s);
     abrir('minigame', `
       <h3>🥊 Disputa com a ${esc(s.rival.nome)}</h3>
-      <p>Os clientes vão passar na calçada. <b>Toque neles</b> antes que cheguem na loja rival! Quem levar mais em ${d.segundos} segundos vence.</p>
+      <p>Os clientes vão passar na calçada. <b>Toque neles</b> antes que cheguem na loja rival! Cuidado com os <b>🏃 apressados</b>: passam correndo. Quem levar mais em ${d.segundos} segundos vence.</p>
       <div id="jogoArea">
         <div class="placar-disputa"><span>🏪 Você <b id="dispMeus">0</b></span><span id="dispTempo">${d.segundos},0s</span><span><b id="dispDele">0</b> Rival 🥊</span></div>
         <div class="calcada" id="calcada"><div class="porta sua">🏪</div><div class="porta dele">🥊</div></div>
@@ -1075,12 +1075,22 @@
   function comecarDisputa(d) {
     const j = jogo, inicio = performance.now();
     const ROSTOS = ['🧑', '👩', '👨', '👵', '🧔', '👧', '🧑‍🦱', '👩‍🦰'];
-    const nasce = () => {
+    const A = d.apressado;
+    const nasce = (apressado, top) => {
       if (!jogo || jogo !== j || j.fim) return;
+      if (apressado === undefined) {
+        apressado = Math.random() < A.chance;
+        top = 18 + Math.random() * 58;
+        if (apressado && Math.random() < A.dupla) {   // dupla de apressados, um pouco atrás e em outra faixa
+          const t2 = top > 47 ? top - 22 : top + 22;
+          j.timers.push(setTimeout(() => nasce(true, t2), 220));
+        }
+      }
       const c = document.createElement('button');
-      c.className = 'passante'; c.textContent = ROSTOS[Math.floor(Math.random() * ROSTOS.length)];
-      c.style.top = (18 + Math.random() * 58) + '%';
-      c.style.animationDuration = d.travessiaSeg + 's';
+      c.className = 'passante' + (apressado ? ' apressado' : '');
+      c.innerHTML = apressado ? '<span>🏃</span>' : ROSTOS[Math.floor(Math.random() * ROSTOS.length)];
+      c.style.top = top + '%';
+      c.style.animationDuration = (apressado ? d.travessiaSeg / A.velocidade : d.travessiaSeg) + 's';
       c.addEventListener('pointerdown', (ev) => {
         ev.preventDefault();
         if (c.dataset.fim || j.fim) return;
@@ -1094,11 +1104,11 @@
       $('calcada').appendChild(c);
     };
     nasce();
-    j.timers.push(setInterval(nasce, 1000 / d.porSegundo));
+    j.nascer = setInterval(() => nasce(), 1000 / d.porSegundo); j.timers.push(j.nascer);
     j.timers.push(setInterval(() => {
       const rest = Math.max(0, d.segundos - (performance.now() - inicio) / 1000);
       $('dispTempo').textContent = rest.toFixed(1).replace('.', ',') + 's';
-      if (rest <= 0 && j.timers.length === 2) { clearInterval(j.timers[0]); j.timers.push(setTimeout(() => fimDisputa(), d.travessiaSeg * 1000 + 100)); }
+      if (rest <= 0 && !j.acabando) { j.acabando = true; clearInterval(j.nascer); j.timers.push(setTimeout(() => fimDisputa(), d.travessiaSeg * 1000 + 400)); }
     }, 100));
   }
   function fimDisputa() {
