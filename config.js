@@ -327,6 +327,9 @@
     },
     // Quem é do alfa: até esta data local ('AAAA-MM-DD'), todo save que abrir é marcado. null = sem data ainda.
     alfa: { ate: '2026-12-13' }, // o alfa termina no domingo 13/12
+
+    // ---------- Save na nuvem (Supabase). url e chave "anon" são públicas; vazias = sem nuvem ----------
+    nuvem: { url: '', chave: '', intervaloMin: 2, jogoNovoAte: 5000 },
     // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP que paga douradoMinutos de vendas).
     // Guardião: espanta o 1º problema de cada dia.
     faisca: { intervaloSeg: [180, 300], janelaSeg: 45, douradoMinutos: 6 },

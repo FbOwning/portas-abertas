@@ -163,7 +163,63 @@
       sair, apagarConta, marcaVista: () => meta.marca || null };
   }
 
-  const N = { marca, jogoNovo, resumo, mascararEmail, limparCodigo, decidir, criarSincronia };
+  // ---------- Supabase de verdade ----------
+  function ativa(C, g) {
+    g = g || root;
+    if (g && g.__nuvemTeste) return true; // testes do navegador com auth/repo falsos
+    return !!(C && C.nuvem && C.nuvem.url && C.nuvem.chave && g && g.supabase);
+  }
+  const ehRede = (e) => !!e && (e instanceof TypeError || e.status === 0 || /fetch|network|load failed/i.test(e.message || ''));
+  // resposta do supabase-js ({ data, error, status }) ou exceção → dado ou erro no formato do sincronizador
+  function traduzir(e, status) {
+    if (ehRede(e) || (status === 0 && e)) return { offline: true };
+    if (status === 401 || (e && (e.status === 401 || /^PGRST30/.test(e.code || '') || /jwt/i.test(e.message || '')))) return { status: 401 };
+    if (e && e.code === '23505') return { duplicado: true };
+    if (e && (e.status === 429 || /rate limit/i.test(e.message || ''))) return { limite: true };
+    return { outro: true, mensagem: e && e.message };
+  }
+  async function rodar(p) {
+    let r;
+    try { r = await p; } catch (e) { throw traduzir(e); }
+    if (r && r.error) throw traduzir(r.error, r.status);
+    return r ? r.data : null;
+  }
+  const COLUNAS = 'save,reserva,ramo,loja,dinheiro,atualizado_em,aparelho';
+  function criarRepoSupabase(cliente) {
+    return {
+      ler: (id) => rodar(cliente.from('saves').select(COLUNAS).eq('user_id', id).maybeSingle()),
+      inserir: (linha) => rodar(cliente.from('saves').insert(linha).select('atualizado_em').single()),
+      async atualizar(id, campos, versao) {
+        const d = await rodar(cliente.from('saves').update(campos).eq('user_id', id).eq('atualizado_em', versao).select('atualizado_em'));
+        return d && d.length ? d[0] : null;
+      },
+    };
+  }
+  function criarAuthSupabase(cliente) {
+    return {
+      enviar: (email) => rodar(cliente.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })),
+      confirmar: (email, token) => rodar(cliente.auth.verifyOtp({ email, token, type: 'email' })),
+      async usuario() {
+        const d = await rodar(cliente.auth.getSession());
+        const u = d && d.session && d.session.user;
+        return u ? { id: u.id, email: u.email } : null;
+      },
+      sair: () => cliente.auth.signOut({ scope: 'local' }),
+      apagarConta: () => rodar(cliente.rpc('apagar_minha_conta')),
+    };
+  }
+  function conectar(C, g) {
+    g = g || root;
+    if (g.__nuvemTeste) return g.__nuvemTeste;
+    if (!ativa(C, g)) return null;
+    const cliente = g.supabase.createClient(C.nuvem.url, C.nuvem.chave, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'portas-abertas-sessao', detectSessionInUrl: false },
+    });
+    return { auth: criarAuthSupabase(cliente), repo: criarRepoSupabase(cliente) };
+  }
+
+  const N = { marca, jogoNovo, resumo, mascararEmail, limparCodigo, decidir, criarSincronia,
+    ativa, criarRepoSupabase, criarAuthSupabase, conectar };
   if (typeof module !== 'undefined' && module.exports) module.exports = N;
   else root.Nuvem = N;
 })(typeof self !== 'undefined' ? self : this);

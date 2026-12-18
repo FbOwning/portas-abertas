@@ -254,3 +254,57 @@ test('sinc: apagar conta chama o servidor, sai e limpa a meta (o aparelho contin
   assert.equal(f.chamadas.apagar, 1); assert.equal(S.estado().logado, false);
   assert.deepEqual(JSON.parse(arm.getItem('portas-abertas-nuvem')), { aparelho: ap });
 });
+
+// ---------- Task 3: adaptadores do Supabase ----------
+// cliente falso no formato encadeado do supabase-js: cada chamada é anotada e o fim da corrente devolve `resposta`
+function clienteFalso(resposta) {
+  const log = [];
+  const corrente = () => {
+    const c = {};
+    for (const m of ['select', 'eq', 'insert', 'update', 'maybeSingle', 'single']) c[m] = (...a) => { log.push([m, ...a]); return c; };
+    c.then = (ok, falha) => (resposta instanceof Error ? Promise.reject(resposta) : Promise.resolve(resposta)).then(ok, falha);
+    return c;
+  };
+  return { log, from: (t) => { log.push(['from', t]); return corrente(); }, rpc: async (f) => { log.push(['rpc', f]); return resposta; },
+    auth: { signInWithOtp: async (o) => { log.push(['otp', o]); return resposta; }, verifyOtp: async (o) => { log.push(['verify', o]); return resposta; },
+      getSession: async () => resposta, signOut: async (o) => { log.push(['signOut', o]); return {}; } } };
+}
+
+test('supabase: ativa só com url e chave', () => {
+  assert.equal(N.ativa({ nuvem: { url: '', chave: '' } }, {}), false);
+  assert.equal(N.ativa({ nuvem: { url: 'https://x.supabase.co', chave: 'k' } }, { supabase: {} }), true);
+  assert.equal(N.ativa({ nuvem: { url: 'https://x.supabase.co', chave: 'k' } }, {}), false); // biblioteca não carregou
+});
+
+test('supabase: repo traduz duplicado, rede e sessão inválida', async () => {
+  await assert.rejects(N.criarRepoSupabase(clienteFalso({ data: null, error: { code: '23505', message: 'duplicate' } })).inserir({}), (e) => e.duplicado === true);
+  await assert.rejects(N.criarRepoSupabase(clienteFalso(new TypeError('Failed to fetch'))).ler('u1'), (e) => e.offline === true);
+  await assert.rejects(N.criarRepoSupabase(clienteFalso({ data: null, error: { message: 'TypeError: Failed to fetch', code: '' }, status: 0 })).ler('u1'), (e) => e.offline === true);
+  await assert.rejects(N.criarRepoSupabase(clienteFalso({ data: null, error: { code: 'PGRST301', message: 'JWT expired' }, status: 401 })).ler('u1'), (e) => e.status === 401);
+});
+
+test('supabase: atualizar só onde a versão bate; sem linha → null', async () => {
+  const cli = clienteFalso({ data: [], error: null });
+  assert.equal(await N.criarRepoSupabase(cli).atualizar('u1', { save: 's' }, 'v1'), null);
+  assert.deepEqual(cli.log.filter((l) => l[0] === 'eq'), [['eq', 'user_id', 'u1'], ['eq', 'atualizado_em', 'v1']]);
+  const ok = await N.criarRepoSupabase(clienteFalso({ data: [{ atualizado_em: 'v2' }], error: null })).atualizar('u1', {}, 'v1');
+  assert.deepEqual(ok, { atualizado_em: 'v2' });
+});
+
+test('supabase: auth pede código de e-mail (não link) e confirma com tipo email; 429 → limite', async () => {
+  const cli = clienteFalso({ data: {}, error: null }); const A = N.criarAuthSupabase(cli);
+  await A.enviar('a@b.co'); await A.confirmar('a@b.co', '123456');
+  assert.deepEqual(cli.log.find((l) => l[0] === 'otp')[1], { email: 'a@b.co', options: { shouldCreateUser: true } });
+  assert.deepEqual(cli.log.find((l) => l[0] === 'verify')[1], { email: 'a@b.co', token: '123456', type: 'email' });
+  await assert.rejects(N.criarAuthSupabase(clienteFalso({ error: { status: 429, message: 'rate limit' } })).enviar('a@b.co'), (e) => e.limite === true);
+  const u = await N.criarAuthSupabase(clienteFalso({ data: { session: { user: { id: 'u9', email: 'z@z.z' } } } })).usuario();
+  assert.deepEqual(u, { id: 'u9', email: 'z@z.z' });
+});
+
+test('supabase: o jogo guarda a biblioteca e a nuvem no cache offline', () => {
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  for (const f of ['lib/supabase.js', 'nuvem.js']) assert.ok(sw.includes(`'${f}'`), f);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.indexOf('lib/supabase.js') < html.indexOf('ui.js') && html.indexOf('nuvem.js') < html.indexOf('ui.js'));
+  assert.deepEqual(Object.keys(CONFIG.nuvem).sort(), ['chave', 'intervaloMin', 'jogoNovoAte', 'url']);
+});
