@@ -4,6 +4,17 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.2', data: '2026-12-18', icone: '🍺', titulo: 'Bar',
+      resumo: 'Depois do Shopping, um boteco bem brasileiro: lota de noite, no fim de semana e em dia de jogo.',
+      itens: [
+        ['novo', 'Novo negócio, o <b>🍺 Bar</b>, liberado na 13ª loja vendida. Movimento forte das 18h às 2h e mais ainda na sexta e no sábado; domingo e segunda são mais fracos.'],
+        ['novo', 'Peça <b>Chopeira</b>: "Chope gelado! toque" e os próximos clientes levam 2 itens. Poder <b>🍻 Happy hour</b>: 50% mais clientes. Evolução própria: Chopeira dupla.'],
+        ['novo', 'Evento <b>⚽ Jogo do Brasil na TV</b>, só no Bar e só das 16h às 23h: o bar lota.'],
+        ['novo', 'No Bar, o cliente que não paga pode <b>📒 pendurar na conta</b>: ele paga aos poucos em 4 h, até com o jogo fechado, mas às vezes some no meio.'],
+        ['visual', 'Cena de boteco: azulejo, ladrilho, TV no alto, quadro de giz, bandeirinhas verde-amarelas e a placa "FIADO SÓ AMANHÃ".'],
+      ],
+    },
+    {
       versao: '6.1', data: '2026-12-18', icone: '📱', titulo: 'Barra de abas no lugar',
       resumo: 'A barra de abas não sobe mais nas abas curtas.',
       itens: [

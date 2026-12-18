@@ -348,6 +348,8 @@
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
       ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
       ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}
+      ${r.caderninho && r.caderninho.recebido > 0 ? `<br>📒 O caderninho rendeu ${R$int(r.caderninho.recebido)}.` : ''}
+      ${r.caderninho && r.caderninho.sumiram ? `<br>📒 ${r.caderninho.sumiram.length > 1 ? `${r.caderninho.sumiram.length} clientes sumiram` : 'Um cliente sumiu'} e deixou a conta pendurada: −${R$int(r.caderninho.sumiram.reduce((a, c) => a + c.perdido, 0))}.` : ''}
       ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
       ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
@@ -474,7 +476,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 27;
+  const NOVIDADES = 28;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -519,6 +521,8 @@
   const CONCORRENTE = `<div class="novidade"><b>🥊 Concorrente na rua</b><span>Da 2ª loja em diante, uma <b>loja rival</b> abre do outro lado da rua e leva parte do seu movimento. Toque em <b>🥊 Disputar</b> e puxe os clientes da calçada para a sua porta: venceu, ele fecha e você ganha um prêmio! Nova série de conquistas: <b>Briga de rua</b>.</span></div>`;
   const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
     se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
+  const BAR_62 = `<div class="novidade"><b>🍺 Bar</b><span>Depois do Shopping (13ª venda) chega o <b>Bar</b>: boteco que lota de noite e mais ainda na sexta e no sábado.
+    Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E lá o cliente que não paga pode <b>📒 pendurar na conta</b>: ele paga aos poucos… se não sumir!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
@@ -544,7 +548,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -595,7 +599,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1085,6 +1089,9 @@
       <div class="cartao acao-crise"><div class="emoji">😤</div>
         <div class="info"><div class="titulo">Tirar satisfação</div><div class="sub">${pct(sat.chance)} de chance: recebe tudo <b class="pos">+${R$int(ganho)}</b>. Se der ruim: <b class="neg">−${R$int(perda)}</b> e clientes com medo por ${sat.penalidade.minutos} min.</div></div>
         <div class="acoes"><button class="btn vermelho" data-acao="calote-satisfacao" data-id="${id}">Arriscar</button></div></div>
+      ${C.calote.pendurar && s.ramo === C.calote.pendurar.ramo ? `<div class="cartao acao-crise"><div class="emoji">📒</div>
+        <div class="info"><div class="titulo">Pendurar na conta</div><div class="sub">Sem minigame. Ele paga aos poucos em ${C.calote.pendurar.horas} h, mas às vezes some: volta uns <b>${R$int(cheio * 0.8)}</b> (80%).</div></div>
+        <div class="acoes"><button class="btn" data-acao="calote-pendurar" data-id="${id}">Pendurar</button></div></div>` : ''}
       <button class="btn grande claro" data-acao="fechar">Depois</button>`);
   }
 
@@ -1585,6 +1592,15 @@
         fechar(); depoisDeAcao();
         break;
       }
+      case 'calote-pendurar': {
+        const r = E.pendurarConta(s, id);
+        if (!r) break;
+        fechar();
+        aviso(`📒 Pendurado no caderninho: ${R$int(r.valor)} a receber em ${C.calote.pendurar.horas} h.`);
+        Som.tocar('sucesso');
+        salvar(); depoisDeAcao();
+        break;
+      }
       case 'calote-satisfacao': {
         const r = E.tirarSatisfacao(s, id);
         if (!r) break;
@@ -2049,6 +2065,7 @@
     $('despesas').textContent = R$(E.expensesPerMin(s));
     const extras = [];
     if ((s.rede || []).length) extras.push(`🏪 Rede: ${s.rede.length} loja${s.rede.length > 1 ? 's' : ''} · ${s.crisis || s.bankrupt ? 'parada na crise' : `+${R$(E.networkPerMin(s))}/min`}`);
+    if (E.caderninhoAReceber(s) > 0) extras.push(`📒 Caderninho: ${R$int(E.caderninhoAReceber(s))} a receber`);
     if (s.divida > 0) extras.push(`🏦 Dívida: ${R$int(s.divida)} (${Math.round(100 * (C.crise.acoes.emprestimo.divida.parteDasVendas + E.bonus(s, 'dividaMaisRapida')))}% das vendas pagam)`);
     const txtExtras = extras.join(' · ');
     $('infoRede').hidden = !txtExtras;
@@ -2242,8 +2259,9 @@
     }
     if (r.rivalAbriu) { cena.evento('rival-abriu'); if (!r.offline) { aviso(`🥊 Abriu a ${r.rivalAbriu} do outro lado da rua!`); Som.tocar('alerta'); } }
     if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);
+    if (!r.offline && r.caderninho && r.caderninho.sumiram) { aviso(`📒 O cliente sumiu e deixou a conta pendurada! −${R$int(r.caderninho.sumiram.reduce((a, c) => a + c.perdido, 0))}`, 'erro'); Som.tocar('falha'); }
     if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
-    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
+    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || (r.caderninho && r.caderninho.sumiram) || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }

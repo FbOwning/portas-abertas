@@ -181,3 +181,11 @@ test('caderninho: save antigo sem o campo', () => {
   assert.ok(E.pendurarConta(v, p.id));
   assert.equal(E.caderninhoAReceber(v) > 0, true);
 });
+
+test('bar: FAQ fala do Bar e do fiado; o Shopping não é mais o último', () => {
+  const { faq } = require('../faq.js');
+  const txt = JSON.stringify(faq(CONFIG));
+  assert.match(txt, /Bar/);
+  assert.match(txt, /pendurar na conta/i);
+  assert.doesNotMatch(txt, /É o último ramo/);
+});
