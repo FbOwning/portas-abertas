@@ -1368,7 +1368,10 @@
   }
 
   // ----- Conta pendurada (Bar): achar o nome do freguês no caderninho -----
-  const FREGUESES = ['Zé da Esquina', 'Tio Paulo', 'Galego', 'Dona Cida', 'Bigode', 'Juninho', 'Baiano', 'Careca', 'Alemão', 'Tião', 'Magrão', 'Dona Lurdes', 'Professor', 'Cabeludo'];
+  // [nome, gênero]: 'o' homem, 'a' mulher (o garçom fala "Chegou o Galego" / "Chegou a Dona Cida")
+  const FREGUESES = [['Zé da Esquina', 'o'], ['Tio Paulo', 'o'], ['Galego', 'o'], ['Bigode', 'o'], ['Juninho', 'o'], ['Baiano', 'o'],
+    ['Tião', 'o'], ['Magrão', 'o'], ['Professor', 'o'], ['Dona Cida', 'a'], ['Dona Lurdes', 'a'], ['Tia Neide', 'a'],
+    ['Rosinha', 'a'], ['Dona Fátima', 'a'], ['Professora', 'a'], ['Sandrinha', 'a']];
   function abrirCaderninho(id) {
     const p = s.problems.find((x) => x.id === id);
     if (!p) return;
@@ -1393,8 +1396,10 @@
     const nomes = FREGUESES.slice().sort(() => Math.random() - 0.5).slice(0, g.nomes);
     jogo.alvo = Math.floor(Math.random() * nomes.length);
     jogo.aberta = true;
-    $('fiadoPedido').innerHTML = `🙋 "Opa, aqui é <b>${nomes[jogo.alvo]}</b>! Quanto eu devo?"`;
-    $('fiadoLista').innerHTML = nomes.map((n, i) => `<button class="linha-fiado" data-acao="fiado-nome" data-i="${i}"><span>${n}</span><i></i><b>R$ ${10 + Math.floor(Math.random() * 60)}</b></button>`).join('');
+    const [nome, g2] = nomes[jogo.alvo];
+    jogo.ela = g2 === 'a';
+    $('fiadoPedido').innerHTML = `${g2 === 'a' ? '🙋‍♀️' : '🙋‍♂️'} Chegou ${g2} <b>${nome}</b> pra acertar a conta!`;
+    $('fiadoLista').innerHTML = nomes.map(([n], i) => `<button class="linha-fiado" data-acao="fiado-nome" data-i="${i}"><span>${n}</span><i></i><b>R$ ${10 + Math.floor(Math.random() * 60)}</b></button>`).join('');
     $('fiadoRodada').textContent = `Freguês ${jogo.rodada} de ${g.rodadas}`;
     const seg = g.segundosPorRodada[Math.min(jogo.rodada - 1, g.segundosPorRodada.length - 1)];
     const barra = $('fiadoTempo');
@@ -1414,7 +1419,7 @@
     const b = document.querySelector(`#fiadoLista [data-i="${i}"]`);
     if (b) b.classList.add(certo ? 'certo' : 'errado');
     $('fiadoAcertos').textContent = `${jogo.acertos} achado(s)`;
-    $('fiadoPedido').innerHTML = certo ? '<span class="pos">✓ Pagou o que devia!</span>' : i < 0 ? '<span class="neg">⏰ Ele saiu de fininho…</span>' : '<span class="neg">✗ Nome errado, ele se fez de bobo</span>';
+    $('fiadoPedido').innerHTML = certo ? '<span class="pos">✓ Pagou o que devia!</span>' : i < 0 ? `<span class="neg">⏰ ${jogo.ela ? 'Ela' : 'Ele'} saiu de fininho…</span>` : `<span class="neg">✗ Nome errado, ${jogo.ela ? 'ela se fez de boba' : 'ele se fez de bobo'}</span>`;
     jogo.timers.push(setTimeout(proximoFregues, 800));
   }
   function fimCaderninho() {
