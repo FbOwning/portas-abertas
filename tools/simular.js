@@ -24,7 +24,8 @@ const AGIOTA = process.env.AGIOTA || '';
 const RIVAL = process.env.RIVAL || 'disputa';       // RIVAL=disputa|ignora: o jogador disputa com o concorrente (vence ~60%) ou deixa ele desistir
 const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
 const RESIST = process.env.RESIST === '1';          // RESIST=1: punições e dia em que cada resistência chega a 10/30/50%
-const SEM_CONQ = process.env.SEM_CONQ === '1';      // SEM_CONQ=1: conquistas antigas não dão bônus (compara o peso delas)
+const SEM_CONQ = process.env.SEM_CONQ === '1';
+const VISUAL = process.env.VISUAL === '1';          // VISUAL=1: usa cada item especial assim que ganha e registra o dia (6.3)      // SEM_CONQ=1: conquistas antigas não dão bônus (compara o peso delas)
 
 function rngDe(seed) { // gerador previsível
   let x = seed * 2654435761 % 4294967296 || 1;
@@ -163,6 +164,7 @@ function jogar(seed) {
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
       if (CONQ && seg % 30 === 0) for (const k of Object.keys(s.achievements)) if (!(r.conq = r.conq || {})[k]) r.conq[k] = (t - T0) / (24 * HORA);
+      if (VISUAL && seg % 30 === 0) for (const it of E.visualEspeciais()) if (E.visualGanho(s, it.lado, it.espaco, it.id) && (r.vis = r.vis || {})[it.id] == null) { r.vis[it.id] = (t - T0) / (24 * HORA); E.setVisual(s, it.lado, it.espaco, it.id); }
       if (RESIST && seg % 30 === 0) for (const k of E.TIPOS) { const v = E.resistance(s, k); r.res = r.res || {}; for (const m of [0.1, 0.3, 0.5]) if (v >= m - 1e-9 && r.res[`${k}:${m}`] == null) r.res[`${k}:${m}`] = (t - T0) / (24 * HORA); }
       if (SERIES && seg % 30 === 0) for (const n of E.checkSeries(s)) { r.series = r.series || {}; r.series[`${n.serie}:${n.nivel}`] = (t - T0) / (24 * HORA); if (n.premio.estrelas) r.estrelasSeries = (r.estrelasSeries || 0) + n.premio.estrelas; }
     }
@@ -186,6 +188,7 @@ function jogar(seed) {
   return r;
 }
 
+const E0 = createEngine(CONFIG, Math.random);
 const res = Array.from({ length: SEMENTES }, (_, i) => jogar(i + 1));
 const media = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const primeiras = res.map((r) => r.primeiraVendaDias).filter((x) => x != null);
@@ -212,6 +215,11 @@ if (CONQ) {
   console.log('Conquistas antigas (dia médio em que sai · % dos jogadores):');
   for (const k of ks) { const ds = res.map((r) => (r.conq || {})[k]).filter((x) => x != null);
     console.log(`  ${k.padEnd(15)} ${ds.length ? media(ds).toFixed(2).padStart(6) : '     —'} · ${Math.round(100 * ds.length / res.length)}%`); }
+}
+if (VISUAL) {
+  console.log('Itens especiais (dia médio em que sai · % dos jogadores):');
+  for (const it of E0.visualEspeciais()) { const ds = res.map((r) => (r.vis || {})[it.id]).filter((x) => x != null);
+    console.log(`  ${(it.lado + '.' + it.espaco + '.' + it.id).padEnd(24)} ${ds.length ? media(ds).toFixed(2).padStart(6) : '     —'} · ${Math.round(100 * ds.length / res.length)}%`); }
 }
 if (RESIST) {
   console.log('Resistências (dia médio em que chega a 10% / 30% / 50% · punições no fim):');

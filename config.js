@@ -744,6 +744,66 @@
       rivais:     { nome: 'Briga de rua',          icone: '🥊', categoria: 'Lojas', unidade: 'rivais vencidos', metas: [1, 5, 15], titulo: 'Terror da concorrência' },
       sequencia:  { nome: 'Todo santo dia',        icone: '📅', categoria: 'Constância', unidade: 'dias seguidos (recorde)', metas: [3, 7, 30], titulo: 'Fiel escudeiro' },
     },
+    // ---------- 🎨 Personalização (6.3) ----------
+    // Básicos de graça e sem bônus. Especiais saem das conquistas (como os pets) e o bônus só vale com o item em uso.
+    // "padrao" de cada espaço = o dono e a loja de antes da 6.3.
+    visual: {
+      cores: {
+        pele: ['#f2c9a0', '#e0a979', '#c68a5e', '#8d5a3b', '#f5d6b8', '#6b4430'],
+        cabelo: ['#3a2a20', '#1f1b18', '#a0522d', '#d9a441', '#6b4a3a', '#9a9a9a', '#c0392b'],
+        camisa: ['#2d5a43', '#4f7cac', '#c8452f', '#8a6bbf', '#e0a03a', '#d86a9a', '#5a5f6e', '#2f8f9d'],
+      },
+      cortes: ['curto', 'franja', 'coque', 'longo', 'cacheado', 'careca'],
+      dono: {
+        pele: { nome: 'Pele', cor: 'pele', padrao: '#f2c9a0' },
+        cabelo: { nome: 'Cabelo', cor: 'cabelo', padrao: '#3a2a20' },
+        corte: { nome: 'Corte', lista: 'cortes', padrao: 'curto' },
+        camisa: { nome: 'Camisa', cor: 'camisa', padrao: '#2d5a43' },
+        chapeu: { nome: 'Chapéu', padrao: 'bone', itens: {
+          nenhum: { nome: 'Nenhum', icone: '🚫', basico: true },
+          bone: { nome: 'Boné', icone: '🧢', basico: true },
+          palha: { nome: 'Chapéu de palha', icone: '👒', libera: { serie: 'clientes', nivel: 2 }, efeito: '+5% de clientes', clientesExtra: 0.05 },
+          coroa: { nome: 'Coroa', icone: '👑', libera: { serie: 'vips', nivel: 3 }, efeito: 'Clientes gastam +5%', gastoExtra: 0.05 } } },
+        oculos: { nome: 'Óculos', padrao: 'nenhum', itens: {
+          nenhum: { nome: 'Nenhum', icone: '🚫', basico: true },
+          grau: { nome: 'De grau', icone: '👓', basico: true },
+          escuros: { nome: 'Óculos escuros', icone: '🕶️', libera: { serie: 'frenesi', nivel: 2 }, efeito: 'Frenesi dura +3 s', frenesiSegExtra: 3 } } },
+        roupa: { nome: 'Roupa', padrao: 'avental', itens: {
+          avental: { nome: 'Avental', icone: '🧑‍🍳', basico: true },
+          terno: { nome: 'Terno', icone: '👔', libera: { serie: 'faturamento', nivel: 2 }, efeito: '+3% de vendas', bonusVendas: 0.03 },
+          florida: { nome: 'Camisa florida', icone: '🌺', libera: { secreta: 'madrugada' }, efeito: 'Presente diário +25%', presenteExtra: 0.25 } } },
+        acessorio: { nome: 'Acessório', padrao: 'nenhum', itens: {
+          nenhum: { nome: 'Nenhum', icone: '🚫', basico: true },
+          corrente: { nome: 'Corrente de ouro', icone: '📿', libera: { serie: 'rivais', nivel: 2 }, efeito: '+5% de desconto nos minigames', descontoExtra: 0.05 } } },
+      },
+      loja: {
+        letreiro: { nome: 'Letreiro', padrao: 'padrao', itens: {
+          padrao: { nome: 'Do ramo', icone: '🪧', basico: true },
+          vermelho: { nome: 'Vermelho', icone: '🟥', basico: true, cor: '#c8452f' },
+          azul: { nome: 'Azul', icone: '🟦', basico: true, cor: '#1f4f9c' },
+          roxo: { nome: 'Roxo', icone: '🟪', basico: true, cor: '#6a1b9a' },
+          preto: { nome: 'Preto', icone: '⬛', basico: true, cor: '#212121' },
+          neon: { nome: 'Letreiro neon', icone: '💡', libera: { serie: 'pecas', nivel: 2 }, efeito: '+5% de clientes', clientesExtra: 0.05 } } },
+        tapete: { nome: 'Tapete', padrao: 'padrao', itens: {
+          padrao: { nome: 'Redondo', icone: '🟠', basico: true },
+          listrado: { nome: 'Listrado', icone: '🟦', basico: true },
+          liso: { nome: 'Liso', icone: '🟩', basico: true },
+          vermelho: { nome: 'Tapete vermelho', icone: '🟥', libera: { serie: 'encomendas', nivel: 2 }, efeito: '+3% de vendas', bonusVendas: 0.03 } } },
+        planta: { nome: 'Planta do balcão', padrao: 'vaso', itens: {
+          vaso: { nome: 'Vaso', icone: '🪴', basico: true },
+          cacto: { nome: 'Cacto', icone: '🌵', basico: true },
+          samambaia: { nome: 'Samambaia', icone: '🌿', libera: { serie: 'crises', nivel: 2 }, efeito: 'Problemas 3% mais leves', danoMenor: 0.03 } } },
+        quadro: { nome: 'Quadro', padrao: 'nenhum', itens: {
+          nenhum: { nome: 'Nenhum', icone: '🚫', basico: true },
+          paisagem: { nome: 'Paisagem', icone: '🏞️', basico: true },
+          dourado: { nome: 'Quadro dourado', icone: '🖼️', libera: { secreta: 'semCrise' }, efeito: '+3% de vendas', bonusVendas: 0.03 } } },
+        balcao: { nome: 'Enfeite do balcão', padrao: 'sino', itens: {
+          sino: { nome: 'Sino', icone: '🛎️', basico: true },
+          sorte: { nome: 'Gato da sorte', icone: '🐱', libera: { secreta: 'vipDuplo' }, efeito: 'Clientes gastam +5%', gastoExtra: 0.05 },
+          trofeu: { nome: 'Troféu', icone: '🏆', libera: { serie: 'fiados', nivel: 2 }, efeito: '+1 h de vendas com o jogo fechado', horasForaExtra: 1 } } },
+      },
+    },
+
     // Secretas: a descrição só aparece depois de ganhar; prêmio é um título
     secretas: {
       madrugada:     { nome: 'Coruja da madrugada', icone: '🌙', descricao: 'Abrir o jogo entre meia-noite e 4h', titulo: 'Notívago' },
