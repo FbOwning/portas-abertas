@@ -212,17 +212,17 @@
     verificarNuvem();
   }
   // compara aparelho × nuvem e faz o que a regra mandar
-  async function verificarNuvem() {
+  async function verificarNuvem(depoisDeConflito) {
     if (!nuvem || !nuvem.estado().logado) return;
     const r = await nuvem.verificar(s);
-    if (r.acao === 'subir') await subirNuvem();
+    if (r.acao === 'subir') await subirNuvem(depoisDeConflito); // no máximo uma volta subir → conflito → verificar
     else if (r.acao === 'trazer') trazerNuvem(r.nuvem, true);
     else if (r.acao === 'perguntar') mostrarEscolhaNuvem(r.nuvem);
     redesenharNuvem();
   }
-  function trazerNuvem(linha, avisar) {
+  function trazerNuvem(linha, avisar, escolha) {
     try {
-      s = nuvem.trazer(linha, s);
+      s = nuvem.trazer(linha, s, { guardarReserva: !!escolha });
     } catch (e) {
       aviso('O save da nuvem não abriu. O deste aparelho continua.');
       return false;
@@ -233,11 +233,11 @@
     iniciarSessao();
     return true;
   }
-  async function subirNuvem() {
+  async function subirNuvem(jaVerificou) {
     if (!nuvem || !nuvem.estado().logado) return null;
     salvar();
     const r = await nuvem.subir(s);
-    if (!r.ok && r.motivo === 'conflito') await verificarNuvem();
+    if (!r.ok && r.motivo === 'conflito' && !jaVerificou) await verificarNuvem(true);
     redesenharNuvem();
     return r;
   }
@@ -261,7 +261,7 @@
     const linha = nuvemConflito; if (!linha) return;
     nuvemConflito = null;
     fechar();
-    if (lado === 'nuvem') { trazerNuvem(linha, true); salvar(); }
+    if (lado === 'nuvem') { trazerNuvem(linha, true, true); salvar(); }
     else {
       const r = await nuvem.manterLocal(s, linha);
       if (r.ok) aviso('☁️ Ficou o deste aparelho. O da nuvem virou reserva.');

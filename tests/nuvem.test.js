@@ -221,7 +221,7 @@ test('sinc: trazer save estragado lança e não mexe em nada', async () => {
 test('sinc: trazer guarda o save antigo como reserva e passa a seguir a versão da nuvem', async () => {
   const f = falsos(); const { S, E } = await sinc(f);
   const velho = comProgresso(E, 2), daNuvem = comProgresso(E, 7);
-  const novo = S.trazer({ save: E.exportBackup(daNuvem), atualizado_em: 'v5' }, velho);
+  const novo = S.trazer({ save: E.exportBackup(daNuvem), atualizado_em: 'v5' }, velho, { guardarReserva: true });
   assert.equal(novo.run, 7);
   assert.equal(S.reserva(), E.exportBackup(velho));
   assert.equal(await S.verificar(novo).then((r) => r.acao), 'subir'); // a linha falsa está vazia
@@ -312,4 +312,58 @@ test('supabase: o jogo guarda a biblioteca e a nuvem no cache offline', () => {
 test('sw.js guarda a política de privacidade no cache', () => {
   const sw = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
   assert.match(sw, /'privacidade\.html'/);
+});
+
+// ---------- Revisão final: casos de conflito ----------
+test('revisão: trazer automático não apaga a reserva de uma escolha anterior', async () => {
+  const f = falsos(); const { S, E } = await sinc(f);
+  const escolhido = comProgresso(E, 2), outro = comProgresso(E, 7);
+  S.trazer({ save: E.exportBackup(outro), atualizado_em: 'v5' }, escolhido, { guardarReserva: true });
+  assert.equal(S.reserva(), E.exportBackup(escolhido));
+  S.trazer({ save: E.exportBackup(comProgresso(E, 8)), atualizado_em: 'v6' }, outro); // automático
+  assert.equal(S.reserva(), E.exportBackup(escolhido));
+});
+
+test('revisão: ficar com o do aparelho guarda o save da nuvem também na reserva do aparelho', async () => {
+  const E0 = eng(); const daNuvem = E0.exportBackup(comProgresso(E0, 7));
+  const f = falsos({ linha: { save: daNuvem, atualizado_em: 'v7' } }); const { S, E } = await sinc(f);
+  assert.deepEqual(await S.manterLocal(comProgresso(E, 3), { save: daNuvem, atualizado_em: 'v7' }), { ok: true });
+  assert.equal(S.reserva(), daNuvem);
+});
+
+test('revisão: subida que termina durante a leitura descarta a leitura velha (não traz save antigo)', async () => {
+  const f = falsos(); const { S, E } = await sinc(f);
+  const s = comProgresso(E, 3);
+  await S.subir(s); // v1
+  let soltar; const lerOrig = f.repo.ler;
+  f.repo.ler = () => new Promise((r) => { soltar = () => r({ save: E.exportBackup(comProgresso(E, 3)), atualizado_em: 'v1' }); });
+  const leitura = S.verificar(s);
+  f.repo.ler = lerOrig;
+  s.uso = { botoes: { x: 5 } };
+  await S.subir(s); // v2, com a marca nova
+  soltar();
+  assert.notEqual((await leitura).acao, 'trazer');
+});
+
+test('revisão: linha sumiu da nuvem → a próxima subida insere de novo (sem laço de conflito)', async () => {
+  const f = falsos(); const { S, E } = await sinc(f);
+  const s = comProgresso(E, 3);
+  await S.subir(s);
+  f.linha = null; // conta apagada em outro aparelho / linha apagada no painel
+  assert.equal((await S.verificar(s)).acao, 'subir');
+  assert.deepEqual(await S.subir(s), { ok: true });
+  assert.equal(f.chamadas.inserir.length, 2);
+});
+
+test('revisão: jogo novo que já subiu não puxa a própria subida antiga', () => {
+  const E = eng(); const s = E.newGame(T0, {}); s.stats.totalEarned = 4900; s.uso = { botoes: { x: 9 } };
+  const meta = { versaoVista: 'v1', marca: 'outra' };
+  assert.equal(N.decidir({ local: s, meta, nuvem: { save: 'x', atualizado_em: 'v1' }, cfg: CFG }), 'subir');
+  assert.equal(N.decidir({ local: s, meta: {}, nuvem: { save: 'x', atualizado_em: 'v1' }, cfg: CFG }), 'trazer');
+});
+
+test('revisão: SQL limita o tamanho dos textos pequenos e tira o truncate', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'docs', 'nuvem', 'supabase.sql'), 'utf8');
+  for (const c of ['ramo', 'versao_jogo', 'aparelho']) assert.match(sql, new RegExp(`length\\(${c}\\) <= \\d+`));
+  assert.match(sql, /revoke truncate/i);
 });

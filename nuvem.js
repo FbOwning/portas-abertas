@@ -26,9 +26,9 @@
   function decidir({ local, meta, nuvem, cfg }) {
     meta = meta || {};
     if (!nuvem) return 'subir';
-    if (jogoNovo(local, cfg)) return 'trazer';
     const mudouAqui = meta.marca !== marca(local);
     if (meta.versaoVista && meta.versaoVista === nuvem.atualizado_em) return mudouAqui ? 'subir' : 'nada';
+    if (!meta.versaoVista && jogoNovo(local, cfg)) return 'trazer'; // aparelho que nunca sincronizou, com jogo recém-começado
     if (meta.versaoVista && !mudouAqui) return 'trazer';
     return 'perguntar';
   }
@@ -127,21 +127,32 @@
       } finally { ocupado = false; }
     }
     const subir = (s) => enviar(s, meta.versaoVista || null);
-    const manterLocal = (s, nuvem) => enviar(s, nuvem.atualizado_em, { reserva: nuvem.save });
+    async function manterLocal(s, nuvem) {
+      const r = await enviar(s, nuvem.atualizado_em, { reserva: nuvem.save });
+      if (r.ok) armazenamento.setItem(RESERVA, nuvem.save); // dá para recuperar pela tela, como o outro lado
+      return r;
+    }
 
     async function verificar(s) {
       if (!user) return { acao: 'saiu' };
+      if (ocupado) return { acao: 'nada' }; // subindo agora: compara depois
+      const vistaAntes = meta.versaoVista, marcaAntes = meta.marca;
       let nuvem;
       try { nuvem = await comTempo(repo.ler(user.id)); } catch (e) {
         const m = motivoDe(e);
         return { acao: m === 'saiu' ? 'saiu' : 'offline' };
       }
+      // uma subida terminou (ou começou) durante a leitura: o que foi lido pode ser velho
+      if (ocupado || meta.versaoVista !== vistaAntes || meta.marca !== marcaAntes) return { acao: 'nada' };
+      // a linha sumiu (conta apagada em outro aparelho ou no painel): a próxima subida cria de novo
+      if (!nuvem && meta.versaoVista) { meta.versaoVista = null; gravarMeta(meta); }
       return { acao: decidir({ local: s, meta, nuvem, cfg }), nuvem };
     }
     // troca pelo save da nuvem (lança se não abrir; aí nada muda)
-    function trazer(nuvem, sAtual) {
+    // guardarReserva só na escolha do jogador: o automático não apaga a reserva de uma escolha anterior
+    function trazer(nuvem, sAtual, opcoes) {
       const novo = E.importBackup(nuvem.save, agora());
-      armazenamento.setItem(RESERVA, E.exportBackup(sAtual));
+      if (opcoes && opcoes.guardarReserva) armazenamento.setItem(RESERVA, E.exportBackup(sAtual));
       meta.versaoVista = nuvem.atualizado_em; meta.marca = marca(novo); gravarMeta(meta);
       pendente = false;
       return novo;

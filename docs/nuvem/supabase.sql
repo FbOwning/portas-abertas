@@ -6,8 +6,10 @@ create table if not exists public.saves (
   user_id uuid primary key references auth.users(id) on delete cascade,
   save text not null check (length(save) <= 600000),   -- o mesmo código do backup ("EMPREENDEDOR1:...")
   reserva text check (reserva is null or length(reserva) <= 600000), -- o save que ficou de fora na última escolha
-  ramo text, loja int, dinheiro double precision,      -- resumo para a tela de escolha e para equilibrar o jogo
-  versao_jogo text, aparelho text,
+  ramo text check (length(ramo) <= 40),                -- resumo para a tela de escolha e para equilibrar o jogo
+  loja int, dinheiro double precision,
+  versao_jogo text check (length(versao_jogo) <= 20),
+  aparelho text check (length(aparelho) <= 40),
   aceite_privacidade timestamptz,
   atualizado_em timestamptz not null default now(),
   criado_em timestamptz not null default now()
@@ -37,6 +39,7 @@ create policy "mudar o meu" on public.saves for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 -- (sem política de delete: apagar só pela função abaixo, que apaga a conta inteira)
 revoke all on public.saves from anon;
+revoke truncate, references, trigger on public.saves from authenticated; -- o jogo só lê, cria e muda
 
 -- 4) "Apagar minha conta": apaga o usuário e, em cascata, o save
 create or replace function public.apagar_minha_conta() returns void
