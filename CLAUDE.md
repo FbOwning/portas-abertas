@@ -122,11 +122,17 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   minigame `minigames.caderninho` (achar o nome; fregueses com gênero, "o Galego"/"a Dona Cida"), resistência Freguês honesto
   (só aparece na lista no Bar ou se já punido), série `fiados`. Cena de boteco (`.ramo-bar`, `.peca-chopeira`), TV sorteia
   programas (`PROGRAMAS_TV`). O "Pendurar na conta" no caloteiro foi feito e retirado a pedido do dono.
-- Números atuais: cache `portas-abertas-v57` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.2` (`notas.js`), 390 testes.
+- Bolinha da Progresso (18/12, 6.3): quadro "🔴 Novidade aqui" no topo da aba (`#avisoProgresso`, `desenharAvisoProgresso`) diz o
+  motivo (estrelas para gastar, missão do dia/semana pronta, conquista clássica nova) com atalho; a conquista nova ganha selo NOVA.
+  Só esses 4 motivos acendem a bolinha (séries, secretas, score e resistências não).
+- Números atuais: cache `portas-abertas-v58` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.3` (`notas.js`), 390 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
+- 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.4, cache v59, `NOVIDADES = 29`.
+  Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
 - ⚠️ PENDENTE DO USUÁRIO (quando estiver no PC): apagar o token de acesso do Supabase em
   supabase.com/dashboard/account/tokens e tirar o segredo "api.supabase.com" do ambiente "portas-abertas" no Claude
   (Network secrets). Lembrar o usuário no começo da próxima conversa. Sem o token, mexer no Supabase volta a ser pelo painel.
