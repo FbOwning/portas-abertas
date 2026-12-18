@@ -1090,7 +1090,7 @@
         <div class="info"><div class="titulo">Tirar satisfação</div><div class="sub">${pct(sat.chance)} de chance: recebe tudo <b class="pos">+${R$int(ganho)}</b>. Se der ruim: <b class="neg">−${R$int(perda)}</b> e clientes com medo por ${sat.penalidade.minutos} min.</div></div>
         <div class="acoes"><button class="btn vermelho" data-acao="calote-satisfacao" data-id="${id}">Arriscar</button></div></div>
       ${C.calote.pendurar && s.ramo === C.calote.pendurar.ramo ? `<div class="cartao acao-crise"><div class="emoji">📒</div>
-        <div class="info"><div class="titulo">Pendurar na conta</div><div class="sub">Sem minigame. Ele paga aos poucos em ${C.calote.pendurar.horas} h, mas às vezes some: volta uns <b>${R$int(cheio * 0.8)}</b> (80%).</div></div>
+        <div class="info"><div class="titulo">Pendurar na conta</div><div class="sub">Sem minigame. Sai do caixa agora e ele devolve aos poucos em ${C.calote.pendurar.horas} h, mas ${pct(C.calote.pendurar.chanceSumir)} das vezes some no meio: perda média de uns <b>${R$int(cheio * C.calote.pendurar.chanceSumir * (1 - C.calote.pendurar.sumirAte / 2))}</b>.</div></div>
         <div class="acoes"><button class="btn" data-acao="calote-pendurar" data-id="${id}">Pendurar</button></div></div>` : ''}
       <button class="btn grande claro" data-acao="fechar">Depois</button>`);
   }

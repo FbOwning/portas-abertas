@@ -96,12 +96,12 @@ function comCalote(E, ramo) {
 const naoSome = () => 0.99;           // rng alto: não some
 const someEm1h = (() => { let i = 0; return () => (i++ === 0 ? 0.1 : 0.5); }); // 1º sorteio some; 2º: meio da 1ª metade (1 h)
 
-test('caderninho: pendurar tira o problema sem punição e sem custo agora', () => {
+test('caderninho: pendurar tira o problema sem punição; o calote sai do caixa agora e volta aos poucos', () => {
   const E = eng(naoSome); const { s, p } = comCalote(E);
   const valor = E.problemCost(s, p, 0).total, caixa = s.cash, pun = s.punishments.calote, res = s.stats.problemsResolved;
   const r = E.pendurarConta(s, p.id);
   assert.ok(r && Math.abs(r.valor - valor) < 1e-9);
-  assert.equal(s.cash, caixa); assert.equal(s.punishments.calote, pun); assert.equal(s.stats.problemsResolved, res + 1);
+  assert.ok(Math.abs(s.cash - (caixa - valor)) < 1e-6); assert.equal(s.punishments.calote, pun); assert.equal(s.stats.problemsResolved, res + 1);
   assert.ok(!s.problems.some((x) => x.id === p.id));
   assert.ok(Math.abs(E.caderninhoAReceber(s) - valor) < 1e-9);
 });

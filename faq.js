@@ -189,7 +189,7 @@
           ...(C.ramos.bar ? [{ p: 'Quando o Bar lota?',
               r: `De noite, das 18h às 2h, e mais ainda na <b>sexta e no sábado</b> (+${pct((C.ramos.bar.porDiaDaSemana[5] || 1) - 1)} de clientes); domingo e segunda são mais fracos. Das 16h às 23h pode rolar o ⚽ <b>Jogo do Brasil na TV</b>, que lota o bar. Tudo pela hora do seu celular.` },
             { p: 'O que é pendurar na conta?',
-              r: `Só no Bar: quando um cliente não paga, dá para <b>📒 pendurar na conta</b>. Sem minigame: ele vai pagando aos poucos em ${C.calote.pendurar.horas} h, mesmo com o jogo fechado. Mas ${pct(C.calote.pendurar.chanceSumir)} das vezes ele some no meio e leva o resto. Se vender a loja antes, a nova recebe ${pct(C.calote.pendurar.vendaRecebe)} do que faltava.` }] : []),
+              r: `Só no Bar: quando um cliente não paga, dá para <b>📒 pendurar na conta</b>. Sem minigame: o valor sai do caixa na hora e ele vai devolvendo aos poucos em ${C.calote.pendurar.horas} h, mesmo com o jogo fechado. Mas ${pct(C.calote.pendurar.chanceSumir)} das vezes ele some no meio e leva o resto. Se vender a loja antes, a nova recebe ${pct(C.calote.pendurar.vendaRecebe)} do que faltava.` }] : []),
           { p: 'O que são as datas especiais da Loja de roupas?',
             r: `Eventos só dela (${DE.nomes.slice(0, 3).join(', ')}…) que duram ${tempo(DE.duracaoSeg)} e trazem ${pct(DE.clientes - 1)} mais clientes. Nas datas reais (Dia das Mães, dos Namorados, dos Pais, Black Friday e a semana antes do Natal) elas vêm ${DE.dataReal.peso}× mais vezes e trazem ${pct(DE.dataReal.clientes - 1)} mais clientes.` },
         ],

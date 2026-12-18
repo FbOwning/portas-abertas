@@ -1132,8 +1132,11 @@
       if (!p || p.type !== 'calote' || p.cobrador) return null;
       const valor = problemCost(s, p, 0).total, inicio = s.lastTick, fim = inicio + cp.horas * 60 * MIN;
       const someEm = rng() < cp.chanceSumir ? inicio + rng() * cp.sumirAte * (fim - inicio) : null;
+      // O calote sai do caixa agora (como nas outras opções); o caderninho devolve aos poucos
+      s.cash -= valor;
       s.problems = s.problems.filter((x) => x.id !== p.id);
       s.stats.problemsResolved += 1;
+      checkCrisis(s);
       s.caderninho = s.caderninho || [];
       s.caderninho.push({ id: p.id, valor, recebido: 0, inicio, pagoAte: inicio, fim, someEm });
       return { valor };
