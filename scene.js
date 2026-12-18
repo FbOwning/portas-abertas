@@ -793,14 +793,14 @@
     }
     desenharLojaVisual(v) {
       const l = (v && v.loja) || {}, el = this.el;
-      const let_ = el.querySelector('.letreiro');
+      const let_ = el.querySelector('.toldo .letreiro');
       let_.className = let_.className.replace(/\s?vis-\S+/g, '') + (l.letreiro && l.letreiro !== 'padrao' ? ' vis-' + l.letreiro : '');
       const tap = el.querySelector('.tapete');
       tap.className = 'tapete' + (l.tapete && l.tapete !== 'padrao' ? ' t-' + l.tapete : '');
-      const pl = el.querySelector('.planta');
+      const pl = el.querySelector('.balcao .planta');
       pl.innerHTML = l.planta === 'cacto' ? '🌵' : l.planta === 'samambaia' ? SVG_LOJA.samambaia : '🪴';
       pl.classList.toggle('esp', l.planta === 'samambaia');
-      const si = el.querySelector('.sino');
+      const si = el.querySelector('.balcao .sino');
       si.innerHTML = l.balcao === 'sorte' ? SVG_LOJA.sorte : l.balcao === 'trofeu' ? SVG_LOJA.trofeu : '🛎️';
       si.classList.toggle('esp', l.balcao === 'sorte' || l.balcao === 'trofeu');
       this.quadroHtml = l.quadro === 'paisagem' || l.quadro === 'dourado' ? `<i class="quadro-vis q-${l.quadro}">${SVG_LOJA[l.quadro]}</i>` : '';
@@ -911,8 +911,8 @@
           `<b class="${i >= tinha && tinha > 0 ? 'novo' : ''}" style="--c:${['#e8833a', '#c8452f', '#4f7cac', '#3c9d77', '#d8a937'][i]}"><span>${textos[i]}</span></b>`).join('');
       }
       // Atendimento: sininho e plantinha
-      this.el.querySelector('.sino').classList.toggle('on', (u.atendimento || 0) >= 1);
-      this.el.querySelector('.planta').classList.toggle('on', (u.atendimento || 0) >= 3);
+      this.el.querySelector('.balcao .sino').classList.toggle('on', (u.atendimento || 0) >= 1);
+      this.el.querySelector('.balcao .planta').classList.toggle('on', (u.atendimento || 0) >= 3);
       // Papéis de problemas em cima do balcão
       const pap = this.el.querySelector('.papeis');
       if (pap.children.length !== info.pendentes) {
