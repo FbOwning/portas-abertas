@@ -1,4 +1,4 @@
-// 🍺 Bar (6.2): 13º ramo, movimento por hora e dia da semana, chopeira, jogo na TV e caderninho. Rodar com:  npm test
+// 🍺 Bar (6.2): 13º ramo, movimento por hora e dia da semana, chopeira, jogo na TV e a conta pendurada. Rodar com:  npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const CONFIG = require('../config.js');
@@ -84,108 +84,68 @@ test('bar: tempo fora rende igual em qualquer dia (como a hora da Pizzaria)', ()
   assert.ok(Math.abs(sex / qua - 1) < 1e-9, `sexta ${sex} × quarta ${qua}`);
 });
 
-// ---------- Caderninho (pendurar na conta) ----------
-const H = 3600e3;
-function comCalote(E, ramo) {
-  const s = E.newGame(T0, { ramo: ramo || 'bar', wins: 13 });
-  s.nextProblemAt = s.nextEventAt = s.nextOrderAt = T0 + 1e12;
-  s.cash = 1e6;
-  const p = E.makeProblem(s, T0, 'calote'); s.problems.push(p);
-  return { s, p };
-}
-const naoSome = () => 0.99;           // rng alto: não some
-const someEm1h = (() => { let i = 0; return () => (i++ === 0 ? 0.1 : 0.5); }); // 1º sorteio some; 2º: meio da 1ª metade (1 h)
+// ---------- 📒 Conta pendurada (problema só do Bar) ----------
+let semente = 1;
+const aleatorio = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 
-test('caderninho: pendurar tira o problema sem punição; o calote sai do caixa agora e volta aos poucos', () => {
-  const E = eng(naoSome); const { s, p } = comCalote(E);
-  const valor = E.problemCost(s, p, 0).total, caixa = s.cash, pun = s.punishments.calote, res = s.stats.problemsResolved;
-  const r = E.pendurarConta(s, p.id);
-  assert.ok(r && Math.abs(r.valor - valor) < 1e-9);
-  assert.ok(Math.abs(s.cash - (caixa - valor)) < 1e-6); assert.equal(s.punishments.calote, pun); assert.equal(s.stats.problemsResolved, res + 1);
-  assert.ok(!s.problems.some((x) => x.id === p.id));
-  assert.ok(Math.abs(E.caderninhoAReceber(s) - valor) < 1e-9);
+test('fiado: a conta pendurada só aparece no Bar', () => {
+  const E = eng(aleatorio);
+  const tipos = (ramo) => { const s = E.newGame(T0, { ramo, wins: 13 }); const c = {}; for (let i = 0; i < 3000; i++) { const t = E.makeProblem(s, T0).type; c[t] = (c[t] || 0) + 1; } return c; };
+  assert.ok(!tipos('loja').fiado, 'na Loja não sai fiado');
+  assert.ok(!tipos('shopping').fiado, 'no Shopping não sai fiado');
+  const b = tipos('bar');
+  assert.ok(b.fiado > 600 && b.fiado < 1300, `no Bar ~1/4 dos problemas (${b.fiado})`);
+  assert.ok(b.calote > 0 && b.boleto > 0 && b.fiscal > 0);
 });
 
-test('caderninho: só no Bar, só calote e só sem cobrador', () => {
-  const E = eng(naoSome);
-  const a = comCalote(E, 'loja'); assert.equal(E.pendurarConta(a.s, a.p.id), null);
-  const b = comCalote(E); b.p.cobrador = { volta: T0 + 1, recupera: 1 }; assert.equal(E.pendurarConta(b.s, b.p.id), null);
-  const c = comCalote(E); const bo = E.makeProblem(c.s, T0, 'boleto'); c.s.problems.push(bo); assert.equal(E.pendurarConta(c.s, bo.id), null);
-  const d = comCalote(E); d.s.crisis = { used: {}, startedAt: T0 }; assert.equal(E.pendurarConta(d.s, d.p.id), null);
+test('fiado: deixar sem cobrar perde o fiado e cria resistência "Freguês honesto"', () => {
+  const E = eng();
+  const s = bar(E); s.cash = 1e6; s.nextProblemAt = s.nextEventAt = s.nextOrderAt = T0 + 1e12;
+  const p = E.makeProblem(s, T0, 'fiado'); s.problems.push(p);
+  const cheio = E.problemCost(s, p, 0).total;
+  assert.ok(cheio > 0);
+  E.resolveProblem(s, p.id, 0);
+  assert.ok(Math.abs(s.cash - (1e6 - cheio)) < 1e-6);
+  assert.equal(s.punishments.fiado, 1);
+  assert.ok(E.resistance(s, 'fiado') > 0);
+  assert.equal(CONFIG.problemas.tipos.fiado.resistencia, 'Freguês honesto');
+  assert.ok(E.TIPOS.includes('fiado'));
 });
 
-test('caderninho: devolve aos poucos em 4 h', () => {
-  const E = eng(naoSome); const { s, p } = comCalote(E);
-  const { valor } = E.pendurarConta(s, p.id);
-  const ganhoEm = (dt) => { const c = s.cash, d = E.expensesPerMin(s), v = E.salesPerMin(s) + E.networkPerMin(s); E.advance(s, s.lastTick + dt); return s.cash - c - (v - d) * dt / 60e3; };
-  const r1 = ganhoEm(H);
-  assert.ok(Math.abs(r1 - valor * 0.25) < valor * 0.01, `1 h: ${r1} de ${valor}`);
-  E.advance(s, T0 + 5 * H);
-  assert.equal(s.caderninho.length, 0);
-  assert.equal(E.caderninhoAReceber(s), 0);
+test('fiado: caderninho devolve 25% por nome achado, até 85% com bônus', () => {
+  const E = eng();
+  const s = bar(E);
+  [0, 0.25, 0.5, 0.75].forEach((v, n) => assert.ok(Math.abs(E.caderninhoResult(s, n).discount - v) < 1e-9, `${n} acertos`));
+  assert.equal(E.caderninhoResult(s, 3).perfect, true);
+  s.skills = { ...s.skills, labia: 3 };
+  assert.ok(E.caderninhoResult(s, 3).discount <= 0.85 + 1e-9);
 });
 
-test('caderninho: quem some leva o resto', () => {
-  const E = eng(someEm1h()); const { s, p } = comCalote(E);
-  const { valor } = E.pendurarConta(s, p.id);
-  const pago = []; let sumiu = null;
-  for (let h = 1; h <= 4; h++) { const r = E.advance(s, T0 + h * H); if (r.caderninho) { pago.push(r.caderninho.recebido); if (r.caderninho.sumiram) sumiu = sumiu || r.caderninho.sumiram; } }
-  const total = pago.reduce((a, b) => a + b, 0);
-  assert.ok(Math.abs(total - valor * 0.25) < valor * 0.01, `recebido ${total} de ${valor}`);
-  assert.equal(sumiu.length, 1);
-  assert.ok(Math.abs(sumiu[0].perdido - valor * 0.75) < valor * 0.01);
-  assert.equal(s.caderninho.length, 0);
+test('fiado: save antigo sem o campo começa com 0 punições de fiado', () => {
+  const E = eng();
+  const s = E.newGame(T0, { ramo: 'loja' });
+  const velho = JSON.parse(E.serialize(s));
+  velho.punishments = { boleto: 2, calote: 1, fiscal: 0 };
+  const n = E.deserialize(JSON.stringify(velho), T0);
+  assert.equal(n.punishments.fiado, 0);
+  assert.equal(n.punishments.boleto, 2);
 });
 
-test('caderninho: com o jogo fechado também', () => {
-  const E = eng(naoSome); const { s, p } = comCalote(E);
-  const { valor } = E.pendurarConta(s, p.id);
-  const r = E.advance(s, T0 + 6 * H);
-  assert.ok(r.offline);
-  assert.ok(Math.abs(r.caderninho.recebido - valor) < valor * 0.01);
-  assert.equal(s.caderninho.length, 0);
-});
-
-test('caderninho: média perto de 80%', () => {
-  const E = createEngine(CONFIG, Math.random);
-  let valor = 0, recebido = 0;
-  for (let i = 0; i < 2000; i++) {
-    const { s, p } = comCalote(E);
-    valor += E.pendurarConta(s, p.id).valor;
-    const r = E.advance(s, T0 + 5 * H); recebido += (r.caderninho && r.caderninho.recebido) || 0;
-  }
-  const m = recebido / valor;
-  assert.ok(m > 0.76 && m < 0.84, `média ${m}`);
-});
-
-test('caderninho: venda recebe 80% do que falta; loja nova sem caderninho; falência perde', () => {
-  const E = eng(naoSome); const { s, p } = comCalote(E);
-  const { valor } = E.pendurarConta(s, p.id);
-  s.earnedThisRun = 1e15;
-  const semFiado = JSON.parse(JSON.stringify(s)); semFiado.caderninho = [];
-  const n0 = E.sellStore(semFiado, T0 + 1000, 'bar');
-  const n = E.sellStore(s, T0 + 1000, 'bar');
-  assert.ok(n);
-  assert.deepEqual(n.caderninho, []);
-  assert.ok(Math.abs(n.cash - n0.cash - valor * CONFIG.calote.pendurar.vendaRecebe) < valor * 0.01, 'os 80% entram no caixa da loja nova');
-  const q = comCalote(E); E.pendurarConta(q.s, q.p.id);
-  const nova = E.restart(q.s, T0 + 1000);
-  assert.deepEqual(nova.caderninho || [], []);
-});
-
-test('caderninho: save antigo sem o campo', () => {
-  const E = eng(naoSome); const { s, p } = comCalote(E);
-  delete s.caderninho;
-  const v = E.deserialize(E.serialize(s), T0);
-  assert.doesNotThrow(() => E.advance(v, T0 + H));
-  assert.ok(E.pendurarConta(v, p.id));
-  assert.equal(E.caderninhoAReceber(v) > 0, true);
-});
-
-test('bar: FAQ fala do Bar e do fiado; o Shopping não é mais o último', () => {
+test('bar: FAQ fala do Bar e da conta pendurada; o Shopping não é mais o último', () => {
   const { faq } = require('../faq.js');
   const txt = JSON.stringify(faq(CONFIG));
   assert.match(txt, /Bar/);
-  assert.match(txt, /pendurar na conta/i);
+  assert.match(txt, /conta pendurada/i);
+  assert.match(txt, /caderninho/i);
+  assert.doesNotMatch(txt, /pendurar na conta/i);
   assert.doesNotMatch(txt, /É o último ramo/);
+});
+
+test('fiado: série 📒 conta os fiados cobrados no caderninho', () => {
+  const E = eng();
+  const s = bar(E);
+  assert.equal(CONFIG.series.fiados.icone, '📒');
+  E.caderninhoResult(s, 0); E.caderninhoResult(s, 2); E.caderninhoResult(s, 3);
+  assert.equal(s.stats.fiadosCobrados, 2);
+  assert.equal(E.seriesProgress(s, 'fiados').atual, 2);
 });

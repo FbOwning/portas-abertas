@@ -207,7 +207,7 @@ test('recomeço zera a empresa e mantém resistências e conquistas', () => {
   assert.ok(Object.values(n.upgrades).every((v) => v === 0) && Object.keys(n.upgrades).length === E.MELHORIAS.length);
   assert.equal(n.problems.length, 0);
   assert.equal(n.bankrupt, false);
-  assert.deepEqual(n.punishments, { boleto: 3, calote: 1, fiscal: 0 });
+  assert.deepEqual(n.punishments, { boleto: 3, calote: 1, fiscal: 0, fiado: 0 });
   assert.deepEqual(n.achievements, { fenix: true, faturamento: true });
   assert.equal(n.stats.bankruptcies, 1);
   assert.ok(Math.abs(E.resistance(n, 'boleto') - 0.5 * (1 - Math.pow(0.97, 3))) < 1e-12);

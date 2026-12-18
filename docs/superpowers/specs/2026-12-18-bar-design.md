@@ -96,3 +96,9 @@ A 13ª venda chega por volta do 30º dia de jogo no ritmo atual, então no come�
 - Números finais (ramo, peça, caderninho) calibrados no simulador; alvo acima.
 - Regra exata do caderninho na venda da loja e na falência (sugestão: venda recebe 80% do que falta; falência perde).
 - Desenho exato da cena, desde que tenha os elementos listados e nenhuma marca real.
+
+## Mudança depois da 1ª versão (18/12, pedido do dono)
+O "Pendurar na conta" (4ª opção do caloteiro, com caderninho que devolvia aos poucos) saiu. No lugar entrou um problema
+só do Bar, **📒 Conta pendurada** (`problemas.tipos.fiado`, peso 3, 25 min de vendas, `ramo: 'bar'`), com resistência
+**Freguês honesto** e minigame **Achar no caderninho** (`minigames.caderninho`: 3 rodadas de 6, 5 e 4 s, 6 nomes; 25% por
+nome achado, teto 85% com bônus) e série **📒 Caderninho em dia** (5/50/250). A TV sorteia programas fora do dia de jogo.

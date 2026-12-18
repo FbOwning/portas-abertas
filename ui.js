@@ -5,7 +5,9 @@
   const SAVE_KEY = 'portas-abertas-save-v1';
   const $ = (id) => document.getElementById(id);
 
-  const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️' };
+  // A resistência da conta pendurada só aparece para quem já chegou ao Bar
+  const tiposVisiveis = () => E.TIPOS.filter((t) => !C.problemas.tipos[t].ramo || s.ramo === C.problemas.tipos[t].ramo || (s.punishments[t] || 0) > 0);
+  const ICONES = { boleto: '🧾', calote: '🙅', fiscal: '🕵️', fiado: '📒' };
   const ICONES_MELHORIA = { estoque: '📦', divulgacao: '📣', atendimento: '🤝', contador: '🧮', lojaOnline: '💻', megafone: '📢',
     vitrineDecorada: '🪟', fornoMaior: '🔥', ilhaMaior: '🧺', espelhoGrande: '🪞', ferramentasNovas: '🧰', cadeiraPremium: '💺', motoRapida: '🛵', balcaoOrganizado: '📋',
     freezerMaior: '🧊', secadorPotente: '💨', moedorProfissional: '⚙️', fliperamaTurbo: '🕹️',
@@ -348,8 +350,6 @@
       <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
       ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
       ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}
-      ${r.caderninho && r.caderninho.recebido > 0 ? `<br>📒 O caderninho rendeu ${R$int(r.caderninho.recebido)}.` : ''}
-      ${r.caderninho && r.caderninho.sumiram ? `<br>📒 ${r.caderninho.sumiram.length > 1 ? `${r.caderninho.sumiram.length} clientes sumiram` : 'Um cliente sumiu'} e deixou a conta pendurada: −${R$int(r.caderninho.sumiram.reduce((a, c) => a + c.perdido, 0))}.` : ''}
       ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
       ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
@@ -397,7 +397,7 @@
   }
 
   function mostrarFalencia() {
-    const r = E.TIPOS.map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div></div>`).join('');
+    const r = tiposVisiveis().map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div></div>`).join('');
     const conq = Object.keys(s.achievements).length;
     abrir('falencia', `
       <h3>A loja nº ${s.run} quebrou</h3>
@@ -522,7 +522,7 @@
   const AGIOTA_5B = `<div class="novidade"><b>🕶️ O agiota chegou</b><span>Empresta até com <b>nome sujo</b> e no meio da crise, sem gastar ação. Mas os juros sobem toda hora e,
     se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
   const BAR_62 = `<div class="novidade"><b>🍺 Bar</b><span>Depois do Shopping (13ª venda) chega o <b>Bar</b>: boteco que lota de noite e mais ainda na sexta e no sábado.
-    Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E lá o cliente que não paga pode <b>📒 pendurar na conta</b>: ele paga aos poucos… se não sumir!</span></div>`;
+    Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E cuidado com a <b>📒 conta pendurada</b>: ache o nome do freguês no caderninho para ele pagar!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
@@ -1089,9 +1089,6 @@
       <div class="cartao acao-crise"><div class="emoji">😤</div>
         <div class="info"><div class="titulo">Tirar satisfação</div><div class="sub">${pct(sat.chance)} de chance: recebe tudo <b class="pos">+${R$int(ganho)}</b>. Se der ruim: <b class="neg">−${R$int(perda)}</b> e clientes com medo por ${sat.penalidade.minutos} min.</div></div>
         <div class="acoes"><button class="btn vermelho" data-acao="calote-satisfacao" data-id="${id}">Arriscar</button></div></div>
-      ${C.calote.pendurar && s.ramo === C.calote.pendurar.ramo ? `<div class="cartao acao-crise"><div class="emoji">📒</div>
-        <div class="info"><div class="titulo">Pendurar na conta</div><div class="sub">Sem minigame. Sai do caixa agora e ele devolve aos poucos em ${C.calote.pendurar.horas} h, mas ${pct(C.calote.pendurar.chanceSumir)} das vezes some no meio: perda média de uns <b>${R$int(cheio * C.calote.pendurar.chanceSumir * (1 - C.calote.pendurar.sumirAte / 2))}</b>.</div></div>
-        <div class="acoes"><button class="btn" data-acao="calote-pendurar" data-id="${id}">Pendurar</button></div></div>` : ''}
       <button class="btn grande claro" data-acao="fechar">Depois</button>`);
   }
 
@@ -1370,6 +1367,63 @@
     concluirProblema(j.id, r, `${j.acertos} de ${C.minigames.papelada.rodadas} papéis certos! Multa {d} menor.`, 'Nenhum papel certo. Multa cheia.');
   }
 
+  // ----- Conta pendurada (Bar): achar o nome do freguês no caderninho -----
+  const FREGUESES = ['Zé da Esquina', 'Tio Paulo', 'Galego', 'Dona Cida', 'Bigode', 'Juninho', 'Baiano', 'Careca', 'Alemão', 'Tião', 'Magrão', 'Dona Lurdes', 'Professor', 'Cabeludo'];
+  function abrirCaderninho(id) {
+    const p = s.problems.find((x) => x.id === id);
+    if (!p) return;
+    const g = C.minigames.caderninho;
+    abrir('minigame', `
+      <h3>📒 Conta pendurada</h3>
+      <p>Tem <b>${R$int(E.problemCost(s, p).total)}</b> de fiado no caderninho. Vão chegar ${g.rodadas} fregueses: ache o nome de cada um antes do tempo acabar. Cada nome achado traz uma parte de volta.</p>
+      <div id="jogoArea">
+        <div class="pedido" id="fiadoPedido">Abrindo o caderninho…</div>
+        <div class="meta-trilho"><i id="fiadoTempo" style="width:100%"></i></div>
+        <div class="caderninho" id="fiadoLista"></div>
+        <div class="legenda"><span id="fiadoRodada"></span><span id="fiadoAcertos">0 achados</span></div>
+      </div>`);
+    jogo = { tipo: 'fiado', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
+    jogo.timers.push(setTimeout(proximoFregues, 900));
+  }
+  function proximoFregues() {
+    const g = C.minigames.caderninho;
+    if (!jogo || jogo.tipo !== 'fiado') return;
+    if (jogo.rodada >= g.rodadas) return fimCaderninho();
+    jogo.rodada++;
+    const nomes = FREGUESES.slice().sort(() => Math.random() - 0.5).slice(0, g.nomes);
+    jogo.alvo = Math.floor(Math.random() * nomes.length);
+    jogo.aberta = true;
+    $('fiadoPedido').innerHTML = `🙋 "Opa, aqui é <b>${nomes[jogo.alvo]}</b>! Quanto eu devo?"`;
+    $('fiadoLista').innerHTML = nomes.map((n, i) => `<button class="linha-fiado" data-acao="fiado-nome" data-i="${i}"><span>${n}</span><i></i><b>R$ ${10 + Math.floor(Math.random() * 60)}</b></button>`).join('');
+    $('fiadoRodada').textContent = `Freguês ${jogo.rodada} de ${g.rodadas}`;
+    const seg = g.segundosPorRodada[Math.min(jogo.rodada - 1, g.segundosPorRodada.length - 1)];
+    const barra = $('fiadoTempo');
+    barra.style.transition = 'none'; barra.style.width = '100%'; void barra.offsetWidth;
+    barra.style.transition = `width ${seg}s linear`; barra.style.width = '0%';
+    clearTimeout(jogo.prazo);
+    jogo.prazo = setTimeout(() => escolherNome(-1), seg * 1000);
+    jogo.timers.push(jogo.prazo);
+  }
+  function escolherNome(i) {
+    if (!jogo || jogo.tipo !== 'fiado' || !jogo.aberta) return;
+    jogo.aberta = false;
+    clearTimeout(jogo.prazo);
+    const certo = i === jogo.alvo;
+    if (certo) jogo.acertos++;
+    Som.tocar(certo ? 'sucesso' : 'falha');
+    const b = document.querySelector(`#fiadoLista [data-i="${i}"]`);
+    if (b) b.classList.add(certo ? 'certo' : 'errado');
+    $('fiadoAcertos').textContent = `${jogo.acertos} achado(s)`;
+    $('fiadoPedido').innerHTML = certo ? '<span class="pos">✓ Pagou o que devia!</span>' : i < 0 ? '<span class="neg">⏰ Ele saiu de fininho…</span>' : '<span class="neg">✗ Nome errado, ele se fez de bobo</span>';
+    jogo.timers.push(setTimeout(proximoFregues, 800));
+  }
+  function fimCaderninho() {
+    const j = jogo;
+    const r = E.caderninhoResult(s, j.acertos);
+    jogo = null;
+    concluirProblema(j.id, r, `${j.acertos} de ${C.minigames.caderninho.rodadas} fregueses pagaram! Fiado {d} menor.`, 'Ninguém pagou. Fiado perdido.');
+  }
+
   // ----- Evento "Entrega chegou": arrumar o estoque -----
   function abrirEstoque() {
     const e = E.eventActive(s);
@@ -1581,6 +1635,7 @@
       case 'negociar': {
         const p = s.problems.find((x) => x.id === id);
         if (p && p.type === 'calote') abrirCalote(id);
+        else if (p && p.type === 'fiado') abrirCaderninho(id);
         else if (p && p.type === 'fiscal') abrirPapelada(id);
         else abrirMinigame(id);
         break;
@@ -1590,15 +1645,6 @@
       case 'calote-cobrador': {
         if (E.chamarCobrador(s, id)) { aviso(`🧑‍💼 O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
         fechar(); depoisDeAcao();
-        break;
-      }
-      case 'calote-pendurar': {
-        const r = E.pendurarConta(s, id);
-        if (!r) break;
-        fechar();
-        aviso(`📒 Pendurado no caderninho: ${R$int(r.valor)} a receber em ${C.calote.pendurar.horas} h.`);
-        Som.tocar('sucesso');
-        salvar(); depoisDeAcao();
         break;
       }
       case 'calote-satisfacao': {
@@ -1662,6 +1708,7 @@
         break;
       }
       case 'papel': escolherPapel(Number(b.dataset.i)); break;
+      case 'fiado-nome': escolherNome(Number(b.dataset.i)); break;
       case 'caixa-estoque': pegarCaixa(b); break;
       case 'entrega': abrirEstoque(); break;
       case 'mg-tocar': tocarMinigame(); break;
@@ -2065,7 +2112,6 @@
     $('despesas').textContent = R$(E.expensesPerMin(s));
     const extras = [];
     if ((s.rede || []).length) extras.push(`🏪 Rede: ${s.rede.length} loja${s.rede.length > 1 ? 's' : ''} · ${s.crisis || s.bankrupt ? 'parada na crise' : `+${R$(E.networkPerMin(s))}/min`}`);
-    if (E.caderninhoAReceber(s) > 0) extras.push(`📒 Caderninho: ${R$int(E.caderninhoAReceber(s))} a receber`);
     if (s.divida > 0) extras.push(`🏦 Dívida: ${R$int(s.divida)} (${Math.round(100 * (C.crise.acoes.emprestimo.divida.parteDasVendas + E.bonus(s, 'dividaMaisRapida')))}% das vendas pagam)`);
     const txtExtras = extras.join(' · ');
     $('infoRede').hidden = !txtExtras;
@@ -2120,7 +2166,7 @@
         <div class="info"><div class="titulo">${def.nome}${p.protestado ? ' <span class="selo-protesto">PROTESTO</span>' : ''}</div>
           <div class="sub" data-sub="${p.id}"></div></div>
         <div class="acoes">
-          <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis' }[p.type]}</button>
+          <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis', fiado: 'Caderninho' }[p.type]}</button>
           <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar</button>
         </div></div>`;
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
@@ -2143,7 +2189,7 @@
     }).join(''));
 
     // Resistências
-    trocar('resistencias', E.TIPOS.map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div>${barra(E.resistance(s, t), C.resistenciaMaxima)}</div>`).join(''));
+    trocar('resistencias', tiposVisiveis().map((t) => `<div class="resist"><div class="pct">${menosPct(E.resistance(s, t))}</div><div class="nome">${C.problemas.tipos[t].resistencia}</div>${barra(E.resistance(s, t), C.resistenciaMaxima)}</div>`).join(''));
 
     // Conquistas: séries (4a), secretas e as antigas, com barra de progresso (só redesenha com a aba aberta)
     if (abaAtual === 'progresso' || !ultimo.conquistas) {
@@ -2259,9 +2305,8 @@
     }
     if (r.rivalAbriu) { cena.evento('rival-abriu'); if (!r.offline) { aviso(`🥊 Abriu a ${r.rivalAbriu} do outro lado da rua!`); Som.tocar('alerta'); } }
     if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);
-    if (!r.offline && r.caderninho && r.caderninho.sumiram) { aviso(`📒 O cliente sumiu e deixou a conta pendurada! −${R$int(r.caderninho.sumiram.reduce((a, c) => a + c.perdido, 0))}`, 'erro'); Som.tocar('falha'); }
     if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
-    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || (r.caderninho && r.caderninho.sumiram) || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
+    if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }

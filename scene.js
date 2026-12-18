@@ -1233,7 +1233,7 @@
           if (dados.custo) this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 90);
           break;
         case 'pagar': {
-          const emo = { boleto: '🧾', calote: '😤', fiscal: '😓' }[dados.tipo] || '💸';
+          const emo = { boleto: '🧾', calote: '😤', fiscal: '😓', fiado: '📒' }[dados.tipo] || '💸';
           if (f) f.emote(emo, 1500);
           this.moeda(true);
           this.flutuar('−' + this.formatar(dados.valor), 'gasto', this.balcaoX + 10, 90);

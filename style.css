@@ -1411,3 +1411,14 @@ body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: trans
 .cena.ramo-bar .funcionario .pano { display: inline; }
 .cena.ramo-bar .tv .prog-ico { font-style: normal; }
 .cena.ramo-bar .tv .prog-txt { margin-top: 2px; padding: 0 3px; font: 800 5.5px/8px system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.4); border-radius: 2px; letter-spacing: .3px; }
+
+/* Minigame da conta pendurada: página de caderno pautado */
+.caderninho { margin: 12px 0 6px; padding: 6px 8px 6px 26px; border-radius: 10px; border: 1px solid #d8cfb8; position: relative;
+  background: linear-gradient(90deg, transparent 18px, rgba(200,69,47,.45) 18px 19px, transparent 19px), #fffbea; }
+.linha-fiado { display: flex; align-items: baseline; gap: 4px; width: 100%; padding: 7px 2px; border: 0; border-bottom: 1px solid #b9cde6; background: none;
+  font: 600 16px/1.2 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif; color: #2a3b6b; text-align: left; }
+.linha-fiado i { flex: 1; border-bottom: 2px dotted #b0a690; }
+.linha-fiado b { color: #c8452f; font-weight: 700; }
+.linha-fiado:active { background: #fff3c4; }
+.linha-fiado.certo { background: #d9f2df; }
+.linha-fiado.errado { background: #fbe0db; text-decoration: line-through; }

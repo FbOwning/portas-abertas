@@ -589,6 +589,11 @@
           nome: 'Fiscalização', punicao: 'Multa', resistencia: 'Multa mais leve',
           peso: 2, valorEmMinutosDeVenda: 35,
         },
+        // Só no Bar: o freguês pendurou e não volta para pagar. Resolve achando o nome no caderninho.
+        fiado: {
+          nome: 'Conta pendurada', punicao: 'Fiado perdido', resistencia: 'Freguês honesto',
+          peso: 3, valorEmMinutosDeVenda: 25, ramo: 'bar',
+        },
       },
     },
 
@@ -686,15 +691,13 @@
       cobrador: { minutos: 15, recupera: [0.85, 1], comissao: 0.25 },
       // Tirar satisfação: com "chance" recebe tudo + ganho; senão paga o calote cheio + multa e os clientes ficam com medo
       satisfacao: { chance: 0.65, ganho: 0.20, multa: 0.30, penalidade: { tipo: 'medo', clientes: 0.70, minutos: 5 } },
-      // Pendurar na conta (só no Bar, 6.2): o fiado volta aos poucos em "horas"; com "chanceSumir" o cliente some num momento
-      // da 1ª parte ("sumirAte" das horas) e o resto se perde. Média ~80%. Na venda da loja, a nova recebe "vendaRecebe" do que falta.
-      pendurar: { ramo: 'bar', horas: 4, chanceSumir: 0.25, sumirAte: 0.5, vendaRecebe: 0.8 },
     },
 
     // ---------- Minigames ----------
     minigames: {
       // cliente que não paga: até 65%; com Lábia e bônus, nunca passa de tetoComBonus (só neste minigame)
       cobranca: { segundos: 4, toquesParaMaximo: 32, descontoMaximo: 0.65, tetoComBonus: 0.75 },
+      caderninho: { rodadas: 3, segundosPorRodada: [6, 5, 4], nomes: 6, descontoMaximo: 0.75, tetoComBonus: 0.85 }, // conta pendurada: 25% por nome achado
       papelada: { rodadas: 3, segundosPorRodada: 3, descontoMaximo: 0.75, tetoComBonus: 0.85 }, // fiscalização: 25% por papel; com Lábia e bônus, até 85%
       estoque:  { segundos: 10, minutosDeVendaPorCaixa: 1.5 },                // evento "Entrega"
     },
@@ -722,6 +725,7 @@
       ramos:      { nome: 'Faz de tudo',           icone: '🧭', categoria: 'Lojas', unidade: 'ramos diferentes', metas: [3, 6, 10], titulo: 'Explorador de negócios' },
       encomendas: { nome: 'Entrega garantida',     icone: '📦', categoria: 'Loja', unidade: 'encomendas entregues', metas: [10, 100, 500], titulo: 'Lenda das encomendas' },
       pecas:      { nome: 'Mão na massa',          icone: '🪄', categoria: 'Loja', unidade: 'toques nas peças', metas: [50, 400, 2500], titulo: 'Artesão' },
+      fiados:     { nome: 'Caderninho em dia',     icone: '📒', categoria: 'Problemas', unidade: 'fiados cobrados no Bar', metas: [5, 50, 250], titulo: 'Rei do fiado' },
       rivais:     { nome: 'Briga de rua',          icone: '🥊', categoria: 'Lojas', unidade: 'rivais vencidos', metas: [1, 5, 15], titulo: 'Terror da concorrência' },
       sequencia:  { nome: 'Todo santo dia',        icone: '📅', categoria: 'Constância', unidade: 'dias seguidos (recorde)', metas: [3, 7, 30], titulo: 'Fiel escudeiro' },
     },

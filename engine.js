@@ -1,7 +1,7 @@
 // Motor do jogo: só regras, sem tela. Tudo aqui é testável no Node.
 (function (root) {
   const MIN = 60 * 1000;
-  const TIPOS = ['boleto', 'calote', 'fiscal'];
+  const TIPOS = ['boleto', 'calote', 'fiscal', 'fiado'];
   const SAVE_VERSION = 1;
 
   function createEngine(C, rng) {
@@ -54,7 +54,7 @@
         earnedThisRun: 0,
         crisis: null,       // { used: {acao: true}, startedAt }
         bankrupt: false,    // falência: espera o recomeço
-        punishments: carry.punishments || { boleto: 0, calote: 0, fiscal: 0 },
+        punishments: { boleto: 0, calote: 0, fiscal: 0, fiado: 0, ...(carry.punishments || {}) },
         resistenciaPiso: carry.resistenciaPiso || {}, // resistência de quem jogava antes da curva nova (17/12): ninguém perde
         achievements,
         stats: carry.stats || { problemsResolved: 0, crisesSurvived: 0, bankruptcies: 0, perfects: 0, totalEarned: 0 },
@@ -69,7 +69,6 @@
         divida: carry.divida || 0, // saldo do empréstimo, pago com parte das vendas (passa para a loja nova)
         dividaJuros: carry.dividaJuros || 0, // quanto da dívida é juros (para o desconto de quitar)
         aVista: carry.aVista || null,        // empréstimo à vista { saldo, ate } (passa para a loja nova)
-        caderninho: [],                      // fiados do Bar { id, valor, recebido, inicio, pagoAte, fim, someEm } (só desta loja)
         rival: null,                         // concorrente da loja atual { nome, desde, ate, tentarEm, status } (só desta loja)
         agiota: carry.agiota || null,        // dívida com o agiota { principal, desde, proximaVisita } (nunca some)
         familiaDia: carry.familiaDia || '', // último dia em que a família ajudou
@@ -232,9 +231,7 @@
       if (s.cash < goal(s) * 0.01) c.stats.vendaApertada = true;
       c.rede = [...(s.rede || []), { nome, ramo: s.ramo, porMin: baseSalesPerMin(s) * C.rede.fracao }];
       if (ramo && ramoLiberado(s, ramo, 1)) c.ramo = ramo;
-      const n = newGame(now, c);
-      n.cash += caderninhoAReceber(s) * C.calote.pendurar.vendaRecebe; // o fiado que falta: a loja nova recebe 80% na hora
-      return n;
+      return newGame(now, c);
     }
 
     // ---------- Nome da loja ----------
@@ -314,7 +311,7 @@
     function guardiaoEspanta(s, report) {
       if (!faiscaAtivo(s) || !s.daily.day || s.faisca.guardiaoDia === s.daily.day) return false;
       s.faisca.guardiaoDia = s.daily.day;
-      report.guardiao = pickType();
+      report.guardiao = pickType(s);
       s.stats.faiscaEspantou = (s.stats.faiscaEspantou || 0) + 1;
       return true;
     }
@@ -831,18 +828,20 @@
       return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * ramoRaro * MIN;
     }
 
-    function pickType() {
+    // Problema sorteado pelo peso; tipos com "ramo" só saem naquele ramo (a conta pendurada só no Bar)
+    function pickType(s) {
       const tipos = C.problemas.tipos;
-      const total = TIPOS.reduce((a, t) => a + tipos[t].peso, 0);
+      const ok = TIPOS.filter((t) => tipos[t] && (!tipos[t].ramo || (s && s.ramo === tipos[t].ramo)));
+      const total = ok.reduce((a, t) => a + tipos[t].peso, 0);
       let r = rng() * total;
-      for (const t of TIPOS) { r -= tipos[t].peso; if (r < 0) return t; }
-      return TIPOS[TIPOS.length - 1];
+      for (const t of ok) { r -= tipos[t].peso; if (r < 0) return t; }
+      return ok[ok.length - 1];
     }
 
     function maxPending(s) { return C.problemas.maximoPendentes + bonus(s, 'pendenciasExtra'); }
 
     function makeProblem(s, t, type) {
-      type = type || pickType();
+      type = type || pickType(s);
       const def = C.problemas.tipos[type];
       const amount = Math.round(baseSalesPerMin(s) * def.valorEmMinutosDeVenda);
       const p = { id: s.nextId++, type, amount, createdAt: t };
@@ -1124,46 +1123,6 @@
       return { ok: false, valor };
     }
 
-    // ---------- Pendurar na conta (Bar, 6.2) ----------
-    function pendurarConta(s, id) {
-      const cp = C.calote.pendurar;
-      if (!cp || s.ramo !== cp.ramo || s.crisis || s.bankrupt) return null;
-      const p = s.problems.find((x) => x.id === id);
-      if (!p || p.type !== 'calote' || p.cobrador) return null;
-      const valor = problemCost(s, p, 0).total, inicio = s.lastTick, fim = inicio + cp.horas * 60 * MIN;
-      const someEm = rng() < cp.chanceSumir ? inicio + rng() * cp.sumirAte * (fim - inicio) : null;
-      // O calote sai do caixa agora (como nas outras opções); o caderninho devolve aos poucos
-      s.cash -= valor;
-      s.problems = s.problems.filter((x) => x.id !== p.id);
-      s.stats.problemsResolved += 1;
-      checkCrisis(s);
-      s.caderninho = s.caderninho || [];
-      s.caderninho.push({ id: p.id, valor, recebido: 0, inicio, pagoAte: inicio, fim, someEm });
-      return { valor };
-    }
-    function caderninhoAReceber(s) {
-      return (s.caderninho || []).reduce((a, f) => a + f.valor - f.recebido, 0);
-    }
-    // Paga o fiado até "t" (linear entre inicio e fim; quem some leva o resto)
-    function caderninhoTick(s, t, report) {
-      if (!s.caderninho || !s.caderninho.length) return;
-      let recebido = 0; const sumiram = [];
-      for (const f of s.caderninho) {
-        const ate = Math.min(t, f.fim, f.someEm == null ? Infinity : f.someEm);
-        if (ate > f.pagoAte) { const v = f.valor * (ate - f.pagoAte) / (f.fim - f.inicio); f.recebido += v; f.pagoAte = ate; recebido += v; }
-        if (f.someEm != null && t >= f.someEm) sumiram.push({ id: f.id, perdido: f.valor - f.recebido });
-      }
-      s.caderninho = s.caderninho.filter((f) => !(f.someEm != null && t >= f.someEm) && t < f.fim);
-      if (!recebido && !sumiram.length) return;
-      s.cash += recebido;
-      const r = report.caderninho = report.caderninho || { recebido: 0 };
-      r.recebido += recebido;
-      if (sumiram.length) r.sumiram = (r.sumiram || []).concat(sumiram);
-    }
-    function caderninhoEspera(s, dt) { // loja parada (crise/falência): o fiado espera
-      for (const f of s.caderninho || []) { f.inicio += dt; f.pagoAte += dt; f.fim += dt; if (f.someEm != null) f.someEm += dt; }
-    }
-
     function checkCrisis(s) {
       if (!s.crisis && !s.bankrupt && s.cash <= 0) {
         s.crisis = { used: {}, startedAt: s.lastTick };
@@ -1195,7 +1154,6 @@
         s.nextOrderAt += dt;
         if (s.order) s.order.ate += dt;
         for (const p of s.problems) if (p.cobrador) p.cobrador.volta += dt; // loja parada: o cobrador espera
-        caderninhoEspera(s, dt);          // e o fiado também
         if (s.aVista) s.aVista.ate += dt; // e o prazo do banco também
         protestoTick(s, now, report);     // o cartório não espera
         s.lastTick = now;
@@ -1282,9 +1240,6 @@
       // O cobrador trabalha também além do limite de horas fora; na crise ele espera
       if (s.crisis || s.bankrupt) { for (const p of s.problems) if (p.cobrador) p.cobrador.volta += now - t; }
       else if (proximaVoltaCobrador(s) <= now) { cobradoresVoltam(s, now, report); if (checkCrisis(s)) report.crisis = true; }
-      // O fiado também corre além do limite de horas fora; na crise ele espera
-      if (s.crisis || s.bankrupt) { caderninhoTick(s, t, report); caderninhoEspera(s, now - t); }
-      else caderninhoTick(s, now, report);
       // Dívida paga com as vendas: os juros diminuem junto; se acabou, conta como quitada
       if (dividaAntes > 0 && s.divida < dividaAntes) {
         s.dividaJuros = (s.dividaJuros || 0) * (s.divida / dividaAntes);
@@ -1409,6 +1364,15 @@
     // Fiscalização: achar o papel certo em cada rodada
     function papeladaResult(s, acertos) {
       const g = C.minigames.papelada;
+      const discount = Math.min(g.tetoComBonus || 1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
+      s.stats.negotiations = (s.stats.negotiations || 0) + 1;
+      return { discount, perfect: acertos >= g.rodadas };
+    }
+
+    // Conta pendurada: achar o nome do freguês no caderninho em cada rodada
+    function caderninhoResult(s, acertos) {
+      const g = C.minigames.caderninho;
+      if (acertos > 0) s.stats.fiadosCobrados = (s.stats.fiadosCobrados || 0) + 1;
       const discount = Math.min(g.tetoComBonus || 1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect: acertos >= g.rodadas };
@@ -1641,6 +1605,7 @@
         case 'encomendas': return st.orders || 0;
         case 'pecas': return st.pecaToques || 0;
         case 'rivais': return st.rivaisVencidos || 0;
+        case 'fiados': return st.fiadosCobrados || 0;
         case 'sequencia': return Math.max(st.melhorSequencia || 0, (s.daily && s.daily.streak) || 0);
         default: return 0;
       }
@@ -1910,7 +1875,7 @@
       newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      goalForWins, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
@@ -1919,7 +1884,6 @@
       pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
-      pendurarConta, caderninhoAReceber,
       ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,
     };
   }
