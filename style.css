@@ -1426,6 +1426,7 @@ body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: trans
 /* Personalização (6.3) */
 .previa-dono { display: flex; justify-content: center; margin: 4px 0; }
 .previa-dono svg { width: 80px; height: 144px; }
+.previa-dono .boca.triste, .previa-dono .sacola { display: none; }
 .previa-loja { position: relative; margin: 4px auto; max-width: 260px; height: 96px; border-radius: 10px; overflow: hidden;
   background: linear-gradient(#f3e6cf 70%, #c9a77c 70%); border: 1px solid var(--linha); }
 .pl-letreiro { margin: 6px auto 0; width: 80%; text-align: center; color: #fff; font-weight: 800; font-size: 13px; padding: 3px 6px;
@@ -1452,3 +1453,31 @@ body.menos-animacao .cena.ramo-bar.ev-jogoTv .gol { opacity: 1; transform: trans
 .vis-op.bloqueado { opacity: .6; cursor: default; }
 .vis-amostra { display: block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.2); }
 body.escuro .previa-loja { background: linear-gradient(#3a342b 70%, #5a4630 70%); }
+/* Personalização na cena (6.3) */
+.cena .letreiro.vis-vermelho, .cena .letreiro.vis-azul, .cena .letreiro.vis-roxo, .cena .letreiro.vis-preto { color: #fff !important; border-color: rgba(0,0,0,.45); }
+.cena .letreiro.vis-vermelho { background: linear-gradient(#d65a43, #b63a27); }
+.cena .letreiro.vis-azul { background: linear-gradient(#2f63b3, #1d4688); }
+.cena .letreiro.vis-roxo { background: linear-gradient(#8130b0, #5c1585); }
+.cena .letreiro.vis-preto { background: linear-gradient(#333, #161616); color: #f2c230 !important; }
+.cena .letreiro.vis-neon { background: #1b1030; border-color: #ff5fd8; color: #ffd6f6 !important;
+  text-shadow: 0 0 4px #ff4fd8, 0 0 9px #ff4fd8; box-shadow: 0 0 6px #ff4fd8, 0 0 12px rgba(178,59,255,.7), inset 0 0 6px rgba(255,79,216,.5);
+  animation: neon 4s infinite; }
+@keyframes neon { 0%, 86%, 92%, 100% { opacity: 1; } 88%, 90% { opacity: .55; } }
+.cena .letreiro.vis-neon.novo { animation: letreiro .7s cubic-bezier(.3,1.6,.5,1), neon 4s .7s infinite; }
+.cena .tapete.t-listrado { border-radius: 3px; height: 14px; bottom: 10px;
+  background: repeating-linear-gradient(90deg, #c8452f 0 9px, #f2e3c6 9px 18px); box-shadow: 0 0 0 2px #9e3424 inset; }
+.cena .tapete.t-liso { background: radial-gradient(ellipse, #4f7a5f 0 62%, #3b5e48 62% 70%, transparent 71%); }
+.cena .tapete.t-vermelho { border-radius: 2px; height: 14px; bottom: 10px; opacity: 1; left: calc(42% + 30px); right: 22px; width: auto;
+  background: linear-gradient(90deg, #f2c230 0 3px, #b3141c 3px calc(100% - 3px), #f2c230 calc(100% - 3px));
+  box-shadow: 0 -2px 0 #f2c230 inset, 0 2px 0 #f2c230 inset, 0 2px 3px rgba(0,0,0,.25); }
+.cena .planta svg { display: block; margin-top: -4px; }
+.cena .sino svg { display: block; }
+.cena .sino.esp { top: -23px; right: -12px; }
+.cena .planta.esp, .cena .sino.esp { opacity: 1; transform: none; }
+.cena .sino .patinha { transform-origin: 16.5px 15px; animation: acena 1.6s ease-in-out infinite; }
+@keyframes acena { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+.cena .parede-itens .quadro-vis { display: block; align-self: flex-end; }
+.cena .parede-itens .quadro-vis svg { display: block; width: 22px; height: auto; }
+.cena.ramo-bar .parede-itens .quadro-vis { display: none; }
+body.menos-animacao .cena .letreiro.vis-neon, body.menos-animacao .cena .sino .patinha { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cena .letreiro.vis-neon, .cena .sino .patinha { animation: none !important; } }

@@ -136,6 +136,8 @@
       ${h.atras}
       <path d="M10 33 q0 -7 7 -7 h6 q7 0 7 7 v13 q0 5 -5 5 h-10 q-5 0 -5 -5z" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".7"/>
       <path d="M16 26.4 l4 4 l4 -4" fill="none" stroke="${c.gola || 'rgba(255,255,255,.55)'}" stroke-width="${c.gola ? 2 : 1.2}" stroke-linecap="round"/>
+      ${c.terno ? `<path d="M16 26.4 l4 7 l4 -7z" fill="#fffdf8"/><path d="M19.1 28.4 h1.8 l.9 9.5 l-1.8 2.2 l-1.8 -2.2z" fill="#b3262c"/><path d="M14.6 27 l5.4 9 M25.4 27 l-5.4 9" stroke="#1d2029" stroke-width="1.6" stroke-linecap="round"/>` : ''}
+      ${c.florida ? `<g class="flores">${[[13.5, 31], [22, 30], [26.5, 37.5], [16, 39], [23, 45], [12.5, 45.5]].map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r="1.4" cx="0" cy="-1.5" fill="#fff6e0"/><circle r="1.4" cx="1.5" cy="0" fill="#fff6e0"/><circle r="1.4" cx="0" cy="1.5" fill="#fff6e0"/><circle r="1.4" cx="-1.5" cy="0" fill="#fff6e0"/><circle r="1" fill="#f2b632"/></g>`).join('')}<path d="M10.5 36 q3 -2 4 1 M27 31 q2 2 1 4" stroke="#3c9d57" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` : ''}
       ${c.avental ? `<path d="M13 33 h14 v13 a4 4 0 0 1 -4 4 h-6 a4 4 0 0 1 -4 -4z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".5"/><rect x="16" y="39" width="8" height="5" rx="1.5" fill="none" stroke="${c.roupa}" stroke-width=".9"/><g class="pano"><path d="M25 26.5 q4 .5 5 4 l-1.5 7 l-3.2 -.6z" fill="#fffdf8" stroke="${CONTORNO}" stroke-width=".4"/><path d="M26.6 28.5 l3 .9 M26 31.5 l3 .9" stroke="#2c5fb3" stroke-width=".8"/></g>` : ''}
       <g class="sacola"><rect x="27" y="40" width="10" height="11" rx="2" fill="#d8a937" stroke="#a37b1f" stroke-width=".7"/><path d="M29.5 40 v-3 a2.5 2.5 0 0 1 5 0 v3" stroke="#a37b1f" stroke-width="1.4" fill="none"/></g>
       <g class="braco"><rect x="26" y="28" width="5.5" height="16" rx="2.7" fill="${c.roupa}" stroke="${CONTORNO}" stroke-width=".6"/><circle cx="28.7" cy="44" r="3" fill="${c.pele}"/></g>
@@ -143,6 +145,8 @@
       <circle cx="20" cy="15" r="10.5" fill="${c.pele}" stroke="${CONTORNO}" stroke-width=".7"/>
       <ellipse cx="10.4" cy="16" rx="1.8" ry="2.4" fill="${c.pele}" stroke="${CONTORNO}" stroke-width=".5"/>
       ${h.frente}
+      ${c.chapeu === 'palha' ? `<g class="chapeu-palha"><ellipse cx="20" cy="8.6" rx="15" ry="3.2" fill="#e8c56a" stroke="#a9832f" stroke-width=".6"/><path d="M12.5 8.6 q0 -7.2 7.5 -7.2 q7.5 0 7.5 7.2z" fill="#efcf7a" stroke="#a9832f" stroke-width=".6"/><path d="M12.7 7 h14.6" stroke="#c8452f" stroke-width="1.8"/><path d="M8 9.5 l3 .6 M32 9.5 l-3 .6 M15 4.5 l1.5 1 M24 4 l-1 1.3" stroke="#a9832f" stroke-width=".5"/></g>` : ''}
+      ${c.chapeu === 'coroa' ? `<g class="coroa-dono"><path d="M11 10.5 l1.2 -8 l4.2 4.4 l3.6 -6.4 l3.6 6.4 l4.2 -4.4 l1.2 8z" fill="#f2c230" stroke="#a37b1f" stroke-width=".7" stroke-linejoin="round"/><rect x="11" y="8.6" width="18" height="2.6" rx="1" fill="#e0a91f" stroke="#a37b1f" stroke-width=".5"/><circle cx="20" cy="4.4" r="1.2" fill="#d9443b"/><circle cx="14.2" cy="9.9" r=".9" fill="#2f8f9d"/><circle cx="20" cy="9.9" r=".9" fill="#d9443b"/><circle cx="25.8" cy="9.9" r=".9" fill="#2f8f9d"/></g>` : ''}
       ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
       ${c.oculos ? `<g fill="none" stroke="#2a2522" stroke-width=".9"><circle cx="21.5" cy="15.5" r="2.6"/><circle cx="27.4" cy="15.5" r="2.6"/><path d="M24.1 15.5 h0.7"/></g>` : ''}
       ${c.escuros ? `<g class="escuros"><path d="M17.6 13.6 h7.4 v2.2 q0 2.4 -3.7 2.4 q-3.7 0 -3.7 -2.4z M24.4 13.6 h6.2 v2.2 q0 2.4 -3.1 2.4 q-3.1 0 -3.1 -2.4z" fill="#111"/><path d="M11 14.6 h6.8 M24.6 14 h.4" stroke="#111" stroke-width="1"/><path d="M19 14.6 l1.6 0" stroke="rgba(255,255,255,.6)" stroke-width=".7" stroke-linecap="round"/></g>` : ''}
@@ -157,6 +161,15 @@
       <circle cx="29" cy="19" r="1.8" fill="#f08a8a" opacity=".45"/><circle cx="18.6" cy="19" r="1.5" fill="#f08a8a" opacity=".35"/>
     </svg>`;
   }
+
+  // Itens da loja personalizada (6.3), no traço da cena
+  const SVG_LOJA = {
+    samambaia: `<svg viewBox="0 0 28 26" width="28" height="26" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M14 15 q-9 -2 -12 4" stroke="#3c8f4a" stroke-width="2"/><path d="M14 15 q9 -2 12 4" stroke="#3c8f4a" stroke-width="2"/><path d="M14 15 q-6 -8 -11 -7" stroke="#4fa85a" stroke-width="2"/><path d="M14 15 q6 -8 11 -7" stroke="#4fa85a" stroke-width="2"/><path d="M14 15 v-12" stroke="#5bb865" stroke-width="2"/><path d="M14 15 q-3 -9 -6 -11 M14 15 q3 -9 6 -11" stroke="#3c8f4a" stroke-width="1.6"/></g><path d="M8 15 h12 l-1.6 9 a1.5 1.5 0 0 1 -1.5 1.2 h-5.8 a1.5 1.5 0 0 1 -1.5 -1.2z" fill="#c9673a" stroke="#7a3c1f" stroke-width=".6"/><rect x="7.4" y="14" width="13.2" height="2.6" rx="1" fill="#d97a48" stroke="#7a3c1f" stroke-width=".5"/></svg>`,
+    sorte: `<svg viewBox="0 0 22 24" width="22" height="24" aria-hidden="true"><ellipse cx="11" cy="17" rx="7.5" ry="6.5" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7"/><circle cx="11" cy="9" r="6.5" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7"/><path d="M5.6 6 l.6 -5 l3.6 3.4 M16.4 6 l-.6 -5 l-3.6 3.4" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7" stroke-linejoin="round"/><path d="M6.6 3 l.3 -1.6 l1.5 1.4z M15.4 3 l-.3 -1.6 l-1.5 1.4z" fill="#f08a8a"/><path d="M8 8.6 q1 1 2 0 M12 8.6 q1 1 2 0" stroke="#2a2522" stroke-width=".7" fill="none" stroke-linecap="round"/><path d="M10.3 11 q.7 .7 1.4 0" stroke="#2a2522" stroke-width=".6" fill="none"/><circle cx="7" cy="10.5" r=".9" fill="#f08a8a" opacity=".6"/><circle cx="15" cy="10.5" r=".9" fill="#f08a8a" opacity=".6"/><path d="M5 14.5 h12" stroke="#c8452f" stroke-width="1.6"/><circle cx="11" cy="16.4" r="1.4" fill="#f2c230" stroke="#a37b1f" stroke-width=".4"/><ellipse cx="11" cy="20.5" rx="3" ry="2.2" fill="#f2c230" stroke="#a37b1f" stroke-width=".5"/><g class="patinha"><path d="M16.5 15 q3.5 -1 3.6 -6" stroke="#3a2a20" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M16.5 15 q3.5 -1 3.6 -6" stroke="#fffdf8" stroke-width="2.4" stroke-linecap="round" fill="none"/></g></svg>`,
+    trofeu: `<svg viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path d="M5 3 h10 v5 a5 5 0 0 1 -10 0z" fill="#f2c230" stroke="#a37b1f" stroke-width=".7"/><path d="M5 4.5 h-2.6 q-.4 5 3.2 5.6 M15 4.5 h2.6 q.4 5 -3.2 5.6" fill="none" stroke="#a37b1f" stroke-width="1.1"/><path d="M8.6 12.6 h2.8 v4.2 h-2.8z" fill="#e0a91f" stroke="#a37b1f" stroke-width=".5"/><rect x="5.5" y="16.6" width="9" height="3" rx=".8" fill="#e0a91f" stroke="#a37b1f" stroke-width=".5"/><rect x="4.5" y="19.4" width="11" height="3.4" rx="1" fill="#6b4430" stroke="#3a2a20" stroke-width=".5"/><path d="M7 5 v3" stroke="#fff6c8" stroke-width="1.2" stroke-linecap="round"/><path d="M10 6.2 l.8 1.6 l1.7 .2 l-1.3 1.1 l.4 1.7 l-1.6 -.9 l-1.6 .9 l.4 -1.7 l-1.3 -1.1 l1.7 -.2z" fill="#fff6c8"/></svg>`,
+    paisagem: `<svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><rect x=".8" y=".8" width="24.4" height="18.4" rx="1.2" fill="#8a5a36" stroke="#5b3a22" stroke-width=".6"/><rect x="3" y="3" width="20" height="14" fill="#bfe3f2"/><circle cx="18" cy="6.6" r="2" fill="#f2c230"/><path d="M3 17 l6 -8 l4 5 l3 -3 l7 6z" fill="#4f8f5a"/><path d="M3 17 l6 -8 l2 2.6 l-3 4.4z" fill="#3c7a48"/></svg>`,
+    dourado: `<svg viewBox="0 0 26 22" width="26" height="22" aria-hidden="true"><rect x=".6" y=".6" width="24.8" height="20.8" rx="2" fill="#f2c230" stroke="#a37b1f" stroke-width=".8"/><rect x="2.4" y="2.4" width="21.2" height="17.2" rx="1" fill="none" stroke="#fff1a8" stroke-width=".7"/><rect x="4" y="4" width="18" height="14" fill="#3b2a45"/><circle cx="13" cy="13" r="5.5" fill="#f08a3a"/><path d="M4 14.6 h18 v3.4 h-18z" fill="#2c6b8a"/><path d="M6 16 h4 M14 16.6 h5" stroke="#ffd27a" stroke-width=".6"/><circle cx="1.6" cy="1.6" r="1.4" fill="#e0a91f"/><circle cx="24.4" cy="1.6" r="1.4" fill="#e0a91f"/><circle cx="1.6" cy="20.4" r="1.4" fill="#e0a91f"/><circle cx="24.4" cy="20.4" r="1.4" fill="#e0a91f"/></svg>`,
+  };
 
   // Dono personalizado (6.3): escolhas de s.settings.visual.dono viram as cores do boneco
   function coresDono(v) {
@@ -777,6 +790,22 @@
       if (dono) dono.el.querySelector('.corpo').innerHTML = svgBoneco(coresDono(v));
       if (this.desenharLojaVisual) this.desenharLojaVisual(v);
     }
+    desenharLojaVisual(v) {
+      const l = (v && v.loja) || {}, el = this.el;
+      const let_ = el.querySelector('.letreiro');
+      let_.className = let_.className.replace(/\s?vis-\S+/g, '') + (l.letreiro && l.letreiro !== 'padrao' ? ' vis-' + l.letreiro : '');
+      const tap = el.querySelector('.tapete');
+      tap.className = 'tapete' + (l.tapete && l.tapete !== 'padrao' ? ' t-' + l.tapete : '');
+      const pl = el.querySelector('.planta');
+      pl.innerHTML = l.planta === 'cacto' ? '🌵' : l.planta === 'samambaia' ? SVG_LOJA.samambaia : '🪴';
+      pl.classList.toggle('esp', l.planta === 'samambaia');
+      const si = el.querySelector('.sino');
+      si.innerHTML = l.balcao === 'sorte' ? SVG_LOJA.sorte : l.balcao === 'trofeu' ? SVG_LOJA.trofeu : '🛎️';
+      si.classList.toggle('esp', l.balcao === 'sorte' || l.balcao === 'trofeu');
+      this.quadroHtml = l.quadro === 'paisagem' || l.quadro === 'dourado' ? `<i class="quadro-vis q-${l.quadro}">${SVG_LOJA[l.quadro]}</i>` : '';
+      const pe = el.querySelector('.parede-itens');
+      if (pe.dataset.v !== undefined) delete pe.dataset.v; // redesenha a prateleirinha no próximo quadro
+    }
     definirPet(tipo, nome) {
       if (tipo === this.petTipo && this.pet) { this.pet.el.title = nome || ''; return; }
       if (this.pet) this.pet.remover();
@@ -836,7 +865,7 @@
       }
       // Evoluções novas aparecem na prateleirinha da parede
       const enfeites = [['contador', '🧮'], ['lojaOnline', '💻'], ['megafone', '📢']]
-        .filter(([k]) => (u[k] || 0) >= 1).map(([, e]) => `<i>${e}</i>`).join('');
+        .filter(([k]) => (u[k] || 0) >= 1).map(([, e]) => `<i>${e}</i>`).join('') + (this.quadroHtml || '');
       const pe = this.el.querySelector('.parede-itens');
       if (pe.dataset.v !== enfeites) {
         if (pe.dataset.v !== undefined) pe.classList.add('novo');
