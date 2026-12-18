@@ -246,7 +246,19 @@
         icone: '💾', titulo: 'Salvar e trocar de celular',
         perguntas: [
           { p: 'O jogo salva sozinho?',
-            r: 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, guarde um backup.' },
+            r: C.nuvem && C.nuvem.url
+              ? 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, salve na nuvem ou guarde um backup.'
+              : 'Sim, neste aparelho. Se limpar os dados do navegador, o jogo some junto. Por isso, guarde um backup.' },
+          ...(C.nuvem && C.nuvem.url ? [
+            { p: 'Como salvo na nuvem?',
+              r: 'Em ⚙︎ Ajustes → <b>Salvar na nuvem</b>, digite seu e-mail, marque a caixa da política e toque em <b>Enviar código</b>. Chega um código de 6 números no e-mail (veja o spam): digite no jogo e pronto. Daí em diante o jogo salva sozinho a cada poucos minutos, ao fechar e ao vender uma loja. Em outro aparelho, entre com o mesmo e-mail e o progresso volta.' },
+            { p: 'Preciso entrar toda vez?',
+              r: 'Não. Você entra uma vez só em cada aparelho e depois o jogo entra sozinho. Só pede o código de novo se você tocar em <b>Sair</b> ou se o jogo for apagado do aparelho.' },
+            { p: 'E se o aparelho e a nuvem tiverem jogos diferentes?',
+              r: 'O jogo mostra os dois lado a lado e você escolhe qual fica. O outro não some: vira uma reserva, que dá para recuperar em ⚙︎ Ajustes → Backup.' },
+            { p: 'Como apago minha conta?',
+              r: 'Em ⚙︎ Ajustes → Salvar na nuvem, toque em <b>Apagar minha conta</b> e digite APAGAR. Isso apaga seu e-mail e o save da nuvem. O jogo continua neste aparelho.' },
+          ] : []),
           { p: 'Posso remover o jogo da tela inicial e adicionar de novo?',
             r: '<b>No iPhone, não sem backup:</b> o jogo da tela inicial guarda o progresso só nele, e o iPhone apaga tudo quando você remove o ícone. Antes, vá em ⚙︎ Ajustes → Backup e toque em <b>Copiar</b>. Depois de adicionar de novo, cole em <b>Importar código</b>.' },
           { p: 'Como passo o jogo para outro celular?',

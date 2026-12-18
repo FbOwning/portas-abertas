@@ -4,6 +4,16 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.0', data: '2026-12-18', icone: '☁️', titulo: 'Save na nuvem',
+      resumo: 'Seu progresso agora pode ficar guardado na nuvem e voltar em qualquer aparelho.',
+      itens: [
+        ['novo', 'Em ⚙️ Ajustes → <b>Salvar na nuvem</b>: entre com seu e-mail (chega um código de 6 números) e o jogo salva sozinho. Se o celular apagar o jogo ou você trocar de aparelho, é só entrar de novo que tudo volta.'],
+        ['novo', 'Você entra uma vez só. Depois o jogo entra sozinho e salva a cada poucos minutos, ao fechar e ao vender uma loja. Sem internet, ele espera e salva quando a conexão voltar.'],
+        ['novo', 'Se o aparelho e a nuvem tiverem jogos diferentes, você escolhe qual fica. O outro vira uma reserva, que dá para recuperar em 💾 Backup.'],
+        ['novo', 'É opcional: quem não quiser continua jogando igual. Tem <b>política de privacidade</b> e um botão para <b>apagar a conta</b> quando quiser.'],
+      ],
+    },
+    {
       versao: '5.11', data: '2026-12-18', icone: '🐶', titulo: 'Pets redesenhados',
       resumo: 'Os pets ganharam desenho novo, no mesmo traço da loja, e agora têm vida própria.',
       itens: [

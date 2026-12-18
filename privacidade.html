@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Política de privacidade · Portas Abertas</title>
+  <meta name="theme-color" content="#1f3b2d">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <style>
+    :root {
+      --verde: #1f3b2d; --verde2: #2d5a43; --menta: #7fd1a3; --papel: #f6f1e7; --cartao: #fffdf8;
+      --tinta: #22201c; --suave: #6d675d; --linha: #e4dccb;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .escuro { --papel: #171a18; --cartao: #222624; --tinta: #ece7dc; --suave: #a49e92; --linha: #343a36; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--papel); color: var(--tinta); }
+    body { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); }
+    a { color: var(--verde2); font-weight: 600; }
+    .escuro a { color: var(--menta); }
+    .topo { position: sticky; top: 0; z-index: 3; background: var(--verde); color: #fff;
+      padding: calc(env(safe-area-inset-top) + 12px) 18px 14px; border-radius: 0 0 22px 22px; box-shadow: 0 6px 18px rgba(31,59,45,.25); }
+    .topo-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 720px; margin: 0 auto; }
+    .voltar { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.14);
+      color: #fff !important; text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .voltar:active { transform: scale(.96); }
+    .marca { font-size: 13px; opacity: .8; text-align: right; }
+    .marca b { display: block; font-size: 17px; opacity: 1; }
+    main { max-width: 720px; margin: 0 auto; padding: 18px 16px 0; }
+    .capa { background: linear-gradient(135deg, var(--verde2), var(--verde)); color: #fff; border-radius: 20px; padding: 18px; position: relative; overflow: hidden; }
+    .capa::after { content: '🔒'; position: absolute; right: -4px; bottom: -14px; font-size: 88px; opacity: .14; transform: rotate(-8deg); }
+    .capa h1 { margin: 0 0 4px; font-size: 24px; }
+    .capa p { margin: 0; opacity: .9; line-height: 1.45; font-size: 14.5px; max-width: 32em; }
+    section.bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 14px 16px; margin-top: 12px; }
+    section.bloco h2 { margin: 0 0 6px; font-size: 17px; }
+    section.bloco p, section.bloco li { line-height: 1.5; font-size: 15px; margin: 6px 0; }
+    section.bloco ul { padding-left: 20px; margin: 6px 0; }
+    .rodape { text-align: center; color: var(--suave); font-size: 13px; margin-top: 24px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <a class="voltar" href="./">← Voltar ao jogo</a>
+      <div class="marca">Portas Abertas<b>🔒 Privacidade</b></div>
+    </div>
+  </header>
+  <main>
+    <div class="capa">
+      <h1>Política de privacidade</h1>
+      <p>O que acontece com os seus dados quando você usa o <b>☁️ Salvar na nuvem</b>. Em português simples, sem letra miúda.</p>
+    </div>
+
+    <section class="bloco">
+      <h2>😌 Primeiro: é opcional</h2>
+      <p>Dá para jogar sem conta, do mesmo jeito. Sem conta, nada sai do seu aparelho: o jogo fica guardado só nele.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>📦 O que guardamos</h2>
+      <ul>
+        <li><b>Seu e-mail</b>, para mandar o código de entrada e saber de quem é o save.</li>
+        <li><b>O save do jogo</b>: lojas, dinheiro, evoluções, conquistas e os contadores de uso (quantas vezes cada botão foi tocado, quais evoluções você compra primeiro e quanto tempo fica em cada aba). Não tem nada pessoal nele.</li>
+        <li><b>Um número aleatório do aparelho</b>, para saber de qual aparelho veio a última subida.</li>
+        <li><b>A data em que você aceitou</b> esta política.</li>
+      </ul>
+      <p>Não guardamos nome, telefone, localização, contatos nem fotos.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>🎯 Para que usamos</h2>
+      <ul>
+        <li>Guardar o seu progresso e devolver quando você entra em outro aparelho.</li>
+        <li>Equilibrar o jogo: olhamos os números de todos os saves juntos (por exemplo, qual evolução é mais comprada) para deixar o jogo mais justo. Nessa análise o e-mail não entra.</li>
+      </ul>
+      <p>Não vendemos, não emprestamos e não usamos seus dados para propaganda.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>🌎 Onde fica</h2>
+      <p>No <b>Supabase</b>, um serviço de banco de dados, num servidor em <b>São Paulo</b>. Cada pessoa só consegue ler e mudar o próprio save. Os e-mails com o código são enviados por um serviço de e-mail contratado só para isso.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>⏳ Por quanto tempo</h2>
+      <p>Até você apagar a conta. Se o jogo um dia for encerrado, avisamos antes e apagamos tudo.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>🗑️ Como apagar</h2>
+      <p>No jogo, em <b>⚙️ Ajustes → Salvar na nuvem → Apagar minha conta</b>. Isso apaga seu e-mail e o save da nuvem na hora. O jogo continua no seu aparelho. Você também pode pedir por e-mail.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>👨‍👩‍👧 Crianças</h2>
+      <p>Menores de 12 anos só podem criar conta com a autorização do pai, da mãe ou de quem cuida deles. Sem conta, qualquer pessoa pode jogar.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>✉️ Contato</h2>
+      <p>Dúvidas, pedidos sobre os seus dados (ver, corrigir ou apagar) ou qualquer outra coisa: <a href="mailto:portasabertasidle@gmail.com">portasabertasidle@gmail.com</a>.</p>
+      <p>Seus direitos seguem a Lei Geral de Proteção de Dados (LGPD).</p>
+    </section>
+
+    <p class="rodape">Última atualização: 18 de dezembro de 2026.<br>Se esta política mudar, avisamos nas notas de atualização.</p>
+  </main>
+  <script>
+    // Modo escuro: o mesmo do jogo (ou o do celular, se o jogo ainda não foi aberto)
+    let escuro = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    try { const s = JSON.parse(localStorage.getItem('portas-abertas-save-v1') || 'null'); if (s && s.settings && typeof s.settings.escuro === 'boolean') escuro = s.settings.escuro; } catch (e) { /* sem save */ }
+    document.documentElement.classList.toggle('escuro', !!escuro);
+  </script>
+</body>
+</html>

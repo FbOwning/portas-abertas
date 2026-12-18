@@ -160,7 +160,8 @@
       corpo = `<p class="nuvem-status"><b>${status}</b><br><span class="dica">${esc(Nuvem.mascararEmail(st.email))}</span></p>
         <div class="linha-btn"><button class="btn" data-acao="nuvem-salvar">Salvar agora</button>
         <button class="btn claro" data-acao="nuvem-sair">Sair</button></div>
-        <button class="btn claro vermelho-txt" data-acao="nuvem-apagar">Apagar minha conta</button>`;
+        <button class="btn claro vermelho-txt" data-acao="nuvem-apagar">Apagar minha conta</button>
+        <p class="dica" style="margin:6px 0 0"><a href="privacidade.html">🔒 Política de privacidade</a></p>`;
     } else if (t.passo === 'codigo') {
       const falta = Math.max(0, 60 - Math.floor((Date.now() - t.enviadoEm) / 1000));
       corpo = `<p>Digite o código que chegou em <b>${esc(t.email)}</b>:</p>
@@ -315,6 +316,7 @@
     $('janela').innerHTML = '';
     pararMinigame();
     verificarEstado();
+    if (!janelaAtual && conviteNuvemPronto()) mostrarConviteNuvem();
   }
   $('modal').addEventListener('click', (ev) => {
     if (ev.target === $('modal') && (janelaAtual === 'resumo' || janelaAtual === 'banco' || janelaAtual === 'talentos' || janelaAtual === 'pet' || janelaAtual === 'titulos')) fechar();
@@ -472,7 +474,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 26;
+  const NOVIDADES = 27;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -519,13 +521,30 @@
     se você não pagar em ${C.agiota.visitaHoras} h, ele visita a loja, <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Fica em 🏪 Loja, junto do Banco.</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
+  // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
+  const NUVEM_6 = `<div class="novidade"><b>☁️ Save na nuvem</b><span>Agora dá para guardar o progresso na nuvem: entre com seu e-mail em <b>⚙️ Ajustes → Salvar na nuvem</b> e o jogo salva sozinho.
+    Se o celular apagar o jogo ou você trocar de aparelho, é só entrar de novo que tudo volta. É opcional e você só entra uma vez.</span></div>`;
+  function conviteNuvemPronto() {
+    return !!nuvem && !s.settings.conviteNuvem && (s.wins || 0) >= 1 && !nuvem.estado().logado;
+  }
+  function mostrarConviteNuvem() {
+    s.settings.conviteNuvem = true;
+    salvar();
+    abrir('convite-nuvem', `<h3>☁️ Guarde seu progresso</h3>
+      <p>Você vendeu sua primeira loja! Para não perder nada se o celular apagar o jogo ou se você trocar de aparelho, entre com seu e-mail e o jogo salva sozinho na nuvem.</p>
+      <p class="dica">É opcional. Você entra uma vez só e depois o jogo entra sozinho.</p>
+      <button class="btn grande" data-acao="convite-nuvem-ir">☁️ Salvar na nuvem</button>
+      <button class="btn grande claro" data-acao="fechar">Agora não</button>`);
+  }
   function mostrarNovidades() {
     const antes = s.settings.novidades || 0;
+    const conviteAgora = antes < 27 && !!nuvem && !nuvem.estado().logado;
+    if (conviteAgora) s.settings.conviteNuvem = true;
     const viuMetas = antes >= 1; // aviso nº 1 (metas mais justas) já saiu no main
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -576,7 +595,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1681,6 +1700,7 @@
         subirNuvem();
         break;
       case 'menu': abrirMenu(); break;
+      case 'convite-nuvem-ir': fechar(); abrirMenu(); setTimeout(() => { const c = $('nvEmail'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); break;
       case 'nuvem-enviar': case 'nuvem-reenviar': if (nuvem) nuvemEnviar(); break;
       case 'nuvem-confirmar': if (nuvem) nuvemConfirmar(); break;
       case 'nuvem-trocar-email': nuvemTela = { ...nuvemTela, passo: 'email', codigo: '', msg: '' }; redesenharNuvem(); break;

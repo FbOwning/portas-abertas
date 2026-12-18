@@ -308,3 +308,8 @@ test('supabase: o jogo guarda a biblioteca e a nuvem no cache offline', () => {
   assert.ok(html.indexOf('lib/supabase.js') < html.indexOf('ui.js') && html.indexOf('nuvem.js') < html.indexOf('ui.js'));
   assert.deepEqual(Object.keys(CONFIG.nuvem).sort(), ['chave', 'intervaloMin', 'jogoNovoAte', 'url']);
 });
+
+test('sw.js guarda a política de privacidade no cache', () => {
+  const sw = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
+  assert.match(sw, /'privacidade\.html'/);
+});
