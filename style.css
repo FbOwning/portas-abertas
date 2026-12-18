@@ -848,24 +848,82 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 
 /* Pets da loja (Atualização 3a) */
 .pet { position: absolute; left: 0; bottom: 6px; width: 36px; height: 32px; pointer-events: auto; cursor: pointer; }
+/* balão dos pets: igual ao do gato, em cima do bicho (sem empurrar o desenho) */
+.pet .balao { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%) scale(0); background: #fff; z-index: 2;
+  border-radius: 12px; padding: 1px 5px; font-size: 14px; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.15); opacity: 0; pointer-events: none; }
+.pet .balao::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.pet .balao.mostra { animation: balao 1.5s ease forwards; }
+.pet .balao.fala { font: 700 10px/1.2 system-ui, sans-serif; color: #4a3020; white-space: nowrap; padding: 4px 7px; }
 .pet .pet-arte { display: block; font-size: 28px; line-height: 32px; text-align: center; transform: scaleX(-1); transition: transform .2s; }
 .pet.esq .pet-arte { transform: none; }
-.pet .balao { left: 50%; }
-.pet-cachorro .pet-arte { animation: respira-gato 2.6s ease-in-out infinite alternate; transform-origin: bottom center; }
-.pet-cachorro.abana .pet-arte { animation: abana .18s ease-in-out 6 alternate; }
-@keyframes abana { from { transform: scaleX(-1) rotate(-8deg); } to { transform: scaleX(-1) rotate(8deg); } }
-.pet-papagaio .pet-arte { font-size: 24px; animation: papagaio 3s ease-in-out infinite; transform-origin: bottom center; }
-@keyframes papagaio { 0%, 80%, 100% { transform: scaleX(-1); } 85% { transform: scaleX(-1) rotate(-12deg); } 90% { transform: scaleX(-1) rotate(6deg); } }
-.pet-papagaio .poleiro { position: absolute; left: -4px; right: -4px; bottom: 2px; height: 4px; border-radius: 2px; background: #8a5a32; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
-.pet-coelho .pet-arte { font-size: 24px; }
+/* pets desenhados (olham para a direita) */
+.pet .pet-arte.svg { position: absolute; left: 0; bottom: 0; font-size: 0; line-height: 0; transform: none; }
+.pet.esq .pet-arte.svg { transform: scaleX(-1); }
+.pet .pet-arte.svg svg { display: block; transform-origin: bottom center; animation: respira-pet 2.6s ease-in-out infinite alternate; overflow: visible; }
+.pet.anda .pet-arte.svg svg, .pet.voa .pet-arte.svg svg { animation: none; }
+@keyframes respira-pet { to { transform: scale(1.03, .97); } }
+.pet .olho { transform-box: fill-box; transform-origin: center; animation: pisca-pet 4.5s infinite; }
+@keyframes pisca-pet { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.pet .patas > * { transform-box: fill-box; transform-origin: top center; }
+.pet.anda .patas .p1, .pet.anda .patas .p4 { animation: pata .22s ease-in-out infinite alternate; }
+.pet.anda .patas .p2, .pet.anda .patas .p3 { animation: pata .22s ease-in-out infinite alternate-reverse; }
+.pet.anda .pet-arte.svg { animation: passo-pet .22s ease-in-out infinite alternate; }
+@keyframes passo-pet { to { translate: 0 -1px; } }
+.pet .rabo { transform-box: fill-box; transform-origin: bottom right; animation: rabo-pet 1.4s ease-in-out infinite alternate; }
+@keyframes rabo-pet { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+.pet.abana .rabo { animation: rabo-pet .14s ease-in-out infinite alternate; }
+.pet.deita .patas { visibility: hidden; }
+.pet.deita .pet-arte.svg { translate: 0 6px; }
+.pet.deita .pet-arte.svg svg { animation-duration: 3.4s; }
+.pet .lingua { display: none; }
+.pet.senta .lingua, .pet.abana .lingua { display: inline; }
+.pet-cachorro .orelha { transform-box: fill-box; transform-origin: top right; }
+.pet-cachorro.anda .orelha { animation: orelha-cao .22s ease-in-out infinite alternate; }
+@keyframes orelha-cao { to { transform: rotate(10deg); } }
+/* papagaio: poleiro na parede, cabeça que balança, asas no voo */
+.pet-papagaio .cabeca { transform-box: fill-box; transform-origin: bottom center; animation: cabeca-papagaio 3s ease-in-out infinite; }
+@keyframes cabeca-papagaio { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-14deg); } 86% { transform: rotate(8deg); } }
+.pet .asa { transform-box: fill-box; transform-origin: top center; }
+.pet.voa .asa { animation: bate-asa .14s ease-in-out infinite alternate; }
+@keyframes bate-asa { to { transform: rotate(-55deg) scaleY(.85); } }
+.pet.sacode .asa { animation: bate-asa .12s ease-in-out 4 alternate; }
+.poleiro-pet { position: absolute; left: 0; bottom: 6px; width: 40px; height: 4px; border-radius: 2px; background: #8a5a32; box-shadow: 0 2px 0 rgba(0,0,0,.2); pointer-events: none; }
+.poleiro-pet::after { content: ''; position: absolute; right: 4px; bottom: 3px; width: 3px; height: 16px; border-radius: 2px; background: #7a4c28; }
+/* coelho: orelhas e nariz mexem */
+.pet-coelho .orelhas { transform-box: fill-box; transform-origin: bottom center; animation: orelhas-coelho 5s ease-in-out infinite; }
+@keyframes orelhas-coelho { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-10deg); } 94% { transform: rotate(6deg); } }
+.pet-coelho .nariz { transform-box: fill-box; transform-origin: center; animation: nariz-coelho .5s ease-in-out infinite alternate; }
+@keyframes nariz-coelho { to { transform: scale(1.3, .8); } }
 .pet-coelho.pula .pet-arte { animation: pulo-coelho .9s ease-out; }
 @keyframes pulo-coelho { 0%, 100% { translate: 0 0; } 25%, 75% { translate: 0 -10px; } 50% { translate: 0 -16px; } }
+/* gato astronauta: flutua girando de leve */
+.pet-astronauta .pet-arte.svg { animation: flutua-astro 3.2s ease-in-out infinite alternate; }
+@keyframes flutua-astro { from { translate: 0 -3px; rotate: -6deg; } to { translate: 0 4px; rotate: 6deg; } }
+/* coruja: em cima da prateleira, vira a cabeça e sacode as asas */
+.pet-coruja .cabeca { transform-box: fill-box; transform-origin: bottom center; transition: transform .35s ease; }
+.pet-coruja.olha-e .cabeca { transform: rotate(-16deg); }
+.pet-coruja.olha-d .cabeca { transform: rotate(16deg); }
+.pet-coruja .asa-e { transform-origin: top right; } .pet-coruja .asa-d { transform-origin: top left; }
+.pet-coruja.sacode .asa-e { animation: asa-coruja-e .12s ease-in-out 4 alternate; }
+.pet-coruja.sacode .asa-d { animation: asa-coruja-d .12s ease-in-out 4 alternate; }
+@keyframes asa-coruja-e { to { transform: rotate(35deg); } }
+@keyframes asa-coruja-d { to { transform: rotate(-35deg); } }
+/* tartaruga: anda devagar e se esconde no casco quando recebe carinho */
+.pet-tartaruga .cabeca, .pet-tartaruga .patas { transition: transform .3s ease, opacity .3s; transform-box: fill-box; transform-origin: left center; }
+.pet-tartaruga.anda .patas > * { animation-duration: .5s; }
+.pet-tartaruga.esconde .cabeca { transform: translateX(-6px) scale(.4); opacity: 0; }
+.pet-tartaruga.esconde .patas { opacity: 0; }
 .pet-aquario { width: 32px; height: 28px; }
 .aquario-vidro { position: absolute; inset: 0; border-radius: 6px 6px 3px 3px; background: linear-gradient(rgba(170,220,255,.55), rgba(70,150,220,.65));
   border: 2px solid rgba(255,255,255,.75); box-shadow: inset 0 -5px 0 rgba(200,170,110,.7), 0 2px 0 rgba(0,0,0,.15); overflow: hidden; }
 .aquario-vidro .peixe { position: absolute; top: 5px; left: 2px; font-size: 13px; animation: nada 6s ease-in-out infinite alternate; }
 .aquario-vidro .peixe.p2 { top: 13px; font-size: 10px; animation-duration: 8s; animation-direction: alternate-reverse; }
 @keyframes nada { from { left: 1px; transform: scaleX(-1); } 49% { transform: scaleX(-1); } 50% { transform: none; } to { left: 20px; transform: none; } }
+.aquario-vidro .bolhas b { position: absolute; bottom: 5px; width: 3px; height: 3px; border-radius: 50%; border: 1px solid rgba(255,255,255,.85); animation: bolha 2.6s ease-in infinite; }
+.aquario-vidro .bolhas b:nth-child(1) { left: 6px; } .aquario-vidro .bolhas b:nth-child(2) { left: 9px; animation-delay: .9s; } .aquario-vidro .bolhas b:nth-child(3) { left: 21px; animation-delay: 1.7s; }
+@keyframes bolha { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(2px, -18px); opacity: 0; } }
+.aquario-vidro .alga { position: absolute; left: 22px; bottom: 4px; width: 4px; height: 12px; border-radius: 4px 4px 0 0; background: #3f9a52; transform-origin: bottom; animation: alga 2.4s ease-in-out infinite alternate; }
+@keyframes alga { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
 .pet-faisca { z-index: 4; filter: drop-shadow(0 0 4px rgba(90,170,255,.7)); }
 /* Faísca: dragão em pixel art 64x64, 2 quadros de asa (img/faisca.png). O desenho olha para a esquerda. */
 .pet-faisca { width: 64px; height: 64px; }
@@ -914,7 +972,7 @@ body.escuro .pet-op.alfa, body.escuro .novidade.alfa { background: linear-gradie
 /* Letra maior: painel e menus (a cena mantém o tamanho) */
 body.letra-maior main > .aba > section, body.letra-maior #janela, body.letra-maior .topo { zoom: 1.12; }
 /* Menos animação: sem balanços, piscadas e confetes */
-body.menos-animacao .boneco .corpo, body.menos-animacao .boneco .olhos, body.menos-animacao .pet .pet-arte,
+body.menos-animacao .boneco .corpo, body.menos-animacao .boneco .olhos, body.menos-animacao .pet .pet-arte, body.menos-animacao .pet svg *, body.menos-animacao .pet svg,
 body.menos-animacao .gato svg, body.menos-animacao .pet-faisca.pede, body.menos-animacao .peca, body.menos-animacao .btn.estalo,
 body.menos-animacao .aquario-vidro .peixe, body.menos-animacao .pet-faisca .dragao-sprite, body.menos-animacao .cena .faixa { animation: none !important; }
 body.menos-animacao .confete { display: none !important; }
@@ -1068,8 +1126,6 @@ body.escuro .abas .ponto { box-shadow: 0 0 0 2px #0f1215; }
 .pet-op small { display: block; font-size: 10.5px; line-height: 1.25; }
 .cena .pet-especial .pet-arte { filter: drop-shadow(0 0 4px rgba(255, 210, 90, .8)); }
 .cena .pet-especial .estrelinha { position: absolute; right: -4px; top: -6px; font-size: 9px; font-style: normal; pointer-events: none; }
-.cena .pet-astronauta .capacete { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -58%);
-  border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(160, 210, 255, .25); pointer-events: none; }
 
 /* Atualização 5a: banco, score e problemas */
 .selo-protesto { display: inline-block; margin-left: 4px; padding: 1px 6px; border: 2px solid #c0392b; color: #c0392b; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: .5px; transform: rotate(-4deg); }

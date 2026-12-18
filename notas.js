@@ -4,6 +4,16 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '5.11', data: '2026-12-18', icone: '🐶', titulo: 'Pets redesenhados',
+      resumo: 'Os pets ganharam desenho novo, no mesmo traço da loja, e agora têm vida própria.',
+      itens: [
+        ['visual', 'Cachorro, papagaio, coelho, raposa, gato astronauta, coruja e tartaruga foram redesenhados e piscam, respiram e mexem orelhas, rabo e asas.'],
+        ['novo', 'Cada um tem seu jeito: o <b>cachorro</b> e a <b>raposa</b> passeiam, sentam e deitam; o <b>papagaio</b> voa do poleiro até o balcão; o <b>gato astronauta</b> flutua; a <b>coruja</b> fica no balcão virando a cabeça; a <b>tartaruga</b> anda devagarinho e se esconde no casco com carinho.'],
+        ['visual', 'O aquário ganhou bolhas e uma alga balançando.'],
+        ['correcao', 'Quando o papagaio (ou outro pet) falava, o desenho descia para dar espaço ao texto, e a frase ficava parada na tela. Agora a fala aparece num balão em cima dele.'],
+      ],
+    },
+    {
       versao: '5.10', data: '2026-12-18', icone: '⚠️', titulo: 'Cuidado ao remover o jogo da tela inicial',
       resumo: 'No iPhone, remover o ícone da tela inicial apaga o progresso.',
       itens: [

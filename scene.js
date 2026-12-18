@@ -291,61 +291,268 @@
     }
   }
 
-  // Pets da loja (Atualização 3a): cachorro, papagaio, coelho, aquário e o Faísca (pet do alfa).
-  // O gato continua com a classe Gato. Cada pet fica na .gato-camada (y medido de onde o gato pisa no chão).
+  // Pets da loja (Atualização 3a; redesenhados em 18/12 no traço do gato): cachorro, papagaio, coelho, aquário,
+  // raposa, gato astronauta, coruja, tartaruga e o Faísca (pixel art). O gato continua com a classe Gato.
+  // Cada pet fica na .gato-camada (y medido de onde o gato pisa no chão). Os desenhos olham para a direita.
   const PET_ARTE = { cachorro: '🐕', papagaio: '🦜', coelho: '🐇', aquario: '🐠', faisca: '🐉', raposa: '🦊', astronauta: '🐱', coruja: '🦉', tartaruga: '🐢' };
   const PET_ESPECIAL = { raposa: 1, astronauta: 1, coruja: 1, tartaruga: 1 };
+  const TRACO = 'stroke="rgba(60,30,10,.4)" stroke-width=".6"';
+  const PET_SVG = {
+    cachorro: `<svg viewBox="0 0 46 34" width="46" height="34" aria-hidden="true">
+      <path class="rabo" d="M10 18 q-6 -5 -3 -12" stroke="#b9783c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g class="patas"><rect class="p1" x="10" y="24" width="4" height="9" rx="2" fill="#c98d4e"/><rect class="p2" x="15" y="24" width="4" height="9" rx="2" fill="#b9783c"/>
+        <rect class="p3" x="26" y="24" width="4" height="9" rx="2" fill="#c98d4e"/><rect class="p4" x="31" y="24" width="4" height="9" rx="2" fill="#b9783c"/></g>
+      <ellipse cx="22" cy="20" rx="13" ry="7.5" fill="#d9a05b" ${TRACO}/>
+      <ellipse cx="24" cy="23.5" rx="8" ry="3" fill="#f2d3a6"/>
+      <g class="cabeca">
+        <circle cx="36" cy="12.5" r="7.5" fill="#d9a05b" ${TRACO}/>
+        <ellipse cx="41.5" cy="15.5" rx="4.2" ry="3.2" fill="#f2d3a6" ${TRACO}/>
+        <circle cx="45" cy="14.3" r="1.5" fill="#2a2522"/>
+        <ellipse class="olho" cx="38" cy="10.8" rx="1.1" ry="1.5" fill="#2a2522"/>
+        <path class="lingua" d="M40.5 18.2 q1 3.4 2.8 0z" fill="#e36d7d"/>
+        <path class="orelha" d="M32 6.5 q-5 1 -3.5 10 q3.5 .5 4.6 -4.5z" fill="#a8703a" ${TRACO}/>
+      </g>
+    </svg>`,
+    papagaio: `<svg viewBox="0 0 28 34" width="28" height="34" aria-hidden="true">
+      <path d="M10 24 l-6 9 l4 -.5 l2 -2 l1 2.5 l3 -7z" fill="#2f7fd0" ${TRACO}/>
+      <path d="M9 26 l-3 6.5 l3 -1.5z" fill="#d8443b"/>
+      <ellipse cx="14" cy="19" rx="7" ry="9" fill="#3fae4a" ${TRACO}/>
+      <ellipse cx="16.5" cy="21" rx="3.8" ry="5.8" fill="#9bd65a"/>
+      <path class="asa" d="M9 13 q-4 8 2 15 q5 -7 2 -15z" fill="#2b8a3a" ${TRACO}/>
+      <path d="M12 28 v3 M16 28 v3" stroke="#8a6a4a" stroke-width="1.4" stroke-linecap="round"/>
+      <g class="cabeca">
+        <circle cx="16" cy="9" r="6" fill="#3fae4a" ${TRACO}/>
+        <path d="M11.5 5.5 q4 -4.5 8.5 -1.5 q-4.5 -.3 -8.5 3z" fill="#d8443b"/>
+        <circle cx="18.6" cy="9" r="2.7" fill="#fff"/>
+        <circle class="olho" cx="19" cy="8.7" r="1.1" fill="#2a2522"/>
+        <path d="M21 7.5 q5.5 -.5 4.5 5.5 q-2 -1.5 -4.5 -1.2z" fill="#f2c84b" ${TRACO}/>
+      </g>
+    </svg>`,
+    coelho: `<svg viewBox="0 0 32 28" width="32" height="28" aria-hidden="true">
+      <circle cx="5.5" cy="18" r="3.2" fill="#fff" ${TRACO}/>
+      <ellipse cx="14" cy="19" rx="9" ry="7" fill="#f4f1ec" ${TRACO}/>
+      <ellipse cx="10" cy="24" rx="5.5" ry="2.6" fill="#e6dfd4" ${TRACO}/>
+      <ellipse cx="21" cy="25.4" rx="2.6" ry="1.6" fill="#e6dfd4" ${TRACO}/>
+      <g class="cabeca">
+        <g class="orelhas">
+          <ellipse cx="20" cy="5.5" rx="2" ry="5.5" transform="rotate(-14 20 5.5)" fill="#f4f1ec" ${TRACO}/>
+          <ellipse cx="20" cy="5.8" rx=".9" ry="3.8" transform="rotate(-14 20 5.8)" fill="#f2b7c2"/>
+          <ellipse cx="24" cy="5.5" rx="2" ry="5.5" transform="rotate(8 24 5.5)" fill="#ece6dc" ${TRACO}/>
+        </g>
+        <circle cx="23.5" cy="13.5" r="5.8" fill="#f4f1ec" ${TRACO}/>
+        <circle class="olho" cx="25.5" cy="12.5" r="1.05" fill="#2a2522"/>
+        <ellipse class="nariz" cx="28.8" cy="14.6" rx=".9" ry=".7" fill="#e58a9a"/>
+        <circle cx="25.8" cy="15.6" r="1.2" fill="#f7c9d1" opacity=".7"/>
+      </g>
+    </svg>`,
+    raposa: `<svg viewBox="0 0 50 32" width="50" height="32" aria-hidden="true">
+      <g class="rabo"><path d="M13 20 q-13 3 -12 -10 q7 1 12 6z" fill="#e0782e" ${TRACO}/><path d="M1 10 q1.5 -2.5 4.5 -1.2 q-2 2.5 -3 5z" fill="#fff"/></g>
+      <g class="patas"><rect class="p1" x="13" y="24" width="3.5" height="8" rx="1.7" fill="#5a3520"/><rect class="p2" x="17.5" y="24" width="3.5" height="8" rx="1.7" fill="#4a2a18"/>
+        <rect class="p3" x="27" y="24" width="3.5" height="8" rx="1.7" fill="#5a3520"/><rect class="p4" x="31.5" y="24" width="3.5" height="8" rx="1.7" fill="#4a2a18"/></g>
+      <ellipse cx="23" cy="20.5" rx="12" ry="6.5" fill="#e0782e" ${TRACO}/>
+      <ellipse cx="31" cy="22" rx="4" ry="4.2" fill="#fff4e6"/>
+      <g class="cabeca">
+        <path d="M31 9 l1 -7.5 l4.5 5.5z M37.5 7.5 l3.5 -6.5 l1 7.5z" fill="#e0782e" ${TRACO}/>
+        <path d="M32.2 6 l.5 -3 l1.8 2.3z M39.6 5 l1.4 -2.6 l.4 3z" fill="#4a2a18"/>
+        <circle cx="37" cy="13.5" r="6.5" fill="#e0782e" ${TRACO}/>
+        <path d="M40 11.5 l9 4 l-9 3.2z" fill="#e0782e" ${TRACO}/>
+        <path d="M34 16 q6 4.5 14 .2 l-8 -1.5z" fill="#fff4e6"/>
+        <circle cx="48.6" cy="15.6" r="1.2" fill="#2a2522"/>
+        <ellipse class="olho" cx="39.5" cy="12" rx="1" ry="1.4" fill="#2a2522"/>
+      </g>
+    </svg>`,
+    astronauta: `<svg viewBox="0 0 44 34" width="44" height="34" aria-hidden="true">
+      <rect x="4" y="13" width="6" height="11" rx="2" fill="#dfe6ee" ${TRACO}/>
+      <rect x="5.3" y="15" width="3.4" height="2" rx="1" fill="#e2564b"/>
+      <path class="rabo" d="M9 25 q-7 -2 -5 -10 q1 -3 3 -1 q-2 6 3 8z" fill="#9aa3ad" ${TRACO}/>
+      <ellipse cx="20" cy="24" rx="12" ry="7" fill="#f1f4f8" ${TRACO}/>
+      <rect x="14" y="21" width="9" height="4" rx="1.2" fill="#3a7bd5"/>
+      <g class="patas"><rect class="p1" x="11" y="27" width="4" height="6" rx="2" fill="#f1f4f8" ${TRACO}/><rect class="p3" x="25" y="27" width="4" height="6" rx="2" fill="#f1f4f8" ${TRACO}/></g>
+      <g class="cabeca">
+        <path d="M28 13 l1.5 -7 l4.5 5z M36 11 l4.5 -5 l1 7.5z" fill="#9aa3ad" ${TRACO}/>
+        <circle cx="35" cy="16" r="7.2" fill="#9aa3ad" ${TRACO}/>
+        <ellipse class="olho" cx="32.6" cy="15.5" rx="1.1" ry="1.6" fill="#2a2522"/><ellipse class="olho" cx="37.6" cy="15.5" rx="1.1" ry="1.6" fill="#2a2522"/>
+        <path d="M34.3 18.4 h1.4 l-.7 .9z" fill="#c25b5b"/>
+        <circle cx="35" cy="14.5" r="10.5" fill="rgba(190,225,255,.28)" stroke="#cfe3f5" stroke-width="1.4"/>
+        <path d="M29 9 q3 -3.5 7 -3.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/>
+      </g>
+    </svg>`,
+    coruja: `<svg viewBox="0 0 30 34" width="30" height="34" aria-hidden="true">
+      <path class="asa asa-e" d="M6 13 q-5 9 1 17 l3 -2z" fill="#6e4528" ${TRACO}/>
+      <path class="asa asa-d" d="M24 13 q5 9 -1 17 l-3 -2z" fill="#6e4528" ${TRACO}/>
+      <ellipse cx="15" cy="20" rx="10" ry="11.5" fill="#8a5a36" ${TRACO}/>
+      <ellipse cx="15" cy="23" rx="6.2" ry="7.2" fill="#e2c196"/>
+      <path d="M11.5 20 l1.2 1.4 l1.2 -1.4 M16 20 l1.2 1.4 l1.2 -1.4 M13.7 24 l1.2 1.4 l1.2 -1.4" stroke="#b8905e" stroke-width=".8" fill="none"/>
+      <path d="M11 31 v2.2 M13 31 v2.2 M17 31 v2.2 M19 31 v2.2" stroke="#e0a43a" stroke-width="1.2" stroke-linecap="round"/>
+      <g class="cabeca">
+        <path d="M5.5 9 l1.5 -6 l4 5z M24.5 9 l-1.5 -6 l-4 5z" fill="#6e4528" ${TRACO}/>
+        <ellipse cx="15" cy="11" rx="10" ry="7.5" fill="#8a5a36" ${TRACO}/>
+        <circle cx="10.3" cy="11.2" r="4.3" fill="#fff3d6" ${TRACO}/><circle cx="19.7" cy="11.2" r="4.3" fill="#fff3d6" ${TRACO}/>
+        <g class="olho"><circle cx="10.8" cy="11.4" r="2.3" fill="#2a2522"/><circle cx="11.5" cy="10.6" r=".7" fill="#fff"/></g>
+        <g class="olho"><circle cx="20.2" cy="11.4" r="2.3" fill="#2a2522"/><circle cx="20.9" cy="10.6" r=".7" fill="#fff"/></g>
+        <path d="M13.8 13.6 l1.2 3.2 l1.2 -3.2z" fill="#e0a43a" ${TRACO}/>
+      </g>
+    </svg>`,
+    tartaruga: `<svg viewBox="0 0 42 24" width="42" height="24" aria-hidden="true">
+      <path d="M5 17 l-4 1.5 l4 1.5z" fill="#7fbf62" ${TRACO}/>
+      <g class="patas"><ellipse class="p1" cx="10" cy="20.5" rx="3" ry="2.6" fill="#6fae55" ${TRACO}/><ellipse class="p2" cx="15" cy="21" rx="2.6" ry="2.3" fill="#5f9c48"/>
+        <ellipse class="p3" cx="27" cy="20.5" rx="3" ry="2.6" fill="#6fae55" ${TRACO}/><ellipse class="p4" cx="32" cy="21" rx="2.6" ry="2.3" fill="#5f9c48"/></g>
+      <g class="cabeca">
+        <path d="M32 15 q3 -4 6 -4 q4 0 4 3.5 q0 3.5 -4.5 3.5 q-3 0 -5.5 -1z" fill="#7fbf62" ${TRACO}/>
+        <circle class="olho" cx="38.6" cy="13.2" r=".95" fill="#2a2522"/>
+        <path d="M38.5 15.6 q1.5 .9 2.8 -.2" stroke="#3d6b2a" stroke-width=".6" fill="none"/>
+      </g>
+      <path d="M5 18 q1 -14 15 -14 q14 0 15 14z" fill="#d8b23a" ${TRACO}/>
+      <path d="M14 8 l6 -2.5 l6 2.5 l-1.5 6 h-9z M8.5 16 l3.5 -6 l2 4.5 z M31.5 16 l-3.5 -6 l-2 4.5z" fill="#b8901f" opacity=".75"/>
+      <rect x="4" y="16.5" width="32" height="3" rx="1.5" fill="#9c7a18"/>
+    </svg>`,
+  };
+  const PET_TAM = { cachorro: 46, papagaio: 28, coelho: 32, aquario: 32, faisca: 64, raposa: 50, astronauta: 44, coruja: 30, tartaruga: 42 };
+  // velocidade a pé (px/s) de quem passeia pelo chão
+  const PET_ANDA = { cachorro: 42, raposa: 48, tartaruga: 9 };
   class PetSimples {
     constructor(cena, tipo) {
       this.cena = cena; this.tipo = tipo; this.timers = [];
+      this.meia = (PET_TAM[tipo] || 36) / 2;
       this.el = document.createElement('div');
       this.el.className = 'pet pet-' + tipo + (PET_ESPECIAL[tipo] ? ' pet-especial' : '');
       // Faísca: dragão em pixel art (img/faisca.png, 2 quadros de asa lado a lado)
       const arte = tipo === 'faisca'
         ? '<div class="dragao-sprite"></div>'
         : tipo === 'aquario'
-        ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"></i></div>'
-        : `<span class="pet-arte">${PET_ARTE[tipo] || '🐾'}</span>${tipo === 'papagaio' ? '<i class="poleiro"></i>' : ''}${tipo === 'astronauta' ? '<i class="capacete"></i>' : ''}${PET_ESPECIAL[tipo] ? '<i class="estrelinha">⭐</i>' : ''}`;
+        ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"><b></b><b></b><b></b></i><i class="alga"></i></div>'
+        : `<div class="pet-arte svg">${PET_SVG[tipo]}</div>${PET_ESPECIAL[tipo] ? '<i class="estrelinha">⭐</i>' : ''}`;
       this.el.innerHTML = `<div class="balao"></div>${arte}${tipo === 'faisca' ? '<div class="pet-toque">toque</div>' : ''}`;
       cena.el.querySelector('.gato-camada').appendChild(this.el);
+      if (tipo === 'papagaio') { // poleiro fica na parede, mesmo quando ele sai voando
+        this.poleiro = document.createElement('div');
+        this.poleiro.className = 'poleiro-pet';
+        cena.el.querySelector('.gato-camada').appendChild(this.poleiro);
+      }
       this.el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         if (this.tipo === 'faisca' && this.el.classList.contains('pede')) { if (cena.aoFaisca) cena.aoFaisca(); return; }
         this.emote(sorteia(PET_CARINHO[this.tipo] || ['❤️']), 1300);
+        this.reagir();
         if (cena.aoPet) cena.aoPet(this.tipo);
       });
       this.voltar(true);
       if (tipo === 'coelho') this.agendar(() => this.pulinho(), 5 + Math.random() * 6);
       if (tipo === 'faisca') this.agendar(() => this.voar(), 2);
+      if (PET_ANDA[tipo]) { this.estado(tipo === 'tartaruga' ? '' : 'deita'); this.agendar(() => this.passear(), 4 + Math.random() * 6); }
+      if (tipo === 'papagaio') this.agendar(() => this.voarAoBalcao(), 20 + Math.random() * 20);
+      if (tipo === 'astronauta') this.agendar(() => this.flutuar(), 3);
+      if (tipo === 'coruja') this.agendar(() => this.olhar(), 3 + Math.random() * 4);
     }
     emote(txt, ms) { Gato.prototype.emote.call(this, txt, ms); }
-    pos(x, y, ms) {
-      this.el.style.transition = `transform ${ms || 0}ms ${this.tipo === 'faisca' ? 'ease-in-out' : 'linear'}`;
-      this.el.style.transform = `translate(${x - (this.tipo === "faisca" ? 32 : 18)}px, ${-y}px)`;
+    pos(x, y, ms, curva) {
+      this.el.style.transition = `transform ${ms || 0}ms ${curva || (this.tipo === 'faisca' ? 'ease-in-out' : 'linear')}`;
+      this.el.style.transform = `translate(${x - this.meia}px, ${-y}px)`;
       this.x = x; this.y = y;
     }
+    estado(nome) { ['anda', 'senta', 'deita', 'voa'].forEach((c) => this.el.classList.toggle(c, c === nome)); }
+    livre() { return !document.hidden && !this.cena.info.falida; }
     // lugar de descanso de cada pet
-    voltar(ja) {
+    lugar() {
       const c = this.cena;
-      const lugar = {
+      return {
         cachorro: [c.portaX - 84, 0], papagaio: [c.W * 0.33, 150], coelho: [this.x || c.pratX + 60, 0],
-        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 125],
+        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 125], raposa: [c.pratX + 70, 0],
+        astronauta: [c.W * 0.6, 95], coruja: [c.balcaoX - 40, 70], tartaruga: [this.x || c.W * 0.62, 0],
       }[this.tipo] || [c.W / 2, 0];
-      this.pos(lugar[0], lugar[1], ja ? 0 : 600);
+    }
+    voltar(ja) {
+      const l = this.lugar();
+      if (this.poleiro) this.poleiro.style.transform = `translate(${l[0] - 20}px, ${-(l[1] - 2)}px)`;
+      if (ja) this.estado(PET_ANDA[this.tipo] && this.tipo !== 'tartaruga' ? 'deita' : '');
+      this.pos(l[0], l[1], ja ? 0 : 600);
     }
     agendar(fn, seg) { const t = setTimeout(() => { this.timers = this.timers.filter((x) => x !== t); fn(); }, seg * 1000); this.timers.push(t); }
-    // Cliente entrou: o cachorro abana o rabo, o papagaio às vezes cumprimenta
+    // anda pelo chão até x e chama aoChegar
+    andarAte(x, aoChegar) {
+      const ms = Math.abs(x - this.x) / PET_ANDA[this.tipo] * 1000;
+      this.el.classList.toggle('esq', x < this.x);
+      this.estado('anda');
+      this.pos(x, 0, ms);
+      this.agendar(() => { this.estado(''); if (aoChegar) aoChegar(); }, ms / 1000 + 0.05);
+    }
+    // cachorro e raposa: levantam, passeiam, sentam e deitam; a tartaruga só anda devagarinho
+    passear() {
+      const c = this.cena;
+      if (!this.livre() || this.ocupado) return this.agendar(() => this.passear(), 10);
+      const min = c.pratX + 40, max = c.portaX - 60;
+      const destino = this.tipo === 'tartaruga'
+        ? Math.max(min, Math.min(max, this.x + (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 50)))
+        : min + Math.random() * (max - min);
+      this.andarAte(destino, () => {
+        if (this.tipo === 'tartaruga') return this.agendar(() => this.passear(), 3 + Math.random() * 5);
+        this.estado('senta');
+        if (Math.random() < 0.5) this.emote(this.tipo === 'cachorro' ? '🐾' : '✨', 1200);
+        this.agendar(() => { if (!this.el.classList.contains('anda')) this.estado('deita'); }, 5 + Math.random() * 4);
+        this.agendar(() => this.passear(), 18 + Math.random() * 20);
+      });
+    }
+    // papagaio: voa do poleiro até o balcão, fica um pouco e volta
+    voarAoBalcao() {
+      const c = this.cena;
+      if (this.livre()) {
+        const casa = this.lugar(), x = c.balcaoX + 30;
+        this.el.classList.toggle('esq', x < this.x);
+        this.estado('voa'); this.pos(x, 70, 1300, 'ease-in-out');
+        this.agendar(() => {
+          this.estado('');
+          if (Math.random() < 0.5) this.emote(sorteia(['Currupaco!', 'Olá!', 'Ôôô!']), 1600);
+          this.agendar(() => {
+            this.el.classList.toggle('esq', casa[0] < this.x);
+            this.estado('voa'); this.pos(casa[0], casa[1], 1300, 'ease-in-out');
+            this.agendar(() => { this.estado(''); this.el.classList.remove('esq'); }, 1.35);
+          }, 5 + Math.random() * 4);
+        }, 1.35);
+      }
+      this.agendar(() => this.voarAoBalcao(), 30 + Math.random() * 30);
+    }
+    // gato astronauta: flutua devagar pelo alto da loja
+    flutuar() {
+      const c = this.cena;
+      if (this.livre()) {
+        const x = c.W * (0.25 + Math.random() * 0.45), y = 70 + Math.random() * 50;
+        this.el.classList.toggle('esq', x < this.x);
+        this.pos(x, y, 4200, 'ease-in-out');
+      }
+      this.agendar(() => this.flutuar(), 6 + Math.random() * 5);
+    }
+    // coruja: vira a cabeça de vez em quando
+    olhar() {
+      if (this.livre()) {
+        const lado = sorteia(['olha-e', 'olha-d']);
+        this.el.classList.add(lado);
+        this.agendar(() => this.el.classList.remove(lado), 1.5 + Math.random());
+      }
+      this.agendar(() => this.olhar(), 4 + Math.random() * 5);
+    }
+    // reação ao carinho
+    reagir() {
+      const el = this.el, pisca = (c, ms) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); this.agendar(() => el.classList.remove(c), ms / 1000); };
+      if (this.tipo === 'cachorro' || this.tipo === 'raposa') { if (this.el.classList.contains('deita')) this.estado('senta'); pisca('abana', 1200); }
+      else if (this.tipo === 'tartaruga') pisca('esconde', 2000);
+      else if (this.tipo === 'coruja') pisca('sacode', 700);
+      else if (this.tipo === 'coelho' && !this.el.classList.contains('pula')) pisca('pula', 900);
+      else if (this.tipo === 'papagaio') pisca('sacode', 700);
+    }
+    // Cliente entrou: o cachorro abana o rabo, o papagaio às vezes cumprimenta, a coruja olha para a porta
     aoCliente() {
-      if (this.tipo === 'cachorro') {
+      if (this.tipo === 'cachorro' || this.tipo === 'raposa') {
         this.el.classList.remove('abana'); void this.el.offsetWidth; this.el.classList.add('abana');
-        if (Math.random() < 0.3) this.emote('🐾', 1000);
+        if (this.tipo === 'cachorro' && Math.random() < 0.3) this.emote('🐾', 1000);
       } else if (this.tipo === 'papagaio' && Math.random() < 0.35) {
         this.emote(sorteia(['Bem-vindo!', 'Olá!', 'Volte sempre!', 'Currupaco!']), 1600);
+      } else if (this.tipo === 'coruja' && Math.random() < 0.5) {
+        this.el.classList.add('olha-d'); this.agendar(() => this.el.classList.remove('olha-d'), 1.6);
       }
     }
     pulinho() {
       const c = this.cena;
-      if (!document.hidden && !c.info.falida) {
+      if (this.livre()) {
         const destino = c.pratX + 50 + Math.random() * Math.max(20, c.portaX - 140 - c.pratX);
         this.el.classList.toggle('esq', destino < this.x);
         this.el.classList.remove('pula'); void this.el.offsetWidth; this.el.classList.add('pula');
@@ -376,7 +583,7 @@
       this.el.classList.toggle('pede', !!sim);
       if (sim && !antes) this.pos(this.cena.W * 0.5, 160, 700); // vem para o meio, brilhando
     }
-    remover() { this.timers.forEach(clearTimeout); clearTimeout(this.tEmote); this.el.remove(); }
+    remover() { this.timers.forEach(clearTimeout); clearTimeout(this.tEmote); this.el.remove(); if (this.poleiro) this.poleiro.remove(); }
   }
   const PET_CARINHO = { cachorro: ['❤️', '🐶', '🦴'], papagaio: ['❤️', 'Currupaco!', 'Ôôô!'], coelho: ['❤️', '🥕', '🐰'],
     aquario: ['🫧', '❤️', '🐟'], faisca: ['❤️', '🔥', '✨'], raposa: ['❤️', '🔥', '🦊'], astronauta: ['❤️', '🚀', '🌙'], coruja: ['❤️', 'Uh-uh!', '📚'], tartaruga: ['❤️', '🪙', '🐢'] };
