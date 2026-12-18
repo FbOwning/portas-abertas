@@ -116,7 +116,13 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   Testado de ponta a ponta com o projeto real. NUNCA pôr service_role nem senha do banco no repositório ou na sessão.
 - Barra de abas no iPhone (18/12, 6.1): com a página mais curta que a tela, o iPhone (app da tela inicial) subia a barra
   fixa e deixava uma sobra embaixo; `main` tem `min-height: 100lvh`. Não confirmado no aparelho ainda (sem WebKit aqui).
-- Números atuais: cache `portas-abertas-v56` (`sw.js`), `NOVIDADES = 27` (`ui.js`), versão `6.1` (`notas.js`), 377 testes.
+- 🍺 Bar (18/12, 6.2): 13º ramo (13ª venda), `picoPorHora` + `porDiaDaSemana` (sex/sáb ×1,3; dom/seg ×0,8; só mexe nos
+  clientes, não na venda do tempo fora), peça Chopeira (2 itens) + Happy hour, evento `jogoTv` só das 16h às 23h (campo `horas`
+  vale para qualquer evento), problema só do Bar `fiado` "📒 Conta pendurada" (`ramo: 'bar'` no tipo; `pickType(s)` filtra),
+  minigame `minigames.caderninho` (achar o nome; fregueses com gênero, "o Galego"/"a Dona Cida"), resistência Freguês honesto
+  (só aparece na lista no Bar ou se já punido), série `fiados`. Cena de boteco (`.ramo-bar`, `.peca-chopeira`), TV sorteia
+  programas (`PROGRAMAS_TV`). O "Pendurar na conta" no caloteiro foi feito e retirado a pedido do dono.
+- Números atuais: cache `portas-abertas-v57` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.2` (`notas.js`), 390 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
@@ -131,8 +137,8 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
-- Concorrente na rua publicado em 17/12. Próximo da fila (`IDEIAS.md`): funcionários com nível e cansaço, clientes fixos
-  com álbum, decoração; 🍺 Bar (ramo depois do Shopping, ideia de 17/12); jogar com amigos (precisa de servidor).
+- Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono → jogar com amigos → funcionários com nível
+  e cansaço → clientes fixos com nome + álbum → equilíbrio pelos saves da nuvem.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
 **Onde olhar:**
