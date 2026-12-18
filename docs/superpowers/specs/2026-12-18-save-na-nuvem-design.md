@@ -93,7 +93,7 @@ Durante a subida, se a nuvem mudou desde a última vez que este aparelho a viu (
 - Página `privacidade.html` (no mesmo estilo de `notas.html`, funciona sem internet), linkada no cartão e em Ajustes.
   Diz, em linguagem simples: quais dados (e-mail, save — que inclui os contadores de uso —, um identificador aleatório
   do aparelho), para quê (guardar e devolver o progresso; equilibrar o jogo com os números de todos), onde (Supabase,
-  servidor em São Paulo), por quanto tempo (até a pessoa apagar a conta), como apagar (botão no jogo) e um contato.
+  servidor em São Paulo), por quanto tempo (até a pessoa apagar a conta), como apagar (botão no jogo) e o contato **portasabertasidle@gmail.com** (**decidido**, e-mail do jogo).
   Menores de 12 anos só com autorização dos pais (**escolha do construtor**, texto).
 - Caixa de aceite antes de enviar o código; data do aceite guardada junto do save.
 - Botão "Apagar minha conta".
@@ -161,7 +161,7 @@ Nenhuma chave secreta do Supabase entra no repositório ou nesta sessão.
    (`{{ .Token }}`) em português (texto pronto no plano).
 4. Configurar o envio de e-mails por SMTP (sugestão: Brevo, grátis até 300 por dia, remetente = um e-mail dele);
    o envio padrão do Supabase só serve para testes (poucos e-mails por hora).
-5. Passar a URL do projeto e a chave pública "anon" (as duas são públicas) e um e-mail de contato para a política.
+5. Passar a URL do projeto e a chave pública "anon" (as duas são públicas). Contato da política: portasabertasidle@gmail.com.
 6. Liberar o endereço do projeto (`<id>.supabase.co`) na rede desta sessão, para os testes de verdade.
 
 ### Testes
