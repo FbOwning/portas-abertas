@@ -4,6 +4,13 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.1', data: '2026-12-18', icone: '📱', titulo: 'Barra de abas no lugar',
+      resumo: 'A barra de abas não sobe mais nas abas curtas.',
+      itens: [
+        ['correcao', 'No iPhone, nas abas com pouca coisa (como 👥 Equipe), a barra de abas subia e deixava uma sobra clara embaixo. Agora ela fica colada no rodapé em todas as abas.'],
+      ],
+    },
+    {
       versao: '6.0', data: '2026-12-18', icone: '☁️', titulo: 'Save na nuvem',
       resumo: 'Seu progresso agora pode ficar guardado na nuvem e voltar em qualquer aparelho.',
       itens: [
