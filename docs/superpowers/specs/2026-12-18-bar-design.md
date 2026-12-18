@@ -60,7 +60,7 @@ A 13ª venda chega por volta do 30º dia de jogo no ritmo atual, então no come�
   **caderninho**.
 - O caderninho devolve o valor **aos poucos ao longo de 4 h** (também com o jogo fechado). Em cada fiado há **25% de
   chance** de o cliente "sumir" no meio do caminho: o que faltava receber se perde (sorteado na hora de pendurar,
-  com o momento do sumiço também sorteado dentro das 4 h).
+  com o momento do sumiço sorteado na 1ª metade, 0–2 h, para a média ficar perto de 80%).
 - Média esperada ~80% recuperado, mais devagar que o cobrador (15 min, ~70%) e sem tocar em nada: é a escolha de quem
   vai fechar o jogo. Conta como problema resolvido; **não** conta punição nem resistência de calote.
 - Vários fiados podem correr juntos (lista em `s.caderninho`, só da loja atual). Ao vender a loja, o que faltava
