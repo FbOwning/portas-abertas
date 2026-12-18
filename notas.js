@@ -4,6 +4,13 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '5.8', data: '2026-12-18', icone: '🏪', titulo: 'Ícone novo',
+      resumo: 'O jogo ganhou um ícone novo: a lojinha de toldo laranja, de porta aberta.',
+      itens: [
+        ['visual', 'Ícone novo na tela inicial do celular e na aba do navegador. Se o seu celular ainda mostrar o antigo, remova o atalho e adicione o jogo de novo à tela inicial.'],
+      ],
+    },
+    {
       versao: '5.7', data: '2026-12-17', icone: '📜', titulo: 'Notas de atualização',
       resumo: 'Esta página! Tudo o que muda no jogo, às claras e num lugar só.',
       itens: [
