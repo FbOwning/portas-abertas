@@ -139,13 +139,17 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.6, cache v61, `NOVIDADES = 29`.
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.7, cache v62, `NOVIDADES = 29`
+  (a 6.6 / v61 é a das etiquetas de ramo, branch `ramos-historico`, esperando OK).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
-- ⚠️ PENDENTE DO USUÁRIO (quando estiver no PC): apagar o token de acesso do Supabase em
-  supabase.com/dashboard/account/tokens e tirar o segredo "api.supabase.com" do ambiente "portas-abertas" no Claude
-  (Network secrets). Lembrar o usuário no começo da próxima conversa. Sem o token, mexer no Supabase volta a ser pelo painel.
+- Token do Supabase (19/12): o dono DECIDIU MANTER o token de acesso e o segredo "api.supabase.com" no ambiente
+  "portas-abertas" para o Claude mexer no Supabase direto (consultas, saves). Não lembrar mais de apagar. Cuidado: o token
+  dá poder total no projeto; nunca gravar no repositório, nunca apagar dados sem o dono pedir.
+- Faísca devolvido (19/12): o save na nuvem do dono foi editado direto (`alfa: true`, pet `faisca`); o save anterior ficou
+  na coluna `reserva`. Colar um backup longo no celular falhou ("não é um backup"): ideia de importação tolerante a texto
+  extra, ainda não feita.
 - Equilíbrio pelos saves da nuvem: consulta de exportação comentada no fim de `docs/nuvem/supabase.sql` (sem e-mail);
   o usuário roda no SQL Editor, baixa o CSV e manda; depois `node tools/analisar-saves.js`.
 - Pequenos deixados da revisão da nuvem: aviso "a escolha vale quando a conexão voltar" é impreciso (na volta pergunta de
