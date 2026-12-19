@@ -48,6 +48,9 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
   confere a ordem. Assim o grupo não precisa receber cada atualização.
 - Textos para o grupo de WhatsApp: negrito com um asterisco só (`*assim*`), itálico com `_sublinhado_`,
   dentro de um bloco de código.
+- Mensagem para o grupo SÓ em atualização grande ou importante (1º número da versão, ramo novo, sistema novo, correção que
+  afeta o save). Entregas pequenas ficam só nas notas (`notas.html`); não oferecer texto de WhatsApp para elas.
+  De vez em quando, sugerir ideias para manter o grupo ativo (enquete, desafio da semana, print de recorde, spoiler).
 
 ## Estado atual (18/12/2026)
 
