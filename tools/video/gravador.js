@@ -58,6 +58,7 @@ async function main() {
     }, [video.saveBase || '', def.save || '']);
     const estado = await prep.storageState(); await prep.close();
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, storageState: estado });
+    if (def.script || video.script) await ctx.addInitScript(def.script || video.script); // ex.: nuvem falsa para gravar o login
     p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(URL_JOGO); await p.waitForTimeout(1500);
     await p.evaluate((css) => {
@@ -92,7 +93,8 @@ async function main() {
       return { fim: async () => { const falta = termina - Date.now() / 1000; if (falta > 0) await p.waitForTimeout(falta * 1000); } };
     };
     const w = (ms) => p.waitForTimeout(ms);
-    await def.roteiro({ p, fala, w, clique: (sel) => p.evaluate((sel) => document.querySelector(sel).click(), sel) });
+    await def.roteiro({ p, fala, w, clique: (sel) => p.evaluate((sel) => document.querySelector(sel).click(), sel),
+      digitar: (sel, txt, ms = 85) => p.locator(sel).pressSequentially(txt, { delay: ms }) });
     const tFim = Date.now() / 1000;
     await cdp.send('Page.stopScreencast'); await ctx.close();
     const dir = path.join(pasta, 'quadros', 's' + i); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
