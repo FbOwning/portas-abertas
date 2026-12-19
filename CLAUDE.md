@@ -133,14 +133,18 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   estatísticas e na encomenda. Medido: Bar com equipe 61/61 clientes por minuto (antes 35). Sem estoquista a prateleira esvazia.
 - Reduzir animações (19/12, 6.5): com `prefers-reduced-motion` (comum no Windows) as animações da cena usavam .01s e os loops
   repetiam 100×/s ("super acelerado" no PC). Agora `animation-iteration-count: 1` junto: tocam uma vez e param.
-- Números atuais: cache `portas-abertas-v60` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.5` (`notas.js`), 392 testes.
+- Etiquetas de ramo + dono que não cobrava (19/12, 6.6): na escolha do próximo negócio, cada ramo mostra "Vendeu N vezes",
+  "Aberta agora" ou "Nunca abriu" (`historicoRamos`, de `s.rede`; ideia do jogador Ioxi). Bug: se o dono estava cobrando
+  (ocupado) na hora da venda, `reposicionar()` não o movia e ele ficava parado no lugar de "ajudante" (sem Caixa, ninguém
+  cobrava). Agora quem cobra e está parado fora do lugar volta sozinho para o balcão.
+- Números atuais: cache `portas-abertas-v61` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.6` (`notas.js`), 394 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
   (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.7, cache v62, `NOVIDADES = 29`
-  (a 6.6 / v61 é a das etiquetas de ramo, branch `ramos-historico`, esperando OK).
+  (a 6.6 / v61 já é a das etiquetas de ramo).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.

@@ -5,9 +5,10 @@
   const NOTAS = [
     {
       versao: '6.6', data: '2026-12-19', icone: '🏷️', titulo: 'Quais negócios você já teve',
-      resumo: 'Na hora de vender e abrir outra loja, cada negócio mostra se você já vendeu, quantas vezes, ou se nunca abriu.',
+      resumo: 'Na hora de vender e abrir outra loja, cada negócio mostra se você já vendeu, quantas vezes, ou se nunca abriu. E o dono voltou a cobrar na loja nova.',
       itens: [
         ['novo', 'Na escolha do próximo negócio (ao vender a loja ou recomeçar), cada opção ganhou uma etiqueta: <b>✅ Vendeu 2 vezes</b>, <b>📍 Aberta agora</b> ou <b>🆕 Nunca abriu</b>. Assim fica fácil variar e saber o que falta conhecer. Ideia de um jogador do grupo!'],
+        ['correcao', 'Às vezes, ao abrir uma loja nova, o dono ficava parado fora do lugar e não cobrava ninguém: a fila crescia até você contratar o Caixa. Agora ele volta para o balcão sozinho e atende a fila. Valeu pelo aviso!'],
       ],
     },
     {

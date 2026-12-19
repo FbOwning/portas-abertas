@@ -962,6 +962,8 @@
         const primeiro = naFila.find((c) => c.estado === 'esperando' && !c.atendido);
         if (!aberta || !primeiro || !caixa || caixa.ocupado || caixa.repondo) continue;
         if (caixa !== cobradores[0] && naFila.filter((c) => !c.atendido).length < 2) continue;
+        // Fora do lugar e parado (ex.: estava cobrando quando a equipe mudou na venda da loja): volta para o balcão
+        if (Math.abs(caixa.x - this.casa(caixa.indice)) >= 2 && caixa.alvo == null) caixa.irPara(this.casa(caixa.indice), () => caixa.olharPara('dir'));
         if (Math.abs(caixa.x - this.casa(caixa.indice)) < 2) {
           primeiro.atendido = true;
           caixa.ocupado = true;
