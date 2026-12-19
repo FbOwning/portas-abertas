@@ -137,14 +137,17 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   "Aberta agora" ou "Nunca abriu" (`historicoRamos`, de `s.rede`; ideia do jogador Ioxi). Bug: se o dono estava cobrando
   (ocupado) na hora da venda, `reposicionar()` não o movia e ele ficava parado no lugar de "ajudante" (sem Caixa, ninguém
   cobrava). Agora quem cobra e está parado fora do lugar volta sozinho para o balcão.
-- Números atuais: cache `portas-abertas-v61` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.6` (`notas.js`), 394 testes.
+- Caixa no PC (19/12, 6.7): o `.caixa` ocupava a largura toda e o pulo `scale(1.08)` com origem no centro saía da tela
+  (rolagem de lado no PC). Agora `width: fit-content`, origem à esquerda e `overflow-x: clip` no `.topo`.
+- Vídeo "nuvem" (19/12): tutorial narrado de salvar na nuvem; `gravador.js` aceita `script` por segmento (nuvem falsa) e `digitar()`.
+- Números atuais: cache `portas-abertas-v62` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.7` (`notas.js`), 394 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.7, cache v62, `NOVIDADES = 29`
-  (a 6.6 / v61 já é a das etiquetas de ramo).
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.8, cache v63, `NOVIDADES = 29`
+  (a 6.7 / v62 já é a do caixa no PC).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
