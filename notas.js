@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.4', data: '2026-12-19', icone: '👥', titulo: 'Loja lotada vende tudo',
+      resumo: 'Quando a loja lota, ninguém mais vai embora sem comprar.',
+      itens: [
+        ['correcao', 'A loja só cabia 6 clientes (8 no frenesi) e quem chegava com ela cheia não comprava. Agora quem não cabe entra junto com o próximo: o cliente aparece com um selo <b>×2</b>, <b>×3</b>... e paga a compra de todos.'],
+        ['equilibrio', 'Com isso, Divulgação, frenesi, eventos e peças que trazem mais clientes passam a render de verdade nas lojas grandes, e os clientes atendidos batem com o número de clientes por minuto do topo.'],
+      ],
+    },
+    {
       versao: '6.3', data: '2026-12-18', icone: '🔴', titulo: 'Bolinha da aba Progresso explicada',
       resumo: 'Agora a aba Progresso diz por que a bolinha vermelha acendeu.',
       itens: [

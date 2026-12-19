@@ -3,6 +3,7 @@
 // cena.evento(...) quando o jogador faz algo.
 (function (root) {
   const PELES = ['#f2c9a0', '#e0a979', '#c68a5e', '#8d5a3b', '#f5d6b8', '#6b4430'];
+  const LIMITE_GRUPO = 12; // cena lotada: no máximo 1 boneco por 12 clientes
   const CABELOS = ['#3a2a20', '#1f1b18', '#a0522d', '#d9a441', '#6b4a3a', '#9a9a9a', '#c0392b'];
   const ROUPAS = ['#4f7cac', '#c8452f', '#8a6bbf', '#3c9d77', '#e0a03a', '#d86a9a', '#5a5f6e', '#2f8f9d'];
   const ITENS = ['#e8833a', '#4f7cac', '#7fd1a3', '#d8a937', '#c8452f', '#8a6bbf'];
@@ -925,10 +926,10 @@
         this.proximoCliente -= dt;
         if (this.proximoCliente <= 0) {
           const intervalo = 60 / Math.max(0.5, info.clientesPorMin || 6);
-          if (this.clientes.length < (info.frenesi ? 8 : 6)) {
-            this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
-            this.novoCliente();
-          } else this.proximoCliente = 1; // loja cheia: o próximo espera um pouco
+          this.proximoCliente = intervalo * (0.7 + Math.random() * 0.6);
+          if (this.clientes.length < (info.frenesi ? 8 : 6)) this.novoCliente();
+          // Loja cheia: quem não cabe entra junto com o próximo (1 boneco vale por vários clientes)
+          else this.grupoEspera = Math.min(LIMITE_GRUPO - 1, (this.grupoEspera || 0) + 1);
         }
       }
       // Concorrente: de vez em quando o panfleteiro do rival entra para levar clientes
@@ -1067,6 +1068,10 @@
     novoCliente() {
       const compra = this.gerarCliente();
       const vip = !!compra.vip;
+      // Clientes que esperaram a loja esvaziar chegam juntos e pagam cada um a sua compra
+      const extra = this.grupoEspera || 0;
+      this.grupoEspera = 0;
+      for (let i = 0; i < extra; i++) { const o = this.gerarCliente(); compra.valor += o.valor; compra.itens = (compra.itens || 1) + (o.itens || 1); }
       const c = new Boneco(this, {
         camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: (vip ? 45 : 50 + Math.random() * 20) * (this.info.frenesi ? 1.6 : 1),
         cores: vip
@@ -1080,7 +1085,9 @@
       c.estado = 'prateleira';
       c.valor = compra.valor;
       c.itens = compra.itens || 1;
-      if (c.itens > 1) c.el.classList.add('leva-mais');
+      c.grupo = 1 + extra;
+      if (c.grupo > 1) c.el.insertAdjacentHTML('beforeend', `<div class="grupo">×${c.grupo}</div>`);
+      else if (c.itens > 1) c.el.classList.add('leva-mais');
       // Pet shop: alguns clientes chegam com o bichinho do lado
       if (this.ramoAtual === 'petshop' && !vip && Math.random() < 0.4) c.el.insertAdjacentHTML('beforeend', '<div class="bichinho">' + sorteia(['🐕', '🐈', '🐩']) + '</div>');
       c.vip = vip;

@@ -655,7 +655,8 @@
       s.cash += cliente.valor;
       s.earnedThisRun += cliente.valor;
       s.stats.totalEarned += cliente.valor;
-      s.stats.customers = (s.stats.customers || 0) + 1;
+      const grupo = Math.max(1, Math.floor(Number(cliente.grupo)) || 1); // cena lotada: 1 boneco vale por vários clientes
+      s.stats.customers = (s.stats.customers || 0) + grupo;
       if (cliente.vip) {
         s.stats.vips = (s.stats.vips || 0) + 1;
         s.stats.biggestVip = Math.max(s.stats.biggestVip || 0, cliente.valor);
@@ -664,7 +665,7 @@
       const o = s.order;
       if (o && o.status === 'ativa' && s.lastTick < o.ate) {
         const meta = orderMeta(s, o);
-        o.feitos = Math.min(meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1));
+        o.feitos = Math.min(meta, o.feitos + (cliente.vip ? C.encomendas.vipVale : 1) + grupo - 1);
         if (o.feitos >= meta) concluirEncomenda(s, o);
       }
       return cliente.valor;
