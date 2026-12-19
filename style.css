@@ -24,6 +24,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   padding: calc(env(safe-area-inset-top) + 12px) 18px 12px;
   border-radius: 0 0 22px 22px;
   box-shadow: 0 6px 18px rgba(31, 59, 45, .25);
+  overflow-x: clip; /* o pulo do caixa nunca cria rolagem de lado */
 }
 .topo-linha { display: flex; justify-content: space-between; align-items: flex-start; }
 .loja { font-size: 14px; opacity: .85; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 96px); }
@@ -185,7 +186,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 @keyframes treme { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 
 /* Retorno ao tocar */
-.caixa { transition: transform .15s; }
+.caixa { transition: transform .15s; transform-origin: left center; width: fit-content; max-width: 100%; } /* no PC o bloco ocupava a largura toda e o pulo criava rolagem de lado */
 .caixa.pulsa-mais { animation: pulsa-mais .5s; } .caixa.pulsa-menos { animation: pulsa-menos .5s; }
 @keyframes pulsa-mais { 40% { transform: scale(1.08); color: #b9f5d2; } }
 @keyframes pulsa-menos { 40% { transform: scale(.95); color: #ffb4a6; } }

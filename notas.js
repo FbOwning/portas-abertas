@@ -4,6 +4,13 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.7', data: '2026-12-19', icone: '💰', titulo: 'Dinheiro no lugar no computador',
+      resumo: 'No computador, o dinheiro do topo não sai mais da tela quando um cliente compra.',
+      itens: [
+        ['correcao', 'No computador (tela larga), o valor do caixa dava um pulinho a cada compra e saía pela esquerda, criando uma barra de rolagem de lado. Agora ele pula no lugar e a tela fica parada. Valeu pelo aviso!'],
+      ],
+    },
+    {
       versao: '6.6', data: '2026-12-19', icone: '🏷️', titulo: 'Quais negócios você já teve',
       resumo: 'Na hora de vender e abrir outra loja, cada negócio mostra se você já vendeu, quantas vezes, ou se nunca abriu. E o dono voltou a cobrar na loja nova.',
       itens: [
