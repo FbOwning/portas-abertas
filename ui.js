@@ -920,12 +920,21 @@
 
   // ---------- Ramos ----------
   function botoesRamo(acao, winsExtra) {
+    const hist = E.historicoRamos(s);
+    const etiqueta = (k) => {
+      const n = hist[k] || 0;
+      const partes = [];
+      if (k === s.ramo) partes.push('<span class="ramo-tag atual">📍 Aberta agora</span>');
+      if (n) partes.push(`<span class="ramo-tag vendida">✅ Vendeu ${n === 1 ? '1 vez' : n + ' vezes'}</span>`);
+      if (!n && k !== s.ramo) partes.push('<span class="ramo-tag nova">🆕 Nunca abriu</span>');
+      return `<span class="ramo-tags">${partes.join('')}</span>`;
+    };
     return Object.entries(C.ramos).sort((a, b) => a[1].lojasVendidasParaLiberar - b[1].lojasVendidasParaLiberar).map(([k, r]) => { // na ordem em que liberam
       const livre = E.ramoLiberado(s, k, winsExtra);
       const faltam = r.lojasVendidasParaLiberar - (s.wins || 0) - winsExtra;
       return `<button class="ramo-opcao ${livre ? '' : 'trancado'} ${k === s.ramo ? 'atual' : ''}" data-acao="${acao}" data-ramo="${k}" ${livre ? '' : 'disabled'}>
         <span class="ri">${livre ? r.icone : '🔒'}</span>
-        <span class="rt"><b>${r.nome}</b><small>${livre ? r.descricao : `Venda mais ${faltam} loja(s) para liberar`}</small></span>
+        <span class="rt"><b>${r.nome}</b><small>${livre ? r.descricao : `Venda mais ${faltam} loja(s) para liberar`}</small>${livre ? etiqueta(k) : ''}</span>
       </button>`;
     }).join('');
   }

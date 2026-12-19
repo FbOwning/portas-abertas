@@ -4,6 +4,13 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.6', data: '2026-12-19', icone: '🏷️', titulo: 'Quais negócios você já teve',
+      resumo: 'Na hora de vender e abrir outra loja, cada negócio mostra se você já vendeu, quantas vezes, ou se nunca abriu.',
+      itens: [
+        ['novo', 'Na escolha do próximo negócio (ao vender a loja ou recomeçar), cada opção ganhou uma etiqueta: <b>✅ Vendeu 2 vezes</b>, <b>📍 Aberta agora</b> ou <b>🆕 Nunca abriu</b>. Assim fica fácil variar e saber o que falta conhecer. Ideia de um jogador do grupo!'],
+      ],
+    },
+    {
       versao: '6.5', data: '2026-12-19', icone: '🖥️', titulo: 'Animações calmas no computador',
       resumo: 'Corrigidas as animações aceleradas em quem usa "reduzir animações" no aparelho.',
       itens: [

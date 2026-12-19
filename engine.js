@@ -234,6 +234,13 @@
       return newGame(now, c);
     }
 
+    // Quantas lojas de cada ramo já foram vendidas (vira a etiqueta na escolha do próximo negócio)
+    function historicoRamos(s) {
+      const h = {};
+      for (const f of s.rede || []) if (f && C.ramos[f.ramo]) h[f.ramo] = (h[f.ramo] || 0) + 1;
+      return h;
+    }
+
     // ---------- Nome da loja ----------
     function cleanStoreName(nome) {
       return String(nome || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, C.nomeLoja.maximoLetras).trim();
@@ -1878,7 +1885,7 @@
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
-      exportBackup, importBackup, makeProblem, MIN, TIPOS, MELHORIAS,
+      exportBackup, importBackup, historicoRamos, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,

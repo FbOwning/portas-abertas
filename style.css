@@ -327,6 +327,14 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .ramo-opcao:not(:disabled) { border-color: var(--verde2); }
 .ramo-opcao.atual:not(:disabled) { box-shadow: 0 0 0 3px rgba(127, 209, 163, .45); }
 .ramo-opcao.trancado { opacity: .5; }
+.ramo-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ramo-tag { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: rgba(0, 0, 0, .06); }
+.ramo-tag.vendida { color: #2d5a43; background: #e2f2e8; }
+.ramo-tag.atual { color: #8a4b00; background: #fdebc8; }
+.ramo-tag.nova { color: var(--suave); }
+body.escuro .ramo-tag { background: rgba(255, 255, 255, .08); }
+body.escuro .ramo-tag.vendida { color: #8fd8ac; }
+body.escuro .ramo-tag.atual { color: #ffd166; }
 
 
 /* ================= Cena animada da loja ================= */
