@@ -4,6 +4,13 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.5', data: '2026-12-19', icone: '🖥️', titulo: 'Animações calmas no computador',
+      resumo: 'Corrigidas as animações aceleradas em quem usa "reduzir animações" no aparelho.',
+      itens: [
+        ['correcao', 'Com a opção <b>reduzir animações</b> ligada no computador ou no celular (no Windows ela é comum: Acessibilidade → Efeitos de animação), as animações da loja ficavam super aceleradas. Agora elas ficam paradas e calmas, como a opção pede.'],
+      ],
+    },
+    {
       versao: '6.4', data: '2026-12-19', icone: '👥', titulo: 'Loja lotada vende tudo',
       resumo: 'Quando a loja lota, ninguém mais vai embora sem comprar.',
       itens: [

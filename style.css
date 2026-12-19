@@ -194,7 +194,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 @keyframes estalo { 0% { transform: scale(.9); } 100% { transform: none; } }
 .cartao.sai { animation: sai-cartao .35s ease-in forwards; }
 @keyframes sai-cartao { to { transform: translateX(60px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .cena * { animation-duration: .01s !important; } }
+@media (prefers-reduced-motion: reduce) { .cena * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 
 /* Cliente VIP */
 .boneco.vip .corpo { filter: drop-shadow(0 0 6px rgba(255, 205, 60, .95)); }
@@ -639,7 +639,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .cena.ramo-farmacia .prateleira { background: #e6efe9; }
 .cena.ramo-farmacia .letreiro { color: #1f7a45; }
 .cena.ramo-farmacia .letreiro span::before { content: '✚ '; color: #2f9e5b; }
-@media (prefers-reduced-motion: reduce) { .cena *, .gato * { animation-duration: .01s !important; } }
+@media (prefers-reduced-motion: reduce) { .cena *, .gato * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 
 /* ================= Nome da loja ================= */
 .campo { width: 100%; font: 600 17px/1.2 inherit; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--linha);
