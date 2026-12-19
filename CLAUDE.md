@@ -131,13 +131,15 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Loja lotada (19/12, 6.4): a cena cabe 6 clientes (8 no frenesi); quem chega com ela cheia entra junto com o próximo
   (`grupoEspera` na cena, até 12 por boneco, selo ×N) e paga a compra de cada um; `receivePurchase` conta `cliente.grupo` nas
   estatísticas e na encomenda. Medido: Bar com equipe 61/61 clientes por minuto (antes 35). Sem estoquista a prateleira esvazia.
-- Números atuais: cache `portas-abertas-v59` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.4` (`notas.js`), 392 testes.
+- Reduzir animações (19/12, 6.5): com `prefers-reduced-motion` (comum no Windows) as animações da cena usavam .01s e os loops
+  repetiam 100×/s ("super acelerado" no PC). Agora `animation-iteration-count: 1` junto: tocam uma vez e param.
+- Números atuais: cache `portas-abertas-v60` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.5` (`notas.js`), 392 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.5, cache v60, `NOVIDADES = 29`.
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.6, cache v61, `NOVIDADES = 29`.
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
