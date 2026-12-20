@@ -52,7 +52,7 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
   afeta o save). Entregas pequenas ficam só nas notas (`notas.html`); não oferecer texto de WhatsApp para elas.
   De vez em quando, sugerir ideias para manter o grupo ativo (enquete, desafio da semana, print de recorde, spoiler).
 
-## Estado atual (18/12/2026)
+## Estado atual (20/12/2026)
 
 Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
 
@@ -140,14 +140,20 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Caixa no PC (19/12, 6.7): o `.caixa` ocupava a largura toda e o pulo `scale(1.08)` com origem no centro saía da tela
   (rolagem de lado no PC). Agora `width: fit-content`, origem à esquerda e `overflow-x: clip` no `.topo`.
 - Vídeo "nuvem" (19/12): tutorial narrado de salvar na nuvem; `gravador.js` aceita `script` por segmento (nuvem falsa) e `digitar()`.
-- Números atuais: cache `portas-abertas-v62` (`sw.js`), `NOVIDADES = 28` (`ui.js`), versão `6.7` (`notas.js`), 394 testes.
+- Níveis ⭐ + Boosts (20/12, 6.8): depois do máximo a evolução continua (⭐1, ⭐2...; `melhoriasEstrela`: metade do efeito,
+  custo 2,2× o anterior, até +200; `nivelEfeito`/`estrelas`); prateleira, VIP, problemas raros, horas fora e recarga do frenesi
+  têm teto. Boosts (`C.boosts`, fim da aba Crescer): 📣 Panfletagem (+50% clientes e vendas, 10 min), 💎 Noite VIP (VIP ×2, 5 min),
+  🌙 Turno da noite (+3 h fora na próxima saída), 🛡️ Seguro (sem problema novo 30 min). Preço = minutos de vendas × 1,5^compras
+  na loja (`boostPrecoSobe`, zera na venda); Panfletagem e VIP acabam ao sair do jogo. Simulador `BOOST=1` (ou lista) e
+  `SEM_ESTRELA=1`: ritmo igual (14,0 lojas em 40 dias), faturamento +35% com boosts.
+- Números atuais: cache `portas-abertas-v63` (`sw.js`), `NOVIDADES = 29` (`ui.js`), versão `6.8` (`notas.js`), 411 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.8, cache v63, `NOVIDADES = 29`
-  (a 6.7 / v62 já é a do caixa no PC).
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.9, cache v64, `NOVIDADES = 30`
+  (a 6.8 / v63 / 29 já é a dos níveis ⭐ + boosts).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
