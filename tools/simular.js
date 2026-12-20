@@ -10,6 +10,7 @@ const MIN = 60 * 1000, HORA = 60 * MIN;
 const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
 const MINUTOS_POR_SESSAO = Number(process.env.SESSAO) || 4; // SESSAO=30: sessões longas (mede encomendas sem as largadas ao fechar)
 const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
+const BOOST = process.env.BOOST ? (process.env.BOOST === '1' ? ['panfletagem', 'vip', 'seguro', 'turno'] : process.env.BOOST.split(',')) : null; // BOOST=1: compra boosts com dinheiro sobrando (turno da noite antes de fechar)
 const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
 const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes
 const SEMANA = process.env.SEMANA === '1';           // faz as missões semanais (resgata e pega a estrela)
@@ -37,7 +38,7 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { rivais: [0, 0], satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
+  const r = { boosts: 0, rivais: [0, 0], satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
   let inicioLoja = T0;
   let crisesAntes = 0;
 
@@ -154,12 +155,14 @@ function jogar(seed) {
       if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
       if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
       if (rng() < E.clientsPerMin(s) / 60) cliente();
+      if (BOOST && seg % 30 === 0) for (const k of ['panfletagem', 'vip', 'seguro'].filter((k) => BOOST.includes(k))) if (s.cash > E.boostCost(s, k) * 2) { if (E.buyBoost(s, k, t)) r.boosts++; }
       if (seg % 30 === 0) usarDinheiro(t);
       E.checkAchievements(s);
       if (CONQ && seg % 30 === 0) for (const k of Object.keys(s.achievements)) if (!(r.conq = r.conq || {})[k]) r.conq[k] = (t - T0) / (24 * HORA);
       if (RESIST && seg % 30 === 0) for (const k of E.TIPOS) { const v = E.resistance(s, k); r.res = r.res || {}; for (const m of [0.1, 0.3, 0.5]) if (v >= m - 1e-9 && r.res[`${k}:${m}`] == null) r.res[`${k}:${m}`] = (t - T0) / (24 * HORA); }
       if (SERIES && seg % 30 === 0) for (const n of E.checkSeries(s)) { r.series = r.series || {}; r.series[`${n.serie}:${n.nivel}`] = (t - T0) / (24 * HORA); if (n.premio.estrelas) r.estrelasSeries = (r.estrelasSeries || 0) + n.premio.estrelas; }
     }
+    if (BOOST && BOOST.includes('turno') && s.cash > E.boostCost(s, 'turno') * 2 && E.buyBoost(s, 'turno', t)) r.boosts++; // turno da noite antes de fechar
     if (s.order && s.order.status === 'ativa') r.encCortadas++; // fechou o jogo no meio
     if (s.stats.crisesSurvived + s.stats.bankruptcies > crisesAntes) { r.crises += s.stats.crisesSurvived + s.stats.bankruptcies - crisesAntes; crisesAntes = s.stats.crisesSurvived + s.stats.bankruptcies; }
     return t;
@@ -193,6 +196,7 @@ console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' ')
 console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
 console.log(`Rivais por jogador: vencidos ${media(res.map((r) => r.rivais[0])).toFixed(1)} · desistiram ${media(res.map((r) => r.rivais[1])).toFixed(1)} (${RIVAL})`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
+if (BOOST) console.log(`Boosts comprados por jogador: ${media(res.map((r) => r.boosts)).toFixed(1)}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
   if (AGIOTA) console.log(`Agiota: empréstimos ${media(res.map((r) => r.agiotaEmp)).toFixed(1)} · visitas ${media(res.map((r) => r.agiotaVis)).toFixed(1)} por jogador`);

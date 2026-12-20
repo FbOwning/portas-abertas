@@ -45,3 +45,14 @@ Juntar as contas que hoje fazem `nivel(s, k) * efeito(k, prop)` num ajudante que
 (até o máximo) e a parte ⭐ (efeito ⭐ por propriedade, no `config.js`). Testes: preço do ⭐, efeito do ⭐,
 limites que não passam, compra acima do máximo, save com ⭐, venda zera. Versão 6.8 nas notas
 (a Personalização, segurada, vira 6.9).
+
+## Boosts (pedido do dono e do grupo em 20/12, entram junto na 6.8)
+Compras de efeito passageiro, pagas com dinheiro. O preço é "minutos de vendas" da loja (`baseSalesPerMin × minutos`),
+então vale em qualquer loja. Um de cada tipo por vez; tipos diferentes podem estar ligados juntos. Zeram ao vender a loja.
+Não compra na crise nem falido. Seção "🚀 Boosts" no topo da aba Crescer, com contagem regressiva enquanto ligado.
+- 📣 **Panfletagem:** +50% de clientes e de vendas por 10 min. Custa 20 min de vendas.
+- 💎 **Noite VIP:** chance de VIP em dobro (respeitando o teto de 90%) por 5 min. Custa 15 min de vendas.
+- 🌙 **Turno da noite:** +3 h no limite de horas vendendo fora do jogo, só na próxima saída. Custa 30 min de vendas.
+- 🛡️ **Seguro da loja:** nenhum problema novo por 30 min (o próximo problema é empurrado). Custa 25 min de vendas.
+Chamadas do Claude: Panfletagem e Noite VIP acabam quando o jogador sai do jogo (são para quem está com ele aberto;
+evita comprar e fechar para ganhar horas de bônus); o Turno da noite só é gasto numa saída que conta como "fora".

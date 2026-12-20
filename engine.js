@@ -45,6 +45,35 @@
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
+    // ---------- Boosts ----------
+    const BOOSTS = Object.keys(C.boosts || {});
+    function boostsLimpos() { return { panfletagem: 0, vip: 0, turno: false, seguro: 0, compras: {} }; }
+    function boostAtivo(s, k) {
+      const b = s.boosts; if (!b) return false;
+      return k === 'turno' ? !!b.turno : s.lastTick < (Number(b[k]) || 0);
+    }
+    function boostRestaMs(s, k) { return k === 'turno' || !s.boosts ? 0 : Math.max(0, (Number(s.boosts[k]) || 0) - s.lastTick); }
+    function boostCost(s, k) {
+      const n = (s.boosts && s.boosts.compras && s.boosts.compras[k]) || 0;
+      return Math.max(100, Math.round(baseSalesPerMin(s) * C.boosts[k].custoMin * Math.pow(C.boostPrecoSobe || 1, n)));
+    }
+    function canBuyBoost(s, k) {
+      return !!C.boosts[k] && !s.crisis && !s.bankrupt && !boostAtivo(s, k) && s.cash >= boostCost(s, k);
+    }
+    function buyBoost(s, k, now) {
+      if (!canBuyBoost(s, k)) return false;
+      const t = now || s.lastTick, b = C.boosts[k];
+      s.cash -= boostCost(s, k);
+      if (!s.boosts) s.boosts = boostsLimpos();
+      s.boosts.compras = s.boosts.compras || {}; s.boosts.compras[k] = (s.boosts.compras[k] || 0) + 1;
+      if (k === 'turno') s.boosts.turno = true;
+      else s.boosts[k] = t + b.minutos * MIN;
+      if (k === 'seguro') s.nextProblemAt = Math.max(s.nextProblemAt, t + b.minutos * MIN);
+      s.stats.boosts = (s.stats.boosts || 0) + 1;
+      return true;
+    }
+    const multBoost = (s, k) => boostAtivo(s, k) ? C.boosts[k].multiplicador : 1;
+
     function newGame(now, carry) {
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
       const achievements = carry.achievements || {};
@@ -95,6 +124,7 @@
         staff: {},                      // funcionários contratados nesta loja
         ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',
         nextEventAt: now + C.eventos.primeiroEm * MIN,
+        boosts: boostsLimpos(),         // boosts ligados { panfletagem: até, vip: até, turno: bool, seguro: até } (zeram na venda)
         order: null,                    // encomenda { cliente, itens, meta, feitos, status, ate, recompensa }
         nextOrderAt: now + C.encomendas.primeiraEm * MIN,
       };
@@ -432,7 +462,7 @@
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       const mens = (C.ramos[s.ramo] || C.ramos.loja).mensalidades || 0; // Academia: essa parte não cai com pendências
       const rival = rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1; // o rival leva o movimento, aberto ou fechado
-      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut)) * rival;
+      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut)) * rival * multBoost(s, 'panfletagem');
     }
     // Parte das vendas que vai para a dívida do empréstimo (por minuto)
     function debtPerMin(s) {
@@ -451,7 +481,7 @@
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
       return baseClientsPerMin(s) * frenzyMult(s, C.frenesi.multiplicadorClientes) * (eventEffect(s, 'clientes') || 1)
-        * pieceMult(s, 'clientes');
+        * pieceMult(s, 'clientes') * multBoost(s, 'panfletagem');
     }
 
     // ---------- Eventos ----------
@@ -520,7 +550,7 @@
 
     function vipChance(s) {
       return Math.min(0.9, (C.clientes.chanceVip + nivelEfeito(s, 'atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
-        * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip') * pieceMult(s, 'vip'));
+        * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip') * pieceMult(s, 'vip') * multBoost(s, 'vip'));
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
@@ -824,7 +854,7 @@
 
     function maxOfflineHours(s) {
       return C.horasMaximasFora + nivelEfeito(s, 'lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra')
-        + ((C.ramos[s.ramo] || C.ramos.loja).horasForaExtra || 0);
+        + ((C.ramos[s.ramo] || C.ramos.loja).horasForaExtra || 0) + (boostAtivo(s, 'turno') ? C.boosts.turno.horas : 0);
     }
 
     function netPerMin(s) { return salesPerMin(s) + networkPerMin(s) - expensesPerMin(s) - debtPerMin(s); }
@@ -1179,7 +1209,11 @@
         return report;
       }
 
+      if (report.offline && s.boosts) { // Panfletagem e Noite VIP são para o jogo aberto: acabam quando o jogador sai
+        s.boosts.panfletagem = 0; s.boosts.vip = 0;
+      }
       const sim = report.offline ? Math.min(dt, maxOfflineHours(s) * 60 * MIN) : dt;
+      if (report.offline && s.boosts && s.boosts.turno) { s.boosts.turno = false; report.turno = true; } // o turno da noite foi usado
       const dividaAntes = s.divida || 0;
       report.simulatedMs = sim;
       let t = s.lastTick, vendasLoja = 0; // vendasLoja: só a loja atual, sem a rede
@@ -1772,6 +1806,14 @@
       }
       s.uso = limparUso(o.uso);
       s.ordemLoja = Array.isArray(o.ordemLoja) ? o.ordemLoja.filter((k) => typeof k === 'string').slice(0, 50) : [];
+      const bo = o.boosts && typeof o.boosts === 'object' ? o.boosts : {};
+      s.boosts = boostsLimpos();
+      for (const k of ['panfletagem', 'vip', 'seguro']) {
+        const v = Number(bo[k]);
+        if (isFinite(v) && v > 0) s.boosts[k] = Math.min(v, s.lastTick + C.boosts[k].minutos * MIN);
+      }
+      s.boosts.turno = !!bo.turno;
+      for (const k of BOOSTS) { const n = Math.floor(Number(bo.compras && bo.compras[k])); if (n > 0 && n < 1000) s.boosts.compras[k] = n; }
       s.metaRitmo = o.metaRitmo === 1 ? 1 : 0; // loja aberta antes do ritmo novo segue com a meta antiga
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
@@ -1901,7 +1943,7 @@
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
-      exportBackup, importBackup, historicoRamos, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
+      exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,

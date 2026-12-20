@@ -19,6 +19,14 @@
     // custo do nível N = custoBase * multiplicadorCusto^N
     // Nível ⭐: depois do máximo a evolução continua sem limite; cada ⭐ dá "fator" do efeito de um nível
     // (só nas propriedades em "estrela" de cada evolução) e custa "multiplicadorCusto" × o anterior.
+    // Boosts (6.8): efeito passageiro, preço em minutos de vendas da loja (baseSalesPerMin × custoMin)
+    boosts: {
+      panfletagem: { icone: '📣', nome: 'Panfletagem', minutos: 10, custoMin: 20, multiplicador: 1.5 },
+      vip:         { icone: '💎', nome: 'Noite VIP', minutos: 5, custoMin: 15, multiplicador: 2 },
+      turno:       { icone: '🌙', nome: 'Turno da noite', horas: 3, custoMin: 30 },
+      seguro:      { icone: '🛡️', nome: 'Seguro da loja', minutos: 30, custoMin: 25 },
+    },
+    boostPrecoSobe: 1.5, // cada compra do mesmo boost na loja deixa o próximo mais caro
     melhoriasEstrela: { fator: 0.5, multiplicadorCusto: 2.2 },
     melhorias: {
       estoque: {
