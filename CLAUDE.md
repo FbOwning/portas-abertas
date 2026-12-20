@@ -149,16 +149,17 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - 🧑‍💼 Gerente (20/12, 6.9, ideia do jogador Dã): funcionário `funcionarios.gerente` (`libera: 1`, `foraDaCena`) que só age com o
   jogo fechado (`gerenteAge` no laço de `advance`): cada pendência espera 30 min (boleto: antes do prazo do protesto), negocia
   com 50% de desconto (chance `gerenteChance`: 20% + 5% por treino, até 50%) ou paga cheio; só paga se sobrar caixa; ignora
-  cobrador. Treino `gerenteTreino` 0–6 (preço 30–960 min de vendas) fica para sempre. Fora do jogo o limite de 3 problemas conta
+  cobrador. Treino `gerenteTreino` 0–6 (preço 30–960 min de vendas) vale só na loja atual (dono, 20/12: "cada loja é uma loja"). Fora do jogo o limite de 3 problemas conta
   os que ele resolveu. Revisado por agente; simulador `GERENTE=1`: 14,0 lojas, protestos 0,4 → 0,1, faturamento +33%.
-- Números atuais: cache `portas-abertas-v64` (`sw.js`), `NOVIDADES = 30` (`ui.js`), versão `6.9` (`notas.js`), 425 testes.
+- 🎨 Personalização (20/12, 6.10): dono (pele, cabelo, corte, camisa, chapéu, óculos, roupa, acessório) e loja (letreiro, tapete,
+  planta, quadro, balcão) em ⚙️ Ajustes → 🎨 Personalizar; 12 especiais das conquistas com bônus enquanto em uso (`C.visual`,
+  `visualAtual`, `Cena.svgDono`). Junto: treino do gerente passou a zerar na venda.
+- Números atuais: cache `portas-abertas-v65` (`sw.js`), `NOVIDADES = 31` (`ui.js`), versão `6.10` (`notas.js`), 434 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
-- 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.10, cache v65, `NOVIDADES = 31`
-  (a 6.9 / v64 / 30 já é a do gerente; conferir se `tests/notas.test.js` ordena 6.10 depois de 6.9).
+- Próxima atualização na ordem: 3 jogar com amigos (código de amigo, ver a loja do amigo, presente por dia; usa o Supabase).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
@@ -175,7 +176,7 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
-- Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono → jogar com amigos → funcionários com nível
+- Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono ✅ → jogar com amigos → funcionários com nível
   e cansaço → clientes fixos com nome + álbum → equilíbrio pelos saves da nuvem.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
