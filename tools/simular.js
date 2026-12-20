@@ -10,6 +10,7 @@ const MIN = 60 * 1000, HORA = 60 * MIN;
 const HORARIOS = [8, 12, 15, 18, 21, 23];   // quando o jogador abre o jogo
 const MINUTOS_POR_SESSAO = Number(process.env.SESSAO) || 4; // SESSAO=30: sessões longas (mede encomendas sem as largadas ao fechar)
 const GASTADOR = process.env.PERFIL === 'gastador'; // não guarda reserva
+const GERENTE = !!process.env.GERENTE; // GERENTE=1: contrata o gerente (2ª loja em diante) e treina com dinheiro sobrando
 const BOOST = process.env.BOOST ? (process.env.BOOST === '1' ? ['panfletagem', 'vip', 'seguro', 'turno'] : process.env.BOOST.split(',')) : null; // BOOST=1: compra boosts com dinheiro sobrando (turno da noite antes de fechar)
 const PECA_ATIVO = process.env.PECA === 'ativo';    // toca na peça do ramo e usa o poder
 const FAISCA = process.env.FAISCA === '1';           // jogador do alfa com o Faísca, toca 80% das vezes
@@ -38,7 +39,7 @@ function jogar(seed) {
   const T0 = new Date(2026, 0, 5, 7, 0).getTime(); // hora local: a Pizzaria usa a hora do celular
   let s = E.newGame(T0);
   s.tutorialDone = true;
-  const r = { boosts: 0, rivais: [0, 0], satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
+  const r = { gerente: [0, 0], boosts: 0, rivais: [0, 0], satisfacao: [0, 0], perdaProblemas: 0, protestos: 0, aVistaVenceu: 0, emprestimos: 0, primeiraVendaDias: null, vendas: 0, falencias: 0, crises: 0, caixaPorDia: [], metaPorDia: [], estrelas: 0, encomendas: 0, encFalhas: 0, encCortadas: 0, clientes: 0, perdidos: 0, lojas: [] };
   let inicioLoja = T0;
   let crisesAntes = 0;
 
@@ -98,8 +99,10 @@ function jogar(seed) {
     // contrata antes de evoluir (com os níveis ⭐ sempre há evolução para comprar)
     for (const k of Object.keys(CONFIG.funcionarios)) {
       if (k === 'estoquista' && process.env.SEM_ESTOQUISTA) continue;
+      if (k === 'gerente' && !GERENTE) continue;
       if (s.cash > (E.hireCost ? E.hireCost(s, k) : CONFIG.funcionarios[k].custo) * 2.5) E.hire(s, k);
     }
+    if (GERENTE && s.staff.gerente && E.canTrain(s) && s.cash > E.treinoCost(s) * 2) E.trainGerente(s);
     // evolui pela opção mais barata, guardando uma reserva
     for (let n = 0; n < 50; n++) {
       let k = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo && ((PECA_ATIVO && !process.env.SEM_MELHORIA_PECA) || !CONFIG.melhorias[k].ramo))
@@ -125,6 +128,7 @@ function jogar(seed) {
   const sessao = (inicio) => {
     let t = inicio;
     const volta = E.advance(s, t);
+    if (volta.gerente) { r.gerente[0] += volta.gerente.negociados; r.gerente[1] += volta.gerente.cheios; }
     r.protestos += volta.protestos || 0; r.aVistaVenceu += volta.aVistaVenceu ? 1 : 0;
     E.startDay(s, dia(t));
     E.refreshMissions(s, t);
@@ -196,6 +200,7 @@ console.log('Caixa no fim de cada dia, jogador 1:', res[0].caixaPorDia.join(' ')
 console.log(`Clientes perdidos na prateleira: ${(100 * media(res.map((r) => r.perdidos / Math.max(1, r.clientes)))).toFixed(1)}%`);
 console.log(`Rivais por jogador: vencidos ${media(res.map((r) => r.rivais[0])).toFixed(1)} · desistiram ${media(res.map((r) => r.rivais[1])).toFixed(1)} (${RIVAL})`);
 console.log(`Faturamento total médio: R$ ${Math.round(media(res.map((r) => r.faturado))).toLocaleString('pt-BR')}`);
+if (GERENTE) console.log(`Gerente por jogador: ${media(res.map((r) => r.gerente[0])).toFixed(1)} negociados, ${media(res.map((r) => r.gerente[1])).toFixed(1)} pagos cheio`);
 if (BOOST) console.log(`Boosts comprados por jogador: ${media(res.map((r) => r.boosts)).toFixed(1)}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);

@@ -38,3 +38,8 @@ que segure a loja na ausência, sem tirar a emoção de saber se a empresa foi b
 ## Para o construtor
 - Textos da tela e do FAQ, ícone/roupa do boneco na cena, nota de atualização (6.9; a Personalização passa a 6.10/7.0 — confirmar
   com o dono na hora de liberar).
+
+## Simulador (20/12)
+40 dias, 20 jogadores: sem gerente 14,0 lojas, 0,4 protesto por jogador, faturamento R$ 837 mi. Com `GERENTE=1` (contrata na 2ª
+loja e treina com sobra): 14,0 lojas (ritmo igual), 0 protestos, score 1000, faturamento R$ 1,07 bi (+28%, porque as pendências
+não ficam cortando 10% das vendas cada durante a ausência). ~250 negociados e ~314 pagos cheio por jogador. Sem ajuste nos valores.
