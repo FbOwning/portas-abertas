@@ -10,6 +10,15 @@
     const MELHORIAS = Object.keys(C.melhorias);
     const nivel = (s, k) => s.upgrades[k] || 0;
     const efeito = (k, prop) => (C.melhorias[k] && C.melhorias[k][prop]) || 0;
+    // Nível ⭐: o que passa do máximo. As peças (evolução com ramo) crescem em tudo; as outras só no que está em "estrela".
+    const estrelas = (s, k) => Math.max(0, nivel(s, k) - ((C.melhorias[k] && C.melhorias[k].nivelMaximo) || 0));
+    const cresceNaEstrela = (k, prop) => { const m = C.melhorias[k]; return !!m && (m.ramo ? true : (m.estrela || []).includes(prop)); };
+    function nivelEfeito(s, k, prop) {
+      const m = C.melhorias[k]; if (!m) return 0;
+      const normal = Math.min(nivel(s, k), m.nivelMaximo) * efeito(k, prop);
+      const fator = (C.melhoriasEstrela && C.melhoriasEstrela.fator) || 0;
+      return normal + (cresceNaEstrela(k, prop) ? estrelas(s, k) * efeito(k, prop) * fator : 0);
+    }
 
     // Talentos da árvore, achatados: { id: { ...def, ramo } }
     const TALENTOS = {};
@@ -366,7 +375,7 @@
       const b = bonusInicial(s), g = s.startGranted || (s.startGranted = { caixa: 0, estoque: 0 });
       if (b.caixa > g.caixa) { s.cash += b.caixa - g.caixa; g.caixa = b.caixa; }
       if (b.estoque > g.estoque) {
-        s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, s.upgrades.estoque + b.estoque - g.estoque);
+        s.upgrades.estoque = Math.max(s.upgrades.estoque, Math.min(C.melhorias.estoque.nivelMaximo, s.upgrades.estoque + b.estoque - g.estoque));
         g.estoque = b.estoque;
       }
       return true;
@@ -404,7 +413,7 @@
     }
     function baseSalesPerMin(s) {
       let m = C.vendasPorMinuto * storeSize(s);
-      for (const k of MELHORIAS) m *= 1 + nivel(s, k) * efeito(k, 'bonusVendas');
+      for (const k of MELHORIAS) m *= 1 + nivelEfeito(s, k, 'bonusVendas');
       return m * (1 + achievementSalesBonus(s)) * (1 + staffEffect(s, 'bonusVendas')) * ramoMod(s, 'vendas');
     }
 
@@ -434,7 +443,7 @@
     // ---------- Clientes ----------
     // Clientes por minuto sem frenesi nem evento
     function baseClientsPerMin(s) {
-      return C.clientes.porMinuto * (1 + nivel(s, 'divulgacao') * efeito('divulgacao', 'maisClientes'))
+      return C.clientes.porMinuto * (1 + nivelEfeito(s, 'divulgacao', 'maisClientes'))
         * (1 + staffEffect(s, 'maisClientes') + bonus(s, 'clientesExtra')) * ramoMod(s, 'clientes') * ramoTimeFactor(s)
         * debuffFactor(s, 'medo', 'clientes') * debuffFactor(s, 'agiota', 'clientes')
         * (rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1);
@@ -510,14 +519,14 @@
     }
 
     function vipChance(s) {
-      return Math.min(0.9, (C.clientes.chanceVip + nivel(s, 'atendimento') * efeito('atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
+      return Math.min(0.9, (C.clientes.chanceVip + nivelEfeito(s, 'atendimento', 'vipMaisComum') + bonus(s, 'vipExtra'))
         * (eventEffect(s, 'vip') || 1) * ramoMod(s, 'vip') * pieceMult(s, 'vip'));
     }
 
     // Multiplicador do gasto de cada cliente (melhorias, conquistas, pendências)
     function spendMultiplier(s) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
-      return (1 + nivel(s, 'atendimento') * efeito('atendimento', 'gastoClientes'))
+      return (1 + nivelEfeito(s, 'atendimento', 'gastoClientes'))
         * (1 + achievementSalesBonus(s) + bonus(s, 'gastoExtra')) * (1 - cut)
         * frenzyMult(s, C.frenesi.multiplicadorGasto) * debuffFactor(s, 'corte', 'gasto')
         * (1 + staffEffect(s, 'gastoClientes')) * ramoMod(s, 'gasto') * storeSize(s) * pieceMult(s, 'gasto');
@@ -526,11 +535,11 @@
     // ---------- Frenesi ----------
     // Usa s.lastTick como "agora" (o relógio do jogo).
     function frenzyDurationMs(s) {
-      return (C.frenesi.duracaoSeg + nivel(s, 'megafone') * efeito('megafone', 'frenesiSegExtra')
+      return (C.frenesi.duracaoSeg + nivelEfeito(s, 'megafone', 'frenesiSegExtra')
         + bonus(s, 'frenesiSegExtra')) * 1000;
     }
     function frenzyCooldownMs(s) {
-      return C.frenesi.recargaSeg * Math.max(0.2, 1 - nivel(s, 'megafone') * efeito('megafone', 'frenesiRecargaMenor')
+      return C.frenesi.recargaSeg * Math.max(0.2, 1 - nivelEfeito(s, 'megafone', 'frenesiRecargaMenor')
         - bonus(s, 'frenesiRecargaMenor')) * 1000;
     }
     function frenzyActive(s) { return !!s.frenzy && s.lastTick < s.frenzy.until; }
@@ -554,7 +563,7 @@
     function pecaLimpa() { return { pedeAte: 0, proximoPedido: 0, bonus: null, poderAte: 0, poderProntoEm: 0 }; }
     function pieceOf(s) { const r = C.ramos[s.ramo]; return (r && r.peca) || null; }
     // Melhoria da peça: efeito por nível (só a do ramo atual conta)
-    const pecaEfeito = (s, prop) => MELHORIAS.reduce((t, k) => t + (C.melhorias[k].ramo === s.ramo ? nivel(s, k) * efeito(k, prop) : 0), 0);
+    const pecaEfeito = (s, prop) => MELHORIAS.reduce((t, k) => t + (C.melhorias[k].ramo === s.ramo ? nivelEfeito(s, k, prop) : 0), 0);
     const reforca = (s, m) => (m > 1 ? 1 + (m - 1) * (1 + pecaEfeito(s, 'bonusMaior')) : m); // só o que já é bônus
     function pieceIntervalRange(s) {
       const t = pieceOf(s).toque.intervaloSeg, f = Math.max(0.2, 1 - pecaEfeito(s, 'intervaloMenor'));
@@ -679,7 +688,7 @@
     }
 
     // ---------- Prateleira (só com o jogo aberto) ----------
-    const shelfCapacity = (s) => Math.round((C.prateleira.capacidade + nivel(s, 'estoque') * C.prateleira.porNivelEstoque)
+    const shelfCapacity = (s) => Math.round((C.prateleira.capacidade + Math.min(nivel(s, 'estoque'), C.melhorias.estoque.nivelMaximo) * C.prateleira.porNivelEstoque)
       * ((C.ramos[s.ramo] && C.ramos[s.ramo].prateleira) || 1));
     // Tira até n itens: { resultado: 'pegou'|'vazia'|'desistiu', levou }
     function shelfTakeMany(s, n = 1) {
@@ -803,7 +812,7 @@
     }
 
     function expensesPerMin(s) {
-      const red = bonus(s, 'reducaoDespesas') + nivel(s, 'contador') * efeito('contador', 'menosDespesas');
+      const red = bonus(s, 'reducaoDespesas') + nivelEfeito(s, 'contador', 'menosDespesas');
       const fixa = (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.pow(storeSize(s), C.despesa.aluguelExpoente) * ramoMod(s, 'despesas');
       return (fixa + taxPerMin(s)) * Math.max(0.1, 1 - red);
     }
@@ -814,7 +823,7 @@
     }
 
     function maxOfflineHours(s) {
-      return C.horasMaximasFora + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra')
+      return C.horasMaximasFora + nivelEfeito(s, 'lojaOnline', 'horasForaExtra') + bonus(s, 'horasForaExtra')
         + ((C.ramos[s.ramo] || C.ramos.loja).horasForaExtra || 0);
     }
 
@@ -831,7 +840,7 @@
     // ---------- Problemas ----------
     function problemInterval(s) {
       const p = C.problemas;
-      const rarer = 1 + nivel(s, 'atendimento') * efeito('atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros');
+      const rarer = 1 + nivelEfeito(s, 'atendimento', 'problemasMaisRaros') + bonus(s, 'problemasMaisRaros');
       const ramoRaro = 1 + ((C.ramos[s.ramo] || C.ramos.loja).problemasMaisRaros || 0);
       return between(p.intervaloMinimo, p.intervaloMaximo) * rarer * ramoRaro * MIN;
     }
@@ -881,7 +890,7 @@
       discount = discount || 0;
       const res = resistance(s, p.type);
       const leve = 1 - bonus(s, 'danoMenor');
-      const contador = 1 - nivel(s, 'contador') * (efeito('contador', 'multasMenores') || 0);
+      const contador = 1 - nivelEfeito(s, 'contador', 'multasMenores');
       if (p.type === 'boleto') {
         const juros = jurosAtuais(s, p) * (1 - res) * (1 - discount) * leve;
         const multa = Number(p.multa) || 0; // protesto: a multa não tem desconto
@@ -1242,7 +1251,7 @@
       // Loja online: as horas além do limite normal + a parte dos +5% por nível nas outras horas
       // (só a loja atual: a rede não conta)
       const vendeuMs = t - s.lastTick, alemMs = Math.max(0, vendeuMs - C.horasMaximasFora * 60 * MIN);
-      const fatorOnline = 1 + nivel(s, 'lojaOnline') * efeito('lojaOnline', 'bonusVendas'), extra = vendeuMs > 0 ? alemMs / vendeuMs : 0;
+      const fatorOnline = 1 + nivelEfeito(s, 'lojaOnline', 'bonusVendas'), extra = vendeuMs > 0 ? alemMs / vendeuMs : 0;
       report.lojaOnline = report.offline && nivel(s, 'lojaOnline') > 0
         ? vendasLoja * extra + vendasLoja * (1 - extra) * (1 - 1 / fatorOnline) : 0;
       // O cobrador trabalha também além do limite de horas fora; na crise ele espera
@@ -1293,14 +1302,17 @@
 
     // ---------- Melhorias ----------
     function upgradeCost(s, key) {
-      const m = C.melhorias[key];
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, s.upgrades[key]) * storeSize(s) * (1 - eventEffect(s, 'descontoMelhorias')));
+      const m = C.melhorias[key], n = s.upgrades[key] || 0;
+      const normal = Math.min(n, m.nivelMaximo - 1), est = n - normal; // ⭐: ×2,2 por nível depois do último normal
+      const multE = (C.melhoriasEstrela && C.melhoriasEstrela.multiplicadorCusto) || m.multiplicadorCusto;
+      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, normal) * Math.pow(multE, est) * storeSize(s) * (1 - eventEffect(s, 'descontoMelhorias')));
     }
 
+    const LIMITE_ESTRELAS = 200; // na prática sem fim; só protege o save
     function upgradesForRamo(s) { return MELHORIAS.filter((k) => !C.melhorias[k].ramo || C.melhorias[k].ramo === s.ramo); }
     function canBuy(s, key) {
       if (C.melhorias[key] && C.melhorias[key].ramo && C.melhorias[key].ramo !== s.ramo) return false;
-      return !s.crisis && !s.bankrupt && s.upgrades[key] < C.melhorias[key].nivelMaximo
+      return !!C.melhorias[key] && !s.crisis && !s.bankrupt && s.upgrades[key] < C.melhorias[key].nivelMaximo + LIMITE_ESTRELAS
         && s.cash >= upgradeCost(s, key);
     }
 
@@ -1335,7 +1347,7 @@
       modo = modo || (s.settings && s.settings.rapidoModo) || 'melhor';
       const base = (u) => ({ ...s, frenzy: null, event: null, peca: s.peca && { ...s.peca, poderAte: 0, bonus: null }, upgrades: u });
       const net0 = openProfitPerMin(base({ ...s.upgrades }));
-      const abertas = upgradesForRamo(s).filter((k) => s.upgrades[k] < C.melhorias[k].nivelMaximo);
+      const abertas = upgradesForRamo(s).filter((k) => s.upgrades[k] < C.melhorias[k].nivelMaximo + LIMITE_ESTRELAS);
       if (!abertas.length) return { tudoMax: true };
       let melhor = null, razao = -1;
       if (modo !== 'barato') for (const k of abertas) {
@@ -1746,6 +1758,10 @@
       const base = newGame(now);
       const s = { ...base, ...o };
       s.upgrades = { ...base.upgrades, ...o.upgrades };
+      for (const k of Object.keys(s.upgrades)) {
+        const m = C.melhorias[k], v = Math.floor(Number(s.upgrades[k]) || 0);
+        s.upgrades[k] = m ? Math.max(0, Math.min(m.nivelMaximo + LIMITE_ESTRELAS, v)) : v;
+      }
       s.punishments = { ...base.punishments, ...o.punishments };
       // Save de antes da curva nova: guarda a resistência da regra antiga como piso (ninguém perde)
       const pisoVelho = o.resistenciaPiso && typeof o.resistenciaPiso === 'object' ? o.resistenciaPiso : null;
@@ -1885,7 +1901,7 @@
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
-      exportBackup, importBackup, historicoRamos, makeProblem, MIN, TIPOS, MELHORIAS,
+      exportBackup, importBackup, historicoRamos, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,

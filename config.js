@@ -17,19 +17,22 @@
 
     // ---------- Melhorias ----------
     // custo do nível N = custoBase * multiplicadorCusto^N
+    // Nível ⭐: depois do máximo a evolução continua sem limite; cada ⭐ dá "fator" do efeito de um nível
+    // (só nas propriedades em "estrela" de cada evolução) e custa "multiplicadorCusto" × o anterior.
+    melhoriasEstrela: { fator: 0.5, multiplicadorCusto: 2.2 },
     melhorias: {
       estoque: {
         nome: 'Estoque',
         descricao: '+15% de vendas por nível',
         custoBase: 150, multiplicadorCusto: 1.85, nivelMaximo: 10,
-        bonusVendas: 0.15,
+        bonusVendas: 0.15, estrela: ['bonusVendas'],
       },
       divulgacao: {
         nome: 'Divulgação',
         descricao: '+20% de vendas e +15% de clientes por nível',
         custoBase: 300, multiplicadorCusto: 1.95, nivelMaximo: 10,
         bonusVendas: 0.20,
-        maisClientes: 0.15,
+        maisClientes: 0.15, estrela: ['bonusVendas', 'maisClientes'],
       },
       atendimento: {
         nome: 'Atendimento',
@@ -38,25 +41,25 @@
         bonusVendas: 0,
         gastoClientes: 0.20,
         vipMaisComum: 0.01,
-        problemasMaisRaros: 0.12,
+        problemasMaisRaros: 0.12, estrela: ['gastoClientes'],
       },
       contador: {
         nome: 'Contador',
         descricao: '-8% de despesas e -2% em boletos e multas por nível',
         custoBase: 400, multiplicadorCusto: 2.1, nivelMaximo: 5,
-        menosDespesas: 0.08, multasMenores: 0.02,
+        menosDespesas: 0.08, multasMenores: 0.02, estrela: ['menosDespesas'],
       },
       lojaOnline: {
         nome: 'Loja online',
         descricao: '+1h fora do jogo e +5% de vendas por nível',
         custoBase: 600, multiplicadorCusto: 2.2, nivelMaximo: 8,
-        horasForaExtra: 1, bonusVendas: 0.05,
+        horasForaExtra: 1, bonusVendas: 0.05, estrela: ['bonusVendas'],
       },
       megafone: {
         nome: 'Megafone',
         descricao: 'Frenesi dura +6s e recarrega 10% mais rápido por nível',
         custoBase: 350, multiplicadorCusto: 2.0, nivelMaximo: 5,
-        frenesiSegExtra: 6, frenesiRecargaMenor: 0.10,
+        frenesiSegExtra: 6, frenesiRecargaMenor: 0.10, estrela: ['frenesiSegExtra'],
       },
       // Melhorias das peças: só aparecem no ramo da peça (campo ramo).
       // bonusMaior: aumenta a parte "a mais" dos bônus da peça; intervaloMenor: pede toque mais vezes;

@@ -26,17 +26,19 @@ test('bestUpgrade: escolhe o maior ganho por real', () => {
 test('bestUpgrade: Megafone, Estoque e melhoria da peça só no 2º grupo, pela mais barata', () => {
   const E = eng(); const s = E.newGame(T0); s.cash = 1e9; s.ramo = 'padaria';
   const g1 = E.upgradesForRamo(s).filter((k) => ganho(E, s, k) > 1e-9);
-  maxar(s, g1);
-  const resto = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo);
+  for (const k of g1) s.upgrades[k] = CONFIG.melhorias[k].nivelMaximo + 200; // fechadas de vez (o ⭐ tem limite de 200)
+  const resto = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo + 200);
   const r = E.bestUpgrade(s);
   assert.equal(r.grupo, 2);
   assert.equal(r.custo, Math.min(...resto.map((k) => E.upgradeCost(s, k))));
   assert.ok(!CONFIG.melhorias[r.key].ramo || CONFIG.melhorias[r.key].ramo === 'padaria');
 });
 
-test('bestUpgrade: tudo no máximo', () => {
+test('bestUpgrade: no máximo sugere ⭐; só no limite dos ⭐ diz tudoMax', () => {
   const E = eng(); const s = E.newGame(T0);
   maxar(s, E.upgradesForRamo(s));
+  assert.ok(E.bestUpgrade(s).key);
+  for (const k of E.upgradesForRamo(s)) s.upgrades[k] = CONFIG.melhorias[k].nivelMaximo + 200;
   assert.deepEqual(E.bestUpgrade(s), { tudoMax: true });
 });
 
