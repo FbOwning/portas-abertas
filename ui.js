@@ -476,7 +476,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 28;
+  const NOVIDADES = 29;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -525,6 +525,8 @@
     Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E cuidado com a <b>📒 conta pendurada</b>: ache o nome do freguês no caderninho para ele pagar!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
+  const ESTRELA_68 = `<div class="novidade"><b>⭐ Evoluções sem fim</b><span>Chegou no nível máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> sem limite.
+    Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>`;
   // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
   const NUVEM_6 = `<div class="novidade"><b>☁️ Save na nuvem</b><span>Agora dá para guardar o progresso na nuvem: entre com seu e-mail em <b>⚙️ Ajustes → Salvar na nuvem</b> e o jogo salva sozinho.
     Se o celular apagar o jogo ou você trocar de aparelho, é só entrar de novo que tudo volta. É opcional e você só entra uma vez.</span></div>`;
@@ -548,7 +550,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -797,7 +799,7 @@
     else {
       k = r.key;
       // O preço nunca some: o nome encolhe com reticências, o preço não
-      html = `<span class="nome">⬆️ ${ICONES_MELHORIA[k] || ''} ${esc(C.melhorias[k].nome)} nv ${r.nivel}</span><span class="preco">${r.pode ? R$int(r.custo) : 'faltam ' + R$int(r.falta)}</span>`;
+      html = `<span class="nome">⬆️ ${ICONES_MELHORIA[k] || ''} ${esc(C.melhorias[k].nome)} ${r.nivel > C.melhorias[k].nivelMaximo ? '⭐' + (r.nivel - C.melhorias[k].nivelMaximo) : 'nv ' + r.nivel}</span><span class="preco">${r.pode ? R$int(r.custo) : 'faltam ' + R$int(r.falta)}</span>`;
       apagado = !r.pode;
     }
     if (b.dataset.k !== k || b.dataset.nivel !== String(r.nivel)) rapidoTrocouEm = Date.now();
@@ -1731,7 +1733,7 @@
         const k = b.dataset.k;
         const custo = E.upgradeCost(s, k);
         if (E.buyUpgrade(s, k)) {
-          aviso(`${C.melhorias[k].nome} nível ${s.upgrades[k]}!`);
+          aviso(E.estrelas(s, k) > 0 ? `⭐ ${C.melhorias[k].nome} ⭐${E.estrelas(s, k)}!` : `${C.melhorias[k].nome} nível ${s.upgrades[k]}!`, E.estrelas(s, k) > 0 ? 'ouro' : undefined);
           cena.evento('melhoria', { chave: k, custo });
           Som.tocar('melhoria');
         }
@@ -2213,14 +2215,15 @@
 
     // Melhorias
     trocar('melhorias', E.upgradesForRamo(s).map((k) => {
-      const m = C.melhorias[k], n = s.upgrades[k];
-      const maxed = n >= m.nivelMaximo;
+      const m = C.melhorias[k], n = s.upgrades[k], est = E.estrelas(s, k);
+      const noMax = n >= m.nivelMaximo;
       const barras = Array.from({ length: m.nivelMaximo }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
-      return `<div class="cartao">
+      return `<div class="cartao ${noMax ? 'estrela' : ''}">
         <div class="emoji">${ICONES_MELHORIA[k]}</div>
-        <div class="info"><div class="titulo">${m.nome} <small style="color:var(--suave);font-weight:500">nv ${n}</small></div>
-          <div class="sub">${m.descricao}</div><div class="niveis">${barras}</div></div>
-        <div class="acoes"><button class="btn" data-acao="melhorar" data-k="${k}" ${E.canBuy(s, k) ? '' : 'disabled'}>${maxed ? 'Máx.' : R$int(E.upgradeCost(s, k))}</button></div>
+        <div class="info"><div class="titulo">${m.nome} <small style="color:var(--suave);font-weight:500">${nivelTxt(k, n)}</small></div>
+          <div class="sub">${m.descricao}</div><div class="niveis">${barras}</div>
+          ${noMax ? `<div class="sub nivel-estrela">⭐ Cada nível: ${textoEstrela(k)}</div>` : ''}</div>
+        <div class="acoes"><button class="btn ${noMax ? 'ouro' : ''}" data-acao="melhorar" data-k="${k}" ${E.canBuy(s, k) ? '' : 'disabled'}>${R$int(E.upgradeCost(s, k))}</button></div>
       </div>`;
     }).join(''));
 
@@ -2235,6 +2238,11 @@
     }
   }
 
+  // "nv 7" ou, depois do máximo, "⭐3"
+  function nivelTxt(k, n) { const e = E.estrelas(s, k); return e > 0 ? `⭐${e}` : `nv ${n}`; }
+  const TEXTO_ESTRELA = { estoque: '+7,5% de vendas', divulgacao: '+10% de vendas e +7,5% de clientes', atendimento: 'clientes gastam +10%',
+    contador: '-4% de despesas', lojaOnline: '+2,5% de vendas', megafone: 'frenesi +3 s' };
+  function textoEstrela(k) { return TEXTO_ESTRELA[k] || 'metade do efeito'; }
   function barra(atual, meta) {
     const pct = Math.max(0, Math.min(100, meta > 0 ? 100 * atual / meta : 0));
     return `<div class="trilho-mini"><i style="width:${Math.floor(pct)}%"></i></div>`;

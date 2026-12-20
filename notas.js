@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.8', data: '2026-12-20', icone: '⭐', titulo: 'Evoluções sem fim',
+      resumo: 'Depois do nível máximo, as evoluções continuam com níveis ⭐, sem limite. O dinheiro não fica mais parado esperando a meta.',
+      itens: [
+        ['novo', 'Chegou no máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> Cada nível ⭐ dá metade do efeito de um nível normal (Estoque +7,5% de vendas, Divulgação +10% de vendas e +7,5% de clientes, Atendimento +10% no gasto, Contador -4% de despesas, Loja online +2,5% de vendas, Megafone +3 s de frenesi) e custa 2,2× o anterior.'],
+        ['novo', 'O botão rápido (⭐ melhor / 💲 barato) também compra níveis ⭐. Eles zeram ao vender a loja, como as evoluções.'],
+        ['equilibrio', 'Algumas partes param no máximo para não quebrar o jogo: tamanho da prateleira, chance de VIP, problemas mais raros, horas fora do jogo e recarga do frenesi.'],
+      ],
+    },
+    {
       versao: '6.7', data: '2026-12-19', icone: '💰', titulo: 'Dinheiro no lugar no computador',
       resumo: 'No computador, o dinheiro do topo não sai mais da tela quando um cliente compra.',
       itens: [
