@@ -41,7 +41,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso', 'uso'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso', 'uso', 'gerenteTreino'];
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
@@ -124,6 +124,7 @@
         staff: {},                      // funcionários contratados nesta loja
         ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',
         nextEventAt: now + C.eventos.primeiroEm * MIN,
+        gerenteTreino: carry.gerenteTreino || 0, // treino do gerente (0–6), fica para sempre
         boosts: boostsLimpos(),         // boosts ligados { panfletagem: até, vip: até, turno: bool, seguro: até } (zeram na venda)
         order: null,                    // encomenda { cliente, itens, meta, feitos, status, ate, recompensa }
         nextOrderAt: now + C.encomendas.primeiraEm * MIN,
@@ -201,7 +202,8 @@
     const hireCost = (s, k) => Math.round(C.funcionarios[k].custo * storeSize(s) * Math.max(0.2, 1 - bonus(s, 'contratoMenor')));
     function staffCount(s) { return FUNC.filter((k) => s.staff && s.staff[k]).length; }
     function canHire(s, k) {
-      return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && s.cash >= hireCost(s, k);
+      return !s.crisis && !s.bankrupt && !!C.funcionarios[k] && !s.staff[k] && (s.wins || 0) >= (C.funcionarios[k].libera || 0)
+        && s.cash >= hireCost(s, k);
     }
     function hire(s, k) {
       if (!canHire(s, k)) return false;
@@ -210,6 +212,43 @@
       s.stats.hires = (s.stats.hires || 0) + 1;
       return true;
     }
+    // ---------- Gerente (resolve com o jogo fechado) ----------
+    const TREINO_MAX = () => C.gerente.treinoMinutos.length;
+    function gerenteChance(s) { return C.gerente.chanceBase + C.gerente.chancePorNivel * Math.min(TREINO_MAX(), s.gerenteTreino || 0); }
+    function treinoCost(s) {
+      const n = s.gerenteTreino || 0;
+      return n >= TREINO_MAX() ? null : Math.max(100, Math.round(baseSalesPerMin(s) * C.gerente.treinoMinutos[n]));
+    }
+    function canTrain(s) { const c = treinoCost(s); return c != null && !s.crisis && !s.bankrupt && s.cash >= c; }
+    function trainGerente(s) {
+      if (!canTrain(s)) return false;
+      s.cash -= treinoCost(s);
+      s.gerenteTreino = (s.gerenteTreino || 0) + 1;
+      return true;
+    }
+    // Momento em que o gerente pode atender este problema (Infinity: não atende)
+    function vezDoGerente(p, saiuEm) {
+      if (p.cobrador) return Infinity;
+      return Math.max(Math.max(p.createdAt || 0, saiuEm) + C.gerente.esperaMin * MIN, Number(p.gerenteEspera) || 0);
+    }
+    function proximaAcaoGerente(s, saiuEm) {
+      if (!(s.staff && s.staff.gerente)) return Infinity;
+      return s.problems.reduce((m, p) => Math.min(m, vezDoGerente(p, saiuEm)), Infinity);
+    }
+    function gerenteAge(s, t, saiuEm, report) {
+      if (!(s.staff && s.staff.gerente) || s.crisis || s.bankrupt) return;
+      for (const p of s.problems.slice()) {
+        if (t < vezDoGerente(p, saiuEm)) continue;
+        if (s.cash < problemCost(s, p, 0).total) { p.gerenteEspera = t + C.gerente.esperaMin * MIN; continue; }
+        const negociou = rng() < gerenteChance(s);
+        const c = resolveProblem(s, p.id, negociou ? C.gerente.desconto : 0);
+        if (!c) continue;
+        const g = report.gerente || (report.gerente = { negociados: 0, cheios: 0, total: 0, gasto: 0 });
+        g[negociou ? 'negociados' : 'cheios']++; g.total++; g.gasto += c.total;
+        s.stats.gerente = (s.stats.gerente || 0) + 1;
+      }
+    }
+
     function dismiss(s, k) {
       if (!s.staff[k] || s.bankrupt) return false;
       delete s.staff[k];
@@ -1216,6 +1255,7 @@
       if (report.offline && s.boosts && s.boosts.turno) { s.boosts.turno = false; report.turno = true; } // o turno da noite foi usado
       const dividaAntes = s.divida || 0;
       report.simulatedMs = sim;
+      const saiuEm = s.lastTick;
       let t = s.lastTick, vendasLoja = 0; // vendasLoja: só a loja atual, sem a rede
       const end = s.lastTick + sim;
 
@@ -1224,7 +1264,8 @@
         // a dívida acaba no meio do trecho: corta o trecho ali
         const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
         const fimRival = rivalAberto(s) ? s.rival.ate : Infinity; // o rival desiste no meio do trecho
-        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)), Math.max(t, fimRival));
+        const fimGerente = report.offline ? proximaAcaoGerente(s, saiuEm) : Infinity; // o gerente atende no meio do trecho
+        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)), Math.max(t, fimRival), Math.max(t, fimGerente));
         const mins = (segEnd - t) / MIN;
         const daLoja = salesPerMin(s), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
 
@@ -1281,6 +1322,7 @@
           s.nextProblemAt = t + problemInterval(s);
           if (checkCrisis(s)) { report.crisis = true; break; }
         }
+        if (report.offline) gerenteAge(s, t, saiuEm, report);
       }
       // Loja online: as horas além do limite normal + a parte dos +5% por nível nas outras horas
       // (só a loja atual: a rede não conta)
@@ -1814,6 +1856,7 @@
       }
       s.boosts.turno = !!bo.turno;
       for (const k of BOOSTS) { const n = Math.floor(Number(bo.compras && bo.compras[k])); if (n > 0 && n < 1000) s.boosts.compras[k] = n; }
+      s.gerenteTreino = Math.max(0, Math.min(C.gerente.treinoMinutos.length, Math.floor(Number(o.gerenteTreino)) || 0));
       s.metaRitmo = o.metaRitmo === 1 ? 1 : 0; // loja aberta antes do ritmo novo segue com a meta antiga
       s.stats = { ...base.stats, ...o.stats };
       s.frenzy = { ...base.frenzy, ...(o.frenzy || {}) };
@@ -1943,7 +1986,7 @@
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
-      exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
+      exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, gerenteChance, treinoCost, canTrain, trainGerente, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,

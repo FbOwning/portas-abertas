@@ -171,7 +171,11 @@
       caixa:      { nome: 'Caixa ágil', icone: '🧑‍💼', descricao: '+25% de clientes', custo: 800, salarioPorMinuto: 2, maisClientes: 0.25, roupa: '#4f7cac' },
       vendedor:   { nome: 'Vendedora', icone: '🗣️', descricao: 'Clientes gastam +25%', custo: 1200, salarioPorMinuto: 2.5, gastoClientes: 0.25, roupa: '#c8452f' },
       estoquista: { nome: 'Estoquista', icone: '📦', descricao: '+30% de vendas automáticas', custo: 1500, salarioPorMinuto: 3, bonusVendas: 0.30, roupa: '#8a6bbf' },
+      // Gerente (ideia do jogador Dã): só trabalha com o jogo fechado; não aparece na cena
+      gerente:    { nome: 'Gerente', icone: '🧑‍💼', descricao: 'Resolve problemas com o jogo fechado', custo: 2000, salarioPorMinuto: 4, libera: 1, foraDaCena: true },
     },
+    // Com o jogo fechado, cada pendência espera esperaMin; negociou = desconto, senão paga cheio. Nunca deixa protestar.
+    gerente: { esperaMin: 30, chanceBase: 0.2, chancePorNivel: 0.05, desconto: 0.5, treinoMinutos: [30, 60, 120, 240, 480, 960] },
 
     // ---------- Ramos de negócio ----------
     // Liberados conforme você vende lojas. Escolha ao abrir cada loja nova.
