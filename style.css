@@ -75,6 +75,10 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .cartao.estrela .niveis i.on { background: #e5b53a; }
 .cartao .sub.nivel-estrela { color: #9a6b00; font-weight: 700; margin-top: 4px; }
 body.escuro .cartao .sub.nivel-estrela { color: #ffd166; }
+.cartao.boost.ligado { border-color: #e5b53a; box-shadow: 0 0 0 2px rgba(229, 181, 58, .35); }
+.cartao .sub.boost-tempo { color: #9a6b00; font-weight: 700; }
+.cartao .sub.boost-tempo:empty { display: none; }
+body.escuro .cartao .sub.boost-tempo { color: #ffd166; }
 
 .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .resist { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 10px; text-align: center; }

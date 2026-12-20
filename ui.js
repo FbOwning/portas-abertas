@@ -339,7 +339,8 @@
     abrir('resumo', `
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
-      ${limitado ? `A loja rendeu só as primeiras ${E.maxOfflineHours(s)}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
+      ${limitado ? `A loja rendeu só as primeiras ${Math.round(r.simulatedMs / 3600000 * 10) / 10}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
+      ${r.turno ? `<br>🌙 O Turno da noite deu <b>+${C.boosts.turno.horas}h</b> de loja aberta.` : ''}
       ${r.lojaOnline > 0 ? `<br>💻 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
       <div class="resumo">
         <div><span>Vendas</span><span class="pos">+ ${R$(r.sales)}</span></div>
@@ -526,7 +527,9 @@
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   const ESTRELA_68 = `<div class="novidade"><b>⭐ Evoluções sem fim</b><span>Chegou no nível máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> sem limite.
-    Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>`;
+    Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>
+    <div class="novidade"><b>🚀 Boosts</b><span>No fim da aba <b>Crescer</b>: 📣 Panfletagem (+50% de clientes e vendas por 10 min), 💎 Noite VIP (VIP em dobro por 5 min),
+    🌙 Turno da noite (+3 h vendendo na próxima vez que você fechar o jogo) e 🛡️ Seguro da loja (nada de problema novo por 30 min). Cada compra deixa o próximo mais caro, até vender a loja.</span></div>`;
   // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
   const NUVEM_6 = `<div class="novidade"><b>☁️ Save na nuvem</b><span>Agora dá para guardar o progresso na nuvem: entre com seu e-mail em <b>⚙️ Ajustes → Salvar na nuvem</b> e o jogo salva sozinho.
     Se o celular apagar o jogo ou você trocar de aparelho, é só entrar de novo que tudo volta. É opcional e você só entra uma vez.</span></div>`;
@@ -1740,6 +1743,16 @@
         depoisDeAcao();
         break;
       }
+      case 'boost': {
+        const k = b.dataset.k;
+        if (E.buyBoost(s, k, Date.now())) {
+          const bo = C.boosts[k];
+          aviso(`${bo.icone} ${bo.nome} ligado!`, 'ouro');
+          Som.tocar('melhoria');
+        }
+        depoisDeAcao();
+        break;
+      }
       case 'crise': {
         const k = b.dataset.k;
         const r = E.crisisAction(s, k, hoje());
@@ -2213,6 +2226,23 @@
       if (h != null && el.innerHTML !== h) el.innerHTML = h;
     }
 
+    // Boosts (6.8): o cartão só muda quando liga/desliga ou o preço muda; a contagem troca só o texto
+    trocar('boosts', E.BOOSTS.map((k) => {
+      const b = C.boosts[k], on = E.boostAtivo(s, k);
+      return `<div class="cartao boost ${on ? 'ligado' : ''}">
+        <div class="emoji">${b.icone}</div>
+        <div class="info"><div class="titulo">${b.nome}</div>
+          <div class="sub">${TEXTO_BOOST[k]}</div><div class="sub boost-tempo" data-boost="${k}"></div></div>
+        <div class="acoes"><button class="btn ${on ? 'claro' : 'laranja'}" data-acao="boost" data-k="${k}" ${E.canBuyBoost(s, k) ? '' : 'disabled'}>${on ? 'Ligado' : R$int(E.boostCost(s, k))}</button></div>
+      </div>`;
+    }).join(''));
+    for (const el of $('boosts').querySelectorAll('[data-boost]')) {
+      const k = el.dataset.boost;
+      const h = k === 'turno' ? (E.boostAtivo(s, k) ? '🌙 Pronto: vale na próxima vez que você sair' : '')
+        : E.boostAtivo(s, k) ? `⏳ ${mmss(E.boostRestaMs(s, k))} restantes` : '';
+      if (el.innerHTML !== h) el.innerHTML = h;
+    }
+
     // Melhorias
     trocar('melhorias', E.upgradesForRamo(s).map((k) => {
       const m = C.melhorias[k], n = s.upgrades[k], est = E.estrelas(s, k);
@@ -2242,6 +2272,12 @@
   function nivelTxt(k, n) { const e = E.estrelas(s, k); return e > 0 ? `⭐${e}` : `nv ${n}`; }
   const TEXTO_ESTRELA = { estoque: '+7,5% de vendas', divulgacao: '+10% de vendas e +7,5% de clientes', atendimento: 'clientes gastam +10%',
     contador: '-4% de despesas', lojaOnline: '+2,5% de vendas', megafone: 'frenesi +3 s' };
+  const TEXTO_BOOST = {
+    panfletagem: '+50% de clientes e de vendas por 10 min (com o jogo aberto)',
+    vip: 'Chance de VIP em dobro por 5 min (com o jogo aberto)',
+    turno: '+3 h de loja vendendo na próxima vez que você fechar o jogo',
+    seguro: 'Nenhum problema novo por 30 min',
+  };
   function textoEstrela(k) { return TEXTO_ESTRELA[k] || 'metade do efeito'; }
   function barra(atual, meta) {
     const pct = Math.max(0, Math.min(100, meta > 0 ? 100 * atual / meta : 0));
