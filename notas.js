@@ -4,6 +4,17 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '6.9', data: '2026-12-20', icone: '🧑‍💼', titulo: 'Gerente',
+      resumo: 'Um funcionário novo que segura a loja enquanto você está fora: resolve os problemas pendentes e não deixa boleto protestar. Ideia do jogador Dã!',
+      itens: [
+        ['novo', 'Depois de vender a 1ª loja, o <b>🧑‍💼 Gerente</b> aparece na aba Equipe. Ele só trabalha com o jogo fechado: cada problema pendente espera 30 min e ele resolve.'],
+        ['novo', 'Ele tenta negociar: se conseguir, paga com <b>50% de desconto</b>; se não, paga cheio. <b>Boleto nunca chega a protestar</b> (ele corre antes do prazo do cartório). Ele só paga se o caixa der, e nunca deixa o caixa zerado.'],
+        ['novo', 'Começa com <b>20%</b> de chance de negociar. O botão <b>🎓 Treinar</b> sobe +5% por nível até 50%, e o treino fica para sempre, mesmo vendendo a loja.'],
+        ['novo', 'Quando você volta, o resumo do tempo fora conta o que o gerente fez.'],
+        ['equilibrio', 'Ele tem salário (pesa nas despesas também com o jogo fechado) e é contratado de novo a cada loja. Com o jogo fechado continuam aparecendo no máximo 3 problemas, contando os que ele resolveu.'],
+      ],
+    },
+    {
       versao: '6.8', data: '2026-12-20', icone: '⭐', titulo: 'Evoluções sem fim + Boosts',
       resumo: 'Depois do nível máximo, as evoluções continuam com níveis ⭐, sem limite. E chegaram os boosts: 4 compras de efeito passageiro. O dinheiro não fica mais parado esperando a meta.',
       itens: [

@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para abrir sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const VERSAO = 'portas-abertas-v63';
+const VERSAO = 'portas-abertas-v64';
 const ARQUIVOS = ['./', 'index.html', 'style.css', 'config.js', 'engine.js', 'ui.js', 'faq.js', 'scene.js', 'sound.js', 'notas.html', 'notas.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png', 'lib/supabase.js', 'nuvem.js', 'privacidade.html', 'img/faisca.png'];
 
