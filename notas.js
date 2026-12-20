@@ -10,6 +10,7 @@
         ['novo', 'Em ⚙️ Ajustes → <b>🎨 Personalizar</b>: escolha pele, cabelo, corte, camisa, chapéu, óculos, roupa e acessório do dono, e o letreiro, o tapete, a planta, o quadro e o enfeite do balcão da loja. A escolha vale para todas as lojas.'],
         ['novo', '<b>12 itens especiais</b> liberados pelas conquistas (🥈 prata, 🥇 ouro e secretas), como 👒 chapéu de palha, 👑 coroa, 💡 letreiro neon e 🐱 gato da sorte. Cada um dá um bônus enquanto está em uso.'],
         ['visual', 'Os itens aparecem na cena, no traço da loja. O piso, a parede e o toldo continuam sendo de cada ramo.'],
+        ['equilibrio', '🧑‍💼 O <b>treino do gerente</b> agora vale só na loja atual: cada loja é uma loja. Ao vender, o gerente sai e o treino zera, como as evoluções; na próxima, contrate e treine de novo.'],
       ],
     },
     {
@@ -18,7 +19,7 @@
       itens: [
         ['novo', 'Depois de vender a 1ª loja, o <b>🧑‍💼 Gerente</b> aparece na aba Equipe. Ele só trabalha com o jogo fechado: cada problema pendente espera 30 min e ele resolve.'],
         ['novo', 'Ele tenta negociar: se conseguir, paga com <b>50% de desconto</b>; se não, paga cheio. <b>Boleto nunca chega a protestar</b> (ele corre antes do prazo do cartório). Ele só paga se o caixa der, e nunca deixa o caixa zerado.'],
-        ['novo', 'Começa com <b>20%</b> de chance de negociar. O botão <b>🎓 Treinar</b> sobe +5% por nível até 50%, e o treino fica para sempre, mesmo vendendo a loja.'],
+        ['novo', 'Começa com <b>20%</b> de chance de negociar. O botão <b>🎓 Treinar</b> sobe +5% por nível até 50%.'],
         ['novo', 'Quando você volta, o resumo do tempo fora conta o que o gerente fez.'],
         ['equilibrio', 'Ele tem salário (pesa nas despesas também com o jogo fechado) e é contratado de novo a cada loja. Com o jogo fechado continuam aparecendo no máximo 3 problemas, contando os que ele resolveu.'],
       ],

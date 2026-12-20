@@ -530,7 +530,7 @@
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   const GERENTE_69 = `<div class="novidade"><b>🧑‍💼 Gerente</b><span>Depois de vender a 1ª loja, contrate o <b>Gerente</b> na aba 👥 Equipe. Ele cuida da loja quando o jogo está fechado:
-    cada problema pendente ele negocia (−50%) ou paga cheio, e <b>boleto nunca chega a protestar</b>. Começa com 20% de chance de negociar; o botão 🎓 treina até 50%, e o treino fica para sempre. Ideia do jogador Dã!</span></div>`;
+    cada problema pendente ele negocia (−50%) ou paga cheio, e <b>boleto nunca chega a protestar</b>. Começa com 20% de chance de negociar; o botão 🎓 treina até 50%. Ele e o treino valem na loja atual: na próxima loja, contrate e treine de novo. Ideia do jogador Dã!</span></div>`;
   const ESTRELA_68 = `<div class="novidade"><b>⭐ Evoluções sem fim</b><span>Chegou no nível máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> sem limite.
     Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>
     <div class="novidade"><b>🚀 Boosts</b><span>No fim da aba <b>Crescer</b>: 📣 Panfletagem (+50% de clientes e vendas por 10 min), 💎 Noite VIP (VIP em dobro por 5 min),
@@ -1017,7 +1017,7 @@
     }).join(''));
   }
 
-  // Gerente: trava até a 2ª loja; mostra a chance e o treino (que fica para sempre)
+  // Gerente: trava até a 2ª loja; mostra a chance e o treino (só desta loja)
   function cartaoGerente(f, tem) {
     if ((s.wins || 0) < (f.libera || 0)) {
       return `<div class="cartao travado"><div class="emoji">${f.icone}</div>

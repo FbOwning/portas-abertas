@@ -104,14 +104,16 @@ test('cobrador a caminho: não mexe', () => {
   assert.ok(!r.gerente);
 });
 
-test('venda zera o gerente e mantém o treino; save limpa lixo', () => {
+test('venda zera o gerente e o treino (cada loja é uma loja); save limpa lixo', () => {
   const { E, s } = novo();
   E.hire(s, 'gerente'); E.trainGerente(s); E.trainGerente(s);
   s.earnedThisRun = E.goal(s) + 1;
   const s2 = E.sellStore(s, T0, 'loja');
   assert.ok(s2);
   assert.ok(!s2.staff.gerente);
-  assert.equal(s2.gerenteTreino, 2);
+  assert.equal(s2.gerenteTreino, 0);
+  assert.equal(E.deserialize(E.serialize(s), T0).gerenteTreino, 2, 'na mesma loja o treino continua');
+  assert.equal(E.restart(s, T0).gerenteTreino, 0, 'falência também zera');
   const o = JSON.parse(E.serialize(s2));
   o.gerenteTreino = 'x'; assert.equal(E.deserialize(JSON.stringify(o), T0).gerenteTreino, 0);
   o.gerenteTreino = 99; assert.equal(E.deserialize(JSON.stringify(o), T0).gerenteTreino, 6);

@@ -53,3 +53,7 @@ não ficam cortando 10% das vendas cada durante a ausência). ~250 negociados e 
   agora conta os que o gerente já resolveu naquela saída.
 - O gerente paga com o relógio da hora do pagamento (juros e bônus de boleto rápido), não da hora da saída.
 - Simulador depois das correções: 14,0 lojas com e sem gerente; protestos 0,4 → 0,1 (sobram os de caixa curto); faturamento +33%.
+
+## Mudança do dono (20/12, junto da 6.10)
+"Cada loja é uma loja": o treino do gerente deixou de ficar para sempre. `gerenteTreino` saiu de `PERSISTENTE` e zera na venda
+e na falência, como as evoluções; o save da loja atual guarda o treino até a venda.

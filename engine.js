@@ -42,7 +42,7 @@
 
     // ---------- Estado ----------
     // O que continua de uma loja para a outra
-    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso', 'uso', 'gerenteTreino'];
+    const PERSISTENTE = ['punishments', 'achievements', 'stats', 'wins', 'stars', 'settings', 'tutorialDone', 'daily', 'skills', 'nomeLoja', 'rede', 'familiaDia', 'alfa', 'series', 'secretas', 'score', 'resistenciaPiso', 'uso'];
 
     const SETTINGS_PADRAO = { som: true, musica: false, pet: 'gato', petNome: '', escuro: false, letraMaior: false, menosAnimacao: false, rapidoModo: 'melhor', conquistasVistas: 0, titulo: '' };
 
@@ -125,7 +125,7 @@
         staff: {},                      // funcionários contratados nesta loja
         ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',
         nextEventAt: now + C.eventos.primeiroEm * MIN,
-        gerenteTreino: carry.gerenteTreino || 0, // treino do gerente (0–6), fica para sempre
+        gerenteTreino: 0,               // treino do gerente (0–6), só desta loja (zera na venda, como as evoluções)
         boosts: boostsLimpos(),         // boosts ligados { panfletagem: até, vip: até, turno: bool, seguro: até } (zeram na venda)
         order: null,                    // encomenda { cliente, itens, meta, feitos, status, ate, recompensa }
         nextOrderAt: now + C.encomendas.primeiraEm * MIN,
