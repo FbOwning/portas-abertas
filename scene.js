@@ -163,7 +163,7 @@
     </svg>`;
   }
 
-  // Itens da loja personalizada (6.3), no traço da cena
+  // Itens da loja personalizada (6.10), no traço da cena
   const SVG_LOJA = {
     samambaia: `<svg viewBox="0 0 28 26" width="28" height="26" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M14 15 q-9 -2 -12 4" stroke="#3c8f4a" stroke-width="2"/><path d="M14 15 q9 -2 12 4" stroke="#3c8f4a" stroke-width="2"/><path d="M14 15 q-6 -8 -11 -7" stroke="#4fa85a" stroke-width="2"/><path d="M14 15 q6 -8 11 -7" stroke="#4fa85a" stroke-width="2"/><path d="M14 15 v-12" stroke="#5bb865" stroke-width="2"/><path d="M14 15 q-3 -9 -6 -11 M14 15 q3 -9 6 -11" stroke="#3c8f4a" stroke-width="1.6"/></g><path d="M8 15 h12 l-1.6 9 a1.5 1.5 0 0 1 -1.5 1.2 h-5.8 a1.5 1.5 0 0 1 -1.5 -1.2z" fill="#c9673a" stroke="#7a3c1f" stroke-width=".6"/><rect x="7.4" y="14" width="13.2" height="2.6" rx="1" fill="#d97a48" stroke="#7a3c1f" stroke-width=".5"/></svg>`,
     sorte: `<svg viewBox="0 0 22 24" width="22" height="24" aria-hidden="true"><ellipse cx="11" cy="17" rx="7.5" ry="6.5" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7"/><circle cx="11" cy="9" r="6.5" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7"/><path d="M5.6 6 l.6 -5 l3.6 3.4 M16.4 6 l-.6 -5 l-3.6 3.4" fill="#fffdf8" stroke="#3a2a20" stroke-width=".7" stroke-linejoin="round"/><path d="M6.6 3 l.3 -1.6 l1.5 1.4z M15.4 3 l-.3 -1.6 l-1.5 1.4z" fill="#f08a8a"/><path d="M8 8.6 q1 1 2 0 M12 8.6 q1 1 2 0" stroke="#2a2522" stroke-width=".7" fill="none" stroke-linecap="round"/><path d="M10.3 11 q.7 .7 1.4 0" stroke="#2a2522" stroke-width=".6" fill="none"/><circle cx="7" cy="10.5" r=".9" fill="#f08a8a" opacity=".6"/><circle cx="15" cy="10.5" r=".9" fill="#f08a8a" opacity=".6"/><path d="M5 14.5 h12" stroke="#c8452f" stroke-width="1.6"/><circle cx="11" cy="16.4" r="1.4" fill="#f2c230" stroke="#a37b1f" stroke-width=".4"/><ellipse cx="11" cy="20.5" rx="3" ry="2.2" fill="#f2c230" stroke="#a37b1f" stroke-width=".5"/><g class="patinha"><path d="M16.5 15 q3.5 -1 3.6 -6" stroke="#3a2a20" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M16.5 15 q3.5 -1 3.6 -6" stroke="#fffdf8" stroke-width="2.4" stroke-linecap="round" fill="none"/></g></svg>`,
@@ -172,7 +172,7 @@
     dourado: `<svg viewBox="0 0 26 22" width="26" height="22" aria-hidden="true"><rect x=".6" y=".6" width="24.8" height="20.8" rx="2" fill="#f2c230" stroke="#a37b1f" stroke-width=".8"/><rect x="2.4" y="2.4" width="21.2" height="17.2" rx="1" fill="none" stroke="#fff1a8" stroke-width=".7"/><rect x="4" y="4" width="18" height="14" fill="#3b2a45"/><circle cx="13" cy="13" r="5.5" fill="#f08a3a"/><path d="M4 14.6 h18 v3.4 h-18z" fill="#2c6b8a"/><path d="M6 16 h4 M14 16.6 h5" stroke="#ffd27a" stroke-width=".6"/><circle cx="1.6" cy="1.6" r="1.4" fill="#e0a91f"/><circle cx="24.4" cy="1.6" r="1.4" fill="#e0a91f"/><circle cx="1.6" cy="20.4" r="1.4" fill="#e0a91f"/><circle cx="24.4" cy="20.4" r="1.4" fill="#e0a91f"/></svg>`,
   };
 
-  // Dono personalizado (6.3): escolhas de s.settings.visual.dono viram as cores do boneco
+  // Dono personalizado (6.10): escolhas de s.settings.visual.dono viram as cores do boneco
   function coresDono(v) {
     const d = (v && v.dono) || {};
     return { pele: d.pele || PELES[0], cabelo: d.cabelo || CABELOS[0], penteado: d.corte || 'curto',
@@ -784,7 +784,7 @@
     }
 
     // Pet da loja: troca o bicho (ou tira, com 'nenhum'); nome aparece no title do toque
-    // Personalização (6.3): redesenha o dono e marca os itens da loja na cena
+    // Personalização (6.10): redesenha o dono e marca os itens da loja na cena
     definirVisual(v) {
       this.visual = v;
       const dono = this.funcionarios[0];

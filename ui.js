@@ -578,7 +578,7 @@
       <button class="btn grande ${E.starsAvailable(s) ? 'claro' : ''}" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
   }
 
-  // ---------- Personalização (6.3) ----------
+  // ---------- Personalização (6.10) ----------
   let abaVisual = 'dono';
   const avisadosVisual = new Set();
   function aplicarVisual() { cena.definirVisual(E.visualAtual(s)); }

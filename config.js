@@ -744,9 +744,9 @@
       rivais:     { nome: 'Briga de rua',          icone: '🥊', categoria: 'Lojas', unidade: 'rivais vencidos', metas: [1, 5, 15], titulo: 'Terror da concorrência' },
       sequencia:  { nome: 'Todo santo dia',        icone: '📅', categoria: 'Constância', unidade: 'dias seguidos (recorde)', metas: [3, 7, 30], titulo: 'Fiel escudeiro' },
     },
-    // ---------- 🎨 Personalização (6.3) ----------
+    // ---------- 🎨 Personalização (6.10) ----------
     // Básicos de graça e sem bônus. Especiais saem das conquistas (como os pets) e o bônus só vale com o item em uso.
-    // "padrao" de cada espaço = o dono e a loja de antes da 6.3.
+    // "padrao" de cada espaço = o dono e a loja de antes da 6.10.
     visual: {
       cores: {
         pele: ['#f2c9a0', '#e0a979', '#c68a5e', '#8d5a3b', '#f5d6b8', '#6b4430'],
