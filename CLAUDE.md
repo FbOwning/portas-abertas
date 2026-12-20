@@ -146,14 +146,19 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   🌙 Turno da noite (+3 h fora na próxima saída), 🛡️ Seguro (sem problema novo 30 min). Preço = minutos de vendas × 1,5^compras
   na loja (`boostPrecoSobe`, zera na venda); Panfletagem e VIP acabam ao sair do jogo. Simulador `BOOST=1` (ou lista) e
   `SEM_ESTRELA=1`: ritmo igual (14,0 lojas em 40 dias), faturamento +35% com boosts.
-- Números atuais: cache `portas-abertas-v63` (`sw.js`), `NOVIDADES = 29` (`ui.js`), versão `6.8` (`notas.js`), 411 testes.
+- 🧑‍💼 Gerente (20/12, 6.9, ideia do jogador Dã): funcionário `funcionarios.gerente` (`libera: 1`, `foraDaCena`) que só age com o
+  jogo fechado (`gerenteAge` no laço de `advance`): cada pendência espera 30 min (boleto: antes do prazo do protesto), negocia
+  com 50% de desconto (chance `gerenteChance`: 20% + 5% por treino, até 50%) ou paga cheio; só paga se sobrar caixa; ignora
+  cobrador. Treino `gerenteTreino` 0–6 (preço 30–960 min de vendas) fica para sempre. Fora do jogo o limite de 3 problemas conta
+  os que ele resolveu. Revisado por agente; simulador `GERENTE=1`: 14,0 lojas, protestos 0,4 → 0,1, faturamento +33%.
+- Números atuais: cache `portas-abertas-v64` (`sw.js`), `NOVIDADES = 30` (`ui.js`), versão `6.9` (`notas.js`), 425 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
 - 🎨 Personalização (dono + loja, 12 especiais com bônus) PRONTA e revisada na branch `personalizacao`, SEGURADA pelo dono
-  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.9, cache v64, `NOVIDADES = 30`
-  (a 6.8 / v63 / 29 já é a dos níveis ⭐ + boosts).
+  (não pôr no `main` sem ele pedir). Ao liberar: rebase no `main` e renumerar para 6.10, cache v65, `NOVIDADES = 31`
+  (a 6.9 / v64 / 30 já é a do gerente; conferir se `tests/notas.test.js` ordena 6.10 depois de 6.9).
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
