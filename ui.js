@@ -951,7 +951,7 @@
   // ---------- Equipe ----------
   function desenharEquipe() {
     const ks = Object.keys(C.funcionarios);
-    $('contEquipe').textContent = `${E.staffCount(s)}/${ks.length}`;
+    $('contEquipe').textContent = `${E.staffCount(s)}/${ks.filter((k) => (s.wins || 0) >= (C.funcionarios[k].libera || 0)).length}`;
     trocar('equipe', ks.map((k) => {
       const f = C.funcionarios[k], tem = !!s.staff[k];
       if (k === 'gerente') return cartaoGerente(f, tem);

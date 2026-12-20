@@ -42,7 +42,8 @@ test('fechado: negocia com 50%', () => {
   const { E, s } = novo();
   E.hire(s, 'gerente');
   const p = comProblema(E, s);
-  const custo = E.problemCost(s, p, 0.5).total, antes = s.cash;
+  s.lastTick = T0 + 30 * 60000; const custo = E.problemCost(s, p, 0.5).total; s.lastTick = T0; // pago 30 min depois de sair
+  const antes = s.cash;
   sorte = 0;
   const r = E.advance(s, T0 + 2 * H);
   sorte = 0.5;
@@ -115,4 +116,46 @@ test('venda zera o gerente e mantém o treino; save limpa lixo', () => {
   o.gerenteTreino = 'x'; assert.equal(E.deserialize(JSON.stringify(o), T0).gerenteTreino, 0);
   o.gerenteTreino = 99; assert.equal(E.deserialize(JSON.stringify(o), T0).gerenteTreino, 6);
   delete o.gerenteTreino; assert.equal(E.deserialize(JSON.stringify(o), T0).gerenteTreino, 0);
+});
+
+test('revisão 1: pagamento que zera o caixa não trava o tempo fora', () => {
+  const { E, s } = novo();
+  E.hire(s, 'gerente');
+  const a = comProblema(E, s, 'fiscal'); comProblema(E, s, 'calote');
+  s.upgrades.estoque = 10; s.upgrades.divulgacao = 5; // vendas maiores que as despesas
+  const net = E.salesPerMin(s) + E.networkPerMin(s) - E.expensesPerMin(s);
+  assert.ok(net > 0);
+  s.cash = E.problemCost(s, a, 0).total - net * C.gerente.esperaMin; // em 30 min o caixa chega exatamente no custo
+  const r = E.advance(s, T0 + 2 * H); // antes: laço infinito
+  assert.ok(r.elapsedMs > 0);
+  assert.ok(s.cash >= 0);
+});
+
+test('revisão 2: boleto perto do protesto é pago mesmo numa saída curta', () => {
+  const { E, s } = novo();
+  E.hire(s, 'gerente');
+  const p = comProblema(E, s);
+  p.createdAt = p.jurosDesde = T0 - (5 * 60 + 50) * 60000; // 5h50 de idade ao sair
+  const r = E.advance(s, T0 + 20 * 60000);
+  assert.ok(!r.protestos, 'não protesta');
+  assert.equal(s.problems.length, 0);
+});
+
+test('revisão 3: com o gerente, o tempo fora não cria mais problemas que o limite', () => {
+  const { E, s } = novo();
+  E.hire(s, 'gerente');
+  s.nextProblemAt = T0 + 60000;
+  const r = E.advance(s, T0 + 12 * H);
+  assert.ok(r.newProblems <= 3, `${r.newProblems} problemas novos`);
+});
+
+test('revisão 4: o gerente paga com o relógio da hora do pagamento', () => {
+  const { E, s } = novo();
+  E.hire(s, 'gerente');
+  const p = comProblema(E, s);
+  p.createdAt = p.jurosDesde = T0 - 45 * 60000;
+  const scoreAntes = s.score;
+  E.advance(s, T0 + 2 * H);
+  // pago 75 min depois de nascer: sem o bônus de boleto rápido
+  assert.equal(s.score - scoreAntes, Math.min(1000, scoreAntes + C.credito.ganhos.boletoPago) - scoreAntes);
 });

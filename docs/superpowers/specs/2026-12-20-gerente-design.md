@@ -43,3 +43,13 @@ que segure a loja na ausência, sem tirar a emoção de saber se a empresa foi b
 40 dias, 20 jogadores: sem gerente 14,0 lojas, 0,4 protesto por jogador, faturamento R$ 837 mi. Com `GERENTE=1` (contrata na 2ª
 loja e treina com sobra): 14,0 lojas (ritmo igual), 0 protestos, score 1000, faturamento R$ 1,07 bi (+28%, porque as pendências
 não ficam cortando 10% das vendas cada durante a ausência). ~250 negociados e ~314 pagos cheio por jogador. Sem ajuste nos valores.
+
+## Revisão (20/12) e correções
+- Pagamento que zerava o caixa no meio do tempo fora podia travar o jogo (laço sem fim): o gerente agora só paga se sobrar
+  caixa depois (`cash > custo`), e uma crise no meio do trecho encerra o tempo fora.
+- Boleto perto do protesto numa saída curta (ex.: 5h50 de idade, volta em 20 min) ainda protestava: o gerente agora corre
+  antes do prazo do cartório e faz uma última passada antes do protesto.
+- Com o gerente limpando as pendências, a noite criava ~4× mais problemas (o limite de 3 fora do jogo nunca enchia): o limite
+  agora conta os que o gerente já resolveu naquela saída.
+- O gerente paga com o relógio da hora do pagamento (juros e bônus de boleto rápido), não da hora da saída.
+- Simulador depois das correções: 14,0 lojas com e sem gerente; protestos 0,4 → 0,1 (sobram os de caixa curto); faturamento +33%.

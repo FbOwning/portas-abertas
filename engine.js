@@ -229,22 +229,32 @@
     // Momento em que o gerente pode atender este problema (Infinity: não atende)
     function vezDoGerente(p, saiuEm) {
       if (p.cobrador) return Infinity;
-      return Math.max(Math.max(p.createdAt || 0, saiuEm) + C.gerente.esperaMin * MIN, Number(p.gerenteEspera) || 0);
+      let vez = Math.max(p.createdAt || 0, saiuEm) + C.gerente.esperaMin * MIN;
+      // boleto perto do protesto: o gerente corre antes do prazo (mas não antes de o jogador sair)
+      if (p.type === 'boleto' && !p.protestado && isFinite(Number(p.jurosDesde))) {
+        vez = Math.min(vez, Math.max(saiuEm, Number(p.jurosDesde) + C.boleto.protestoHoras * 60 * MIN - MIN));
+      }
+      return Math.max(vez, Number(p.gerenteEspera) || 0);
     }
     function proximaAcaoGerente(s, saiuEm) {
-      if (!(s.staff && s.staff.gerente)) return Infinity;
+      if (!(s.staff && s.staff.gerente) || s.crisis || s.bankrupt) return Infinity;
       return s.problems.reduce((m, p) => Math.min(m, vezDoGerente(p, saiuEm)), Infinity);
     }
     function gerenteAge(s, t, saiuEm, report) {
       if (!(s.staff && s.staff.gerente) || s.crisis || s.bankrupt) return;
       for (const p of s.problems.slice()) {
         if (t < vezDoGerente(p, saiuEm)) continue;
-        if (s.cash < problemCost(s, p, 0).total) { p.gerenteEspera = t + C.gerente.esperaMin * MIN; continue; }
+        // paga com o relógio da hora do pagamento (juros e bônus de boleto rápido)
+        const relogio = s.lastTick; s.lastTick = Math.max(relogio, t);
+        if (s.cash <= problemCost(s, p, 0).total) { s.lastTick = relogio; p.gerenteEspera = t + C.gerente.esperaMin * MIN; continue; } // nunca zera o caixa
         const negociou = rng() < gerenteChance(s);
         const c = resolveProblem(s, p.id, negociou ? C.gerente.desconto : 0);
+        s.lastTick = relogio;
+        delete p.gerenteEspera;
         if (!c) continue;
         const g = report.gerente || (report.gerente = { negociados: 0, cheios: 0, total: 0, gasto: 0 });
         g[negociou ? 'negociados' : 'cheios']++; g.total++; g.gasto += c.total;
+        if (s.crisis || s.bankrupt) break;
         s.stats.gerente = (s.stats.gerente || 0) + 1;
       }
     }
@@ -1303,9 +1313,10 @@
           if (checkCrisis(s)) { report.crisis = true; break; }
         }
         if (t >= s.nextProblemAt) {
-          if (!(report.offline && s.problems.length >= maxPending(s)) && guardiaoEspanta(s, report)) {
+          const resolvidosFora = report.offline && report.gerente ? report.gerente.total : 0; // fora do jogo, o limite conta os que o gerente já resolveu
+          if (!(report.offline && s.problems.length + resolvidosFora >= maxPending(s)) && guardiaoEspanta(s, report)) {
             // o Faísca espantou: o problema não nasce
-          } else if (s.problems.length >= maxPending(s)) {
+          } else if (s.problems.length + resolvidosFora >= maxPending(s)) {
             if (!report.offline) {
               // Presente e sem espaço: o problema mais antigo cobra sozinho
               const old = s.problems.find((x) => !x.cobrador) || s.problems[0];
@@ -1322,7 +1333,10 @@
           s.nextProblemAt = t + problemInterval(s);
           if (checkCrisis(s)) { report.crisis = true; break; }
         }
-        if (report.offline) gerenteAge(s, t, saiuEm, report);
+        if (report.offline) {
+          gerenteAge(s, t, saiuEm, report);
+          if (s.crisis || s.bankrupt) { report.crisis = true; break; }
+        }
       }
       // Loja online: as horas além do limite normal + a parte dos +5% por nível nas outras horas
       // (só a loja atual: a rede não conta)
@@ -1341,6 +1355,7 @@
       if (s.crisis || s.bankrupt) { if (s.aVista) s.aVista.ate += now - t; }
       else aVistaVence(s, now, report);
       // Boleto que nasceu com o jogo fechado: o relógio dos juros começa quando o jogador volta
+      if (report.offline && !s.crisis && !s.bankrupt) gerenteAge(s, now, saiuEm, report); // última passada antes do cartório
       if (report.offline) for (const p of s.problems) if (p.type === 'boleto' && p.createdAt > now - dt && p.jurosDesde < now) p.jurosDesde = now;
       protestoTick(s, now, report);
       agiotaTick(s, now, report);
