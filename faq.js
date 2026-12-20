@@ -67,6 +67,8 @@
             r: `Vende e gasta normalmente por até ${C.horasMaximasFora} horas. Cada nível da <b>Loja online</b> soma +${M.lojaOnline.horasForaExtra}h, e o boost 🌙 Turno da noite soma +${C.boosts.turno.horas}h na próxima saída. Depois disso, a loja espera você voltar.` },
           { p: 'O que são as evoluções?',
             r: Object.values(M).map((m) => `<b>${m.nome}</b>: ${m.descricao}.`).join('<br>') },
+          { p: 'O que o gerente faz?',
+            r: `Libera depois de vender a 1ª loja, na aba 👥 Equipe. Ele só trabalha com o jogo fechado: cada problema pendente espera ${C.gerente.esperaMin} min e ele resolve. Ele começa com ${Math.round(C.gerente.chanceBase * 100)}% de chance de negociar (−${Math.round(C.gerente.desconto * 100)}%); senão paga cheio. Boleto nunca chega a protestar. Ele só paga se o caixa der. O botão 🎓 treina o gerente (+${Math.round(C.gerente.chancePorNivel * 100)}% por nível, até ${Math.round((C.gerente.chanceBase + C.gerente.chancePorNivel * C.gerente.treinoMinutos.length) * 100)}%), e o treino fica para sempre. Com o jogo aberto, quem resolve é você.` },
           { p: 'O que são os níveis ⭐?',
             r: `Depois do nível máximo, a evolução continua: ⭐1, ⭐2, ⭐3... Cada nível ⭐ dá ${pct(C.melhoriasEstrela.fator)} do efeito de um nível normal e custa ${String(C.melhoriasEstrela.multiplicadorCusto).replace('.', ',')}× o anterior. Zeram ao vender a loja.` },
           { p: 'O que são os boosts?',

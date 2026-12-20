@@ -75,6 +75,9 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .cartao.estrela .niveis i.on { background: #e5b53a; }
 .cartao .sub.nivel-estrela { color: #9a6b00; font-weight: 700; margin-top: 4px; }
 body.escuro .cartao .sub.nivel-estrela { color: #ffd166; }
+.acoes.acoes-col { display: flex; flex-direction: column; gap: 6px; }
+.cartao .sub.chance-gerente { margin-top: 4px; }
+.cartao.travado { opacity: .7; }
 .cartao.boost.ligado { border-color: #e5b53a; box-shadow: 0 0 0 2px rgba(229, 181, 58, .35); }
 .cartao .sub.boost-tempo { color: #9a6b00; font-weight: 700; }
 .cartao .sub.boost-tempo:empty { display: none; }

@@ -340,6 +340,7 @@
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
       ${limitado ? `A loja rendeu só as primeiras ${Math.round(r.simulatedMs / 3600000 * 10) / 10}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
+      ${r.gerente ? `<br>🧑‍💼 O gerente resolveu <b>${r.gerente.total}</b> problema${r.gerente.total > 1 ? 's' : ''}: ${r.gerente.negociados} negociado${r.gerente.negociados === 1 ? '' : 's'}, ${r.gerente.cheios} pago${r.gerente.cheios === 1 ? '' : 's'} cheio (<b class="neg">${R$int(r.gerente.gasto)}</b>).` : ''}
       ${r.turno ? `<br>🌙 O Turno da noite deu <b>+${C.boosts.turno.horas}h</b> de loja aberta.` : ''}
       ${r.lojaOnline > 0 ? `<br>💻 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
       <div class="resumo">
@@ -953,6 +954,7 @@
     $('contEquipe').textContent = `${E.staffCount(s)}/${ks.length}`;
     trocar('equipe', ks.map((k) => {
       const f = C.funcionarios[k], tem = !!s.staff[k];
+      if (k === 'gerente') return cartaoGerente(f, tem);
       return `<div class="cartao ${tem ? 'contratado' : ''}">
         <div class="emoji">${f.icone}</div>
         <div class="info"><div class="titulo">${f.nome}${tem ? ' <small class="pos">✓ na equipe</small>' : ''}</div>
@@ -962,6 +964,26 @@
           : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(E.hireCost(s, k))}</button>`}</div>
       </div>`;
     }).join(''));
+  }
+
+  // Gerente: trava até a 2ª loja; mostra a chance e o treino (que fica para sempre)
+  function cartaoGerente(f, tem) {
+    if ((s.wins || 0) < (f.libera || 0)) {
+      return `<div class="cartao travado"><div class="emoji">${f.icone}</div>
+        <div class="info"><div class="titulo">${f.nome}</div><div class="sub">🔒 Libera quando você vender a 1ª loja. ${f.descricao}.</div></div></div>`;
+    }
+    const salario = R$(f.salarioPorMinuto * Math.max(0.2, 1 - E.bonus(s, 'salarioMenor')) * Math.pow(E.storeSize(s), C.despesa.aluguelExpoente));
+    const preco = E.treinoCost(s);
+    return `<div class="cartao gerente ${tem ? 'contratado' : ''}">
+      <div class="emoji">${f.icone}</div>
+      <div class="info"><div class="titulo">${f.nome}${tem ? ' <small class="pos">✓ na equipe</small>' : ''}</div>
+        <div class="sub">${f.descricao}: negocia (−${Math.round(C.gerente.desconto * 100)}%) ou paga cheio, e nunca deixa boleto protestar · salário ${salario}/min</div>
+        <div class="sub chance-gerente">🎓 Chance de negociar: <b>${Math.round(E.gerenteChance(s) * 100)}%</b>${preco == null ? ' (treino completo)' : ''}</div></div>
+      <div class="acoes acoes-col">${tem
+        ? `<button class="btn claro" data-acao="dispensar" data-k="gerente">Dispensar</button>`
+        : `<button class="btn" data-acao="contratar" data-k="gerente" ${E.canHire(s, 'gerente') ? '' : 'disabled'}>${R$int(E.hireCost(s, 'gerente'))}</button>`}
+        ${preco == null ? '' : `<button class="btn ouro" data-acao="treinar" ${E.canTrain(s) ? '' : 'disabled'}>🎓 ${R$int(preco)}</button>`}</div>
+    </div>`;
   }
 
   // ---------- Estatísticas ----------
@@ -1775,6 +1797,14 @@
         }
         break;
       }
+      case 'treinar': {
+        if (E.trainGerente(s)) {
+          aviso(`🎓 Gerente treinado: ${Math.round(E.gerenteChance(s) * 100)}% de chance de negociar!`, 'ouro');
+          Som.tocar('melhoria');
+          salvar();
+        }
+        break;
+      }
       case 'dispensar': {
         const k = b.dataset.k;
         if (confirm(`Dispensar ${C.funcionarios[k].nome}? O valor da contratação não volta.`) && E.dismiss(s, k)) {
@@ -2134,7 +2164,7 @@
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
       ramo: s.ramo,
-      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k]).map((k) => ({ papel: k, roupa: C.funcionarios[k].roupa })),
+      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k] && !C.funcionarios[k].foraDaCena).map((k) => ({ papel: k, roupa: C.funcionarios[k].roupa })),
       prateleira: { itens: s.prateleira, capacidade: E.shelfCapacity(s), repondo: E.shelfRefiller(s) },
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
