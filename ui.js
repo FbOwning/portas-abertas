@@ -214,12 +214,17 @@
     nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
     aviso('☁️ Conectado!');
     redesenharNuvem();
-    verificarNuvem();
+    await verificarNuvem();
     atualizarAmigos();
   }
   // compara aparelho × nuvem e faz o que a regra mandar
+  let nuvemVerificando = 0;
   async function verificarNuvem(depoisDeConflito) {
     if (!nuvem || !nuvem.estado().logado) return;
+    nuvemVerificando++;
+    try { await verificarNuvemAgora(depoisDeConflito); } finally { nuvemVerificando--; }
+  }
+  async function verificarNuvemAgora(depoisDeConflito) {
     const r = await nuvem.verificar(s);
     if (r.acao === 'subir') await subirNuvem(depoisDeConflito); // no máximo uma volta subir → conflito → verificar
     else if (r.acao === 'trazer') trazerNuvem(r.nuvem, true);
@@ -268,9 +273,10 @@
     const linha = nuvemConflito; if (!linha) return;
     nuvemConflito = null;
     fechar();
-    if (lado === 'nuvem') { trazerNuvem(linha, true, true); salvar(); }
+    if (lado === 'nuvem') { trazerNuvem(linha, true, true); salvar(); atualizarAmigos(); }
     else {
       const r = await nuvem.manterLocal(s, linha);
+      atualizarAmigos();
       if (r.ok) aviso('☁️ Ficou o deste aparelho. O da nuvem virou reserva.');
       else if (r.motivo === 'conflito') await verificarNuvem();
       else aviso('Sem internet agora: a escolha vale quando a conexão voltar.');
@@ -288,7 +294,8 @@
   }
   // ganchos: a cada intervalo (se mudou), ao esconder/fechar, ao voltar a internet
   if (nuvem) {
-    nuvem.iniciar().then(() => { redesenharNuvem(); verificarNuvem(); atualizarAmigos(); });
+    // amigos só depois de comparar com a nuvem: senão o presente resgatado entra num save que a nuvem substitui
+    nuvem.iniciar().then(async () => { redesenharNuvem(); await verificarNuvem(); atualizarAmigos(); });
     setInterval(() => {
       const st = nuvem.estado();
       if (st.logado && (st.pendente || Nuvem.marca(s) !== nuvem.marcaVista())) subirNuvem();
@@ -319,6 +326,7 @@
     redesenharAmigos();
   }
   async function resgatarPresentes() {
+    if (nuvemVerificando || nuvemConflito) return; // o save pode ser trocado agora: resgata na próxima atualização
     const r = await amigos.resgatar();
     if (!r.ok || !r.de.length) return;
     const g = E.receberPresentesAmigos(s, r.de.length, hoje());
@@ -353,7 +361,7 @@
     return `<div class="am-nome"><label for="${campo}"><b>${campo === 'nvNome' ? '🤝 ' : ''}${st.nome ? 'Novo @nome' : 'Escolha seu @nome de jogador'}</b></label>
       <div class="am-linha"><span class="am-arroba">@</span><input class="campo" id="${campo}" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seu_nome" value="${esc(amTela.nomeDigitado)}">
       <button class="btn" data-acao="amigos-nome" data-campo="${campo}" id="${campo}Bt">Salvar</button></div>
-      <p class="dica am-dica" id="${campo}Dica">3 a 15 letras sem acento, números ou _ · é como seus amigos te acham · troca 1 vez por mês</p></div>`;
+      <p class="dica am-dica" id="${campo}Dica">3 a 15 letras sem acento, números ou _ · é como seus amigos te acham · a 1ª troca é livre, depois 1 vez por mês</p></div>`;
   }
   function ligarCampoNome(campo) {
     const c = $(campo); if (!c) return;

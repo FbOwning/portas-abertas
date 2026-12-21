@@ -105,7 +105,8 @@ begin
   end if;
   if exists (select 1 from public.perfis where nome = n and user_id <> eu) then raise exception 'nome_ocupado'; end if;
   begin
-    insert into public.perfis (user_id, nome, nome_mudado_em) values (eu, n, now())
+    -- 1ª escolha: a data fica 30 dias para trás, assim a 1ª troca é livre (para corrigir erro de digitação)
+    insert into public.perfis (user_id, nome, nome_mudado_em) values (eu, n, now() - interval '30 days')
       on conflict (user_id) do update set nome = excluded.nome, nome_mudado_em = now();
   exception when unique_violation then raise exception 'nome_ocupado';
   end;

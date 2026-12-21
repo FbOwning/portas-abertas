@@ -28,9 +28,12 @@ begin
   -- sem nome não pede amizade
   begin perform public.pedir_amizade('qualquer'); raise exception 'FALHOU: pediu sem nome'; exception when others then
     if sqlerrm not like '%sem_nome%' then raise exception 'FALHOU: sem nome deu %', sqlerrm; end if; end;
+  -- 1ª escolha com erro de digitação: a 1ª troca é livre
+  t := public.definir_nome('testw_a');
+  if t <> 'testw_a' then raise exception 'FALHOU: 1º nome gravado %', t; end if;
   t := public.definir_nome('Teste_A');
-  if t <> 'teste_a' then raise exception 'FALHOU: nome gravado %', t; end if;
-  -- trocar logo em seguida: cedo
+  if t <> 'teste_a' then raise exception 'FALHOU: 1ª troca livre deu %', t; end if;
+  -- a 2ª troca já espera 30 dias
   begin perform public.definir_nome('teste_a2'); raise exception 'FALHOU: trocou antes de 30 dias'; exception when others then
     if sqlerrm not like '%nome_cedo%' then raise exception 'FALHOU: cedo deu %', sqlerrm; end if; end;
   perform public.atualizar_vitrine('{"ramo":"padaria","wins":3}'::jsonb);

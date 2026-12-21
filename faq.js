@@ -273,7 +273,7 @@
           ] : []),
           ...(C.nuvem && C.nuvem.url && C.amigos ? [
             { p: 'Como jogo com amigos?',
-              r: `Entre na nuvem e escolha seu <b>@nome</b> (3 a 15 letras sem acento, números ou _; troca 1 vez a cada 30 dias). Em ⭐ Progresso → 🤝 Amigos, digite o @nome de quem você conhece e toque em <b>Adicionar</b>. Quando a pessoa aceitar, vocês veem a loja um do outro e entram no ranking (lojas vendidas e faturamento).` },
+              r: `Entre na nuvem e escolha seu <b>@nome</b> (3 a 15 letras sem acento, números ou _; errou? a 1ª troca é livre, depois 1 vez a cada 30 dias). Em ⭐ Progresso → 🤝 Amigos, digite o @nome de quem você conhece e toque em <b>Adicionar</b>. Quando a pessoa aceitar, vocês veem a loja um do outro e entram no ranking (lojas vendidas e faturamento).` },
             { p: 'Como funciona o presente dos amigos?',
               r: `Toque em 🎁 ao lado de um amigo: dá para mandar 1 presente por dia para cada amigo. Cada presente que você recebe vale <b>${C.amigos.presenteMin} minutos de vendas</b> da sua loja de agora e entra no caixa quando você abre o jogo. Contam até <b>${C.amigos.presentesPorDia} por dia</b>; os outros chegam como abraço. O presente não conta para a meta da loja.` },
             { p: 'Os amigos veem meu e-mail?',
