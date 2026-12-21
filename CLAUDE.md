@@ -161,7 +161,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   `docs/nuvem/amigos.sql` (já aplicado; tabelas sem acesso direto, só funções security definer). Teste do banco no projeto
   real: `bash tools/testar-amigos-sql.sh` (aplicar: `bash tools/testar-amigos-sql.sh docs/nuvem/amigos.sql`). Presente só é
   resgatado depois de comparar com a nuvem. Revisado por agente; pequenos deixados no `IDEIAS.md` (seção 4).
-- Números atuais: cache `portas-abertas-v66` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.0` (`notas.js`), 447 testes.
+- Botão rápido (21/12, 7.1): perdia cliques no PC porque o conteúdo era recriado com `innerHTML` sob o mouse; agora usa `trocar()`
+  e compra a evolução mostrada no aperto (`rapidoAperto`); trava de toque duplo 150 ms (era 400). Botão NUNCA com `innerHTML` em redesenho.
+- Números atuais: cache `portas-abertas-v67` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.1` (`notas.js`), 448 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
