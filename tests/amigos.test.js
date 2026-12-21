@@ -155,3 +155,18 @@ test('o limite do dia sobrevive ao salvar e a vender a loja', () => {
   const s2 = E.deserialize(E.serialize(s), T0);
   assert.deepStrictEqual(E.receberPresentesAmigos(s2, 1, '2026-12-21'), { contados: 0, valor: 0 });
 });
+
+test('visualSeguro: só aceita o que existe no jogo (vitrine vem de outro jogador)', () => {
+  const { E, s } = novo(2);
+  const bom = E.visualAtual(s);
+  assert.deepStrictEqual(Amigos.visualSeguro(bom, C), bom);
+  const ruim = JSON.parse(JSON.stringify(bom));
+  const espDono = Object.keys(C.visual.dono)[0];
+  ruim.dono[espDono] = '"><script>alert(1)</script>';
+  ruim.loja.inventado = 'x';
+  const v = Amigos.visualSeguro(ruim, C);
+  assert.strictEqual(v.dono[espDono], C.visual.dono[espDono].padrao);
+  assert.ok(!('inventado' in v.loja));
+  assert.deepStrictEqual(Amigos.visualSeguro(null, C), Amigos.visualSeguro({}, C));
+  assert.ok(Amigos.visualSeguro('lixo', C).dono);
+});

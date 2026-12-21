@@ -43,6 +43,24 @@
     return v;
   }
 
+  // A vitrine vem de outro jogador: cada escolha só vale se existir na lista do jogo (senão fica o padrão).
+  // Assim nada de fora entra no desenho do dono nem na prévia da loja.
+  function visualSeguro(v, C) {
+    const out = {};
+    v = v && typeof v === 'object' ? v : {};
+    for (const lado of ['dono', 'loja']) {
+      out[lado] = {};
+      const escolha = v[lado] && typeof v[lado] === 'object' ? v[lado] : {};
+      for (const [esp, d] of Object.entries(C.visual[lado])) {
+        const x = escolha[esp];
+        const ok = typeof x === 'string' && (d.cor ? C.visual.cores[d.cor].includes(x)
+          : d.lista ? C.visual[d.lista].includes(x) : !!(d.itens && Object.prototype.hasOwnProperty.call(d.itens, x)));
+        out[lado][esp] = ok ? x : d.padrao;
+      }
+    }
+    return out;
+  }
+
   function motivoDe(e) {
     if (e && e.codigo) return e.codigo;
     return 'offline'; // rede, sessão vencida ou erro estranho: para o jogador é "tente de novo"
@@ -120,7 +138,7 @@
     };
   }
 
-  const A = { normalizarNome, textoErro, vitrineDe, criar, TEXTOS };
+  const A = { normalizarNome, textoErro, vitrineDe, visualSeguro, criar, TEXTOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
   else root.Amigos = A;
 })(typeof self !== 'undefined' ? self : this);
