@@ -4,6 +4,19 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.0', data: '2026-12-21', icone: '🤝', titulo: 'Jogar com amigos',
+      resumo: 'Escolha seu @nome de jogador, adicione os amigos, veja a loja deles, dispute o ranking e mande um presente por dia.',
+      itens: [
+        ['novo', '<b>@nome de jogador</b>: depois de entrar na nuvem, escolha um nome único (3 a 15 letras sem acento, números ou _). Ninguém mais pode usar o mesmo. Dá para trocar 1 vez a cada 30 dias.'],
+        ['novo', 'Seção <b>🤝 Amigos</b> no topo de ⭐ Progresso: digite o @nome de quem você conhece e toque em Adicionar. Quando a pessoa aceitar, vocês viram amigos.'],
+        ['novo', 'Toque num amigo para <b>visitar a loja</b> dele: o dono com o visual que ele montou, o letreiro, o negócio de agora, as lojas vendidas e o faturamento.'],
+        ['novo', '<b>🏆 Ranking</b> entre você e os seus amigos, por lojas vendidas ou por faturamento.'],
+        ['novo', '<b>🎁 Presente do dia</b>: mande 1 por dia para cada amigo. Cada presente recebido vale 10 minutos de vendas da sua loja e entra no caixa quando você abre o jogo (até 5 por dia; os outros chegam como abraço). Não conta para a meta.'],
+        ['novo', 'A bolinha da ⭐ Progresso acende quando chega um <b>pedido de amizade</b>.'],
+        ['novo', 'Privacidade: só quem você aceitou vê o seu @nome e a sua loja; o e-mail nunca aparece. Apagar a conta apaga também o @nome e os amigos.'],
+      ],
+    },
+    {
       versao: '6.10', data: '2026-12-20', icone: '🎨', titulo: 'Personalização',
       resumo: 'Monte a cara do dono e da sua loja, com itens especiais que saem das conquistas e dão bônus.',
       itens: [

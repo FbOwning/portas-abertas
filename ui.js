@@ -672,7 +672,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 31;
+  const NOVIDADES = 32;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -728,6 +728,9 @@
     Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>
     <div class="novidade"><b>🚀 Boosts</b><span>No fim da aba <b>Crescer</b>: 📣 Panfletagem (+50% de clientes e vendas por 10 min), 💎 Noite VIP (VIP em dobro por 5 min),
     🌙 Turno da noite (+3 h vendendo na próxima vez que você fechar o jogo) e 🛡️ Seguro da loja (nada de problema novo por 30 min). Cada compra deixa o próximo mais caro, até vender a loja.</span></div>`;
+  const AMIGOS_70 = `<div class="novidade"><b>🤝 Jogar com amigos</b><span>Entre na nuvem e escolha seu <b>@nome de jogador</b> (é único: ninguém mais pode usar).
+    Em <b>⭐ Progresso → 🤝 Amigos</b>, adicione o @nome de quem você conhece: vocês veem a loja e o dono um do outro, disputam o <b>ranking</b>
+    (lojas vendidas e faturamento) e mandam <b>🎁 1 presente por dia</b> para cada amigo, que vale ${C.amigos.presenteMin} minutos de vendas de quem recebe.</span></div>`;
   // Convite da nuvem: na janela de novidades (quem já joga) ou uma vez depois da 1ª venda (quem é novo). Nunca mais que isso.
   const NUVEM_6 = `<div class="novidade"><b>☁️ Save na nuvem</b><span>Agora dá para guardar o progresso na nuvem: entre com seu e-mail em <b>⚙️ Ajustes → Salvar na nuvem</b> e o jogo salva sozinho.
     Se o celular apagar o jogo ou você trocar de aparelho, é só entrar de novo que tudo volta. É opcional e você só entra uma vez.</span></div>`;
@@ -751,7 +754,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 32 ? AMIGOS_70 : ''}${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
