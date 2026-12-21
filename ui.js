@@ -135,12 +135,12 @@
 
   // ---------- Save na nuvem (desenho: docs/superpowers/specs/2026-12-18-save-na-nuvem-design.md) ----------
   // Nada aqui trava o jogo: tudo é assíncrono e, sem internet, fica pendente para a próxima chance.
-  const nuvem = (() => {
-    if (typeof Nuvem === 'undefined' || !Nuvem.ativa(C)) return null;
-    const con = Nuvem.conectar(C);
-    return con && Nuvem.criarSincronia({ auth: con.auth, repo: con.repo, E, C, armazenamento: localStorage, agora: () => Date.now(),
-      versaoJogo: typeof NOTAS !== 'undefined' && NOTAS[0] ? NOTAS[0].versao : '' });
-  })();
+  const VERSAO_JOGO = typeof NOTAS !== 'undefined' && NOTAS[0] ? NOTAS[0].versao : '';
+  const nuvemCon = typeof Nuvem !== 'undefined' && Nuvem.ativa(C) ? Nuvem.conectar(C) : null;
+  const nuvem = nuvemCon && Nuvem.criarSincronia({ auth: nuvemCon.auth, repo: nuvemCon.repo, E, C, armazenamento: localStorage,
+    agora: () => Date.now(), versaoJogo: VERSAO_JOGO });
+  // 🤝 Amigos (7.0): só com a nuvem (precisa de conta); desenho em docs/superpowers/specs/2026-12-21-amigos-design.md
+  const amigos = nuvem && nuvemCon.rpc && typeof Amigos !== 'undefined' ? Amigos.criar({ rpc: nuvemCon.rpc }) : null;
   let nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
   let nuvemConflito = null;
   const redesenharNuvem = () => { if (abaAtual === 'ajustes' && !janelaAtual) abrirMenu(); };
@@ -161,6 +161,7 @@
         ? (st.erro === 'offline' || !navigator.onLine ? '⏳ Vai salvar quando a internet voltar' : '⏳ Salvando…')
         : st.ultimoEnvio ? `✅ Salvo na nuvem ${quandoTxt(st.ultimoEnvio)}` : '✅ Conectado';
       corpo = `<p class="nuvem-status"><b>${status}</b><br><span class="dica">${esc(Nuvem.mascararEmail(st.email))}</span></p>
+        ${cartaoNome('nvNome')}
         <div class="linha-btn"><button class="btn" data-acao="nuvem-salvar">Salvar agora</button>
         <button class="btn claro" data-acao="nuvem-sair">Sair</button></div>
         <button class="btn claro vermelho-txt" data-acao="nuvem-apagar">Apagar minha conta</button>
@@ -192,6 +193,7 @@
     if (ac) ac.addEventListener('change', () => { nuvemTela.aceite = ac.checked; conferir(); });
     if (cod) cod.addEventListener('input', () => { nuvemTela.codigo = cod.value; });
     conferir();
+    ligarCampoNome('nvNome');
   }
   const MSG_ERRO = {
     email: 'Confira o e-mail.', limite: 'Muitos pedidos agora. Espere uns minutos e tente de novo.',
@@ -213,6 +215,7 @@
     aviso('☁️ Conectado!');
     redesenharNuvem();
     verificarNuvem();
+    atualizarAmigos();
   }
   // compara aparelho × nuvem e faz o que a regra mandar
   async function verificarNuvem(depoisDeConflito) {
@@ -241,6 +244,7 @@
     salvar();
     const r = await nuvem.subir(s);
     if (!r.ok && r.motivo === 'conflito' && !jaVerificou) await verificarNuvem(true);
+    if (r.ok) subirVitrine();
     redesenharNuvem();
     return r;
   }
@@ -284,7 +288,7 @@
   }
   // ganchos: a cada intervalo (se mudou), ao esconder/fechar, ao voltar a internet
   if (nuvem) {
-    nuvem.iniciar().then(() => { redesenharNuvem(); verificarNuvem(); });
+    nuvem.iniciar().then(() => { redesenharNuvem(); verificarNuvem(); atualizarAmigos(); });
     setInterval(() => {
       const st = nuvem.estado();
       if (st.logado && (st.pendente || Nuvem.marca(s) !== nuvem.marcaVista())) subirNuvem();
@@ -292,6 +296,195 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) subirNuvem(); });
     window.addEventListener('pagehide', () => { subirNuvem(); });
     window.addEventListener('online', () => { if (nuvem.estado().pendente) subirNuvem(); });
+  }
+
+  // ---------- 🤝 Amigos ----------
+  // Nada aqui trava o jogo: sem internet a seção mostra o último estado e "sem conexão".
+  let amTela = { msg: '', ranking: 'lojas', trocandoNome: false, nomeDigitado: '', carregando: false, erro: null };
+  let ultimaVitrine = '';
+  const amLogado = () => !!(amigos && nuvem && nuvem.estado().logado);
+  const amPendentes = () => (amLogado() && amigos.estado().nome ? amigos.estado().recebidos.length : 0);
+  function redesenharAmigos() {
+    if (abaAtual === 'progresso') desenharAmigos();
+    if (abaAtual === 'ajustes' && !janelaAtual && document.activeElement && document.activeElement.id !== 'nvNome') redesenharNuvem();
+    desenharAvisosAbas();
+  }
+  async function atualizarAmigos() {
+    if (!amLogado() || amTela.carregando) return;
+    amTela.carregando = true;
+    const r = await amigos.carregar();
+    amTela.carregando = false;
+    amTela.erro = r.ok ? null : r.motivo;
+    if (r.ok && amigos.estado().nome) { await resgatarPresentes(); subirVitrine(); }
+    redesenharAmigos();
+  }
+  async function resgatarPresentes() {
+    const r = await amigos.resgatar();
+    if (!r.ok || !r.de.length) return;
+    const g = E.receberPresentesAmigos(s, r.de.length, hoje());
+    salvar();
+    const quem = r.de.slice(0, 3).map((n) => '@' + n).join(', ') + (r.de.length > 3 ? ` e mais ${r.de.length - 3}` : '');
+    if (g.contados) { Som.tocar('caixa'); aviso(`🎁 ${quem} ${r.de.length > 1 ? 'te mandaram presente' : 'te mandou um presente'}: +${R$int(g.valor)}`, 'ouro'); }
+    else aviso(`🤗 ${quem} ${r.de.length > 1 ? 'te mandaram' : 'te mandou'} um abraço (os presentes de hoje já chegaram ao limite)`);
+  }
+  async function subirVitrine() {
+    if (!amLogado() || !amigos.estado().nome) return;
+    const v = JSON.stringify(Amigos.vitrineDe(s, E, C, VERSAO_JOGO));
+    if (v === ultimaVitrine) return;
+    const r = await amigos.subirVitrine(s, E, C, VERSAO_JOGO);
+    if (r.ok) ultimaVitrine = v;
+  }
+  function nomeLiberaEm() {
+    const t = Date.parse(amigos.estado().nomeMudadoEm || '');
+    return t ? t + 30 * 864e5 : 0;
+  }
+  // @nome: no cartão da nuvem (campo "nvNome") e na seção de amigos sem nome ("amNome")
+  function cartaoNome(campo) {
+    if (!amigos || !amLogado()) return '';
+    const st = amigos.estado();
+    if (!st.carregadoEm && !st.nome) return '';
+    if (st.nome && !(amTela.trocandoNome && campo === 'nvNome')) {
+      const libera = nomeLiberaEm();
+      const troca = libera > Date.now()
+        ? `<span class="dica">troca de novo em ${new Date(libera).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>`
+        : `<button class="link" data-acao="amigos-trocar-nome">Trocar</button>`;
+      return `<p class="am-eu">🤝 Seu nome de jogador: <b>@${esc(st.nome)}</b> ${troca}</p>`;
+    }
+    return `<div class="am-nome"><label for="${campo}"><b>${campo === 'nvNome' ? '🤝 ' : ''}${st.nome ? 'Novo @nome' : 'Escolha seu @nome de jogador'}</b></label>
+      <div class="am-linha"><span class="am-arroba">@</span><input class="campo" id="${campo}" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seu_nome" value="${esc(amTela.nomeDigitado)}">
+      <button class="btn" data-acao="amigos-nome" data-campo="${campo}" id="${campo}Bt">Salvar</button></div>
+      <p class="dica am-dica" id="${campo}Dica">3 a 15 letras sem acento, números ou _ · é como seus amigos te acham · troca 1 vez por mês</p></div>`;
+  }
+  function ligarCampoNome(campo) {
+    const c = $(campo); if (!c) return;
+    const conferir = () => {
+      amTela.nomeDigitado = c.value;
+      const ok = !!Amigos.normalizarNome(c.value), bt = $(campo + 'Bt'), d = $(campo + 'Dica');
+      if (bt) bt.disabled = !ok;
+      if (d) d.classList.toggle('vermelho-txt', !!c.value.trim() && !ok);
+    };
+    c.addEventListener('input', conferir);
+    conferir();
+  }
+  const amRamo = (k) => (C.ramos[k] || C.ramos.loja);
+  function htmlAmigos() {
+    if (!amLogado()) return `<p class="dica" style="margin:0 0 8px">Entre na nuvem e escolha seu <b>@nome</b> para jogar com amigos: ver a loja deles,
+      mandar um presente por dia e disputar o ranking.</p><button class="btn" data-acao="convite-nuvem-ir">☁️ Entrar na nuvem</button>`;
+    const st = amigos.estado(), off = amTela.erro ? `<p class="dica">📡 Sem conexão agora. Mostrando o que deu para carregar.</p>` : '';
+    if (!st.carregadoEm) return amTela.erro ? `${off}<button class="btn claro" data-acao="amigos-atualizar">Tentar de novo</button>` : '<p class="dica">Carregando…</p>';
+    if (!st.nome) return cartaoNome('amNome') + (amTela.msg ? `<p class="am-msg${amTela.msgErro ? ' erro' : ''}">${esc(amTela.msg)}</p>` : '') + off;
+    const rec = st.recebidos.map((n) => `<div class="am-pedido"><span>📨 <b>@${esc(n)}</b> quer ser seu amigo</span>
+      <span class="am-bts"><button class="btn" data-acao="amigos-responder" data-nome="${esc(n)}" data-sim="1">Aceitar</button>
+      <button class="btn claro" data-acao="amigos-responder" data-nome="${esc(n)}" data-sim="0">Recusar</button></span></div>`).join('');
+    const env = st.enviados.length ? `<p class="dica am-esperando">⏳ Esperando resposta: ${st.enviados.map((n) => `@${esc(n)} <button class="link" data-acao="amigos-desfazer" data-nome="${esc(n)}" aria-label="Cancelar pedido para @${esc(n)}">✕</button>`).join(' · ')}</p>` : '';
+    const lista = st.amigos.length ? `<div class="am-lista">${st.amigos.map((a) => {
+      const v = a.vitrine || {}, r = amRamo(v.ramo), vendidas = Math.max(0, Number(v.wins) || 0);
+      return `<div class="am-amigo"><button class="am-visitar" data-acao="amigos-visitar" data-nome="${esc(a.nome)}">
+        <span class="am-ico">${r.icone}</span><span class="am-txt"><b>@${esc(a.nome)}</b><small>${v.titulo ? esc(String(v.titulo)) + ' · ' : ''}🏪 ${vendidas} ${vendidas === 1 ? 'loja vendida' : 'lojas vendidas'}</small></span></button>
+        ${a.presente_hoje ? '<span class="am-dado" title="Presente de hoje já mandado">✓🎁</span>' : `<button class="btn ouro am-presente" data-acao="amigos-presente" data-nome="${esc(a.nome)}" aria-label="Mandar presente para @${esc(a.nome)}">🎁</button>`}</div>`;
+    }).join('')}</div>` : '<p class="dica">Ainda sem amigos. Mande seu @nome no grupo e adicione o de quem você conhece!</p>';
+    const meu = { nome: st.nome, eu: true, lojas: s.wins || 0, total: (s.stats && s.stats.totalEarned) || 0 };
+    const todos = [meu, ...st.amigos.map((a) => ({ nome: a.nome, lojas: Math.max(0, Number(a.vitrine && a.vitrine.wins) || 0), total: Math.max(0, Number(a.vitrine && a.vitrine.total) || 0) }))];
+    const k = amTela.ranking === 'total' ? 'total' : 'lojas';
+    todos.sort((a, b) => b[k] - a[k] || (a.eu ? -1 : b.eu ? 1 : a.nome.localeCompare(b.nome)));
+    const MED = ['🥇', '🥈', '🥉'];
+    const ranking = st.amigos.length ? `<h3 class="am-sub">🏆 Ranking</h3>
+      <div class="abas-missoes am-seg"><button class="${k === 'lojas' ? 'ativa' : ''}" data-acao="amigos-ranking" data-r="lojas">🏪 Lojas vendidas</button><button class="${k === 'total' ? 'ativa' : ''}" data-acao="amigos-ranking" data-r="total">💰 Faturamento</button></div>
+      <ol class="am-ranking">${todos.map((p, i) => `<li class="${p.eu ? 'eu' : ''}"><span>${MED[i] || (i + 1) + 'º'} @${esc(p.nome)}${p.eu ? ' (você)' : ''}</span><b>${k === 'total' ? R$int(p.total) : p.lojas}</b></li>`).join('')}</ol>` : '';
+    return `<p class="am-eu">Você é <b>@${esc(st.nome)}</b></p>${off}
+      ${rec}
+      <div class="am-linha"><span class="am-arroba">@</span><input class="campo" id="amAdd" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nome do amigo" aria-label="@nome do amigo">
+      <button class="btn" data-acao="amigos-pedir">Adicionar</button></div>
+      ${amTela.msg ? `<p class="am-msg${amTela.msgErro ? ' erro' : ''}">${esc(amTela.msg)}</p>` : ''}${env}${lista}${ranking}`;
+  }
+  function desenharAmigos() {
+    const sec = $('secAmigos'); if (!sec) return;
+    sec.hidden = !amigos;
+    if (!amigos) return;
+    const st = amigos.estado();
+    trocar('contAmigos', amLogado() && st.nome && st.amigos.length ? String(st.amigos.length) : '');
+    trocar('amigos', htmlAmigos());
+    ligarCampoNome('amNome');
+  }
+  function visitarAmigo(nome) {
+    const a = amigos && amigos.estado().amigos.find((x) => x.nome === nome);
+    if (!a) return;
+    const v = a.vitrine || {}, r = amRamo(v.ramo), vis = Amigos.visualSeguro(v.visual, C);
+    const n = (x) => Math.max(0, Number(x) || 0);
+    abrir('amigo', `<h3>${r.icone} @${esc(a.nome)}</h3>
+      ${v.titulo ? `<p class="am-titulo">🎖️ ${esc(String(v.titulo))}</p>` : ''}
+      <div class="am-visita"><div class="previa-dono">${window.Cena.svgDono(vis.dono)}</div>${previaLoja(vis.loja, String(v.nomeLoja || r.nome))}</div>
+      <div class="resumo">
+        <div><span>Negócio agora</span><span>${r.icone} ${esc(r.nome)} · loja nº ${n(v.loja) || 1}</span></div>
+        <div><span>Lojas vendidas</span><span>${n(v.wins)}</span></div>
+        <div><span>Faturamento total</span><span>${R$int(n(v.total))}</span></div>
+      </div>
+      ${a.vitrine ? '' : '<p class="dica">Este amigo ainda não abriu o jogo depois da atualização, então a loja dele aparece no padrão.</p>'}
+      ${a.presente_hoje ? '<button class="btn grande" disabled>✓ Presente de hoje já mandado</button>' : `<button class="btn ouro grande" data-acao="amigos-presente" data-nome="${esc(a.nome)}">🎁 Mandar presente</button>`}
+      <button class="btn claro grande" data-acao="fechar">Fechar</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link vermelho-txt" data-acao="amigos-desfazer" data-nome="${esc(a.nome)}" data-confirmar="1">Desfazer amizade</button></p>`);
+  }
+  async function acaoAmigos(acao, b) {
+    if (!amigos) return;
+    const nome = b.dataset.nome, falha = (r) => { amTela.msg = Amigos.textoErro(r.motivo); amTela.msgErro = true; redesenharAmigos(); };
+    amTela.msgErro = false;
+    switch (acao) {
+      case 'amigos-atualizar': amTela.msg = ''; await atualizarAmigos(); break;
+      case 'amigos-trocar-nome': amTela.trocandoNome = true; amTela.nomeDigitado = ''; redesenharNuvem(); break;
+      case 'amigos-nome': {
+        const c = $(b.dataset.campo), txt = c ? c.value : '';
+        b.disabled = true;
+        const r = await amigos.definirNome(txt);
+        if (!r.ok) { const m = Amigos.textoErro(r.motivo); if (b.dataset.campo === 'nvNome') { nuvemTela.msg = m; redesenharNuvem(); } else falha(r); return; }
+        amTela = { ...amTela, msg: '', trocandoNome: false, nomeDigitado: '' }; nuvemTela.msg = '';
+        aviso(`🤝 Agora você é @${r.nome}!`);
+        await atualizarAmigos();
+        redesenharNuvem();
+        break;
+      }
+      case 'amigos-pedir': {
+        const c = $('amAdd'), txt = c ? c.value : '';
+        if (!txt.trim()) return;
+        const r = await amigos.pedir(txt);
+        if (!r.ok) return falha(r);
+        amTela.msg = r.resultado === 'aceita' ? `🤝 Vocês agora são amigos!` : `📨 Pedido mandado para @${Amigos.normalizarNome(txt)}.`;
+        if (c) c.value = '';
+        redesenharAmigos();
+        break;
+      }
+      case 'amigos-responder': {
+        const sim = b.dataset.sim === '1', r = await amigos.responder(nome, sim);
+        if (!r.ok) return falha(r);
+        amTela.msg = sim ? `🤝 Você e @${nome} agora são amigos!` : '';
+        redesenharAmigos();
+        break;
+      }
+      case 'amigos-desfazer': {
+        if (b.dataset.confirmar && !confirm(`Desfazer a amizade com @${nome}? Vocês deixam de ver a loja um do outro.`)) return;
+        const r = await amigos.desfazer(nome);
+        if (!r.ok) { if (janelaAtual === 'amigo') aviso(Amigos.textoErro(r.motivo)); return falha(r); }
+        if (janelaAtual === 'amigo') fechar();
+        amTela.msg = '';
+        redesenharAmigos();
+        break;
+      }
+      case 'amigos-presente': {
+        b.disabled = true;
+        const r = await amigos.presentear(nome);
+        if (janelaAtual === 'amigo') visitarAmigo(nome);
+        if (r.ok) { Som.tocar('caixa'); aviso(`🎁 Presente mandado para @${nome}!`); amTela.msg = ''; }
+        else if (r.motivo === 'ja_mandou') amTela.msg = '';
+        else { aviso(Amigos.textoErro(r.motivo)); b.disabled = false; }
+        redesenharAmigos();
+        break;
+      }
+      case 'amigos-ranking': amTela.ranking = b.dataset.r; desenharAmigos(); break;
+      case 'amigos-visitar': visitarAmigo(nome); break;
+    }
+  }
+  if (amigos) {
+    setInterval(() => { if (abaAtual === 'progresso' && !document.hidden) atualizarAmigos(); }, (C.amigos.atualizaMin || 2) * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAmigos(); });
   }
 
   // ---------- Avisos ----------
@@ -587,10 +780,10 @@
     const se = C.series[l.serie];
     return `${l.nivel === 3 ? '🥇 ouro' : '🥈 prata'} em ${se.nome}: ${se.dinheiro ? 'R$ ' : ''}${Number(se.metas[l.nivel - 1]).toLocaleString('pt-BR')} ${se.unidade}`;
   }
-  function previaLoja(a) {
+  function previaLoja(a, nome) {
     const l = C.visual.loja, let_ = l.letreiro.itens[a.letreiro];
     const ic = (esp) => { const it = l[esp].itens[a[esp]]; return it && a[esp] !== 'nenhum' ? `<span title="${esc(it.nome)}">${it.icone}</span>` : ''; };
-    return `<div class="previa-loja"><div class="pl-letreiro ${a.letreiro === 'neon' ? 'neon' : ''}" style="${let_ && let_.cor ? `background:${let_.cor}` : ''}">${esc(s.nomeLoja || "Minha loja")}</div>
+    return `<div class="previa-loja"><div class="pl-letreiro ${a.letreiro === 'neon' ? 'neon' : ''}" style="${let_ && let_.cor ? `background:${let_.cor}` : ''}">${esc(nome || s.nomeLoja || "Minha loja")}</div>
       <div class="pl-itens">${ic('quadro')}${ic('planta')}${ic('balcao')}</div><div class="pl-tapete t-${a.tapete}"></div></div>`;
   }
   function mostrarPersonalizar() {
@@ -1712,6 +1905,7 @@
     const caixaAntes = s.cash;
     if (b.classList.contains('btn')) { b.classList.remove('estalo'); void b.offsetWidth; b.classList.add('estalo'); }
     Som.tocar('clique');
+    if (acao && acao.startsWith('amigos-')) { acaoAmigos(acao, b); return; }
     switch (acao) {
       case 'fechar': fechar(); break;
       case 'pagar': {
@@ -2069,7 +2263,7 @@
     document.querySelectorAll('#abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
     if (!mesma) window.scrollTo(0, 0);
     if (nome === 'loja' && !mesma) { cena.medir(); cena.reposicionar(); }
-    if (nome === 'progresso') { conqNovas = Object.keys(s.achievements || {}).slice(s.settings.conquistasVistas || 0); E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); }
+    if (nome === 'progresso') { conqNovas = Object.keys(s.achievements || {}).slice(s.settings.conquistasVistas || 0); E.marcarConquistasVistas(s); salvar(); desenharProgressoExtra(); desenharAmigos(); atualizarAmigos(); }
     if (nome === 'ajustes' && !semDesenharAjustes) abrirMenu();
     desenharAvisosAbas();
   }
@@ -2093,6 +2287,8 @@
     if (semanal) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="semana">✅ Missão da semana pronta para resgatar</button>');
     const novas = conqNovas.filter((k) => C.conquistas[k]);
     if (novas.length) itens.push(`<button data-acao="ir-sec" data-sec="conq-nova">🏆 Conquista nova: ${novas.map((k) => esc(C.conquistas[k].nome)).join(', ')}</button>`);
+    const ped = amPendentes();
+    if (ped) itens.unshift(`<button data-acao="ir-sec" data-sec="secAmigos">🤝 ${ped === 1 ? '1 pedido' : ped + ' pedidos'} de amizade esperando resposta</button>`);
     const el = $('avisoProgresso');
     el.hidden = !itens.length;
     trocar('avisoProgresso', itens.length ? `<b>🔴 Novidade aqui</b>${itens.join('')}` : '');
@@ -2102,6 +2298,7 @@
     a.ajustes = (s.settings.novidades || 0) < NOVIDADES || E.visualNovos(s).length > 0;
     if (abaAtual === 'progresso') E.marcarConquistasVistas(s), Object.assign(a, { progresso: E.avisosAbas(s).progresso });
     if (abaAtual === 'crescer') E.marcarCrescerVisto(s), a.crescer = false;
+    if (amPendentes()) a.progresso = true;
     if (abaAtual === 'progresso') desenharAvisoProgresso();
     for (const k of ['crescer', 'progresso', 'ajustes']) {
       const p = document.querySelector(`#abas [data-aba="${k}"] .ponto`);
