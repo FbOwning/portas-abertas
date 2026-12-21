@@ -80,7 +80,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    🏬 Shopping (10 vendas, ramo final) e 🏋️ Academia (8 vendas, mensalidades). **Revisto em 14/12: 5 ramos, um por venda:** 🏋️ Academia (8), 🌸 Floricultura (9), 🍣 Restaurante japonês (10), 🏨 Pousada (11), 🏬 Shopping (12). Desenho:
    docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. **5a publicada em 14/12 e 5b publicada em 15/12** (o Shopping ganhou o 📺 Telão de anúncio no lugar da escada rolante). Depois da 5: rebalanceamento geral (**bugs pequenos corrigidos em 17/12**: caixa enorme cabe na tela, bolinha da Crescer só com evolução nova, som do iPhone após ligação; Pet shop já cumpre 98% das encomendas com sessões longas. **Conquistas antigas espalhadas pela 1ª semana em 17/12**: metas maiores, bônus iguais. **Resistências crescendo aos poucos em 17/12** (3% mais perto dos 50% a cada punição; Casca grossa pede 40%; ninguém perde). **Minigames e Lábia em 17/12** (Lábia +5%/nível; fiscal 25% por papel, teto 85%; boleto 100% só na perfeita). Rebalanceamento geral concluído).
 Depois: Shopping ✅, concorrente ✅ (17/12), save na nuvem ✅ (18/12), 🍺 Bar ✅ (18/12).
-**Ordem nova (definida pelo dono em 18/12):** 1 🍺 Bar ✅ · 2 decoração + personalização do dono ✅ (6.10, 20/12) · 3 jogar com amigos ·
+**Ordem nova (definida pelo dono em 18/12):** 1 🍺 Bar ✅ · 2 decoração + personalização do dono ✅ (6.10, 20/12) · 3 jogar com amigos ✅ (7.0, 21/12) ·
 4 funcionários com nível e cansaço · 5 clientes fixos com nome + álbum · 6 equilíbrio pelos saves da nuvem. Depois: PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
 
@@ -276,6 +276,11 @@ A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tud
   vira tentação arriscada e o boleto passa a dar medo de verdade.
 
 ## 4. Jogar com amigos (sua ideia 7) — a maior de todas
+- ✅ **Feito na 7.0 (21/12):** @nome único, pedidos de amizade, visita à loja do amigo, ranking (lojas vendidas /
+  faturamento) e 🎁 presente de 1 por dia por amigo (10 min de vendas de quem recebe, até 5 por dia).
+- Deixados da revisão (pequenos): bloqueio de quem foi recusado; @nome antigo fica livre na hora; limites de 50 amigos
+  e 20 pedidos podem passar por 1 em aceites simultâneos; título enorme de um amigo bagunça a lista; botão "Cancelar"
+  na troca de @nome; presente entra no caixa mesmo na crise.
 - Precisa de servidor e contas (ex.: Supabase ou Firebase), porque hoje tudo fica só
   no celular. Isso também traz LGPD: política de privacidade e consentimento.
 - Começo simples: código de amigo, ver a loja do amigo e mandar um presente por dia.

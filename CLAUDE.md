@@ -52,7 +52,7 @@ entram pulando, flash, tremida, tela final) fica em `gravador.js`.
   afeta o save). Entregas pequenas ficam só nas notas (`notas.html`); não oferecer texto de WhatsApp para elas.
   De vez em quando, sugerir ideias para manter o grupo ativo (enquete, desafio da semana, print de recorde, spoiler).
 
-## Estado atual (20/12/2026)
+## Estado atual (21/12/2026)
 
 Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta seção a cada entrega.
 
@@ -154,12 +154,19 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - 🎨 Personalização (20/12, 6.10): dono (pele, cabelo, corte, camisa, chapéu, óculos, roupa, acessório) e loja (letreiro, tapete,
   planta, quadro, balcão) em ⚙️ Ajustes → 🎨 Personalizar; 12 especiais das conquistas com bônus enquanto em uso (`C.visual`,
   `visualAtual`, `Cena.svgDono`). Junto: treino do gerente passou a zerar na venda.
-- Números atuais: cache `portas-abertas-v65` (`sw.js`), `NOVIDADES = 31` (`ui.js`), versão `6.10` (`notas.js`), 434 testes.
+- 🤝 Jogar com amigos (21/12, 7.0): @nome único (`^[a-z0-9_]{3,15}$`, palavrões barrados no servidor, 1ª troca livre e depois
+  1 a cada 30 dias), pedidos, visita (dono + prévia da loja da vitrine, sempre passada por `Amigos.visualSeguro`), ranking e
+  presente 1/dia por amigo (`C.amigos`: 10 min de vendas, até 5 por dia em `s.daily.presentesAmigos`, não conta na meta).
+  `amigos.js` (lógica), `nuvem.js` `rpc`, seção `#secAmigos` no topo da Progresso, @nome no cartão da nuvem. Banco em
+  `docs/nuvem/amigos.sql` (já aplicado; tabelas sem acesso direto, só funções security definer). Teste do banco no projeto
+  real: `bash tools/testar-amigos-sql.sh` (aplicar: `bash tools/testar-amigos-sql.sh docs/nuvem/amigos.sql`). Presente só é
+  resgatado depois de comparar com a nuvem. Revisado por agente; pequenos deixados no `IDEIAS.md` (seção 4).
+- Números atuais: cache `portas-abertas-v66` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.0` (`notas.js`), 447 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
-- Próxima atualização na ordem: 3 jogar com amigos (código de amigo, ver a loja do amigo, presente por dia; usa o Supabase).
+- Próxima atualização na ordem: 4 funcionários com nível e cansaço.
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.
@@ -176,7 +183,7 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
-- Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono ✅ → jogar com amigos → funcionários com nível
+- Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono ✅ → jogar com amigos ✅ → funcionários com nível
   e cansaço → clientes fixos com nome + álbum → equilíbrio pelos saves da nuvem.
 - Ideia para o Portas Abertas 2: cena em 3D (prévia em `docs/ideias/3d/`).
 
