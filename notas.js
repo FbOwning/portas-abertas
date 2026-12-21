@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.1', data: '2026-12-21', icone: '🖱️', titulo: 'Um clique basta',
+      resumo: 'O botão verde de evolução rápida às vezes precisava de 2 cliques, principalmente no computador. Agora compra no primeiro.',
+      itens: [
+        ['correcao', 'O <b>botão verde de evolução</b> perdia o clique quando o texto dele mudava com o botão do mouse apertado. Não perde mais.'],
+        ['correcao', 'Dá para comprar várias evoluções seguidas nele sem esperar entre um clique e outro. Ele compra sempre a evolução que estava escrita quando você apertou.'],
+      ],
+    },
+    {
       versao: '7.0', data: '2026-12-21', icone: '🤝', titulo: 'Jogar com amigos',
       resumo: 'Escolha seu @nome de jogador, adicione os amigos, veja a loja deles, dispute o ranking e mande um presente por dia.',
       itens: [

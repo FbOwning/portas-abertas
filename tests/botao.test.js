@@ -69,3 +69,10 @@ test('settings: save antigo sem musica abre com musica false', () => {
   const r = E.deserialize(JSON.stringify(s), T0);
   assert.equal((r.state || r).settings.musica, false);
 });
+
+test('botão rápido não recria o conteúdo com innerHTML (o clique se perdia no PC e no iPhone)', () => {
+  const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ui.js'), 'utf8');
+  const i = ui.indexOf('function desenharBotaoRapido()'), corpo = ui.slice(i, ui.indexOf('function desenharBotaoPeca', i));
+  assert.ok(i > 0 && corpo.length > 200);
+  assert.ok(!/innerHTML\s*=[^=]/.test(corpo), 'use trocar(), que muda só o texto');
+});

@@ -1044,14 +1044,21 @@
     Som.musica(s.settings.musica && !parado, { noite: h >= 19 || h < 6, frenesi: E.frenzyActive(s) });
   }
   // Botão rápido: a evolução que mais rende pelo preço, sem descer a tela
-  let rapidoTrocouEm = 0; // toque duplo não compra a sugestão seguinte, que o jogador ainda não viu
+  // Compra o que o botão mostrava quando foi apertado, mesmo que a sugestão mude antes de soltar.
+  // Só o aperto que vem colado na troca (toque duplo sem querer) não compra a sugestão seguinte.
+  const RAPIDO_TOQUE_DUPLO = 150;
+  let rapidoTrocouEm = 0, rapidoAperto = null;
+  $('btnRapido').addEventListener('pointerdown', () => {
+    rapidoAperto = { k: $('btnRapido').dataset.k, cedo: Date.now() - rapidoTrocouEm < RAPIDO_TOQUE_DUPLO };
+  });
+  $('btnRapido').addEventListener('keydown', () => { rapidoAperto = null; });
   function desenharBotaoRapido() {
     const b = $('btnRapido'), r = E.bestUpgrade(s);
     $('rapidoLinha').hidden = !r;
     if (!r) return;
     const barato = s.settings.rapidoModo === 'barato', bm = $('btnRapidoModo');
     const htmlModo = barato ? '💲<small>barato</small>' : '⭐<small>melhor</small>';
-    if (bm.innerHTML !== htmlModo) bm.innerHTML = htmlModo;
+    trocar('btnRapidoModo', htmlModo); // trocar: muda o texto sem recriar o que está sob o dedo ou o mouse (senão o clique se perde)
     bm.hidden = !!r.tudoMax;
     let html, k = '', apagado = false;
     if (r.tudoMax) { html = '<span class="nome">✅ Tudo no máximo</span>'; apagado = true; }
@@ -1062,7 +1069,7 @@
       apagado = !r.pode;
     }
     if (b.dataset.k !== k || b.dataset.nivel !== String(r.nivel)) rapidoTrocouEm = Date.now();
-    if (b.innerHTML !== html) b.innerHTML = html;
+    trocar('btnRapido', html);
     b.dataset.k = k; b.dataset.nivel = String(r.nivel);
     b.disabled = !!r.tudoMax;
     b.classList.toggle('apagado', apagado);
@@ -2011,8 +2018,10 @@
       case 'entrega': abrirEstoque(); break;
       case 'mg-tocar': tocarMinigame(); break;
       case 'melhorar': {
-        if (b.id === 'btnRapido' && Date.now() - rapidoTrocouEm < 400) break;
-        const k = b.dataset.k;
+        const aperto = b.id === 'btnRapido' ? rapidoAperto : null; // sem aperto (teclado): vale o que está no botão
+        rapidoAperto = null;
+        if (aperto && aperto.cedo) break;
+        const k = (aperto && aperto.k) || b.dataset.k;
         const custo = E.upgradeCost(s, k);
         if (E.buyUpgrade(s, k)) {
           aviso(E.estrelas(s, k) > 0 ? `⭐ ${C.melhorias[k].nome} ⭐${E.estrelas(s, k)}!` : `${C.melhorias[k].nome} nível ${s.upgrades[k]}!`, E.estrelas(s, k) > 0 ? 'ouro' : undefined);
