@@ -358,6 +358,8 @@
 
     // ---------- Save na nuvem (Supabase). url e chave "anon" são públicas; vazias = sem nuvem ----------
     nuvem: { url: 'https://vqsmyijixehufqkppohr.supabase.co', chave: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxc215aWppeGVodWZxa3Bwb2hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NTU0MDMsImV4cCI6MjExMzEzMTQwM30.CIE-IP5EFZvoVq617R_V0A1_7ViizS0aob7QJzJWG6M', intervaloMin: 2, jogoNovoAte: 5000 },
+    // 🤝 Jogar com amigos (7.0): presente = minutos de vendas de quem recebe; no máximo N contam por dia; lista atualiza a cada X min
+    amigos: { presenteMin: 10, presentesPorDia: 5, atualizaMin: 2 },
     // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP que paga douradoMinutos de vendas).
     // Guardião: espanta o 1º problema de cada dia.
     faisca: { intervaloSeg: [180, 300], janelaSeg: 45, douradoMinutos: 6 },

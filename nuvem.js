@@ -227,11 +227,29 @@
     const cliente = g.supabase.createClient(C.nuvem.url, C.nuvem.chave, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: 'portas-abertas-sessao', detectSessionInUrl: false },
     });
-    return { auth: criarAuthSupabase(cliente), repo: criarRepoSupabase(cliente) };
+    return { auth: criarAuthSupabase(cliente), repo: criarRepoSupabase(cliente), rpc: criarRpcSupabase(cliente) };
+  }
+
+  // 🤝 Funções do banco (amigos): o erro do servidor vem como mensagem curta ("nome_ocupado"); vira { codigo }
+  function codigoRpc(e) {
+    const m = e && /^[a-z_]{3,30}$/.exec(String(e.message || '').trim());
+    return m ? m[0] : null;
+  }
+  function criarRpcSupabase(cliente) {
+    return async (nome, args) => {
+      let r;
+      try { r = await cliente.rpc(nome, args || {}); } catch (e) { throw traduzir(e); }
+      if (r && r.error) {
+        const codigo = codigoRpc(r.error);
+        if (codigo) throw { codigo };
+        throw traduzir(r.error, r.status);
+      }
+      return r ? r.data : null;
+    };
   }
 
   const N = { marca, jogoNovo, resumo, mascararEmail, limparCodigo, decidir, criarSincronia,
-    ativa, criarRepoSupabase, criarAuthSupabase, conectar };
+    ativa, criarRepoSupabase, criarAuthSupabase, conectar, codigoRpc, criarRpcSupabase };
   if (typeof module !== 'undefined' && module.exports) module.exports = N;
   else root.Nuvem = N;
 })(typeof self !== 'undefined' ? self : this);

@@ -1850,6 +1850,18 @@
     }
     function fmtMeta(se, v) { return `${se.dinheiro ? 'R$ ' : ''}${Number(v).toLocaleString('pt-BR')} ${se.unidade}`; }
 
+    // 🤝 Presente de amigo: 10 min de vendas da loja de quem recebe; no máximo 5 contam por dia (o resto vira só abraço)
+    function receberPresentesAmigos(s, n, dia) {
+      const lim = C.amigos.presentesPorDia;
+      const p = s.daily.presentesAmigos && s.daily.presentesAmigos.dia === dia ? s.daily.presentesAmigos : { dia, n: 0 };
+      const contados = Math.max(0, Math.min(Math.floor(n) || 0, lim - p.n));
+      s.daily.presentesAmigos = { dia, n: p.n + contados };
+      if (!contados) return { contados: 0, valor: 0 };
+      const valor = baseSalesPerMin(s) * C.amigos.presenteMin * contados;
+      s.cash += valor;
+      return { contados, valor };
+    }
+
     function claimDailyBonus(s) {
       const v = s.daily.bonusPendente;
       if (!v || s.crisis || s.bankrupt) return 0;
@@ -2068,7 +2080,7 @@
     }
 
     return {
-      newGame, restart, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
+      newGame, restart, receberPresentesAmigos, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
