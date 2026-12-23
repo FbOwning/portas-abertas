@@ -163,7 +163,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   resgatado depois de comparar com a nuvem. Revisado por agente; pequenos deixados no `IDEIAS.md` (seção 4).
 - Botão rápido (21/12, 7.1): perdia cliques no PC porque o conteúdo era recriado com `innerHTML` sob o mouse; agora usa `trocar()`
   e compra a evolução mostrada no aperto (`rapidoAperto`); trava de toque duplo 150 ms (era 400). Botão NUNCA com `innerHTML` em redesenho.
-- Números atuais: cache `portas-abertas-v67` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.1` (`notas.js`), 448 testes.
+- Agiota "dinheiro grande e rápido" (23/12, 7.2): 480 min de vendas, juros 30% + 5%/h, 1ª visita em 6 h leva 1 nível e as seguintes
+  (a cada 4 h) levam 2 (`agiota.niveisVisita`, `agiotaLeva`). Substitui os números da 5b. Simulador: `AGIOTA=arranque|banco`, `AG_LIM/AG_J0/AG_JH/AG_VIS/AG_NIV/AG_REP`.
+- Números atuais: cache `portas-abertas-v68` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.2` (`notas.js`), 450 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
