@@ -1162,17 +1162,20 @@
       s.agiota = null;
       return true;
     }
-    // Visita: leva 1 nível da maior evolução e assusta os clientes; volta em repeteHoras se continuar devendo
+    // Quantos níveis a próxima visita leva: piora enquanto a mesma dívida não é paga
+    function agiotaLeva(s) { const l = C.agiota.niveisVisita; return l[Math.min(l.length - 1, (s.agiota && s.agiota.visitas) || 0)]; }
+    // Visita: leva níveis (agiotaLeva) da maior evolução e assusta os clientes; volta em repeteHoras se continuar devendo
     function agiotaTick(s, now, report) {
       if (!s.agiota || now < s.agiota.proximaVisita) return;
-      const k = maiorEvolucao(s);
-      if (k) s.upgrades[k] -= 1;
+      const k = maiorEvolucao(s), niveis = k ? Math.min(nivel(s, k), agiotaLeva(s)) : 0;
+      if (k) s.upgrades[k] -= niveis;
+      s.agiota.visitas = (s.agiota.visitas || 0) + 1;
       const pen = C.agiota.penalidade;
       s.debuffs = s.debuffs || {};
       s.debuffs[pen.tipo] = now + pen.minutos * MIN;
       s.agiota.proximaVisita = now + C.agiota.repeteHoras * 60 * MIN;
       s.stats.agiotaVisitas = (s.stats.agiotaVisitas || 0) + 1;
-      report.agiotaVisita = { evolucao: k || null };
+      report.agiotaVisita = { evolucao: k || null, niveis };
     }
 
     // ---------- Cliente que não paga: cobrador e tirar satisfação (5a) ----------
@@ -1965,7 +1968,8 @@
       const ag = o.agiota;
       s.agiota = ag && typeof ag === 'object' && isFinite(Number(ag.principal)) && Number(ag.principal) > 0
         ? { principal: Number(ag.principal), desde: isFinite(Number(ag.desde)) ? Number(ag.desde) : now,
-          proximaVisita: isFinite(Number(ag.proximaVisita)) ? Number(ag.proximaVisita) : now + C.agiota.visitaHoras * 60 * MIN } : null;
+          proximaVisita: isFinite(Number(ag.proximaVisita)) ? Number(ag.proximaVisita) : now + C.agiota.visitaHoras * 60 * MIN,
+          visitas: Math.max(0, Math.floor(Number(ag.visitas)) || 0) } : null;
       const av = o.aVista;
       s.aVista = av && typeof av === 'object' && isFinite(Number(av.saldo)) && Number(av.saldo) > 0 && isFinite(Number(av.ate))
         ? { saldo: Number(av.saldo), ate: Number(av.ate) } : null;
@@ -2083,7 +2087,7 @@
       newGame, restart, receberPresentesAmigos, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
-      goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
+      goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, agiotaLeva, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, gerenteChance, treinoCost, canTrain, trainGerente, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,

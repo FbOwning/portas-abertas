@@ -8,9 +8,10 @@
       resumo: 'Ele virou o empréstimo do dinheiro grande e rápido: muito mais que o banco, para quem quer dar um salto e paga logo.',
       itens: [
         ['equilibrio', '🕶️ O agiota empresta até <b>8 horas de vendas</b> de uma vez (eram 90 minutos).'],
-        ['equilibrio', 'Juros menores: <b>20% na hora</b> e mais <b>5% por hora</b> (eram 50% e 10%).'],
-        ['equilibrio', 'A primeira visita dele agora é em <b>8 horas</b> (eram 4). Se você não pagar até lá, continua doendo: ele leva 1 nível da sua maior evolução, espanta os clientes e volta a cada 4 horas.'],
-        ['visual', 'A tela dele mostra quanto você vai dever pagando em 1 hora e pagando em 8. E o ❓ Dúvidas explica quando usar o banco e quando usar o agiota.'],
+        ['equilibrio', 'Juros menores: <b>30% na hora</b> e mais <b>5% por hora</b> (eram 50% e 10%).'],
+        ['equilibrio', 'A primeira visita dele agora é em <b>6 horas</b> (eram 4): ele leva 1 nível da sua maior evolução e espanta os clientes.'],
+        ['equilibrio', 'Quem enrola se arrepende: da segunda visita em diante, a cada 4 horas, ele leva <b>2 níveis</b> por vez (era 1).'],
+        ['visual', 'A tela dele mostra quanto você vai dever pagando em 1 hora e pagando em 6, e quantos níveis ele leva na próxima visita. E o ❓ Dúvidas explica quando usar o banco e quando usar o agiota.'],
       ],
     },
     {

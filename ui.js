@@ -557,7 +557,7 @@
       ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
       ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
-      ${r.agiotaVisita ? `<br><b class="neg">🕶️ O agiota passou na loja</b> e levou ${r.agiotaVisita.evolucao ? `1 nível de ${esc(C.melhorias[r.agiotaVisita.evolucao].nome)}` : 'o que achou'}. Pague para ele parar de vir.` : ''}
+      ${r.agiotaVisita ? `<br><b class="neg">🕶️ O agiota passou na loja</b> e levou ${r.agiotaVisita.evolucao ? `${niveisTxt(r.agiotaVisita.niveis)} de ${esc(C.melhorias[r.agiotaVisita.evolucao].nome)}` : 'o que achou'}. Pague para ele parar de vir.` : ''}
       ${r.rivalAbriu ? `<br><b class="neg">🥊 Abriu a ${esc(r.rivalAbriu)}</b> do outro lado da rua. Dispute na aba Loja!` : ''}
       ${r.rivalDesistiu ? `<br>🥊 A ${esc(r.rivalDesistiu)} não aguentou e fechou.` : ''}
       ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
@@ -1429,6 +1429,7 @@
   }
   // ----- Agiota (5b): empresta até com nome sujo e na crise; juros sobem toda hora; não pagou, ele visita -----
   let agiotaUltimo = 0;
+  const niveisTxt = (n) => n === 1 ? '1 nível' : `${n} níveis`;
   const horasVenda = (a) => String(Math.round(a.limiteMinutos / 6) / 10).replace('.', ',');
   // o que você deve se pagar logo e se esperar até a visita
   const agiotaDevolve = (a, v) => `em 1 h você deve ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora))} · em ${a.visitaHoras} h, ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}`;
@@ -1439,14 +1440,14 @@
       const saldo = E.agiotaSaldo(s), pode = s.cash >= saldo && !s.bankrupt;
       corpo = `<div class="cartao"><div class="emoji">💰</div><div class="info"><div class="titulo">Você deve ${R$int(saldo)}</div>
         <div class="sub">Pegou ${R$int(s.agiota.principal)}. Sobe ${pct(a.jurosPorHora)} por hora, mesmo com o jogo fechado.
-        ${s.agiota.proximaVisita > Date.now() ? `Ele passa na loja em <b>${horasTxt(s.agiota.proximaVisita - Date.now())}</b>.` : 'Ele está chegando!'}</div></div>
+        ${s.agiota.proximaVisita > Date.now() ? `Ele passa na loja em <b>${horasTxt(s.agiota.proximaVisita - Date.now())}</b>` : 'Ele está chegando'} e leva <b>${niveisTxt(E.agiotaLeva(s))}</b> da sua maior evolução.</div></div>
         <div class="acoes"><button class="btn ouro" data-acao="agiota-pagar" ${pode ? '' : 'disabled'}>Pagar</button></div></div>
         ${pode ? '' : '<p class="dica">Junte o dinheiro no caixa para pagar tudo de uma vez.</p>'}`;
     } else if (o.disponivel) {
       const v = Math.max(1, Math.round(o.limite / 2));
       corpo = `<p>💰 <b>Dinheiro grande e rápido:</b> até ${horasVenda(a)} h de vendas de uma vez. Bom para comprar várias evoluções no começo da loja e pagar logo.</p>
         <p>Ele não olha o score e empresta até na crise. Mas cobra <b>${pct(a.jurosInicial)}</b> na hora e mais <b>${pct(a.jurosPorHora)} por hora</b>.
-        Se não pagar em ${a.visitaHoras} h, ele <b>leva 1 nível da sua maior evolução</b> e espanta os clientes, e volta a cada ${a.repeteHoras} h.</p>
+        Se não pagar em ${a.visitaHoras} h, ele <b>leva 1 nível da sua maior evolução</b> e espanta os clientes. Depois volta a cada ${a.repeteHoras} h e leva <b>${niveisTxt(a.niveisVisita[a.niveisVisita.length - 1])}</b> por vez.</p>
         <p>Quanto? <b id="agiotaValorTxt">${R$int(v)}</b> <small>(até ${R$int(o.limite)})</small></p>
         <input type="range" id="agiotaValor" class="banco-valor" min="1" max="${o.limite}" value="${v}" step="1">
         <button class="btn grande vermelho" data-acao="agiota-pegar">Pegar do agiota<br><small id="agiotaDevolve">${agiotaDevolve(a, v)}</small></button>`;
@@ -2690,7 +2691,7 @@
     if (!r.offline && r.aVistaVenceu) { aviso('🏦 O prazo do à vista acabou: virou dívida com multa.'); Som.tocar('erro'); }
     if (r.agiotaVisita) {
       cena.evento('agiota');
-      if (!r.offline) { aviso(`🕶️ O agiota passou e levou ${r.agiotaVisita.evolucao ? `1 nível de ${C.melhorias[r.agiotaVisita.evolucao].nome}` : 'o que achou'}!`); Som.tocar('erro'); }
+      if (!r.offline) { aviso(`🕶️ O agiota passou e levou ${r.agiotaVisita.evolucao ? `${niveisTxt(r.agiotaVisita.niveis)} de ${C.melhorias[r.agiotaVisita.evolucao].nome}` : 'o que achou'}!`); Som.tocar('erro'); }
     }
     if (r.rivalAbriu) { cena.evento('rival-abriu'); if (!r.offline) { aviso(`🥊 Abriu a ${r.rivalAbriu} do outro lado da rua!`); Som.tocar('alerta'); } }
     if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);

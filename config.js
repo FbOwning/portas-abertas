@@ -688,8 +688,9 @@
     // ficam com medo (penalidade); volta a cada repeteHoras. Com o jogo fechado, no máximo 1 visita por volta.
     agiota: {
       // 23/12: dinheiro grande e rápido (8 h de vendas; o banco dá ~2 h). Medido no simulador: ver AGIOTA=arranque.
-      limiteMinutos: 480, jurosInicial: 0.20, jurosPorHora: 0.05, jurosMaxHoras: 24,
-      scorePerda: 60, visitaHoras: 8, repeteHoras: 4,
+      limiteMinutos: 480, jurosInicial: 0.30, jurosPorHora: 0.05, jurosMaxHoras: 24,
+      niveisVisita: [1, 2],         // níveis que ele leva na 1ª visita, na 2ª... (a última vale para as seguintes)
+      scorePerda: 60, visitaHoras: 6, repeteHoras: 4,
       penalidade: { tipo: 'agiota', clientes: 0.60, minutos: 10 },
     },
 

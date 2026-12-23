@@ -57,22 +57,38 @@ test('agiota: pagar quita tudo; sem caixa não paga', () => {
 
 test('agiota: a visita leva uma evolução e assusta os clientes; repete se continuar devendo', () => {
   const E = eng(); const s = E.newGame(T0);
-  s.upgrades.divulgacao = 3; s.cash = 1e6;
+  s.upgrades.divulgacao = 5; s.cash = 1e6;
   devendo(E, s);
   const clientes = E.baseClientsPerMin(s);
   let t = T0;
   while (t < T0 + A.visitaHoras * H - MIN) { t += MIN; E.advance(s, t); }
-  assert.equal(s.upgrades.divulgacao, 3, 'ainda não veio');
+  assert.equal(s.upgrades.divulgacao, 5, 'ainda não veio');
   let r = {};
   while (!r.agiotaVisita) { t += MIN; r = E.advance(s, t); }
   assert.equal(r.agiotaVisita.evolucao, 'divulgacao');
-  assert.equal(s.upgrades.divulgacao, 2);
+  assert.equal(r.agiotaVisita.niveis, 1);
+  assert.equal(s.upgrades.divulgacao, 4);
   assert.ok(E.debuffActive(s, 'agiota'));
   assert.ok(E.baseClientsPerMin(s) < clientes);
   assert.equal(s.stats.agiotaVisitas, 1);
-  // volta depois de repeteHoras
+  // volta depois de repeteHoras e leva 2 níveis; a contagem sobrevive ao save
+  assert.equal(E.agiotaLeva(s), 2);
+  assert.equal(E.importBackup(E.exportBackup(s), t).agiota.visitas, 1);
   for (let i = 0; i < A.repeteHoras * 60 + 2; i++) { t += MIN; E.advance(s, t); }
-  assert.equal(s.upgrades.divulgacao, 1);
+  assert.equal(s.upgrades.divulgacao, 2);
+  // pagou e pegou de novo: recomeça em 1 nível
+  assert.equal(E.pagarAgiota(s), true);
+  E.takeAgiota(s, 1);
+  assert.equal(E.agiotaLeva(s), 1);
+});
+
+test('agiota: na 2ª visita nunca leva mais níveis do que a evolução tem', () => {
+  const E = eng(); const s = E.newGame(T0);
+  s.upgrades.divulgacao = 1;
+  devendo(E, s); s.agiota.visitas = 1;
+  const r = E.advance(s, T0 + (A.visitaHoras + 1) * H);
+  assert.equal(r.agiotaVisita.niveis, 1);
+  assert.equal(s.upgrades.divulgacao, 0);
 });
 
 test('agiota: com o jogo fechado vem no máximo uma visita, e o medo começa na volta', () => {
@@ -144,7 +160,6 @@ test('agiota é o dinheiro grande: empresta bem mais que o banco com score máxi
   const E = eng(), s = E.newGame(T0);
   s.score = 1000;
   assert.ok(E.agiotaOffer(s).limite >= 2.5 * E.bankOffer(s).limite);
-  assert.ok(A.visitaHoras >= 8);
-  assert.ok(A.jurosInicial + A.jurosPorHora <= 0.25, 'em 1 h');
+  assert.ok(A.jurosInicial + A.jurosPorHora <= 0.35, 'em 1 h');
   assert.ok(A.jurosInicial + A.jurosPorHora > CONFIG.banco.jurosAVista, 'segue mais caro que o banco');
 });

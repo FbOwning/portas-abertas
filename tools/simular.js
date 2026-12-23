@@ -21,11 +21,12 @@ const COBRANCA = process.env.COBRANCA || 'medio';
 const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
 // AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
 // AGIOTA=arranque: da 2ª loja em diante pega o limite todo no começo da loja (1 vez por loja), gasta em evoluções e só volta a
-// gastar depois de pagar. AGIOTA=banco: a mesma jogada com o banco à vista. AG_LIM / AG_J0 / AG_JH / AG_VIS testam outros números; AG_REP=1: pega de novo sempre que paga.
+// gastar depois de pagar. AGIOTA=banco: a mesma jogada com o banco à vista. AG_LIM / AG_J0 / AG_JH / AG_VIS / AG_NIV=1,2 testam outros números; AG_REP=1: pega de novo sempre que paga.
 const AGIOTA = process.env.AGIOTA || '';
 if (process.env.AG_LIM) CONFIG.agiota.limiteMinutos = Number(process.env.AG_LIM);
 if (process.env.AG_J0) CONFIG.agiota.jurosInicial = Number(process.env.AG_J0);
 if (process.env.AG_VIS) CONFIG.agiota.visitaHoras = Number(process.env.AG_VIS);
+if (process.env.AG_NIV) CONFIG.agiota.niveisVisita = process.env.AG_NIV.split(',').map(Number);
 if (process.env.AG_JH) CONFIG.agiota.jurosPorHora = Number(process.env.AG_JH);
 const RIVAL = process.env.RIVAL || 'disputa';       // RIVAL=disputa|ignora: o jogador disputa com o concorrente (vence ~60%) ou deixa ele desistir
 const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
