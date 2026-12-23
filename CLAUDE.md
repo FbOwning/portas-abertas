@@ -186,7 +186,8 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   o usuário roda no SQL Editor, baixa o CSV e manda; depois `node tools/analisar-saves.js`.
 - Pequenos deixados da revisão da nuvem: aviso "a escolha vale quando a conexão voltar" é impreciso (na volta pergunta de
   novo); a marca de mudança ignora toques na cena e renda offline; reserva gravada na nuvem não tem botão de recuperar.
-- Enquete 2: deixar os contadores acumularem 3–5 dias, o usuário cria o Forms e manda; depois rodar o relatório no CSV.
+- Enquete 2 (refeita em 23/12, até a 7.3; `docs/formulario-testadores-2.gs`): não pede mais o save; pergunta da nuvem e do @nome. Falta o dono criar o Forms e mandar;
+  depois cruzar as respostas com os saves da nuvem pelo @nome.
 - Mensagem única para o grupo cobrindo 5a + 5b (escrita em 15/12; conferir se o usuário já mandou).
 - Rebalanceamento geral concluído em 17/12 (bugs pequenos, conquistas antigas, resistências, minigames e Lábia).
 - Ordem da fila (dono, 18/12): Bar ✅ → decoração + personalização do dono ✅ → jogar com amigos ✅ → funcionários com nível
