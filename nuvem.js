@@ -146,6 +146,10 @@
       if (ocupado || meta.versaoVista !== vistaAntes || meta.marca !== marcaAntes) return { acao: 'nada' };
       // a linha sumiu (conta apagada em outro aparelho ou no painel): a próxima subida cria de novo
       if (!nuvem && meta.versaoVista) { meta.versaoVista = null; gravarMeta(meta); }
+      // a última gravação foi deste mesmo aparelho, mas a resposta se perdeu (jogo fechado no meio): o daqui é a continuação dela
+      if (nuvem && meta.versaoVista && nuvem.aparelho && nuvem.aparelho === meta.aparelho && nuvem.atualizado_em !== meta.versaoVista) {
+        meta.versaoVista = nuvem.atualizado_em; gravarMeta(meta);
+      }
       return { acao: decidir({ local: s, meta, nuvem, cfg }), nuvem };
     }
     // troca pelo save da nuvem (lança se não abrir; aí nada muda)

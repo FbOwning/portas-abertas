@@ -143,6 +143,7 @@
   const amigos = nuvem && nuvemCon.rpc && typeof Amigos !== 'undefined' ? Amigos.criar({ rpc: nuvemCon.rpc }) : null;
   let nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
   let nuvemConflito = null;
+  let ultimoResumo = null, resumoGuardado = null; // "Bem-vindo de volta" que a pergunta da nuvem cobriu: volta depois da escolha
   const redesenharNuvem = () => { if (abaAtual === 'ajustes' && !janelaAtual) abrirMenu(); };
 
   function quandoTxt(t) {
@@ -238,6 +239,7 @@
       aviso('O save da nuvem não abriu. O deste aparelho continua.');
       return false;
     }
+    if (janelaAtual === 'resumo') limparJanela(); // era do save que saiu
     aplicarPet(); aplicarVisual(); aplicarAparencia(); Som.ligar(s.settings.som);
     salvar();
     if (avisar) aviso('☁️ Progresso trazido da nuvem');
@@ -257,6 +259,7 @@
     let daNuvem = null;
     try { daNuvem = E.importBackup(linha.save, Date.now()); } catch (e) { /* estragado: só dá para ficar com o daqui */ }
     nuvemConflito = linha;
+    if (janelaAtual === 'resumo') resumoGuardado = ultimoResumo;
     const lado = (sv, quando, k) => {
       const r = sv ? Nuvem.resumo(sv, C) : null;
       return `<div class="lado-nuvem"><b>${k === 'aqui' ? '📱 Aqui neste aparelho' : '☁️ Na nuvem'}</b>
@@ -272,9 +275,13 @@
   async function nuvemEscolher(lado) {
     const linha = nuvemConflito; if (!linha) return;
     nuvemConflito = null;
-    fechar();
-    if (lado === 'nuvem') { trazerNuvem(linha, true, true); salvar(); atualizarAmigos(); }
-    else {
+    limparJanela(); // sem verificarEstado: ele abriria janelas do save que pode sair
+    const resumo = resumoGuardado; resumoGuardado = null;
+    if (lado === 'nuvem') { // o tempo fora do save da nuvem é calculado ao trazer, com o resumo dele
+      if (!trazerNuvem(linha, true, true) && resumo) mostrarResumo(resumo);
+      salvar(); atualizarAmigos();
+    } else {
+      if (resumo) mostrarResumo(resumo);
       const r = await nuvem.manterLocal(s, linha);
       atualizarAmigos();
       if (r.ok) aviso('☁️ Ficou o deste aparelho. O da nuvem virou reserva.');
@@ -514,10 +521,13 @@
     $('modal').hidden = false;
     j.scrollTop = 0;
   }
-  function fechar() {
+  function limparJanela() {
     janelaAtual = null;
     $('modal').hidden = true;
     $('janela').innerHTML = '';
+  }
+  function fechar() {
+    limparJanela();
     pararMinigame();
     verificarEstado();
     if (!janelaAtual && conviteNuvemPronto()) mostrarConviteNuvem();
@@ -536,6 +546,7 @@
 
   // ---------- Resumo do tempo fora ----------
   function mostrarResumo(r) {
+    ultimoResumo = r;
     const saldo = r.sales - r.expenses - (r.divida || 0);
     const limitado = r.elapsedMs > r.simulatedMs && !s.crisis;
     abrir('resumo', `

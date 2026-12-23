@@ -368,3 +368,25 @@ test('revisão: SQL limita o tamanho dos textos pequenos e tira o truncate', () 
   assert.match(sql, /revoke truncate/i);
   assert.match(sql, /grant select, insert, update on public\.saves to authenticated/);
 });
+
+test('sinc: a subida chegou na nuvem mas a resposta se perdeu (jogo fechado) → segue subindo, sem perguntar', async () => {
+  const f = falsos(); const { S, E } = await sinc(f); const s = comProgresso(E, 3);
+  assert.equal((await S.subir(s)).ok, true);
+  const real = f.repo.atualizar;
+  f.repo.atualizar = async (...a) => { await real(...a); throw { offline: true }; };
+  s.wins += 1;
+  assert.equal((await S.subir(s)).ok, false);
+  f.repo.atualizar = real;
+  s.wins += 1; // jogou mais no mesmo aparelho
+  assert.equal((await S.verificar(s)).acao, 'subir');
+  assert.equal((await S.subir(s)).ok, true);
+  assert.equal(E.importBackup(f.linha.save, Date.now()).wins, s.wins);
+});
+
+test('sinc: se quem gravou por último foi outro aparelho, continua perguntando', async () => {
+  const f = falsos(); const { S, E } = await sinc(f); const s = comProgresso(E, 3);
+  await S.subir(s);
+  f.linha = { ...f.linha, aparelho: 'ap-outro', atualizado_em: 'v-outro' };
+  s.wins += 1;
+  assert.equal((await S.verificar(s)).acao, 'perguntar');
+});

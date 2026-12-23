@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.3.1', data: '2026-12-23', icone: '☁️', titulo: 'O resumo não some mais',
+      resumo: 'Depois de escolher entre o save do aparelho e o da nuvem, a tela do que a loja vendeu volta.',
+      itens: [
+        ['correcao', 'A tela <b>Bem-vindo de volta</b> sumia quando aparecia a pergunta <b>Dois saves diferentes</b>. Agora ela volta logo depois da escolha, com os números do save que você escolheu.'],
+        ['correcao', 'A pergunta também podia aparecer <b>sem precisar</b>, quando você fechava o jogo bem na hora em que ele salvava na nuvem. Agora o jogo reconhece que é o mesmo aparelho e segue salvando.'],
+      ],
+    },
+    {
       versao: '7.3', data: '2026-12-23', icone: '📅', titulo: 'Missões da semana para a semana toda',
       resumo: 'As missões da semana acabavam em dois dias. Agora pedem mais, e pagam bem mais.',
       itens: [
