@@ -165,7 +165,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   e compra a evolução mostrada no aperto (`rapidoAperto`); trava de toque duplo 150 ms (era 400). Botão NUNCA com `innerHTML` em redesenho.
 - Agiota "dinheiro grande e rápido" (23/12, 7.2): 480 min de vendas, juros 30% + 5%/h, 1ª visita em 6 h leva 1 nível e as seguintes
   (a cada 4 h) levam 2 (`agiota.niveisVisita`, `agiotaLeva`). Substitui os números da 5b. Simulador: `AGIOTA=arranque|banco`, `AG_LIM/AG_J0/AG_JH/AG_VIS/AG_NIV/AG_REP`.
-- Números atuais: cache `portas-abertas-v68` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.2` (`notas.js`), 450 testes.
+- Missões da semana maiores (23/12, 7.3): metas ~3× (medidas nos saves da nuvem), 300 min de vendas cada, 2 ⭐ ao fechar; `vender` usa
+  `metaPorVitorias`; o prêmio acompanha a loja (`weeklyReward`, `m.minutos`). Semana já sorteada fica como estava. Simulador: `SEMANA=1` mostra o dia em que fecha.
+- Números atuais: cache `portas-abertas-v69` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.3` (`notas.js`), 452 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
