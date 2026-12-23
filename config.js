@@ -515,16 +515,18 @@
 
     // ---------- Missões semanais (Atualização 3a) ----------
     // 3 por semana (renova na segunda-feira). Cada uma paga minutos de vendas; fechar as 3 dá estrelas.
+    // 23/12: metas para uns 3 a 5 dias de quem joga todo dia (medido nos saves da nuvem; antes fechava em 2) e prêmio 2,5×.
+    // metaPorVitorias: [vitórias, meta], porque cada loja demora mais que a anterior.
     missoesSemana: {
       porSemana: 3,
-      estrelas: 1,
+      estrelas: 2,
       tipos: {
-        vender:     { texto: 'Venda {n} loja',               stat: 'wins',        meta: 1,   minutosDeVenda: 120 },
-        encomendas: { texto: 'Entregue {n} encomendas',      stat: 'orders',      meta: 3,   minutosDeVenda: 120 },
-        vips:       { texto: 'Atenda {n} clientes VIP',      stat: 'vips',        meta: 50,  minutosDeVenda: 120 },
-        poderes:    { texto: 'Use o poder da peça {n} vezes', stat: 'pecaPoderes', meta: 10,  minutosDeVenda: 120 },
-        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',    meta: 15,  minutosDeVenda: 120 },
-        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',   meta: 400, minutosDeVenda: 120 },
+        vender:     { texto: 'Venda {n} lojas', textoUm: 'Venda 1 loja', stat: 'wins', metaPorVitorias: [[0, 3], [4, 2], [8, 1]], minutosDeVenda: 300 },
+        encomendas: { texto: 'Entregue {n} encomendas',      stat: 'orders',      meta: 10,   minutosDeVenda: 300 },
+        vips:       { texto: 'Atenda {n} clientes VIP',      stat: 'vips',        meta: 250,  minutosDeVenda: 300 },
+        poderes:    { texto: 'Use o poder da peça {n} vezes', stat: 'pecaPoderes', meta: 25,   minutosDeVenda: 300 },
+        frenesi:    { texto: 'Use o frenesi {n} vezes',      stat: 'frenzies',    meta: 40,   minutosDeVenda: 300 },
+        clientes:   { texto: 'Atenda {n} clientes',          stat: 'customers',   meta: 1800, minutosDeVenda: 300 },
       },
     },
 

@@ -995,11 +995,11 @@
     const todas = ms.length && ms.every((m) => m.claimed);
     return ms.map((m, i) => {
       const def = C.missoesSemana.tipos[m.tipo];
-      const pr = E.weeklyProgress(s, m);
+      const pr = E.weeklyProgress(s, m), mil = (v) => Number(v).toLocaleString('pt-BR');
       return `<div class="cartao missao ${m.claimed ? 'pega' : pr.pronto ? 'pronta' : ''}">
-        <div class="info"><div class="titulo">${def.texto.replace('{n}', m.meta)}</div>
+        <div class="info"><div class="titulo">${(m.meta === 1 && def.textoUm || def.texto).replace('{n}', mil(m.meta))}</div>
           <div class="meta-trilho"><i style="width:${(100 * pr.feito / pr.meta).toFixed(1)}%"></i></div>
-          <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${pr.feito}/${pr.meta} · prêmio ${R$int(m.recompensa)}`}</div></div>
+          <div class="sub">${m.claimed ? '✓ Recompensa recebida' : `${mil(pr.feito)}/${mil(pr.meta)} · prêmio ${R$int(E.weeklyReward(s, m))}`}</div></div>
         ${!m.claimed && pr.pronto ? `<div class="acoes"><button class="btn ouro" data-acao="semanal" data-i="${i}" ${travado ? 'disabled' : ''}>Pegar</button></div>` : ''}
       </div>`;
     }).join('') + `<div class="cartao missao estrela-semana ${w && w.estrela ? 'pega' : todas ? 'pronta' : ''}">
@@ -2164,7 +2164,7 @@
         break;
       }
       case 'semanal-estrela':
-        if (E.claimWeeklyStar(s)) { Som.tocar('conquista'); cena.festa('⭐'); aviso(`⭐ Semana fechada! +${C.missoesSemana.estrelas} estrela para os talentos`, 'ouro'); salvar(); desenharMissoes(); }
+        if (E.claimWeeklyStar(s)) { Som.tocar('conquista'); cena.festa('⭐'); aviso(`⭐ Semana fechada! +${C.missoesSemana.estrelas} ⭐ para os talentos`, 'ouro'); salvar(); desenharMissoes(); }
         break;
       case 'nome': janelaAtual = null; mostrarNome(b.dataset.volta); break;
       case 'nome-dado': sortearNome(); break;

@@ -4,6 +4,17 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.3', data: '2026-12-23', icone: '📅', titulo: 'Missões da semana para a semana toda',
+      resumo: 'As missões da semana acabavam em dois dias. Agora pedem mais, e pagam bem mais.',
+      itens: [
+        ['equilibrio', '📅 Metas maiores, para fazer aos poucos: <b>40 frenesis</b> (eram 15), <b>25 poderes da peça</b> (eram 10), <b>10 encomendas</b> (eram 3), <b>250 clientes VIP</b> (eram 50) e <b>1.800 clientes</b> (eram 400).'],
+        ['equilibrio', 'A missão de vender lojas acompanha você: 3 lojas para quem está começando, 2 da 5ª à 8ª loja e 1 depois, porque as lojas grandes demoram mais.'],
+        ['equilibrio', '💰 Cada missão paga <b>5 horas de vendas</b> (eram 2), e o prêmio cresce junto com a loja até você pegar.'],
+        ['equilibrio', '⭐ Fechar as 3 agora dá <b>2 estrelas</b> (era 1).'],
+        ['equilibrio', 'Vale a partir da <b>próxima segunda-feira</b>. As missões desta semana continuam como estão.'],
+      ],
+    },
+    {
       versao: '7.2', data: '2026-12-23', icone: '🕶️', titulo: 'O agiota agora vale a pena',
       resumo: 'Ele virou o empréstimo do dinheiro grande e rápido: muito mais que o banco, para quem quer dar um salto e paga logo.',
       itens: [

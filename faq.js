@@ -238,7 +238,7 @@
           { p: 'Como funcionam as missões?',
             r: `Você recebe ${C.missoes.porDia} missões, e uma rodada nova chega a cada <b>${C.missoes.renovaHoras} horas</b>. A rodada nova substitui a anterior, terminada ou não. Cumpriu? Toque em Pegar.` },
           { p: 'E as missões da semana?',
-            r: `Na aba <b>Semana</b> das missões: ${C.missoesSemana.porSemana} missões maiores, que valem a semana toda e viram na <b>segunda-feira</b>. Cada uma paga em dinheiro, e fechar as ${C.missoesSemana.porSemana} dá <b>+${C.missoesSemana.estrelas} ⭐</b> para os talentos.` },
+            r: `Na aba <b>Semana</b> das missões: ${C.missoesSemana.porSemana} missões maiores, que valem a semana toda e viram na <b>segunda-feira</b>. São para fazer aos poucos, ao longo da semana. Cada uma paga em dinheiro, e o prêmio cresce junto com a loja até você pegar. Fechar as ${C.missoesSemana.porSemana} dá <b>+${C.missoesSemana.estrelas} ⭐</b> para os talentos.` },
           { p: 'O que é o presente diário?',
             r: `Um bônus por abrir o jogo em dias seguidos. Ele cresce até o ${C.bonusDiario.length}º dia seguido; depois disso continua crescendo: cada dia seguido soma mais ${C.bonusDiarioPorDia} minutos de vendas. Se pular um dia, recomeça do zero.` },
         ],

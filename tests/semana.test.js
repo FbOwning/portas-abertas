@@ -71,6 +71,7 @@ test('semana: "venda 1 loja" conta a venda feita na semana e sobrevive à venda'
   const E = createEngine(C, Math.random); const s = E.newGame(T0);
   E.refreshWeekly(s, '2026-12-08');
   assert.equal(E.weeklyProgress(s, s.daily.semana.missions[0]).pronto, false);
+  s.wins = s.daily.semana.missions[0].base + s.daily.semana.missions[0].meta - 1; // falta 1
   s.earnedThisRun = 1e12;
   const n = E.sellStore(s, T0 + 1000);
   assert.equal(n.daily.semana.key, '2026-12-07');
@@ -82,4 +83,32 @@ test('semana: save antigo sem semana abre', () => {
   delete o.daily.semana;
   const s = E.deserialize(JSON.stringify(o), T0);
   assert.equal(E.refreshWeekly(s, '2026-12-08'), true);
+});
+
+test('semana: a meta de vender lojas acompanha as vitórias', () => {
+  const C = JSON.parse(JSON.stringify(CONFIG));
+  C.missoesSemana.porSemana = 1;
+  C.missoesSemana.tipos = { vender: C.missoesSemana.tipos.vender };
+  const E = createEngine(C, Math.random);
+  for (const [wins, meta] of [[0, 3], [3, 3], [4, 2], [7, 2], [8, 1], [40, 1]]) {
+    const s = E.newGame(T0); s.wins = wins;
+    E.refreshWeekly(s, '2026-12-08');
+    assert.equal(s.daily.semana.missions[0].meta, meta, `com ${wins} vitórias`);
+  }
+});
+
+test('semana: o prêmio cresce com a loja, nunca diminui, e missão antiga mantém o valor', () => {
+  const E = eng(); const s = E.newGame(T0);
+  E.refreshWeekly(s, '2026-12-08');
+  const m = s.daily.semana.missions[0], antes = m.recompensa;
+  assert.equal(E.weeklyReward(s, m), antes);
+  s.upgrades.atendimento = 5; s.upgrades.divulgacao = 5;
+  for (const k of Object.keys(CONFIG.melhorias)) if (CONFIG.melhorias[k].bonusVendas) s.upgrades[k] = 3;
+  const maior = E.weeklyReward(s, m);
+  assert.ok(maior > antes);
+  for (const k of Object.keys(s.upgrades)) s.upgrades[k] = 0;
+  m.recompensa = maior;
+  assert.equal(E.weeklyReward(s, m), maior);
+  delete m.minutos; m.recompensa = 7;
+  assert.equal(E.weeklyReward(s, m), 7);
 });

@@ -1647,6 +1647,12 @@
       return d.toISOString().slice(0, 10);
     }
     const statSemana = (s, k) => (k === 'wins' ? s.wins || 0 : (s.stats[k] || 0));
+    function metaSemana(s, def) {
+      if (!def.metaPorVitorias) return def.meta;
+      return def.metaPorVitorias.filter(([v]) => (s.wins || 0) >= v).pop()[1];
+    }
+    // O prêmio acompanha a loja durante a semana e nunca diminui (missões antigas, sem minutos, ficam no valor sorteado)
+    function weeklyReward(s, m) { return m.claimed || !(m.minutos > 0) ? m.recompensa : Math.max(m.recompensa, minutosDeVenda(s, m.minutos)); }
     function refreshWeekly(s, dayKey) {
       const key = weekKey(dayKey), d = s.daily;
       if (d.semana && d.semana.key === key && Array.isArray(d.semana.missions)) return false;
@@ -1655,7 +1661,8 @@
         escolhidas.push(resto.splice(Math.min(resto.length - 1, Math.floor(rng() * resto.length)), 1)[0]);
       }
       d.semana = { key, estrela: false, missions: escolhidas.map((k) => ({
-        tipo: k, meta: T[k].meta, base: statSemana(s, T[k].stat), recompensa: minutosDeVenda(s, T[k].minutosDeVenda), claimed: false })) };
+        tipo: k, meta: metaSemana(s, T[k]), base: statSemana(s, T[k].stat), minutos: T[k].minutosDeVenda,
+        recompensa: minutosDeVenda(s, T[k].minutosDeVenda), claimed: false })) };
       return true;
     }
     function weeklyProgress(s, m) {
@@ -1666,6 +1673,7 @@
     function claimWeekly(s, i) {
       const m = s.daily.semana && s.daily.semana.missions[i];
       if (!m || m.claimed || s.crisis || s.bankrupt || !weeklyProgress(s, m).pronto) return 0;
+      m.recompensa = weeklyReward(s, m);
       m.claimed = true;
       s.cash += m.recompensa;
       s.stats.semanais = (s.stats.semanais || 0) + 1;
@@ -2085,7 +2093,7 @@
 
     return {
       newGame, restart, receberPresentesAmigos, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
-      clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
+      clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyReward, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, agiotaLeva, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
       crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,

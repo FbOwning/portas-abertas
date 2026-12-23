@@ -128,7 +128,7 @@ function jogar(seed) {
     }
   };
 
-  r.arr = arr;
+  r.arr = arr; r.sem = {}; r.semFechou = [];
   const cliente = () => {
     r.clientes++;
     // passa na prateleira antes do caixa (Loja viva)
@@ -171,7 +171,7 @@ function jogar(seed) {
         if (st.poder.status === 'pronto') E.activatePiecePower(s);
       }
       if (FAISCA && E.faiscaState(s) && E.faiscaState(s).pedindo && rng() < 0.8) E.tapFaisca(s);
-      if (SEMANA && seg % 60 === 0) { s.daily.semana.missions.forEach((m, i) => E.claimWeekly(s, i)); E.claimWeeklyStar(s); }
+      if (SEMANA && seg % 60 === 0) { s.daily.semana.missions.forEach((m, i) => { if (E.claimWeekly(s, i)) (r.sem[m.tipo] = r.sem[m.tipo] || []).push((t - T0) / (24 * HORA) % 7); }); if (E.claimWeeklyStar(s)) r.semFechou.push((t - T0) / (24 * HORA) % 7); }
       if (s.order && s.order.status === 'oferta') E.acceptOrder(s);
       if (s.order && s.order.status !== 'oferta' && s.order.status !== 'ativa') { if (s.order.status === 'concluida') r.encomendas++; else r.encFalhas++; E.clearOrder(s); }
       if (rng() < E.clientsPerMin(s) / 60) cliente();
@@ -222,6 +222,7 @@ if (GERENTE) console.log(`Gerente por jogador: ${media(res.map((r) => r.gerente[
 if (BOOST) console.log(`Boosts comprados por jogador: ${media(res.map((r) => r.boosts)).toFixed(1)}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
+  if (SEMANA) { const f = res.flatMap((r) => r.semFechou); console.log(`Semanas fechadas: ${f.length} de ${SEMENTES * Math.floor(DIAS / 7)} · dia médio ${media(f).toFixed(1)}`); for (const k of Object.keys(CONFIG.missoesSemana.tipos)) { const v = res.flatMap((r) => r.sem[k] || []); console.log(`  ${k}: ${v.length} feitas, dia médio ${v.length ? media(v).toFixed(1) : '—'}`); } }
   if (AGIOTA === 'arranque' || AGIOTA === 'banco') { const h = res.flatMap((r) => r.arr.horas).sort((a, b) => a - b); console.log(`Arranque: pagou ${h.length} · horas até pagar: metade em ${(h[h.length >> 1] || 0).toFixed(1)}, 90% em ${(h[Math.floor(h.length * 0.9)] || 0).toFixed(1)}`); }
   if (AGIOTA) console.log(`Agiota: empréstimos ${media(res.map((r) => r.agiotaEmp)).toFixed(1)} · visitas ${media(res.map((r) => r.agiotaVis)).toFixed(1)} por jogador`);
   console.log(`Perda com problemas resolvidos na mão: R$ ${Math.round(media(res.map((r) => r.perdaProblemas))).toLocaleString('pt-BR')}${COBRANCA === 'satisfacao' ? ` · satisfação certo/errado: ${media(res.map((r) => r.satisfacao[0])).toFixed(1)}/${media(res.map((r) => r.satisfacao[1])).toFixed(1)}` : ''}`);
