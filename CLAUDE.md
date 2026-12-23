@@ -167,7 +167,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   (a cada 4 h) levam 2 (`agiota.niveisVisita`, `agiotaLeva`). Substitui os números da 5b. Simulador: `AGIOTA=arranque|banco`, `AG_LIM/AG_J0/AG_JH/AG_VIS/AG_NIV/AG_REP`.
 - Missões da semana maiores (23/12, 7.3): metas ~3× (medidas nos saves da nuvem), 300 min de vendas cada, 2 ⭐ ao fechar; `vender` usa
   `metaPorVitorias`; o prêmio acompanha a loja (`weeklyReward`, `m.minutos`). Semana já sorteada fica como estava. Simulador: `SEMANA=1` mostra o dia em que fecha.
-- Números atuais: cache `portas-abertas-v69` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.3` (`notas.js`), 452 testes.
+- Resumo × nuvem (23/12, 7.3.1): a pergunta "Dois saves diferentes" guarda o "Bem-vindo de volta" (`resumoGuardado`) e ele volta após a escolha;
+  `limparJanela()` fecha sem `verificarEstado`. `verificar()` não pergunta se a última gravação da nuvem foi deste mesmo `aparelho` (resposta perdida).
+- Números atuais: cache `portas-abertas-v70` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.3.1` (`notas.js`), 454 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
