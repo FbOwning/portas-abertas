@@ -4,6 +4,16 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.2', data: '2026-12-23', icone: '🕶️', titulo: 'O agiota agora vale a pena',
+      resumo: 'Ele virou o empréstimo do dinheiro grande e rápido: muito mais que o banco, para quem quer dar um salto e paga logo.',
+      itens: [
+        ['equilibrio', '🕶️ O agiota empresta até <b>8 horas de vendas</b> de uma vez (eram 90 minutos).'],
+        ['equilibrio', 'Juros menores: <b>20% na hora</b> e mais <b>5% por hora</b> (eram 50% e 10%).'],
+        ['equilibrio', 'A primeira visita dele agora é em <b>8 horas</b> (eram 4). Se você não pagar até lá, continua doendo: ele leva 1 nível da sua maior evolução, espanta os clientes e volta a cada 4 horas.'],
+        ['visual', 'A tela dele mostra quanto você vai dever pagando em 1 hora e pagando em 8. E o ❓ Dúvidas explica quando usar o banco e quando usar o agiota.'],
+      ],
+    },
+    {
       versao: '7.1', data: '2026-12-21', icone: '🖱️', titulo: 'Um clique basta',
       resumo: 'O botão verde de evolução rápida às vezes precisava de 2 cliques, principalmente no computador. Agora compra no primeiro.',
       itens: [

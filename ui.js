@@ -595,7 +595,7 @@
     if (!C.agiota) return '';
     const o = E.agiotaOffer(s);
     return `<div class="cartao acao-crise"><div class="emoji">🕶️</div>
-      <div class="info"><div class="titulo">Agiota</div><div class="sub">Dinheiro na hora, sem gastar ação. Juros altos e, se não pagar, ele visita a loja.</div>
+      <div class="info"><div class="titulo">Agiota</div><div class="sub">Muito dinheiro na hora, sem gastar ação. Os juros sobem toda hora e, se não pagar, ele visita a loja.</div>
         <div class="faixa-valor">${o.disponivel ? `até +${R$int(o.limite)}` : `<span class="indisp">🚫 ${esc(o.motivo)}</span>`}</div></div>
       <div class="acoes"><button class="btn ${o.disponivel ? 'vermelho' : 'claro'}" data-acao="agiota" ${o.disponivel ? '' : 'disabled'}>Ver</button></div></div>`;
   }
@@ -1429,6 +1429,9 @@
   }
   // ----- Agiota (5b): empresta até com nome sujo e na crise; juros sobem toda hora; não pagou, ele visita -----
   let agiotaUltimo = 0;
+  const horasVenda = (a) => String(Math.round(a.limiteMinutos / 6) / 10).replace('.', ',');
+  // o que você deve se pagar logo e se esperar até a visita
+  const agiotaDevolve = (a, v) => `em 1 h você deve ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora))} · em ${a.visitaHoras} h, ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}`;
   function abrirAgiota() {
     const a = C.agiota, o = E.agiotaOffer(s);
     let corpo;
@@ -1441,11 +1444,12 @@
         ${pode ? '' : '<p class="dica">Junte o dinheiro no caixa para pagar tudo de uma vez.</p>'}`;
     } else if (o.disponivel) {
       const v = Math.max(1, Math.round(o.limite / 2));
-      corpo = `<p>Ele não olha o score e empresta até na crise. Mas cobra <b>${pct(a.jurosInicial)}</b> na hora e mais <b>${pct(a.jurosPorHora)} por hora</b>.
+      corpo = `<p>💰 <b>Dinheiro grande e rápido:</b> até ${horasVenda(a)} h de vendas de uma vez. Bom para comprar várias evoluções no começo da loja e pagar logo.</p>
+        <p>Ele não olha o score e empresta até na crise. Mas cobra <b>${pct(a.jurosInicial)}</b> na hora e mais <b>${pct(a.jurosPorHora)} por hora</b>.
         Se não pagar em ${a.visitaHoras} h, ele <b>leva 1 nível da sua maior evolução</b> e espanta os clientes, e volta a cada ${a.repeteHoras} h.</p>
         <p>Quanto? <b id="agiotaValorTxt">${R$int(v)}</b> <small>(até ${R$int(o.limite)})</small></p>
         <input type="range" id="agiotaValor" class="banco-valor" min="1" max="${o.limite}" value="${v}" step="1">
-        <button class="btn grande vermelho" data-acao="agiota-pegar">Pegar do agiota<br><small id="agiotaDevolve">em ${a.visitaHoras} h você deve ${R$int(v * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}</small></button>`;
+        <button class="btn grande vermelho" data-acao="agiota-pegar">Pegar do agiota<br><small id="agiotaDevolve">${agiotaDevolve(a, v)}</small></button>`;
     } else corpo = `<p class="resultado neg">🚫 ${esc(o.motivo)}</p>`;
     abrir('banco', `<h3>🕶️ Agiota</h3>${corpo}
       <button class="btn grande claro" data-acao="fechar">${s.crisis ? 'Voltar' : 'Fechar'}</button>`);
@@ -1453,7 +1457,7 @@
     if (r) r.addEventListener('input', () => {
       const x = Number(r.value);
       $('agiotaValorTxt').textContent = R$int(x);
-      $('agiotaDevolve').textContent = `em ${a.visitaHoras} h você deve ${R$int(x * (1 + a.jurosInicial + a.jurosPorHora * a.visitaHoras))}`;
+      $('agiotaDevolve').textContent = agiotaDevolve(a, x);
     });
   }
   function desenharBanco() {
@@ -1464,7 +1468,7 @@
     const o = E.bankOffer(s);
     if (!linhas.length) linhas.push(o.disponivel ? `Limite de até ${R$int(o.limite)}` : o.motivo);
     const ag = s.agiota ? `Você deve ${R$int(E.agiotaSaldo(s))} · ${s.agiota.proximaVisita > Date.now() ? `visita em ${horasTxt(s.agiota.proximaVisita - Date.now())}` : 'chegando!'}`
-      : 'Empresta até com nome sujo, mas os juros sobem toda hora';
+      : `Empresta até ${R$int(E.agiotaOffer(s).limite)}, até com nome sujo. Os juros sobem toda hora`;
     trocar('banco', `<div class="cartao"><div class="emoji">🏦</div><div class="info"><div class="titulo">Empréstimo</div>
       <div class="sub">${linhas.map(esc).join('<br>')}</div></div>
       <div class="acoes"><button class="btn claro" data-acao="banco" ${s.bankrupt ? 'disabled' : ''}>Abrir</button></div></div>

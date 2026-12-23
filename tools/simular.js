@@ -20,7 +20,13 @@ const SERIES = process.env.SERIES === '1';           // registra em que dia cai 
 const COBRANCA = process.env.COBRANCA || 'medio';
 const BANCO = process.env.BANCO === '1';             // pega empréstimo parcelado quando falta pouco para a próxima evolução
 // AGIOTA=paga|calote: na crise pega o agiota primeiro; "paga" quita assim que tem o dinheiro, "calote" nunca paga (5b)
+// AGIOTA=arranque: da 2ª loja em diante pega o limite todo no começo da loja (1 vez por loja), gasta em evoluções e só volta a
+// gastar depois de pagar. AGIOTA=banco: a mesma jogada com o banco à vista. AG_LIM / AG_J0 / AG_JH / AG_VIS testam outros números; AG_REP=1: pega de novo sempre que paga.
 const AGIOTA = process.env.AGIOTA || '';
+if (process.env.AG_LIM) CONFIG.agiota.limiteMinutos = Number(process.env.AG_LIM);
+if (process.env.AG_J0) CONFIG.agiota.jurosInicial = Number(process.env.AG_J0);
+if (process.env.AG_VIS) CONFIG.agiota.visitaHoras = Number(process.env.AG_VIS);
+if (process.env.AG_JH) CONFIG.agiota.jurosPorHora = Number(process.env.AG_JH);
 const RIVAL = process.env.RIVAL || 'disputa';       // RIVAL=disputa|ignora: o jogador disputa com o concorrente (vence ~60%) ou deixa ele desistir
 const CONQ = process.env.CONQ === '1';              // CONQ=1: em que dia sai cada conquista antiga
 const RESIST = process.env.RESIST === '1';          // RESIST=1: punições e dia em que cada resistência chega a 10/30/50%
@@ -44,7 +50,8 @@ function jogar(seed) {
   let inicioLoja = T0;
   let crisesAntes = 0;
 
-  const usarDinheiro = (t) => {
+  const arr = { run: 0, em: 0, horas: [] };
+  const usarDinheiro = (t, arranque) => {
     // missões e presente
     E.claimDailyBonus(s);
     s.daily.missions.forEach((_, i) => E.claimMission(s, i));
@@ -97,6 +104,7 @@ function jogar(seed) {
       if (r.primeiraVendaDias == null) r.primeiraVendaDias = (t - T0) / (24 * HORA);
       return;
     }
+    if ((AGIOTA === 'arranque' || AGIOTA === 'banco') && !arranque && (s.agiota || s.aVista)) return; // junta para pagar
     // contrata antes de evoluir (com os níveis ⭐ sempre há evolução para comprar)
     for (const k of Object.keys(CONFIG.funcionarios)) {
       if (k === 'estoquista' && process.env.SEM_ESTOQUISTA) continue;
@@ -119,6 +127,7 @@ function jogar(seed) {
     }
   };
 
+  r.arr = arr;
   const cliente = () => {
     r.clientes++;
     // passa na prateleira antes do caixa (Loja viva)
@@ -140,7 +149,12 @@ function jogar(seed) {
       const rep = E.advance(s, t);
       r.protestos += rep.protestos || 0;
       if (s.crisis && AGIOTA && E.agiotaOffer(s).disponivel) E.takeAgiota(s, E.agiotaOffer(s).limite);
-      if (AGIOTA === 'paga' && s.agiota && s.cash >= E.agiotaSaldo(s)) E.pagarAgiota(s);
+      if (AGIOTA && AGIOTA !== 'calote' && s.agiota && s.cash >= E.agiotaSaldo(s)) { E.pagarAgiota(s); if (arr.em) { arr.horas.push((t - arr.em) / HORA); arr.em = 0; } }
+      if (AGIOTA === 'banco' && s.aVista && s.cash >= s.aVista.saldo) { E.payAVista(s); if (arr.em) { arr.horas.push((t - arr.em) / HORA); arr.em = 0; } }
+      if ((AGIOTA === 'arranque' || AGIOTA === 'banco') && s.run >= 2 && (process.env.AG_REP || arr.run !== s.run) && !s.crisis && !s.agiota && !s.aVista && Object.values(s.upgrades).reduce((x, y) => x + y, 0) >= 3) {
+        const ok = AGIOTA === 'banco' ? E.takeLoan(s, E.bankOffer(s).limite, 'avista') : E.takeAgiota(s, E.agiotaOffer(s).limite);
+        if (ok) { arr.run = s.run; arr.em = t; usarDinheiro(t, true); }
+      }
       if (s.crisis) { // escolhe saídas em ordem
         for (const k of ['emprestimo', 'liquidacao', 'familia', 'cortarCustos', 'equipamento']) {
           if (!s.crisis) break;
@@ -207,6 +221,7 @@ if (GERENTE) console.log(`Gerente por jogador: ${media(res.map((r) => r.gerente[
 if (BOOST) console.log(`Boosts comprados por jogador: ${media(res.map((r) => r.boosts)).toFixed(1)}`);
 if (res[0].score != null) {
   console.log(`Score no fim: média ${Math.round(media(res.map((r) => r.score)))} (mín ${Math.min(...res.map((r) => r.score))}) · protestos por jogador: ${media(res.map((r) => r.protestos)).toFixed(1)} · empréstimos: ${media(res.map((r) => r.emprestimos)).toFixed(1)}`);
+  if (AGIOTA === 'arranque' || AGIOTA === 'banco') { const h = res.flatMap((r) => r.arr.horas).sort((a, b) => a - b); console.log(`Arranque: pagou ${h.length} · horas até pagar: metade em ${(h[h.length >> 1] || 0).toFixed(1)}, 90% em ${(h[Math.floor(h.length * 0.9)] || 0).toFixed(1)}`); }
   if (AGIOTA) console.log(`Agiota: empréstimos ${media(res.map((r) => r.agiotaEmp)).toFixed(1)} · visitas ${media(res.map((r) => r.agiotaVis)).toFixed(1)} por jogador`);
   console.log(`Perda com problemas resolvidos na mão: R$ ${Math.round(media(res.map((r) => r.perdaProblemas))).toLocaleString('pt-BR')}${COBRANCA === 'satisfacao' ? ` · satisfação certo/errado: ${media(res.map((r) => r.satisfacao[0])).toFixed(1)}/${media(res.map((r) => r.satisfacao[1])).toFixed(1)}` : ''}`);
 }

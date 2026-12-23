@@ -139,3 +139,12 @@ test('agiota: save estranho não quebra', () => {
     assert.ok(n.agiota === null || (isFinite(E.agiotaSaldo(n)) && isFinite(n.agiota.proximaVisita)));
   }
 });
+
+test('agiota é o dinheiro grande: empresta bem mais que o banco com score máximo, e pagar logo custa menos que esperar', () => {
+  const E = eng(), s = E.newGame(T0);
+  s.score = 1000;
+  assert.ok(E.agiotaOffer(s).limite >= 2.5 * E.bankOffer(s).limite);
+  assert.ok(A.visitaHoras >= 8);
+  assert.ok(A.jurosInicial + A.jurosPorHora <= 0.25, 'em 1 h');
+  assert.ok(A.jurosInicial + A.jurosPorHora > CONFIG.banco.jurosAVista, 'segue mais caro que o banco');
+});

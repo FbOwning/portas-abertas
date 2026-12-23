@@ -682,13 +682,14 @@
       quitarDescontoJuros: 0.5,     // quitar agora: metade dos juros restantes de desconto
     },
 
-    // ---------- Agiota (Atualização 5b): empresta sempre, mas cobra caro ----------
+    // ---------- Agiota (Atualização 5b): empresta muito e sempre, mas cobra caro ----------
     // Limite = minutos de vendas. Saldo = valor × (1 + jurosInicial + jurosPorHora × horas, até jurosMaxHoras).
     // Pegar baixa o score. Em visitaHoras sem pagar ele visita a loja: leva 1 nível da maior evolução e os clientes
     // ficam com medo (penalidade); volta a cada repeteHoras. Com o jogo fechado, no máximo 1 visita por volta.
     agiota: {
-      limiteMinutos: 90, jurosInicial: 0.50, jurosPorHora: 0.10, jurosMaxHoras: 24,
-      scorePerda: 60, visitaHoras: 4, repeteHoras: 4,
+      // 23/12: dinheiro grande e rápido (8 h de vendas; o banco dá ~2 h). Medido no simulador: ver AGIOTA=arranque.
+      limiteMinutos: 480, jurosInicial: 0.20, jurosPorHora: 0.05, jurosMaxHoras: 24,
+      scorePerda: 60, visitaHoras: 8, repeteHoras: 4,
       penalidade: { tipo: 'agiota', clientes: 0.60, minutos: 10 },
     },
 
