@@ -251,7 +251,7 @@
           { p: 'Como troco o pet da loja?',
             r: 'Na aba ⚙︎ Ajustes → Pet da loja. Tem gato, cachorro, papagaio, coelho, aquário ou nenhum. Vale para todas as lojas, e dá para dar um nome (ou sortear no 🎲). Os pets são só para enfeitar.' },
           { p: 'O que é o Faísca?',
-            r: `Um dragãozinho exclusivo de quem jogou o alfa (o teste com amigos). A cada ${C.faisca.intervaloSeg[0] / 60} a ${C.faisca.intervaloSeg[1] / 60} min ele brilha: toque nele e chega um <b>cliente dourado</b>, que paga uns ${C.faisca.douradoMinutos} minutos de vendas (nunca menos que um VIP). E, <b>1 vez por dia</b>, ele espanta um problema antes de chegar. Só funciona com ele escolhido como pet.` },
+            r: `Um dragãozinho exclusivo de quem jogou o alfa (o teste com amigos). A cada ${C.faisca.intervaloSeg[0] / 60} a ${C.faisca.intervaloSeg[1] / 60} min (e logo no primeiro minuto, se você ficou ${C.eventos.voltaRapidaMin} min ou mais fora) ele brilha: toque nele e chega um <b>cliente dourado</b>, que paga uns ${C.faisca.douradoMinutos} minutos de vendas (nunca menos que um VIP). E, <b>1 vez por dia</b>, ele espanta um problema antes de chegar. Só funciona com ele escolhido como pet.` },
           { p: 'Tem modo escuro?',
             r: 'Sim! Na aba ⚙︎ Ajustes: <b>Modo escuro</b> escurece o painel e os menus (a loja continua igual). Também tem <b>Letra maior</b> e <b>Menos animação</b>, que tira balanços, piscadas e confetes.' },
         ],

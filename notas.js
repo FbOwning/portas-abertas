@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.4', data: '2026-12-24', icone: '🐉', titulo: 'Voltou, já tem coisa acontecendo',
+      resumo: 'Quem abre o jogo por poucos minutos agora também vê o Faísca pedir e os eventos da loja.',
+      itens: [
+        ['equilibrio', '🐉 Ficou <b>30 minutos ou mais</b> fora? O <b>Faísca</b> faz o primeiro pedido entre 30 segundos e 1 minuto depois que você abre o jogo (eram 3 a 5 minutos).'],
+        ['equilibrio', '🎉 O primeiro <b>evento da loja</b> vem entre 1 e 2 minutos depois que você volta (eram 4 a 9).'],
+        ['equilibrio', 'Daí em diante, e nas saídas mais curtas, os tempos continuam como antes.'],
+      ],
+    },
+    {
       versao: '7.3.1', data: '2026-12-23', icone: '☁️', titulo: 'O resumo não some mais',
       resumo: 'Depois de escolher entre o save do aparelho e o da nuvem, a tela do que a loja vendeu volta.',
       itens: [

@@ -1375,7 +1375,9 @@
         s.peca = { ...pecaLimpa(), poderProntoEm: s.peca ? s.peca.poderProntoEm : 0 };
         s.faisca = { ...faiscaLimpo(), guardiaoDia: s.faisca ? s.faisca.guardiaoDia : '' };
         s.event = null;
-        s.nextEventAt = now + eventInterval();
+        const voltou = report.elapsedMs >= C.eventos.voltaRapidaMin * MIN; // sessão curta também vê o Faísca e um evento
+        if (voltou && faiscaAtivo(s)) s.faisca.proximoPedido = now + between(...C.faisca.voltaSeg) * 1000;
+        s.nextEventAt = now + (voltou ? between(...C.eventos.voltaMin) * MIN : eventInterval());
         s.order = null;
         s.nextOrderAt = now + C.encomendas.primeiraEm * MIN;
       } else if (!s.crisis && !s.bankrupt) {

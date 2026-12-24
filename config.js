@@ -362,7 +362,8 @@
     amigos: { presenteMin: 10, presentesPorDia: 5, atualizaMin: 2 },
     // Faísca (pet do alfa): brilha de tempos em tempos; o toque traz um cliente dourado (VIP que paga douradoMinutos de vendas).
     // Guardião: espanta o 1º problema de cada dia.
-    faisca: { intervaloSeg: [180, 300], janelaSeg: 45, douradoMinutos: 6 },
+    // voltaSeg: 1º pedido depois de ficar fora (ver voltaRapidaMin em eventos)
+    faisca: { intervaloSeg: [180, 300], voltaSeg: [30, 60], janelaSeg: 45, douradoMinutos: 6 },
 
     // ---------- Nomes sorteados no dado (por ramo) ----------
     // "tipo + estilo" (Salão Charme), "tipo + dono" (Salão da Cida) ou um nome pronto
@@ -542,6 +543,8 @@
       primeiroEm: 3,                // minutos
       intervaloMinimo: 4,           // minutos entre eventos
       intervaloMaximo: 9,
+      // 24/12: quem ficou pelo menos voltaRapidaMin fora vê o 1º evento (voltaMin, minutos) e o 1º pedido do Faísca logo ao abrir
+      voltaRapidaMin: 30, voltaMin: [1, 2],
       tipos: {
         chuva:         { nome: 'Chuva forte', icone: '🌧️', descricao: 'Metade dos clientes', duracaoSeg: 90, peso: 3, clientes: 0.5 },
         feriado:       { nome: 'Feriado', icone: '🎉', descricao: '+60% de clientes', duracaoSeg: 90, peso: 3, clientes: 1.6 },
