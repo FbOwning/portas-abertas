@@ -34,6 +34,25 @@ test('bestUpgrade: Megafone, Estoque e melhoria da peça só no 2º grupo, pela 
   assert.ok(!CONFIG.melhorias[r.key].ramo || CONFIG.melhorias[r.key].ramo === 'padaria');
 });
 
+test('bestUpgrade: Megafone e melhoria da peça entram quando custam até 10% da próxima, nunca antes (7.4.1)', () => {
+  const E = eng(); const s = E.newGame(T0, { run: 6, wins: 5 }); s.ramo = 'salao';
+  const entrou = {};
+  for (let i = 0; i < 70; i++) {
+    s.cash = 1e15;
+    const r = E.bestUpgrade(s), apoio = r.key === 'megafone' || !!CONFIG.melhorias[r.key].ramo;
+    assert.equal(r.grupo, apoio ? 2 : 1);
+    if (apoio) {
+      if (!(r.key in entrou)) entrou[r.key] = i;
+      const g1 = E.upgradesForRamo(s).filter((k) => ganho(E, s, k) > 1e-9);
+      const principal = g1.reduce((a, k) => (ganho(E, s, k) / E.upgradeCost(s, k) > ganho(E, s, a) / E.upgradeCost(s, a) ? k : a));
+      assert.ok(r.custo <= CONFIG.rapidoApoio * E.upgradeCost(s, principal));
+    }
+    E.buyUpgrade(s, r.key);
+  }
+  assert.ok(entrou.cadeiraPremium > 0 && entrou.megafone > 0, JSON.stringify(entrou));
+  assert.ok(s.upgrades.megafone >= 5 && s.upgrades.cadeiraPremium >= 5);
+});
+
 test('bestUpgrade: no máximo sugere ⭐; só no limite dos ⭐ diz tudoMax', () => {
   const E = eng(); const s = E.newGame(T0);
   maxar(s, E.upgradesForRamo(s));

@@ -27,6 +27,8 @@
       seguro:      { icone: '🛡️', nome: 'Seguro da loja', minutos: 30, custoMin: 25 },
     },
     boostPrecoSobe: 1.5, // cada compra do mesmo boost na loja deixa o próximo mais caro
+    // Botão ⭐ melhor: Megafone e melhoria da peça não entram na conta do lucro; são sugeridos quando custam até isto da próxima evolução
+    rapidoApoio: 0.10,
     melhoriasEstrela: { fator: 0.5, multiplicadorCusto: 2.2 },
     melhorias: {
       estoque: {

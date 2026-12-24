@@ -118,7 +118,7 @@ function jogar(seed) {
       let k = E.upgradesForRamo(s).filter((k) => s.upgrades[k] < CONFIG.melhorias[k].nivelMaximo && ((PECA_ATIVO && !process.env.SEM_MELHORIA_PECA) || !CONFIG.melhorias[k].ramo))
         .sort((a, b) => E.upgradeCost(s, a) - E.upgradeCost(s, b))[0];
       // tudo no máximo: compra níveis ⭐ pelo botão "⭐ melhor" (como um jogador faria)
-      if (!k && !process.env.SEM_ESTRELA) { const b = E.bestUpgrade(s, 'melhor'); k = b && b.key; if (k && CONFIG.melhorias[k].ramo && !PECA_ATIVO) k = null; }
+      if (!k && !process.env.SEM_ESTRELA) { const b = E.bestUpgrade(s, 'melhor'); k = b && b.key; }
       if (k && BANCO && E.bankOffer && s.cash < E.upgradeCost(s, k)) { // banco com cuidado: só o que falta
         const o = E.bankOffer(s), falta = Math.ceil(E.upgradeCost(s, k) * 1.3 + 150 - s.cash);
         if (o.disponivel && falta > 0 && falta <= o.limite * 0.5 && s.divida === 0 && E.takeLoan(s, falta, 'parcelado')) r.emprestimos++;

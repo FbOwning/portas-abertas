@@ -50,7 +50,7 @@
         icone: '💰', titulo: 'Dinheiro e despesas',
         perguntas: [
           { p: 'Para que serve o botão verde embaixo do Frenesi?',
-            r: 'É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. Quando essas acabam, ele sugere as outras (como Megafone e a melhoria da peça), da mais barata para a mais cara. O botãozinho ao lado troca o modo: <b>⭐ melhor</b> (o que mais rende) ou <b>💲 barato</b> (o mais barato primeiro).' },
+            r: `É o <b>botão rápido de evolução</b>: compra com 1 toque a evolução que mais aumenta o seu lucro pelo preço, sem precisar descer a tela. Sem dinheiro, ele mostra quanto falta. O <b>Megafone</b> e a melhoria da peça ajudam o Frenesi e a peça, que ficam fora dessa conta: ele sugere os dois quando custam até ${pct(C.rapidoApoio)} da próxima evolução. O botãozinho ao lado troca o modo: <b>⭐ melhor</b> (o que mais rende) ou <b>💲 barato</b> (o mais barato primeiro).` },
           { p: 'Como funcionam as conquistas em séries?',
             r: `Cada série tem 3 níveis: 🥉 bronze dá dinheiro na hora (${C.seriesPremios.bronzeMinutos} minutos de vendas da loja), 🥈 prata dá ${C.seriesPremios.prataEstrelas} ⭐ para os talentos e 🥇 ouro dá um título. Veja o progresso de cada uma na aba ⭐ Progresso. Também há ${Object.keys(C.secretas).length} conquistas secretas: a descrição só aparece quando você ganha.` },
           { p: 'Como escolho um título?',

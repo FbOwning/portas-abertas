@@ -1426,7 +1426,7 @@
     }
 
     // Botão rápido: a evolução que mais rende pelo preço (lucro por minuto de base, sem Frenesi, evento ou poder).
-    // Quando essas acabam, as outras (Megafone, Estoque, melhoria da peça…), da mais barata para a mais cara.
+    // Megafone e melhoria da peça não mexem nesse lucro: entram quando custam até C.rapidoApoio da escolhida, a mais barata primeiro.
     // Lucro por minuto com o jogo aberto: vendas automáticas + clientes na loja (gasto médio, com VIPs) − despesas
     function openProfitPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
@@ -1447,11 +1447,16 @@
       const abertas = upgradesForRamo(s).filter((k) => s.upgrades[k] < C.melhorias[k].nivelMaximo + LIMITE_ESTRELAS);
       if (!abertas.length) return { tudoMax: true };
       let melhor = null, razao = -1;
+      const apoio = [];
       if (modo !== 'barato') for (const k of abertas) {
         const g = openProfitPerMin(base({ ...s.upgrades, [k]: s.upgrades[k] + 1 })) - net0;
         if (g > 1e-9 && g / upgradeCost(s, k) > razao) { razao = g / upgradeCost(s, k); melhor = k; }
+        else if (g <= 1e-9 && nivelEfeito(s, k, 'intervaloMenor') < 0.8) apoio.push(k); // 0,8 é o teto da peça mais rápida
       }
-      const grupo = modo === 'barato' ? 0 : melhor ? 1 : 2;
+      const barata = apoio.sort((a, b) => upgradeCost(s, a) - upgradeCost(s, b))[0];
+      if (melhor && barata && upgradeCost(s, barata) <= upgradeCost(s, melhor) * (C.rapidoApoio || 0)) melhor = null;
+      if (!melhor && barata) melhor = barata;
+      const grupo = modo === 'barato' ? 0 : melhor && melhor !== barata ? 1 : 2;
       if (!melhor) melhor = abertas.reduce((a, k) => (upgradeCost(s, k) < upgradeCost(s, a) ? k : a));
       const custo = upgradeCost(s, melhor);
       return { key: melhor, custo, nivel: s.upgrades[melhor] + 1, pode: canBuy(s, melhor), falta: Math.max(0, custo - s.cash), grupo };

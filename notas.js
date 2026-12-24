@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.4.1', data: '2026-12-24', icone: '⬆️', titulo: 'O botão ⭐ melhor lembra do Megafone',
+      resumo: 'O botão rápido tinha parado de sugerir o Megafone e a melhoria da peça do negócio.',
+      itens: [
+        ['correcao', 'Desde que as evoluções ficaram sem fim, o <b>⭐ melhor</b> nunca sugeria o <b>Megafone</b> nem a <b>melhoria da peça</b>. Agora ele sugere os dois assim que custam até <b>10%</b> da próxima evolução.'],
+        ['equilibrio', 'As outras continuam iguais: primeiro a que dá mais lucro pelo preço.'],
+      ],
+    },
+    {
       versao: '7.4', data: '2026-12-24', icone: '🐉', titulo: 'Voltou, já tem coisa acontecendo',
       resumo: 'Quem abre o jogo por poucos minutos agora também vê o Faísca pedir e os eventos da loja.',
       itens: [
