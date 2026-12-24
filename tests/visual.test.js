@@ -101,3 +101,13 @@ test('visual: 12 especiais com a liberação e o bônus do desenho', () => {
   assert.deepEqual(achar('sorte').libera, { secreta: 'vipDuplo' }); assert.equal(achar('sorte').gastoExtra, 0.05);
   assert.deepEqual(achar('trofeu').libera, { serie: 'fiados', nivel: 2 }); assert.equal(achar('trofeu').horasForaExtra, 1);
 });
+
+test('Natal: enfeites de 24/12 até a virada de domingo para segunda (7.5)', () => {
+  const E = createEngine(CONFIG, () => 0.5);
+  assert.equal(E.temaNatal(new Date(2026, 11, 23, 23, 59, 59)), false);
+  assert.equal(E.temaNatal(new Date(2026, 11, 24, 0, 0, 0)), true);
+  assert.equal(E.temaNatal(new Date(2026, 11, 27, 23, 59, 59)), true);
+  assert.equal(new Date(2026, 11, 28).getDay(), 1);
+  assert.equal(E.temaNatal(new Date(2026, 11, 28, 0, 0, 0)), false);
+  assert.equal(E.temaNatal(new Date(2027, 11, 25)), false);
+});

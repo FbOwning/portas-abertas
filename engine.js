@@ -565,6 +565,12 @@
       for (const k of ks) { r -= peso(k); if (r < 0) return k; }
       return ks[ks.length - 1];
     }
+    // Enfeites de Natal na cena: vale de C.temaNatal.de até a virada para C.temaNatal.ate (hora do aparelho)
+    function temaNatal(d) {
+      const t = C.temaNatal; if (!t) return false;
+      const dia = ([a, m, x]) => new Date(a, m - 1, x).getTime();
+      return d.getTime() >= dia(t.de) && d.getTime() < dia(t.ate);
+    }
     // Datas reais (hora do aparelho): o bônus da data especial aumenta
     function realSpecialDate(d) {
       const m = d.getMonth() + 1, dia = d.getDate(), sem = d.getDay();
@@ -2108,7 +2114,7 @@
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
-      pickEvent, realSpecialDate, realFlowerDate, makeSpecialEvent,
+      pickEvent, temaNatal, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, visualGanho, visualAtual, setVisual, visualNovos, marcarVisualVisto, visualEspeciais, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,

@@ -173,7 +173,9 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   em 1–2 min (`eventos.voltaMin`); saídas curtas seguem com o intervalo normal, para não compensar abrir e fechar.
 - Botão ⭐ melhor (24/12, 7.4.1): Megafone e melhoria da peça (ganho zero no lucro) são sugeridos quando custam até `rapidoApoio` (10%) da próxima
   evolução; antes, com os ⭐ sem fim, nunca apareciam.
-- Números atuais: cache `portas-abertas-v72` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.4.1` (`notas.js`), 457 testes.
+- Natal (24/12, 7.5): enfeites só visuais em todas as cenas, de `temaNatal.de` até `temaNatal.ate` (28/12 00:00, hora do aparelho). `E.temaNatal(data)` decide,
+  `Cena.relogio()` liga a classe `.cena.natal` e o CSS esconde tudo fora dela. No próximo ano basta trocar as datas em config.js.
+- Números atuais: cache `portas-abertas-v73` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5` (`notas.js`), 458 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 

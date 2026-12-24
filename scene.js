@@ -98,6 +98,7 @@
   // Cumprimento conforme a hora do relógio
   function saudacao() {
     const h = new Date().getHours();
+    if (document.querySelector('.cena.natal') && Math.random() < 0.6) return new Date().getDate() <= 25 ? 'Feliz Natal!' : 'Boas festas!';
     return h >= 5 && h < 12 ? 'Bom dia!' : h >= 12 && h < 18 ? 'Boa tarde!' : 'Boa noite!';
   }
 
@@ -129,6 +130,39 @@
     }
   }
 
+  // Gorro de Natal: faixa e pompom de algodão, ponta caída para trás. (x, y) = meio da faixa; e = escala
+  const gorro = (x, y, e, giro) => `<g class="gorro-natal" transform="translate(${x} ${y}) rotate(${giro || 0}) scale(${e})">
+    <path d="M-9.5 0 q1 -11 10 -11.5 q8 0 9 11.5z" fill="#d3312b" stroke="${CONTORNO}" stroke-width=".7"/>
+    <path d="M3 -11.3 q-11 -4 -16 5 q4 -1.6 7 -1 q2 -3 9 -4z" fill="#b92620" stroke="${CONTORNO}" stroke-width=".6"/>
+    <circle cx="-13.2" cy="-5.2" r="2.7" fill="#fff" stroke="${CONTORNO}" stroke-width=".5"/>
+    <rect x="-11.3" y="-2.3" width="22.6" height="4.8" rx="2.4" fill="#fff" stroke="${CONTORNO}" stroke-width=".5"/></g>`;
+  // Onde o gorro fica na cabeça de cada pet (o peixe e o Faísca ficam sem)
+  const GORRO_PET = { gato: [35, 7, .52], cachorro: [35, 6.5, .58], papagaio: [15.5, 4.8, .5, -6], coelho: [22, 8.6, .42], raposa: [36.8, 8, .5],
+    astronauta: [35, 5, .62], coruja: [15, 5.2, .68], tartaruga: [37, 11.3, .34, 8] };
+  const comGorro = (svg, tipo) => (GORRO_PET[tipo] ? svg.replace(/(<g class="cabeca">[\s\S]*)(<\/svg>)/, (_, a, b) => {
+    // entra no fim da cabeça, para acompanhar a animação dela
+    let n = 0, i = 0; const re = /<g[ >]|<\/g>/g; let m;
+    while ((m = re.exec(a))) { n += m[0] === '</g>' ? -1 : 1; if (!n) { i = m.index; break; } }
+    return a.slice(0, i) + gorro(...GORRO_PET[tipo]) + a.slice(i) + b;
+  }) : svg);
+
+  const ARVORE = `<svg viewBox="0 0 46 72" width="46" height="72" aria-hidden="true">
+    <rect x="20" y="58" width="6" height="8" fill="#7a4c2c"/><path d="M14 63 h18 l-2 8 h-14z" fill="#c8452f" stroke="${CONTORNO}" stroke-width=".6"/>
+    <path d="M23 34 l19 25 q-19 6 -38 0z" fill="#1f6b3f" stroke="${CONTORNO}" stroke-width=".6"/>
+    <path d="M23 21 l15 21 q-15 5 -30 0z" fill="#27804c" stroke="${CONTORNO}" stroke-width=".6"/>
+    <path d="M23 9 l11 17 q-11 4 -22 0z" fill="#309459" stroke="${CONTORNO}" stroke-width=".6"/>
+    <path d="M13 25 q9 5 19 -1 M10 41 q12 6 26 -1 M7 57 q15 6 32 -1" fill="none" stroke="#f2c230" stroke-width="1.3"/>
+    <g class="bolas a"><circle cx="17" cy="33" r="2.2" fill="#e2453c"/><circle cx="30" cy="48" r="2.4" fill="#ffd54a"/><circle cx="24" cy="18" r="1.8" fill="#5bc0eb"/><circle cx="12" cy="52" r="2.2" fill="#5bc0eb"/></g>
+    <g class="bolas b"><circle cx="29" cy="35" r="2.2" fill="#5bc0eb"/><circle cx="19" cy="48" r="2.4" fill="#e2453c"/><circle cx="27" cy="26" r="1.7" fill="#ffd54a"/><circle cx="35" cy="55" r="2.2" fill="#e2453c"/></g>
+    <path class="estrela-topo" d="M23 1 l2.3 5 5.4 .6 -4 3.7 1.1 5.4 -4.8 -2.7 -4.8 2.7 1.1 -5.4 -4 -3.7 5.4 -.6z" fill="#ffd54a" stroke="#c9930f" stroke-width=".6"/></svg>`;
+  const PRESENTES = `<svg viewBox="0 0 30 16" width="30" height="16" aria-hidden="true">
+    <rect x="1" y="6" width="12" height="9.5" rx="1" fill="#4f7cac" stroke="${CONTORNO}" stroke-width=".6"/><path d="M7 6 v9.5 M1 10.4 h12" stroke="#fff3c4" stroke-width="1.6"/><path d="M7 6 q-4 -4 -3 -1 q1 1.4 3 1 q4 -4 3 -1 q-1 1.4 -3 1z" fill="#fff3c4"/>
+    <rect x="15" y="8" width="14" height="7.5" rx="1" fill="#d3312b" stroke="${CONTORNO}" stroke-width=".6"/><path d="M22 8 v7.5" stroke="#8fe0a8" stroke-width="1.8"/><path d="M22 8 q-4 -4 -3 -1 q1 1.4 3 1 q4 -4 3 -1 q-1 1.4 -3 1z" fill="#8fe0a8"/></svg>`;
+  const GUIRLANDA = `<svg viewBox="0 0 30 34" width="28" height="32" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="#1f6b3f" stroke-width="6.5"/>
+    <circle cx="15" cy="15" r="10" fill="none" stroke="#3aa564" stroke-width="5" stroke-dasharray="2.4 2"/>
+    <g fill="#e2453c"><circle cx="7" cy="9" r="1.7"/><circle cx="23" cy="9" r="1.7"/><circle cx="5.5" cy="18" r="1.7"/><circle cx="24.5" cy="18" r="1.7"/><circle cx="15" cy="5" r="1.7"/></g>
+    <path d="M15 25 l-7 -4.5 v8z M15 25 l7 -4.5 v8z M14 26 l-3.5 7 l3 -.6z M16 26 l3.5 7 l-3 -.6z" fill="#d3312b" stroke="${CONTORNO}" stroke-width=".5"/><circle cx="15" cy="25" r="2" fill="#b92620"/></svg>`;
+
   function svgBoneco(c) {
     const h = cabelo(c);
     return `<svg viewBox="0 0 40 72" width="40" height="72" aria-hidden="true">
@@ -148,7 +182,7 @@
       ${h.frente}
       ${c.chapeu === 'palha' ? `<g class="chapeu-palha"><ellipse cx="20" cy="8.6" rx="15" ry="3.2" fill="#e8c56a" stroke="#a9832f" stroke-width=".6"/><path d="M12.5 8.6 q0 -7.2 7.5 -7.2 q7.5 0 7.5 7.2z" fill="#efcf7a" stroke="#a9832f" stroke-width=".6"/><path d="M12.7 7 h14.6" stroke="#c8452f" stroke-width="1.8"/><path d="M8 9.5 l3 .6 M32 9.5 l-3 .6 M15 4.5 l1.5 1 M24 4 l-1 1.3" stroke="#a9832f" stroke-width=".5"/></g>` : ''}
       ${c.chapeu === 'coroa' ? `<g class="coroa-dono"><path d="M11 10.5 l1.2 -8 l4.2 4.4 l3.6 -6.4 l3.6 6.4 l4.2 -4.4 l1.2 8z" fill="#f2c230" stroke="#a37b1f" stroke-width=".7" stroke-linejoin="round"/><rect x="11" y="8.6" width="18" height="2.6" rx="1" fill="#e0a91f" stroke="#a37b1f" stroke-width=".5"/><circle cx="20" cy="4.4" r="1.2" fill="#d9443b"/><circle cx="14.2" cy="9.9" r=".9" fill="#2f8f9d"/><circle cx="20" cy="9.9" r=".9" fill="#d9443b"/><circle cx="25.8" cy="9.9" r=".9" fill="#2f8f9d"/></g>` : ''}
-      ${c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
+      ${c.natal && !['palha', 'coroa'].includes(c.chapeu) ? gorro(20.2, 9, 1) : c.bone ? `<path d="M9 11 a11 9 0 0 1 22 0z" fill="${c.bone}" stroke="${CONTORNO}" stroke-width=".6"/><rect x="24" y="9.5" width="10" height="3" rx="1.5" fill="${c.bone}"/>` : ''}
       ${c.oculos ? `<g fill="none" stroke="#2a2522" stroke-width=".9"><circle cx="21.5" cy="15.5" r="2.6"/><circle cx="27.4" cy="15.5" r="2.6"/><path d="M24.1 15.5 h0.7"/></g>` : ''}
       ${c.escuros ? `<g class="escuros"><path d="M17.6 13.6 h7.4 v2.2 q0 2.4 -3.7 2.4 q-3.7 0 -3.7 -2.4z M24.4 13.6 h6.2 v2.2 q0 2.4 -3.1 2.4 q-3.1 0 -3.1 -2.4z" fill="#111"/><path d="M11 14.6 h6.8 M24.6 14 h.4" stroke="#111" stroke-width="1"/><path d="M19 14.6 l1.6 0" stroke="rgba(255,255,255,.6)" stroke-width=".7" stroke-linecap="round"/></g>` : ''}
       ${c.colete ? `<path d="M11.5 32 q0 -5 5 -5.6 l3.5 6 l3.5 -6 q5 .6 5 5.6 v13 q0 4 -4 4 h-9 q-4 0 -4 -4z" fill="${c.colete}" stroke="${CONTORNO}" stroke-width=".6"/><path d="M12.5 41 h15" stroke="#fff3a0" stroke-width="1.6"/>` : ''}
@@ -205,7 +239,9 @@
       this.alvo = null;
       this.el = document.createElement('div');
       this.el.className = 'boneco ' + (opts.classe || '');
-      this.el.innerHTML = `<div class="sombra"></div><div class="balao"></div><div class="corpo">${svgBoneco(opts.cores)}</div>`;
+      // No Natal a equipe toda usa gorro, e metade dos clientes também
+      const natal = cena.natal && !/vip/.test(opts.classe) && (/funcionario/.test(opts.classe) || Math.random() < 0.5);
+      this.el.innerHTML = `<div class="sombra"></div><div class="balao"></div><div class="corpo">${svgBoneco({ ...opts.cores, natal })}</div>`;
       // cada um pisca e respira no seu tempo
       this.el.style.setProperty('--atraso', (-Math.random() * 5).toFixed(2) + 's');
       cena.camadas[opts.camada].appendChild(this.el);
@@ -261,7 +297,7 @@
       this.cena = cena;
       this.el = document.createElement('div');
       this.el.className = 'gato dorme';
-      this.el.innerHTML = `<div class="zz">z<i>z</i></div><div class="balao"></div>${svgGato}`;
+      this.el.innerHTML = `<div class="zz">z<i>z</i></div><div class="balao"></div>${cena.natal ? comGorro(svgGato, 'gato') : svgGato}`;
       cena.el.querySelector('.gato-camada').appendChild(this.el);
       this.el.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -456,7 +492,7 @@
         ? '<div class="dragao-sprite"></div>'
         : tipo === 'aquario'
         ? '<div class="aquario-vidro"><span class="peixe">🐠</span><span class="peixe p2">🐟</span><i class="bolhas"><b></b><b></b><b></b></i><i class="alga"></i></div>'
-        : `<div class="pet-arte svg">${PET_SVG[tipo]}</div>${PET_ESPECIAL[tipo] ? '<i class="estrelinha">⭐</i>' : ''}`;
+        : `<div class="pet-arte svg">${cena.natal ? comGorro(PET_SVG[tipo], tipo) : PET_SVG[tipo]}</div>${PET_ESPECIAL[tipo] ? '<i class="estrelinha">⭐</i>' : ''}`;
       this.el.innerHTML = `<div class="balao"></div>${arte}${tipo === 'faisca' ? '<div class="pet-toque">toque</div>' : ''}`;
       cena.el.querySelector('.gato-camada').appendChild(this.el);
       if (tipo === 'papagaio') { // poleiro fica na parede, mesmo quando ele sai voando
@@ -634,6 +670,8 @@
       this.aoPegar = opts.aoPegar || (() => 'pegou');
       this.aoDevolver = opts.aoDevolver || (() => {});
       this.info = { vendas: 0, crise: false, falida: false, upgrades: {}, pendentes: 0, prateleira: null };
+      this.ehNatal = opts.natal || (() => false);
+      this.natal = this.ehNatal();
       el.innerHTML = `
         <div class="parede"></div><div class="rodape"></div><div class="chao"></div>
         <div class="tapete"></div>
@@ -653,15 +691,17 @@
         <div class="prateleira"><div class="tabua t1"></div><div class="tabua t2"></div><div class="tabua t3"></div><div class="itens"></div></div>
         <div class="cartazes"></div>
         <div class="parede-itens vazia"></div>
-        <div class="toldo"><div class="letreiro"><span></span></div></div>
+        <div class="natal-chao"><div class="arvore">${ARVORE}</div><div class="presentes">${PRESENTES}</div></div>
+        <div class="toldo"><i class="neve-toldo"></i><div class="letreiro"><span></span></div></div>
+        <div class="pisca"><i class="fio"></i><i class="luzes a"></i><i class="luzes b"></i></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
         <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div></div>
         <div class="porta"><div class="vista"><div class="ceu-porta"><div class="estrelas"></div><i class="nuvemzinha n1"></i><i class="nuvemzinha n2"></i></div>
           <div class="predios"></div><div class="calcada"></div><div class="passantes"></div><div class="chuva-fora"></div></div>
-          <div class="sininho">🔔</div><div class="folha"><div class="vidro"><i class="reflexo"></i></div><div class="placa">ABERTO</div><i class="macaneta"></i></div></div>
+          <div class="sininho">🔔</div><div class="folha"><div class="vidro"><i class="reflexo"></i></div><div class="placa">ABERTO</div><div class="guirlanda">${GUIRLANDA}</div><i class="macaneta"></i></div></div>
         <div class="gato-camada"></div>
         <div class="camada fundo-bonecos"></div>
-        <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div><div class="estufa"><span>🍗🥟🥚</span></div><div class="placa-fiado">FIADO SÓ<br>AMANHÃ</div></div>
+        <div class="balcao"><div class="tampo"></div><div class="frente-balcao"></div><div class="festao"></div><div class="caixa-reg"><i class="visor"></i></div><div class="papeis"></div><div class="sino">🛎️</div><div class="planta">🪴</div><div class="estufa"><span>🍗🥟🥚</span></div><div class="placa-fiado">FIADO SÓ<br>AMANHÃ</div></div>
         <div class="camada frente-bonecos"></div>
         <div class="camada efeitos"></div>
         <div class="escuro"><div class="nuvem">🌧️</div></div>
@@ -707,6 +747,10 @@
     // Hora de verdade: céu da janela, relógio e luz
     relogio() {
       const d = new Date();
+      // Natal começa e acaba sozinho, mesmo com o jogo aberto (o CSS esconde enfeites e gorros)
+      const natal = this.ehNatal();
+      this.el.classList.toggle('natal', natal);
+      if (this.natal && !natal) { this.natal = false; this.definirVisual(this.visual); } // devolve o chapéu do dono
       const h = d.getHours() + d.getMinutes() / 60;
       const ceu = h >= 6.5 && h < 17.5 ? 'dia' : (h >= 17.5 && h < 19) || (h >= 5 && h < 6.5) ? 'tarde' : 'noite';
       if (ceu !== this.ceu) {
@@ -788,7 +832,7 @@
     definirVisual(v) {
       this.visual = v;
       const dono = this.funcionarios[0];
-      if (dono) dono.el.querySelector('.corpo').innerHTML = svgBoneco(coresDono(v));
+      if (dono) dono.el.querySelector('.corpo').innerHTML = svgBoneco({ ...coresDono(v), natal: this.natal });
       if (this.desenharLojaVisual) this.desenharLojaVisual(v);
     }
     desenharLojaVisual(v) {

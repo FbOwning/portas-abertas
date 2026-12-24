@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.5', data: '2026-12-24', icone: '🎄', titulo: 'Natal nas lojas',
+      resumo: 'Todas as lojas estão enfeitadas para o Natal, até domingo, 27 de dezembro.',
+      itens: [
+        ['visual', '🎄 Pisca-pisca no toldo, árvore com presentes, guirlanda na porta e festão no balcão, em <b>todos os negócios</b>.'],
+        ['visual', '🎅 A equipe, parte dos clientes e quase todos os pets usam <b>gorro de Natal</b>. Chapéu de palha e coroa do dono continuam aparecendo.'],
+        ['visual', 'É só enfeite, não muda preço nem venda. Sai sozinho na virada de domingo para segunda.'],
+      ],
+    },
+    {
       versao: '7.4.1', data: '2026-12-24', icone: '⬆️', titulo: 'O botão ⭐ melhor lembra do Megafone',
       resumo: 'O botão rápido tinha parado de sugerir o Megafone e a melhoria da peça do negócio.',
       itens: [

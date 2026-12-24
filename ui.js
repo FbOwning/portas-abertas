@@ -32,6 +32,7 @@
 
   // ---------- Cena animada ----------
   const cena = new window.Cena($('cena'), {
+    natal: () => E.temaNatal(new Date()),
     formatar: (v) => (v < 100 ? R$(v) : R$int(v)),
     gerarCliente: () => E.rollCustomer(s),
     aoPegar: (c) => E.takeForCustomer(s, c), // leva os itens dele (menos, se faltar)
