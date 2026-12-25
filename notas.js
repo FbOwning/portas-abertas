@@ -4,6 +4,17 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.6', data: '2026-12-25', icone: '👥', titulo: 'Equipe com nível e cansaço',
+      resumo: 'Seus funcionários agora aprendem com o trabalho, cansam com o movimento e aceitam um cafezinho.',
+      itens: [
+        ['novo', '⭐ <b>Níveis de 1 a 5</b> para Caixa, Vendedora e Estoquista: eles sobem trabalhando, e também com o jogo fechado, a 1/4 da velocidade. Cada nível aumenta o bônus da pessoa em 5%, sem mexer no salário.'],
+        ['novo', '📦 O <b>Estoquista repõe 15% mais rápido por nível</b>: no nível 5, 60% mais rápido.'],
+        ['novo', '🥱 <b>Cansaço</b>: com o jogo aberto, a energia acaba em uns 35 minutos de movimento, e o Frenesi cansa em dobro. Quem está cansado rende metade.'],
+        ['novo', '☕ <b>Cafezinho de graça</b>: toque em quem está bocejando na loja, ou use o botão da aba Equipe. Devolve metade da energia, um a cada 10 minutos por pessoa. Com o jogo fechado, todos descansam.'],
+        ['equilibrio', 'O nível vale só na loja atual. Quem já tinha equipe começa com todos no nível 1, com o mesmo bônus de antes.'],
+      ],
+    },
+    {
       versao: '7.5.2', data: '2026-12-25', icone: '📱', titulo: 'Loja mais leve no iPhone',
       resumo: 'Partes da loja podiam sumir e piscar no iPhone depois de um tempo jogando.',
       itens: [

@@ -293,7 +293,7 @@ A ideia central é um **score de crédito** (nome limpo / nome sujo) ligando tud
 
 ## 5. Ideias anteriores que continuam na fila
 - Evoluções próprias de cada ramo (forno, elevador, cadeira de salão).
-- Funcionários com nível e cansaço.
+- 🟡 **Funcionários com nível e cansaço** (pronto na 7.6, esperando o ok do dono para publicar).
 - Aparência do dono e decoração (piso, letreiro, vitrine), só visual.
 - Clientes fixos com nome e um álbum de clientes.
 - ✅ **Concorrente na rua (publicado em 17/12):** rival uma vez por loja (da 2ª, aos 30% da meta), −20% de vendas,

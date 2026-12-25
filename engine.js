@@ -123,6 +123,7 @@
         event: null,                    // { type, until }
         debuffs: {},
         staff: {},                      // funcionários contratados nesta loja
+        equipe: {},                     // nível e cansaço { caixa: { xp (min), energia 0–1, cafeEm } } (só desta loja)
         ramo: carry.ramo && C.ramos[carry.ramo] ? carry.ramo : 'loja',
         nextEventAt: now + C.eventos.primeiroEm * MIN,
         gerenteTreino: 0,               // treino do gerente (0–6), só desta loja (zera na venda, como as evoluções)
@@ -195,11 +196,53 @@
     const FUNC = Object.keys(C.funcionarios || {});
     function staffEffect(s, prop) {
       let b = 0;
-      for (const k of FUNC) if (s.staff && s.staff[k]) b += C.funcionarios[k][prop] || 0;
+      const sal = prop === 'salarioPorMinuto'; // o nível e o cansaço não mexem no salário
+      for (const k of FUNC) if (s.staff && s.staff[k]) b += (C.funcionarios[k][prop] || 0) * (sal ? 1 : staffRende(s, k));
       if (prop === 'salarioPorMinuto') b *= Math.max(0.2, 1 - bonus(s, 'salarioMenor'));
-      if (prop === 'maisClientes' && s.staff && s.staff.caixa) b += (C.funcionarios.caixa.maisClientes || 0) * bonus(s, 'caixaRapido');
+      if (prop === 'maisClientes' && s.staff && s.staff.caixa) b += (C.funcionarios.caixa.maisClientes || 0) * bonus(s, 'caixaRapido') * staffRende(s, 'caixa');
       return b;
     }
+    // ---------- Nível e cansaço da equipe ----------
+    const novoMembro = () => ({ xp: 0, energia: 1, cafeEm: 0 });
+    const membro = (s, k) => (s.staff && s.staff[k] && s.equipe && s.equipe[k]) || null;
+    const nivelDoXp = (xp) => 1 + C.equipe.niveisMin.filter((m) => xp >= m).length;
+    const estaCansado = (m) => m.energia < C.equipe.cansadoAbaixo;
+    // Quanto a pessoa rende em relação ao bônus base (nível 1 e descansada = 1)
+    function staffRende(s, k) {
+      const m = membro(s, k);
+      return m ? (1 + C.equipe.bonusPorNivel * (nivelDoXp(m.xp) - 1)) * (estaCansado(m) ? C.equipe.cansadoRende : 1) : 1;
+    }
+    function staffRepoe(s) { // velocidade do Estoquista
+      const m = membro(s, 'estoquista');
+      return m ? (1 + C.equipe.reporPorNivel * (nivelDoXp(m.xp) - 1)) * (estaCansado(m) ? C.equipe.cansadoRende : 1) : 1;
+    }
+    // Um pouco de serviço: min = minutos de movimento da loja; peso = quanto conta para a experiência
+    function trabalhou(s, k, min, peso = 1) {
+      const m = membro(s, k);
+      if (!m || !(min > 0)) return;
+      m.xp += min * peso;
+      m.energia = Math.max(0, m.energia - min * (frenzyActive(s) ? C.equipe.frenesiCansa : 1) / C.equipe.energiaMin);
+    }
+    function staffInfo(s, k) {
+      const m = membro(s, k);
+      if (!m) return null;
+      const N = C.equipe.niveisMin, nivel = nivelDoXp(m.xp), de = N[nivel - 2] || 0, ate = N[nivel - 1];
+      return { nivel, max: N.length + 1, progresso: ate == null ? 1 : (m.xp - de) / (ate - de), energia: m.energia, cansado: estaCansado(m),
+        rende: staffRende(s, k), repoe: k === 'estoquista' ? staffRepoe(s) : 1, cafeEmMs: Math.max(0, m.cafeEm - s.lastTick), podeCafe: podeCafe(s, k) };
+    }
+    function podeCafe(s, k) {
+      const m = membro(s, k);
+      return !!m && !s.crisis && !s.bankrupt && m.energia < 0.95 && s.lastTick >= m.cafeEm;
+    }
+    function darCafe(s, k) {
+      if (!podeCafe(s, k)) return false;
+      const m = membro(s, k);
+      m.energia = Math.min(1, m.energia + C.equipe.cafe);
+      m.cafeEm = s.lastTick + C.equipe.cafeEsperaMin * MIN;
+      s.stats.cafes = (s.stats.cafes || 0) + 1;
+      return true;
+    }
+
     const hireCost = (s, k) => Math.round(C.funcionarios[k].custo * storeSize(s) * Math.max(0.2, 1 - bonus(s, 'contratoMenor')));
     function staffCount(s) { return FUNC.filter((k) => s.staff && s.staff[k]).length; }
     function canHire(s, k) {
@@ -210,6 +253,7 @@
       if (!canHire(s, k)) return false;
       s.cash -= hireCost(s, k);
       s.staff[k] = true;
+      if (C.equipe.quem.includes(k)) s.equipe[k] = novoMembro();
       s.stats.hires = (s.stats.hires || 0) + 1;
       return true;
     }
@@ -263,6 +307,7 @@
     function dismiss(s, k) {
       if (!s.staff[k] || s.bankrupt) return false;
       delete s.staff[k];
+      delete s.equipe[k];
       return true;
     }
 
@@ -768,6 +813,9 @@
       s.stats.totalEarned += cliente.valor;
       const grupo = Math.max(1, Math.floor(Number(cliente.grupo)) || 1); // cena lotada: 1 boneco vale por vários clientes
       s.stats.customers = (s.stats.customers || 0) + grupo;
+      const minutos = grupo / Math.max(0.1, clientsPerMin(s));
+      trabalhou(s, 'vendedor', minutos, cliente.vip ? C.equipe.vipVale : 1);
+      trabalhou(s, 'caixa', minutos);
       if (cliente.vip) {
         s.stats.vips = (s.stats.vips || 0) + 1;
         s.stats.biggestVip = Math.max(s.stats.biggestVip || 0, cliente.valor);
@@ -828,9 +876,11 @@
       if (!s.prateleiraRepondo || !repositorNaPrateleira) return; // quem repõe ainda está no caixa ou a caminho
       // Mercadinho: repõe em caixas (cada cliente leva itensPorCliente); o que pesa é o movimento maior
       const ipc = ramoMod(s, 'itensPorCliente');
-      const por = (est ? P.estoquistaSegPorItem / (1 + bonus(s, 'reposicaoRapida')) : P.donoSegPorItem) / ipc * 1000;
+      const por = (est ? P.estoquistaSegPorItem / ((1 + bonus(s, 'reposicaoRapida')) * staffRepoe(s)) : P.donoSegPorItem) / ipc * 1000;
       s.prateleiraAcc += dt;
-      while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; }
+      let repostos = 0;
+      while (s.prateleiraAcc >= por && s.prateleira < cap) { s.prateleira += 1; s.prateleiraAcc -= por; repostos++; }
+      if (est) trabalhou(s, 'estoquista', repostos / Math.max(0.1, clientsPerMin(s) * ipc));
       if (s.prateleira >= cap) { s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
     }
 
@@ -1285,6 +1335,11 @@
       const dividaAntes = s.divida || 0;
       report.simulatedMs = sim;
       const saiuEm = s.lastTick;
+      const antesEquipe = {};
+      if (report.offline) for (const k of C.equipe.quem) { // fechado: a equipe descansa e rende descansada desde o começo
+        const m = membro(s, k);
+        if (m) { antesEquipe[k] = { energia: m.energia, nivel: nivelDoXp(m.xp) }; m.energia = 1; }
+      }
       let t = s.lastTick, vendasLoja = 0; // vendasLoja: só a loja atual, sem a rede
       const end = s.lastTick + sim;
 
@@ -1363,6 +1418,16 @@
       const fatorOnline = 1 + nivelEfeito(s, 'lojaOnline', 'bonusVendas'), extra = vendeuMs > 0 ? alemMs / vendeuMs : 0;
       report.lojaOnline = report.offline && nivel(s, 'lojaOnline') > 0
         ? vendasLoja * extra + vendasLoja * (1 - extra) * (1 - 1 / fatorOnline) : 0;
+      if (report.offline) {
+        report.equipeSubiu = [];
+        for (const k in antesEquipe) {
+          const m = membro(s, k), a = antesEquipe[k];
+          if (!m) continue;
+          m.energia = Math.min(1, a.energia + dt / MIN / C.equipe.descansoForaMin);
+          m.xp += vendeuMs / MIN * C.equipe.foraConta;
+          if (nivelDoXp(m.xp) > a.nivel) report.equipeSubiu.push({ k, nivel: nivelDoXp(m.xp) });
+        }
+      }
       // O cobrador trabalha também além do limite de horas fora; na crise ele espera
       if (s.crisis || s.bankrupt) { for (const p of s.problems) if (p.cobrador) p.cobrador.volta += now - t; }
       else if (proximaVoltaCobrador(s) <= now) { cobradoresVoltam(s, now, report); if (checkCrisis(s)) report.crisis = true; }
@@ -1721,7 +1786,8 @@
       const semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && weeklyProgress(s, m).pronto)
         || (!sem.estrela && sem.missions.length > 0 && sem.missions.every((m) => m.claimed)));
       const conquista = Object.keys(s.achievements || {}).length > (s.settings.conquistasVistas || 0);
-      return { crescer, progresso: podeGastarEstrelas(s) || diaria || semanal || conquista, ajustes: false };
+      const equipe = C.equipe.quem.some((k) => podeCafe(s, k) && estaCansado(membro(s, k)));
+      return { crescer, equipe, progresso: podeGastarEstrelas(s) || diaria || semanal || conquista, ajustes: false };
     }
 
     // Cada vez que o jogador abre (ou volta para) o jogo
@@ -2021,6 +2087,13 @@
       s.crisesSeguidas = Math.max(0, Math.floor(Number(o.crisesSeguidas) || 0));
       s.ultimaCriseFim = Number(o.ultimaCriseFim) || 0;
       s.staff = { ...(o.staff || {}) };
+      const eq = o.equipe && typeof o.equipe === 'object' ? o.equipe : {};
+      s.equipe = {};
+      for (const k of C.equipe.quem) if (s.staff[k]) { // quem já tinha equipe começa no nível 1, descansado
+        const m = eq[k] || {}, en = Number(m.energia);
+        s.equipe[k] = { xp: Math.max(0, Number(m.xp) || 0), energia: m.energia != null && isFinite(en) ? Math.max(0, Math.min(1, en)) : 1,
+          cafeEm: Math.min(Number(m.cafeEm) || 0, s.lastTick + C.equipe.cafeEsperaMin * MIN) };
+      }
       if (!C.ramos[s.ramo]) s.ramo = 'loja';
       if (s.crisis && !s.crisis.used) s.crisis.used = {};
       s.achievements = { ...(o.achievements || {}) };
@@ -2115,7 +2188,7 @@
     }
 
     return {
-      newGame, restart, receberPresentesAmigos, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
+      newGame, restart, receberPresentesAmigos, ramoLiberado, rivalAberto, rivalTick, rivalDificuldade, rivalPodeDisputar, rivalDisputa, staffCount, staffInfo, darCafe, canHire, hire, dismiss, goal, goalProgress, canSell, sellStore, advance, salesPerMin, baseSalesPerMin, networkPerMin, expensesPerMin, taxPerMin, debtPerMin, debuffFactor, netPerMin,
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyReward, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, agiotaLeva, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,

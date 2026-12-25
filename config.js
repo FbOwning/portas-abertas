@@ -179,6 +179,18 @@
       // Gerente (ideia do jogador Dã): só trabalha com o jogo fechado; não aparece na cena
       gerente:    { nome: 'Gerente', icone: '🧑‍💼', descricao: 'Resolve problemas com o jogo fechado', custo: 2000, salarioPorMinuto: 4, libera: 1, foraDaCena: true },
     },
+    // Nível e cansaço (Caixa, Vendedora e Estoquista; só na loja atual). Experiência em "minutos de trabalho":
+    // cada cliente ou item vale 1/movimento da loja, então sobe no mesmo ritmo em qualquer ramo.
+    equipe: {
+      quem: ['caixa', 'vendedor', 'estoquista'],
+      niveisMin: [15, 45, 120, 240],  // minutos para os níveis 2, 3, 4 e 5
+      bonusPorNivel: 0.05,            // cada nível soma isto do bônus base (os três se multiplicam: 0,15 acelerava as lojas em 10%+)
+      reporPorNivel: 0.15,            // Estoquista: cada nível repõe 15% mais rápido
+      vipVale: 5, foraConta: 0.25,    // VIP conta 5× para a Vendedora; jogo fechado conta 1/4
+      energiaMin: 35, frenesiCansa: 2, // de cheio a vazio em 35 min; no Frenesi, 2×
+      cansadoAbaixo: 0.25, cansadoRende: 0.5,
+      cafe: 0.5, cafeEsperaMin: 10, descansoForaMin: 30,
+    },
     // Com o jogo fechado, cada pendência espera esperaMin; negociou = desconto, senão paga cheio. Nunca deixa protestar.
     gerente: { esperaMin: 30, chanceBase: 0.2, chancePorNivel: 0.05, desconto: 0.5, treinoMinutos: [30, 60, 120, 240, 480, 960] },
 

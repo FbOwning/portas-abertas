@@ -77,6 +77,22 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 body.escuro .cartao .sub.nivel-estrela { color: #ffd166; }
 .acoes.acoes-col { display: flex; flex-direction: column; gap: 6px; }
 .cartao .sub.chance-gerente { margin-top: 4px; }
+/* Equipe: nível e energia */
+.cartao.membro { flex-wrap: wrap; }
+.cartao.membro .info { flex: 1 1 0; }
+.cartao.membro .eq-barras, .cartao.membro .acoes { flex: 1 0 100%; }
+.cartao.membro .acoes { display: flex; flex-direction: row; gap: 8px; }
+.cartao.membro .acoes .btn { flex: 1; }
+.eq-linha { display: grid; grid-template-columns: 100px 1fr 36px; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--suave); }
+.eq-linha b { text-align: right; font-weight: 700; }
+.eq-trilho { height: 7px; border-radius: 4px; background: var(--linha); overflow: hidden; }
+.eq-trilho i { display: block; height: 100%; border-radius: 4px; background: #e5b53a; }
+.eq-trilho.energia i { background: var(--menta); }
+.eq-trilho.energia.baixa i { background: var(--vermelho); }
+.cartao .titulo .nv { color: #9a6b00; white-space: nowrap; }
+body.escuro .cartao .titulo .nv { color: #ffd166; }
+/* cansado: olhos quase fechados, sem piscar */
+.boneco.cansado .olhos { animation: none; transform: scaleY(.3); }
 .cartao.travado { opacity: .7; }
 .cartao.boost.ligado { border-color: #e5b53a; box-shadow: 0 0 0 2px rgba(229, 181, 58, .35); }
 .cartao .sub.boost-tempo { color: #9a6b00; font-weight: 700; }

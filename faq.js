@@ -152,6 +152,10 @@
         perguntas: [
           { p: 'O que cada funcionário faz?',
             r: Object.values(F).map((f) => `${f.icone} <b>${f.nome}</b>: ${f.descricao}.`).join('<br>') + '<br>Eles custam para contratar e têm salário, que entra nas despesas. Na cena, o Caixa cobra, a Vendedora recebe na porta e o Estoquista repõe.' },
+          { p: 'Como a equipe sobe de nível?',
+            r: `Trabalhando. O Caixa aprende cobrando, a Vendedora atendendo (cliente VIP vale ${C.equipe.vipVale}) e o Estoquista repondo. São 5 níveis: o 2 vem com uns ${C.equipe.niveisMin[0]} min de trabalho e o 5 com umas ${C.equipe.niveisMin[3] / 60} horas. Com o jogo fechado eles também aprendem, a 1/4 da velocidade. Cada nível aumenta o bônus da pessoa em ${Math.round(C.equipe.bonusPorNivel * 100)}%, e o Estoquista ainda repõe ${Math.round(C.equipe.reporPorNivel * 100)}% mais rápido por nível. O salário não muda. O nível vale só nesta loja e se perde se você dispensar a pessoa.` },
+          { p: 'Por que meu funcionário está bocejando?',
+            r: `Ele está cansado (energia abaixo de ${C.equipe.cansadoAbaixo * 100}%) e rende metade. Isso só acontece com o jogo aberto: de cheio a vazio dá uns ${C.equipe.energiaMin} min de movimento, e o Frenesi cansa ${C.equipe.frenesiCansa} vezes mais. Toque nele na loja, ou no ☕ da aba 👥 Equipe: o cafezinho é de graça e devolve ${C.equipe.cafe * 100}% da energia (um a cada ${C.equipe.cafeEsperaMin} min por pessoa). Com o jogo fechado, todos descansam em ${C.equipe.descansoForaMin} min.` },
           { p: 'Por que o cliente foi embora sem comprar?',
             r: 'A prateleira estava vazia (ou quase). Cada venda tira um item. Toque na prateleira para repor um item na hora.' },
           { p: 'Quem repõe a prateleira?',

@@ -63,9 +63,23 @@
     aviso(`🐉 ${nomePet()} chamou um cliente dourado!`, 'ouro');
     salvar();
   };
+  // Cafezinho para quem está cansado (toque na cena ou botão da aba Equipe)
+  function servirCafe(k) {
+    if (E.darCafe(s, k)) {
+      cena.cafezinho(k); Som.tocar('melhoria');
+      aviso(`☕ ${C.funcionarios[k].nome}: energia em ${Math.round(E.staffInfo(s, k).energia * 100)}%!`, 'ouro');
+      salvar();
+      return;
+    }
+    const f = E.staffInfo(s, k);
+    Som.tocar('erro');
+    if (f && f.cafeEmMs > 0) aviso(`☕ Próximo café em ${mmss(f.cafeEmMs)}.`);
+  }
   $('cena').addEventListener('click', (ev) => {
     // Tocar na peça do ramo (quando ela pede)
     if (ev.target.closest('.peca') && tocarPeca()) return;
+    const cansado = !s.crisis && !s.bankrupt && cena.cansadoEm(ev.clientX, ev.clientY);
+    if (cansado) { servirCafe(cansado); return; }
     // Tocar na prateleira repõe 1 item
     if (ev.target.closest('.prateleira') && !s.crisis && !s.bankrupt) {
       const ok = E.shelfRestock(s, 1) > 0;
@@ -555,6 +569,7 @@
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
       ${limitado ? `A loja rendeu só as primeiras ${Math.round(r.simulatedMs / 3600000 * 10) / 10}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
       ${r.gerente ? `<br>🧑‍💼 O gerente resolveu <b>${r.gerente.total}</b> problema${r.gerente.total > 1 ? 's' : ''}: ${r.gerente.negociados} negociado${r.gerente.negociados === 1 ? '' : 's'}, ${r.gerente.cheios} pago${r.gerente.cheios === 1 ? '' : 's'} cheio (<b class="neg">${R$int(r.gerente.gasto)}</b>).` : ''}
+      ${(r.equipeSubiu || []).map((x) => `<br>⭐ ${C.funcionarios[x.k].nome} subiu para o <b>nível ${x.nivel}</b>.`).join('')}
       ${r.turno ? `<br>🌙 O Turno da noite deu <b>+${C.boosts.turno.horas}h</b> de loja aberta.` : ''}
       ${r.lojaOnline > 0 ? `<br>💻 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
       <div class="resumo">
@@ -692,7 +707,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 32;
+  const NOVIDADES = 33;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -742,6 +757,7 @@
     Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E cuidado com a <b>📒 conta pendurada</b>: ache o nome do freguês no caderninho para ele pagar!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
+  const EQUIPE_76 = `<div class="novidade"><b>👥 Equipe com nível e cansaço</b><span>Caixa, Vendedora e Estoquista agora <b>sobem até o nível 5 trabalhando</b>, até com o jogo fechado (mais devagar), e rendem mais. Com muito movimento eles <b>cansam</b> 🥱 e rendem metade: toque neles na loja, ou em 👥 Equipe, para dar um ☕ <b>cafezinho de graça</b>.</span></div>`;
   const GERENTE_69 = `<div class="novidade"><b>🧑‍💼 Gerente</b><span>Depois de vender a 1ª loja, contrate o <b>Gerente</b> na aba 👥 Equipe. Ele cuida da loja quando o jogo está fechado:
     cada problema pendente ele negocia (−50%) ou paga cheio, e <b>boleto nunca chega a protestar</b>. Começa com 20% de chance de negociar; o botão 🎓 treina até 50%. Ele e o treino valem na loja atual: na próxima loja, contrate e treine de novo. Ideia do jogador Dã!</span></div>`;
   const ESTRELA_68 = `<div class="novidade"><b>⭐ Evoluções sem fim</b><span>Chegou no nível máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> sem limite.
@@ -774,7 +790,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 32 ? AMIGOS_70 : ''}${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 33 ? EQUIPE_76 : ''}${antes < 32 ? AMIGOS_70 : ''}${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -872,7 +888,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${EQUIPE_76}${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1239,6 +1255,7 @@
     trocar('equipe', ks.map((k) => {
       const f = C.funcionarios[k], tem = !!s.staff[k];
       if (k === 'gerente') return cartaoGerente(f, tem);
+      if (tem && E.staffInfo(s, k)) return cartaoMembro(k, f);
       return `<div class="cartao ${tem ? 'contratado' : ''}">
         <div class="emoji">${f.icone}</div>
         <div class="info"><div class="titulo">${f.nome}${tem ? ' <small class="pos">✓ na equipe</small>' : ''}</div>
@@ -1248,6 +1265,36 @@
           : `<button class="btn" data-acao="contratar" data-k="${k}" ${E.canHire(s, k) ? '' : 'disabled'}>${R$int(E.hireCost(s, k))}</button>`}</div>
       </div>`;
     }).join(''));
+  }
+
+  // Contratado: nível, experiência e energia
+  function cartaoMembro(k, f) {
+    const i = E.staffInfo(s, k), pct = (v) => String(Math.round(v * 1000) / 10).replace('.', ',') + '%';
+    const faz = k === 'caixa' ? `+${pct(f.maisClientes * i.rende)} de clientes`
+      : k === 'vendedor' ? `Clientes gastam +${pct(f.gastoClientes * i.rende)}`
+      : `+${pct(f.bonusVendas * i.rende)} de vendas automáticas${i.repoe > 1 ? ` · repõe ${pct(i.repoe - 1)} mais rápido` : i.repoe < 1 ? ' · repõe devagar' : ''}`;
+    const xp = Math.floor(i.progresso * 100), en = Math.round(i.energia * 100);
+    return `<div class="cartao contratado membro">
+      <div class="emoji">${f.icone}</div>
+      <div class="info"><div class="titulo">${f.nome} <small class="nv">Nv ${i.nivel} ${'★'.repeat(i.nivel)}${'☆'.repeat(i.max - i.nivel)}</small></div>
+        <div class="sub">${i.cansado ? `<b class="neg">🥱 ${k === 'vendedor' ? 'Cansada' : 'Cansado'}, rende metade</b> · ` : ''}${faz} · salário ${R$(f.salarioPorMinuto * Math.max(0.2, 1 - E.bonus(s, 'salarioMenor')) * Math.pow(E.storeSize(s), C.despesa.aluguelExpoente))}/min</div></div>
+      <div class="eq-barras"><div class="eq-linha"><span>⭐ Experiência</span><div class="eq-trilho"><i style="width:${xp}%"></i></div><b>${i.nivel >= i.max ? 'máx' : xp + '%'}</b></div>
+        <div class="eq-linha"><span>🔋 Energia</span><div class="eq-trilho energia ${i.cansado ? 'baixa' : ''}"><i style="width:${en}%"></i></div><b>${en}%</b></div></div>
+      <div class="acoes"><button class="btn ouro" data-acao="cafe" data-k="${k}" ${i.podeCafe ? '' : 'disabled'}>☕ ${i.cafeEmMs > 0 ? Math.ceil(i.cafeEmMs / 60000) + ' min' : 'Cafezinho'}</button>
+        <button class="btn claro" data-acao="dispensar" data-k="${k}">Dispensar</button></div>
+    </div>`;
+  }
+  // Subiu de nível com o jogo aberto: aviso e estrela na cena (save trocado ou loja nova não contam)
+  let niveisVistos = null;
+  function avisarNiveis() {
+    const agora = {};
+    for (const k of C.equipe.quem) { const i = E.staffInfo(s, k); if (i) agora[k] = i.nivel; }
+    if (niveisVistos && niveisVistos.save === s) for (const k in agora) {
+      if (!(agora[k] > niveisVistos.n[k])) continue;
+      cena.subiuNivel(k); Som.tocar('melhoria');
+      aviso(`⭐ ${C.funcionarios[k].nome} subiu para o nível ${agora[k]}!`, 'ouro');
+    }
+    niveisVistos = { save: s, n: agora };
   }
 
   // Gerente: trava até a 2ª loja; mostra a chance e o treino (só desta loja)
@@ -2098,9 +2145,10 @@
         }
         break;
       }
+      case 'cafe': servirCafe(b.dataset.k); break;
       case 'dispensar': {
-        const k = b.dataset.k;
-        if (confirm(`Dispensar ${C.funcionarios[k].nome}? O valor da contratação não volta.`) && E.dismiss(s, k)) {
+        const k = b.dataset.k, inf = E.staffInfo(s, k);
+        if (confirm(`Dispensar ${C.funcionarios[k].nome}? O valor da contratação não volta${inf && inf.nivel > 1 ? ` e o nível ${inf.nivel} se perde` : ''}.`) && E.dismiss(s, k)) {
           aviso(`${C.funcionarios[k].nome} foi dispensado(a).`);
           salvar();
         }
@@ -2347,9 +2395,9 @@
     if (abaAtual === 'crescer') E.marcarCrescerVisto(s), a.crescer = false;
     if (amPendentes()) a.progresso = true;
     if (abaAtual === 'progresso') desenharAvisoProgresso();
-    for (const k of ['crescer', 'progresso', 'ajustes']) {
+    for (const k of ['crescer', 'equipe', 'progresso', 'ajustes']) {
       const p = document.querySelector(`#abas [data-aba="${k}"] .ponto`);
-      if (p) p.hidden = !a[k] || abaAtual === k && k !== 'progresso';
+      if (p) p.hidden = !a[k] || abaAtual === k && k !== 'progresso' && k !== 'equipe';
     }
   }
   function desenharMissaoPronta() {
@@ -2468,7 +2516,7 @@
     cena.atualizar({
       evento: evAtivo ? evAtivo.type : null,
       ramo: s.ramo,
-      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k] && !C.funcionarios[k].foraDaCena).map((k) => ({ papel: k, roupa: C.funcionarios[k].roupa })),
+      equipe: Object.keys(C.funcionarios).filter((k) => s.staff[k] && !C.funcionarios[k].foraDaCena).map((k) => ({ papel: k, roupa: C.funcionarios[k].roupa, cansado: !!(E.staffInfo(s, k) || {}).cansado })),
       prateleira: { itens: s.prateleira, capacidade: E.shelfCapacity(s), repondo: E.shelfRefiller(s) },
       frenesi: fr.status === 'ativo', upgradesTodos: s.upgrades,
       vendas: E.salesPerMin(s), clientesPorMin: E.clientsPerMin(s), crise: !!s.crisis, falida: s.bankrupt,
@@ -2485,6 +2533,7 @@
     desenharMeta();
     desenharMissoes();
     desenharEquipe();
+    avisarNiveis();
     desenharEvento();
     desenharEncomenda();
     desenharTalentos();

@@ -790,6 +790,17 @@
       }
       this.reposicionar();
     }
+    // Funcionário cansado debaixo do dedo (folga de 8 px), para dar o cafezinho
+    cansadoEm(x, y) {
+      const f = this.funcionarios.find((g) => {
+        if (!g.cansado) return false;
+        const r = g.el.getBoundingClientRect();
+        return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom;
+      });
+      return f ? f.papel : null;
+    }
+    cafezinho(p) { const f = this.papel(p); if (f) { f.bocejo = 6; f.pular(); f.emote('☕', 1600); } }
+    subiuNivel(p) { const f = this.papel(p); if (f) { f.pular(); f.emote('⭐', 1800); } }
     papel(p) { return this.funcionarios.find((f) => f.papel === p) || null; }
     // Quem atende o caixa: o Caixa, ou o dono se não houver
     quemCobra() { return this.papel('caixa') || this.funcionarios[0]; }
@@ -944,7 +955,17 @@
           return `<i class="${forma} ${novo}" style="--c:${ITENS[i % ITENS.length]}"></i>`;
         }).join('');
       }
-      if (info.equipe) this.definirEquipe(info.equipe);
+      if (info.equipe) {
+        this.definirEquipe(info.equipe);
+        info.equipe.forEach((e) => {
+          const f = this.papel(e.papel);
+          if (!f || !!f.cansado === !!e.cansado) return;
+          f.cansado = !!e.cansado;
+          f.vel = f.cansado ? 38 : 60;
+          f.el.classList.toggle('cansado', f.cansado);
+          f.bocejo = 0.5;
+        });
+      }
       // Divulgação: cartazes pendurados, alinhados
       const nCart = Math.min(5, u.divulgacao || 0);
       const cart = this.el.querySelector('.cartazes');
@@ -1117,7 +1138,10 @@
         }
       }
 
-      this.funcionarios.forEach((f) => f.passo(dt));
+      this.funcionarios.forEach((f) => {
+        f.passo(dt);
+        if (f.cansado && aberta && (f.bocejo -= dt) <= 0) { f.bocejo = 6 + Math.random() * 4; f.emote('🥱', 1500); }
+      });
       this.clientes.forEach((c) => c.passo(dt));
     }
 

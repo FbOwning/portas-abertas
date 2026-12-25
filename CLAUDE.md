@@ -182,7 +182,11 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   Causas achadas: efeitos invisíveis animando (chuva, nuvem, flash, portão) e `transform` animado em quem passa na rua, que separava em camadas tudo o que vinha depois.
   Regra nova: efeito desligado = `visibility: hidden` + `animation: none`; dentro de `.janela`/`.porta`, não animar transform/opacity. NÃO confirmado no aparelho ainda.
   Dá para ver as camadas com WebKitGTK (apt `gir1.2-webkit2-4.1` + xvfb, `/usr/bin/python3.12`, `set_draw_compositing_indicators`).
-- Números atuais: cache `portas-abertas-v75` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5.2` (`notas.js`), 461 testes.
+- Equipe com nível e cansaço (25/12, 7.6, branch `equipe-nivel`, item 4 da fila): `C.equipe` + `s.equipe[k] = { xp (min), energia, cafeEm }`; `staffRende` multiplica o bônus,
+  `staffRepoe` a velocidade do Estoquista, `trabalhou` soma xp e cansa, `darCafe`. Gerente e dono fora. Simulador: `SEM_CAFE=1` nunca dá café. Spec: 2026-12-25-equipe-nivel-cansaco.
+  `tests/sintaxe.test.js` confere a sintaxe de todos os .js (os testes não carregam ui.js nem scene.js).
+- Token do Supabase dando 401 desde 25/12: pedir um novo ao dono (barrinha) quando for consultar saves.
+- Números atuais: cache `portas-abertas-v76` (`sw.js`), `NOVIDADES = 33` (`ui.js`), versão `7.6` (`notas.js`), 481 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 

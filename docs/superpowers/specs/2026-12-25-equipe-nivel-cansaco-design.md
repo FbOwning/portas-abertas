@@ -8,7 +8,9 @@
 - Cansaço: **movimento cansa, café resolve** ✅ · folga de 3 min · só o Frenesi cansa.
 
 ## Nível (1 a 5, só na loja atual)
-- Cada nível soma 15% do bônus base da pessoa (nv 5 = +60%): Caixa 25% → 40% de clientes; Vendedora 25% → 40% de gasto; Estoquista 30% → 48% de vendas.
+- Cada nível soma 5% do bônus base da pessoa (nv 5 = +20%): Caixa 25% → 30% de clientes; Vendedora 25% → 30% de gasto; Estoquista 30% → 36% de vendas.
+  (O desenho aprovado dizia 15%; no simulador as lojas aceleravam bem mais de 5%, porque os três bônus se multiplicam. Medido com 10%: 7,5% mais rápido; com 5%: 3,8% a 4,6%.)
+- **Estoquista repõe 15% mais rápido por nível** (nv 5 = +60%), pedido do dono; cansado, metade da velocidade.
 - Experiência em "minutos de trabalho", para subir no mesmo ritmo em qualquer negócio: Caixa por cliente cobrado, Vendedora por cliente atendido (VIP vale 5),
   Estoquista por item reposto, cada um dividido pelo movimento normal da loja.
 - Para chegar aos níveis 2, 3, 4 e 5: 15, 45, 120 e 240 minutos no total (ponto de partida; o simulador ajusta). Fechado, conta 1/4 do tempo.

@@ -165,6 +165,7 @@ function jogar(seed) {
       if (s.bankrupt) { r.falencias++; s = E.restart(s, t); s.tutorialDone = true; continue; }
       if (rep.event === 'entrega' || (E.eventActive(s) && E.eventActive(s).type === 'entrega')) E.estoqueResult(s, 8);
       if (E.frenzyState(s).status === 'pronto') E.activateFrenzy(s);
+      if (E.darCafe && !process.env.SEM_CAFE && seg % 20 === 0) for (const k of CONFIG.equipe.quem) { const f = E.staffInfo(s, k); if (f && f.cansado) E.darCafe(s, k); } // SEM_CAFE=1: ninguém dá café
       if (PECA_ATIVO && E.pieceState && E.pieceState(s)) { // PECA=ativo: toca 80% das vezes e usa o poder
         const st = E.pieceState(s);
         if (st.pedindo && rng() < 0.8) { const tq = E.tapPiece(s); for (let i = 0; i < tq.clientesNovos; i++) cliente(); }
