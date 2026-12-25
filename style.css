@@ -230,7 +230,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .frenesi-btn.ativo .barra { background: linear-gradient(90deg, #ff9a3c, #ffd23c); }
 .frenesi-btn.ativo .txt { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .frenesi-btn:disabled { opacity: 1; }
-@keyframes chama { 50% { transform: scale(1.02); box-shadow: 0 6px 22px rgba(232, 131, 58, .7); } }
+@keyframes chama { 50% { transform: scale(1.025); } }
 .cena .faixa { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: #c8452f; color: #fff; text-align: center;
   font: 900 12px/22px system-ui; letter-spacing: .08em; transform: translateY(-100%); transition: transform .4s; }
 .cena.frenesi .faixa { transform: none; animation: pisca .6s steps(2) infinite; }
@@ -291,9 +291,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 /* Eventos na cena */
 .cena .ev-camada { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cena .ev-camada > * { opacity: 0; transition: opacity .8s; }
-.cena .chuva { position: absolute; inset: 0; background:
-  repeating-linear-gradient(105deg, transparent 0 14px, rgba(120, 150, 200, .45) 14px 15px);
-  background-size: 200% 200%; animation: chove .5s linear infinite; }
 @keyframes chove { to { background-position: -30px 60px; } }
 .cena .bandeirinhas { position: absolute; left: 0; right: 0; top: 0; height: 26px; background:
   conic-gradient(from 135deg at 50% 0, #e8833a 0 90deg, transparent 0) 0 0 / 24px 20px repeat-x,
@@ -438,7 +435,7 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .cena .passante.volta { animation-name: passa-volta; }
 @keyframes passa { to { left: calc(100% + 14px); } }
 @keyframes passa-volta { from { left: calc(100% + 14px); } to { left: -14px; } }
-@keyframes anda-passante { to { transform: translateY(-1px); } }
+@keyframes anda-passante { to { margin-top: -1px; } } /* não usar transform: ver "Camadas" no fim do arquivo */
 .cena .chuva-fora { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background:
   repeating-linear-gradient(105deg, transparent 0 6px, rgba(220, 235, 255, .7) 6px 7px); background-size: 200% 200%; animation: chove .45s linear infinite; }
 @keyframes chove { to { background-position: -14px 30px; } }
@@ -1561,7 +1558,6 @@ body.menos-animacao .cena .letreiro.vis-neon, body.menos-animacao .cena .sino .p
 .cena .pisca { position: absolute; left: 0; right: 0; top: 36px; height: 15px; z-index: 4; pointer-events: none; }
 .cena .pisca i { position: absolute; inset: 0; }
 .cena .pisca .fio { background: radial-gradient(ellipse 25px 10px at 24px 0, transparent 90%, #2b4a35 92% 99%, transparent) 0 0 / 48px 12px repeat-x; }
-.cena .pisca .luzes { filter: drop-shadow(0 0 2px rgba(255, 220, 120, .9)); }
 .cena .pisca .a { background: radial-gradient(circle at 8px 9px, #ff5147 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
   radial-gradient(circle at 40px 9px, #ffd54a 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
   radial-gradient(circle at 72px 11.5px, #4fc3f7 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x; animation: pisca-natal 1.8s ease-in-out infinite; }
@@ -1586,3 +1582,14 @@ body.menos-animacao .cena .pisca i, body.menos-animacao .cena .natal-chao .bolas
 .cena.ramo-bar .natal-chao .presentes { display: none; }
 .cena.natal.ramo-bar .na-mesa { left: 24px; }
 .evento-ativo.ev-natal { background: #1f6b3f; color: #fff6dc; }
+
+/* Camadas (iPhone): o Safari guarda cada pedaço animado numa camada de vídeo e, quando a memória acaba, elas somem e piscam.
+   - Efeito desligado fica escondido e parado (opacity 0 sozinho continua gastando).
+   - Dentro da janela e da porta, nada de transform/opacity animado: tudo o que vem depois na cena viraria camada também. */
+.cena .chuva-fora, .cena .flash, .cena .escuro, .cena .portao { visibility: hidden; }
+.cena:not(.ev-chuva) .chuva-fora, .cena:not(.em-crise) .nuvem { animation: none; }
+.cena .chuva-fora, .cena .escuro { transition: opacity .8s, visibility 0s .8s; }
+.cena .portao { transition: transform 1.2s cubic-bezier(.5,0,.3,1), visibility 0s 1.2s; }
+.cena.ev-chuva .chuva-fora, .cena.em-crise .escuro { visibility: visible; transition: opacity .8s, visibility 0s; }
+.cena.ev-influenciador .flash { visibility: visible; }
+.cena.falida .portao { visibility: visible; transition: transform 1.2s cubic-bezier(.5,0,.3,1), visibility 0s; }

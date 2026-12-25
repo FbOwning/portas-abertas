@@ -695,7 +695,7 @@
         <div class="toldo"><i class="neve-toldo"></i><div class="letreiro"><span></span></div></div>
         <div class="pisca"><i class="fio"></i><i class="luzes a"></i><i class="luzes b"></i></div>
         <div class="faixa">⚡ FRENESI DE OFERTAS ⚡</div>
-        <div class="ev-camada"><div class="chuva"></div><div class="bandeirinhas"></div><div class="flash"></div></div>
+        <div class="ev-camada"><div class="bandeirinhas"></div><div class="flash"></div></div>
         <div class="porta"><div class="vista"><div class="ceu-porta"><div class="estrelas"></div><i class="nuvemzinha n1"></i><i class="nuvemzinha n2"></i></div>
           <div class="predios"></div><div class="calcada"></div><div class="passantes"></div><div class="chuva-fora"></div></div>
           <div class="sininho">🔔</div><div class="folha"><div class="vidro"><i class="reflexo"></i></div><div class="placa">ABERTO</div><div class="guirlanda">${GUIRLANDA}</div><i class="macaneta"></i></div></div>

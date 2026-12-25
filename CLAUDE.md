@@ -178,7 +178,11 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Natal com bônus (25/12, 7.5.1): `temaNatal.clientesEVendas` 1,25 só em `salesPerMin`/`clientsPerMin` (não em `baseSalesPerMin`, então preços e renda das filiais não mudam);
   o tempo fora corta o trecho na virada. Conquista exclusiva `secretas.natal2026` (`exclusiva: true`: só aparece para quem ganhou). Outro ano = criar outra conquista e trocar
   as datas e `temaNatal.conquista`; nunca apagar `natal2026`.
-- Números atuais: cache `portas-abertas-v74` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5.1` (`notas.js`), 461 testes.
+- Camadas no iPhone (25/12, 7.5.2): vídeo do dono mostrou parede, prateleira, porta e botão sumindo e piscando depois de muito tempo (memória de vídeo do Safari).
+  Causas achadas: efeitos invisíveis animando (chuva, nuvem, flash, portão) e `transform` animado em quem passa na rua, que separava em camadas tudo o que vinha depois.
+  Regra nova: efeito desligado = `visibility: hidden` + `animation: none`; dentro de `.janela`/`.porta`, não animar transform/opacity. NÃO confirmado no aparelho ainda.
+  Dá para ver as camadas com WebKitGTK (apt `gir1.2-webkit2-4.1` + xvfb, `/usr/bin/python3.12`, `set_draw_compositing_indicators`).
+- Números atuais: cache `portas-abertas-v75` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5.2` (`notas.js`), 461 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 

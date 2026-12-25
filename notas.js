@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.5.2', data: '2026-12-25', icone: '📱', titulo: 'Loja mais leve no iPhone',
+      resumo: 'Partes da loja podiam sumir e piscar no iPhone depois de um tempo jogando.',
+      itens: [
+        ['correcao', 'A cena usa <b>menos memória de vídeo</b>: a chuva, a nuvem da crise e outros efeitos ficavam ligados mesmo sem aparecer. Agora só ligam na hora certa.'],
+        ['correcao', 'O pessoal que passa na rua não obriga mais o iPhone a redesenhar a janela e a porta em pedaços separados.'],
+      ],
+    },
+    {
       versao: '7.5.1', data: '2026-12-25', icone: '🎁', titulo: 'Presente de Natal',
       resumo: 'Bônus em todas as lojas até domingo e uma conquista exclusiva para quem jogar no Natal.',
       itens: [
