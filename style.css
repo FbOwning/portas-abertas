@@ -1585,3 +1585,4 @@ body.menos-animacao .cena .pisca i, body.menos-animacao .cena .natal-chao .bolas
 .cena.ramo-bar .natal-chao { left: calc(4% + 14px); bottom: 32px; transform: scale(.5); transform-origin: left bottom; }
 .cena.ramo-bar .natal-chao .presentes { display: none; }
 .cena.natal.ramo-bar .na-mesa { left: 24px; }
+.evento-ativo.ev-natal { background: #1f6b3f; color: #fff6dc; }

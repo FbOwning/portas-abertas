@@ -508,16 +508,17 @@
       return v[Math.max(0, Math.min(v.length - 1, i))];
     }
 
-    function salesPerMin(s) {
+    // t: instante da conta (o tempo fora do jogo anda em trechos com s.lastTick parado)
+    function salesPerMin(s, t = s.lastTick) {
       const cut = Math.min(1, s.problems.length * C.problemas.quedaVendasPorPendente);
       const mens = (C.ramos[s.ramo] || C.ramos.loja).mensalidades || 0; // Academia: essa parte não cai com pendências
       const rival = rivalAberto(s) ? 1 - C.concorrente.roubaClientes : 1; // o rival leva o movimento, aberto ou fechado
-      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut)) * rival * multBoost(s, 'panfletagem');
+      return baseSalesPerMin(s) * (mens + (1 - mens) * (1 - cut)) * rival * multBoost(s, 'panfletagem') * multNatal(t);
     }
     // Parte das vendas que vai para a dívida do empréstimo (por minuto)
-    function debtPerMin(s) {
+    function debtPerMin(s, t = s.lastTick) {
       if (!(s.divida > 0)) return 0;
-      return salesPerMin(s) * (C.crise.acoes.emprestimo.divida.parteDasVendas + bonus(s, 'dividaMaisRapida'));
+      return salesPerMin(s, t) * (C.crise.acoes.emprestimo.divida.parteDasVendas + bonus(s, 'dividaMaisRapida'));
     }
 
     // ---------- Clientes ----------
@@ -531,7 +532,7 @@
     function clientsPerMin(s) {
       if (s.crisis || s.bankrupt) return 0;
       return baseClientsPerMin(s) * frenzyMult(s, C.frenesi.multiplicadorClientes) * (eventEffect(s, 'clientes') || 1)
-        * pieceMult(s, 'clientes') * multBoost(s, 'panfletagem');
+        * pieceMult(s, 'clientes') * multBoost(s, 'panfletagem') * multNatal(s.lastTick);
     }
 
     // ---------- Eventos ----------
@@ -570,6 +571,14 @@
       const t = C.temaNatal; if (!t) return false;
       const dia = ([a, m, x]) => new Date(a, m - 1, x).getTime();
       return d.getTime() >= dia(t.de) && d.getTime() < dia(t.ate);
+    }
+    const multNatal = (t) => (temaNatal(new Date(t)) ? C.temaNatal.clientesEVendas || 1 : 1);
+    const natalAcabaEm = (t) => { const [a, m, x] = C.temaNatal.ate; return new Date(a, m - 1, x).getTime() - t; };
+    // Virada do Natal (começo ou fim) depois de t: o tempo fora corta o trecho ali
+    function proximaViradaNatal(t) {
+      if (!C.temaNatal) return Infinity;
+      const v = [C.temaNatal.de, C.temaNatal.ate].map(([a, m, x]) => new Date(a, m - 1, x).getTime()).filter((x) => x > t);
+      return v.length ? v[0] : Infinity;
     }
     // Datas reais (hora do aparelho): o bônus da data especial aumenta
     function realSpecialDate(d) {
@@ -897,15 +906,15 @@
       }
     }
 
-    function expensesPerMin(s) {
+    function expensesPerMin(s, t = s.lastTick) {
       const red = bonus(s, 'reducaoDespesas') + nivelEfeito(s, 'contador', 'menosDespesas');
       const fixa = (C.despesasPorMinuto + staffEffect(s, 'salarioPorMinuto')) * Math.pow(storeSize(s), C.despesa.aluguelExpoente) * ramoMod(s, 'despesas');
-      return (fixa + taxPerMin(s)) * Math.max(0.1, 1 - red);
+      return (fixa + taxPerMin(s, t)) * Math.max(0.1, 1 - red);
     }
     // Impostos e taxas: parte das vendas da loja atual (não da rede), da 3ª loja em diante
-    function taxPerMin(s) {
+    function taxPerMin(s, t = s.lastTick) {
       if ((s.wins || 0) < C.despesa.impostoAPartirDeWins) return 0;
-      return salesPerMin(s) * C.despesa.imposto;
+      return salesPerMin(s, t) * C.despesa.imposto;
     }
 
     function maxOfflineHours(s) {
@@ -1280,14 +1289,14 @@
       const end = s.lastTick + sim;
 
       while (t < end) {
-        const debt = debtPerMin(s);
+        const debt = debtPerMin(s, t);
         // a dívida acaba no meio do trecho: corta o trecho ali
         const fimDivida = debt > 0 ? t + (s.divida / debt) * MIN : Infinity;
         const fimRival = rivalAberto(s) ? s.rival.ate : Infinity; // o rival desiste no meio do trecho
         const fimGerente = report.offline ? proximaAcaoGerente(s, saiuEm) : Infinity; // o gerente atende no meio do trecho
-        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)), Math.max(t, fimRival), Math.max(t, fimGerente));
+        const segEnd = Math.min(end, s.nextProblemAt, Math.max(t, fimDivida), Math.max(t, proximaVoltaCobrador(s)), Math.max(t, fimRival), Math.max(t, fimGerente), proximaViradaNatal(t));
         const mins = (segEnd - t) / MIN;
-        const daLoja = salesPerMin(s), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s), net = sales - exp - debt;
+        const daLoja = salesPerMin(s, t), sales = daLoja + networkPerMin(s), exp = expensesPerMin(s, t), net = sales - exp - debt;
 
         if (net < 0 && s.cash + net * mins <= 0) { // caixa zera no meio do trecho
           const minsToZero = Math.max(0, s.cash / -net);
@@ -1787,6 +1796,7 @@
         semCrise: () => (st.vendasSemCrise || 0) >= S.semCrise.meta,
         vipDuplo: () => !!st.vipDuplo,
       };
+      if (C.temaNatal && C.temaNatal.conquista) test[C.temaNatal.conquista] = () => temaNatal(new Date(s.lastTick));
       s.secretas = s.secretas || {};
       for (const k of Object.keys(S)) if (!s.secretas[k] && test[k] && test[k]()) { s.secretas[k] = true; novas.push(k); }
       return novas;
@@ -2114,7 +2124,7 @@
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,
       shelfCapacity, shelfTake, shelfTakeMany, takeForCustomer, shelfRestock,
-      pickEvent, temaNatal, realSpecialDate, realFlowerDate, makeSpecialEvent,
+      pickEvent, temaNatal, natalAcabaEm, realSpecialDate, realFlowerDate, makeSpecialEvent,
       pieceOf, pieceState, pieceIntervalRange, upgradesForRamo, bestUpgrade, setRapidoModo, avisosAbas, marcarConquistasVistas, marcarCrescerVisto,
       checkSeries, seriesProgress, visualGanho, visualAtual, setVisual, visualNovos, marcarVisualVisto, visualEspeciais, checkSecretas, petCarinho, registrarVipDuplo, titulos, setTitulo, tituloAtual, petBloqueados, petGanho, checkCrisis, openProfitPerMin, tapPiece, activatePiecePower, itemsForNextCustomer, spendMultiplier, shelfRefiller, setShelfWorking,
       ramoHourFactor, ramoDayFactor, ramoHourBand, isPeakHour, eventEffect, problemInterval, frenzyClientsMultiplier,

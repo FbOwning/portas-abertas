@@ -111,3 +111,25 @@ test('Natal: enfeites de 24/12 até a virada de domingo para segunda (7.5)', () 
   assert.equal(E.temaNatal(new Date(2026, 11, 28, 0, 0, 0)), false);
   assert.equal(E.temaNatal(new Date(2027, 11, 25)), false);
 });
+
+const NATAL = new Date(2026, 11, 26, 12).getTime(), FIM = new Date(2026, 11, 28).getTime();
+const lojaEm = (t) => { const E = createEngine(CONFIG, () => 0.5), s = E.newGame(t); s.cash = 1e6; s.nextProblemAt = s.nextEventAt = s.nextOrderAt = t + 1e12; return { E, s }; };
+test('Natal: +25% de clientes e vendas só durante o evento, sem mexer na base dos preços (7.5.1)', () => {
+  const { E, s } = lojaEm(NATAL), d = lojaEm(FIM);
+  assert.ok(Math.abs(E.salesPerMin(s) / E.salesPerMin(d.s) - 1.25) < 1e-9);
+  assert.ok(Math.abs(E.clientsPerMin(s) / E.clientsPerMin(d.s) - 1.25) < 1e-9);
+  assert.equal(E.baseSalesPerMin(s), E.baseSalesPerMin(d.s));
+});
+test('Natal: tempo fora que passa da virada só leva o bônus até ela (7.5.1)', () => {
+  const H = 3600000, vendas = (t) => { const { E, s } = lojaEm(t); return E.advance(s, t + 2 * H).sales; };
+  const normal = vendas(FIM + H);
+  assert.ok(Math.abs(vendas(FIM - 5 * H) / normal - 1.25) < 1e-6);
+  assert.ok(Math.abs(vendas(FIM - H) / normal - 1.125) < 1e-6);
+});
+test('Natal: conquista exclusiva só para quem joga nos dias, e fica depois (7.5.1)', () => {
+  const { E, s } = lojaEm(NATAL);
+  assert.deepEqual(E.checkSecretas(s), ['natal2026']); assert.deepEqual(E.checkSecretas(s), []);
+  assert.ok(E.titulos(s).some((t) => t.nome === 'Espírito natalino'));
+  const r = E.deserialize(E.serialize(s), FIM + 1); assert.equal(r.secretas.natal2026, true);
+  const d = lojaEm(FIM); assert.deepEqual(d.E.checkSecretas(d.s), []);
+});

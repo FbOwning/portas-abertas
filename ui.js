@@ -1130,7 +1130,17 @@
   }
 
   // ---------- Evento ativo ----------
+  // Faixa do Natal: fica à parte, porque o bônus soma com os eventos da loja
+  function desenharNatal() {
+    const on = E.temaNatal(new Date(s.lastTick)) && !s.crisis && !s.bankrupt, el = $('natalAtivo');
+    el.hidden = !on;
+    if (!on) return;
+    const h = Math.ceil(E.natalAcabaEm(s.lastTick) / 3600000);
+    const txt = `🎄 Natal: +${pct(C.temaNatal.clientesEVendas - 1)} de clientes e vendas ·\u00a0${h > 24 ? `${Math.floor(h / 24)}d\u00a0${h % 24}h` : `${h}h`}`;
+    if (el.textContent !== txt) el.textContent = txt;
+  }
   function desenharEvento() {
+    desenharNatal();
     const e = E.eventActive(s);
     const el = $('eventoAtivo');
     const pico = !e && !s.crisis && !s.bankrupt && E.isPeakHour(s);
@@ -2362,16 +2372,18 @@
 
   // Séries e secretas (4a): um aviso só por checagem, mesmo quando várias caem de uma vez
   function checarConquistasNovas() {
-    const novas = E.checkSeries(s), secretas = E.checkSecretas(s);
+    const novas = E.checkSeries(s), ganhas = E.checkSecretas(s);
+    const secretas = ganhas.filter((k) => !C.secretas[k].exclusiva), exclusivas = ganhas.filter((k) => C.secretas[k].exclusiva);
     const total = novas.length + secretas.length;
-    if (!total) return;
+    if (!total && !exclusivas.length) return;
+    for (const k of exclusivas) aviso(`${C.secretas[k].icone} Conquista exclusiva: ${C.secretas[k].nome}! · título "${C.secretas[k].titulo}"`, 'ouro');
     const MED = ['', '🥉', '🥈', '🥇'];
     if (total === 1 && novas.length) {
       const n = novas[0], se = C.series[n.serie];
       const premio = n.premio.dinheiro ? `+${R$int(n.premio.dinheiro)}` : n.premio.estrelas ? `+${n.premio.estrelas} ⭐` : `título "${n.premio.titulo}"${n.premio.pet ? ` + pet ${C.pets.tipos[n.premio.pet].nome}!` : ''}`;
       aviso(`${MED[n.nivel]} ${se.nome} · ${premio}`, 'ouro');
     } else if (total === 1) aviso(`❓ Conquista secreta: ${C.secretas[secretas[0]].nome}! · título "${C.secretas[secretas[0]].titulo}"`, 'ouro');
-    else {
+    else if (total) {
       const din = novas.reduce((a, n) => a + (n.premio.dinheiro || 0), 0), est = novas.reduce((a, n) => a + (n.premio.estrelas || 0), 0);
       aviso(`🏆 ${total} conquistas novas!${din ? ` +${R$int(din)}` : ''}${est ? ` +${est} ⭐` : ''} Veja em ⭐ Progresso.`, 'ouro');
     }
@@ -2615,11 +2627,16 @@
   };
   function htmlConquistas() {
     const MED = ['🥉', '🥈', '🥇'];
-    const ks = Object.keys(C.conquistas), seriesK = Object.keys(C.series), secK = Object.keys(C.secretas);
-    const total = ks.length + seriesK.length * 3 + secK.length;
-    const ganhas = ks.filter((k) => s.achievements[k]).length + seriesK.reduce((a, k) => a + ((s.series || {})[k] || 0), 0) + secK.filter((k) => (s.secretas || {})[k]).length;
+    const ks = Object.keys(C.conquistas), seriesK = Object.keys(C.series), secK = Object.keys(C.secretas).filter((k) => !C.secretas[k].exclusiva);
+    const exclK = Object.keys(C.secretas).filter((k) => C.secretas[k].exclusiva && (s.secretas || {})[k]); // só quem ganhou vê
+    const total = ks.length + seriesK.length * 3 + secK.length + exclK.length;
+    const ganhas = ks.filter((k) => s.achievements[k]).length + seriesK.reduce((a, k) => a + ((s.series || {})[k] || 0), 0) + secK.filter((k) => (s.secretas || {})[k]).length + exclK.length;
     $('contConq').textContent = `${ganhas}/${total}`;
-    let h = '';
+    let h = exclK.length ? '<h3 class="cat-conq">Exclusivas</h3>' : '';
+    for (const k of exclK) {
+      const c = C.secretas[k];
+      h += `<div class="cartao conq on"><div class="emoji">${c.icone}</div><div class="info"><div class="titulo">${c.nome}</div><div class="sub">${c.descricao} · título "${c.titulo}"</div></div></div>`;
+    }
     const cats = [...new Set(seriesK.map((k) => C.series[k].categoria))];
     for (const cat of cats) {
       h += `<h3 class="cat-conq">${cat}</h3>`;
@@ -2653,7 +2670,7 @@
   function mostrarTitulos() {
     const t = E.titulos(s);
     abrir('titulos', `<h3>🏷️ Título</h3>
-      <p class="dica" style="margin-top:0">Os títulos vêm do 🥇 ouro das séries e das conquistas secretas. O escolhido aparece no topo, ao lado do nome da loja.</p>
+      <p class="dica" style="margin-top:0">Os títulos vêm do 🥇 ouro das séries e das conquistas secretas ou exclusivas. O escolhido aparece no topo, ao lado do nome da loja.</p>
       <div class="pet-grade">${[{ id: '', nome: 'Sem título' }, ...t].map((x) => `<button class="pet-op ${s.settings.titulo === x.id ? 'ativo' : ''}" data-acao="titulo-escolher" data-id="${x.id}"><span>${esc(x.nome)}</span></button>`).join('')}</div>
       ${t.length ? '' : '<p class="dica">Você ainda não tem títulos. Complete uma série até o 🥇 ouro!</p>'}
       <button class="btn grande" data-acao="fechar">Fechar</button>`);

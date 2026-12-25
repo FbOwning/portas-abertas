@@ -27,8 +27,9 @@
       seguro:      { icone: '🛡️', nome: 'Seguro da loja', minutos: 30, custoMin: 25 },
     },
     boostPrecoSobe: 1.5, // cada compra do mesmo boost na loja deixa o próximo mais caro
-    // Enfeites de Natal em todas as cenas (só visual), na hora do aparelho: [ano, mês, dia]. "ate" já é o 1º dia sem enfeite.
-    temaNatal: { de: [2026, 12, 24], ate: [2026, 12, 28] },
+    // Enfeites de Natal em todas as cenas na hora do aparelho: [ano, mês, dia]. "ate" já é o 1º dia sem enfeite.
+    // clientesEVendas: bônus enquanto dura; conquista: exclusiva de quem abrir o jogo nesses dias (outro ano = outra conquista em "secretas").
+    temaNatal: { de: [2026, 12, 24], ate: [2026, 12, 28], clientesEVendas: 1.25, conquista: 'natal2026' },
     // Botão ⭐ melhor: Megafone e melhoria da peça não entram na conta do lucro; são sugeridos quando custam até isto da próxima evolução
     rapidoApoio: 0.10,
     melhoriasEstrela: { fator: 0.5, multiplicadorCusto: 2.2 },
@@ -825,6 +826,8 @@
       maratona:      { nome: 'Compra compulsiva',   icone: '🛍️', descricao: 'Comprar 10 evoluções em 1 minuto', titulo: 'Gastador' },
       semCrise:      { nome: 'Gestão de ouro',      icone: '🧘', descricao: 'Vender 3 lojas seguidas sem crise', titulo: 'Gestor zen', meta: 3 },
       vipDuplo:      { nome: 'Noite de gala',       icone: '🥂', descricao: 'Ter 2 VIPs na loja ao mesmo tempo', titulo: 'Anfitrião de gala' },
+      // exclusiva: só aparece durante o evento ou para quem ganhou
+      natal2026:     { nome: 'Natal de 2026', icone: '🎄', descricao: 'Jogar com a loja enfeitada no Natal de 2026', titulo: 'Espírito natalino', exclusiva: true },
     },
 
     conquistas: {

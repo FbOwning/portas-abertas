@@ -4,6 +4,14 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.5.1', data: '2026-12-25', icone: '🎁', titulo: 'Presente de Natal',
+      resumo: 'Bônus em todas as lojas até domingo e uma conquista exclusiva para quem jogar no Natal.',
+      itens: [
+        ['novo', '🎄 <b>+25% de clientes e vendas</b> até a virada de domingo (27/12) para segunda, com o jogo aberto ou fechado. Soma com eventos, Frenesi e boosts, e não muda o preço de nada.'],
+        ['novo', '🏆 Conquista exclusiva <b>Natal de 2026</b>: é só abrir o jogo até domingo. Ela dá o título <b>Espírito natalino</b>, fica para sempre e não volta depois.'],
+      ],
+    },
+    {
       versao: '7.5', data: '2026-12-24', icone: '🎄', titulo: 'Natal nas lojas',
       resumo: 'Todas as lojas estão enfeitadas para o Natal, até domingo, 27 de dezembro.',
       itens: [

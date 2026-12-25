@@ -175,7 +175,10 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   evolução; antes, com os ⭐ sem fim, nunca apareciam.
 - Natal (24/12, 7.5): enfeites só visuais em todas as cenas, de `temaNatal.de` até `temaNatal.ate` (28/12 00:00, hora do aparelho). `E.temaNatal(data)` decide,
   `Cena.relogio()` liga a classe `.cena.natal` e o CSS esconde tudo fora dela. No próximo ano basta trocar as datas em config.js.
-- Números atuais: cache `portas-abertas-v73` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5` (`notas.js`), 458 testes.
+- Natal com bônus (25/12, 7.5.1): `temaNatal.clientesEVendas` 1,25 só em `salesPerMin`/`clientsPerMin` (não em `baseSalesPerMin`, então preços e renda das filiais não mudam);
+  o tempo fora corta o trecho na virada. Conquista exclusiva `secretas.natal2026` (`exclusiva: true`: só aparece para quem ganhou). Outro ano = criar outra conquista e trocar
+  as datas e `temaNatal.conquista`; nunca apagar `natal2026`.
+- Números atuais: cache `portas-abertas-v74` (`sw.js`), `NOVIDADES = 32` (`ui.js`), versão `7.5.1` (`notas.js`), 461 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
