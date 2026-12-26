@@ -81,7 +81,7 @@ cartão antigo das peças nas novidades; caixa pisca até 1 s depois da entrega 
    docs/superpowers/specs/2026-12-12-atualizacao-5-design.md. **5a publicada em 14/12 e 5b publicada em 15/12** (o Shopping ganhou o 📺 Telão de anúncio no lugar da escada rolante). Depois da 5: rebalanceamento geral (**bugs pequenos corrigidos em 17/12**: caixa enorme cabe na tela, bolinha da Crescer só com evolução nova, som do iPhone após ligação; Pet shop já cumpre 98% das encomendas com sessões longas. **Conquistas antigas espalhadas pela 1ª semana em 17/12**: metas maiores, bônus iguais. **Resistências crescendo aos poucos em 17/12** (3% mais perto dos 50% a cada punição; Casca grossa pede 40%; ninguém perde). **Minigames e Lábia em 17/12** (Lábia +5%/nível; fiscal 25% por papel, teto 85%; boleto 100% só na perfeita). Rebalanceamento geral concluído).
 Depois: Shopping ✅, concorrente ✅ (17/12), save na nuvem ✅ (18/12), 🍺 Bar ✅ (18/12).
 **Ordem nova (definida pelo dono em 18/12):** 1 🍺 Bar ✅ · 2 decoração + personalização do dono ✅ (6.10, 20/12) · 3 jogar com amigos ✅ (7.0, 21/12) ·
-4 funcionários com nível e cansaço · 5 clientes fixos com nome + álbum · 6 equilíbrio pelos saves da nuvem. Depois: PA2.
+4 funcionários com nível e cansaço ✅ (7.6, 25/12) · 5 clientes fixos com nome + álbum · 6 equilíbrio pelos saves da nuvem. Depois: PA2.
 Formulário lido em 09/12: ordem mantida (resumo na seção 0).
 
 
