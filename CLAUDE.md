@@ -188,6 +188,8 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Contagem anônima (27/12, 7.7, branch `contagem-anonima`): `contagem.js` + `docs/nuvem/contagem.sql` (tabela só com totais + função `contar`), consulta do dono em `docs/nuvem/ver-contagem.sql`,
   teste em `tools/testar-contagem.sql`. Links: `?de=tiktok|instagram|grupo|amigo`. Em localhost e robô não conta (teste: `window.__contagemTeste`). Mudou o que envia = mudar a política ANTES.
   SQL colado pelo dono e conferido em 27/12. O token do Supabase de 27/12 é só de leitura (não cria tabela nem edita save): SQL novo quem cola é o dono.
+- Vídeo "criei-um-jogo" (27/12, para atrair gente nova): o dono NÃO quer aparecer nem usar a própria voz; só cenas do jogo + narração gerada. `narracao.py` agora
+  tenta de novo quando o serviço de voz cai e apara o silêncio das falas. `gravador.js` precisa da pasta com caminho completo. Faltam os roteiros 1 (caloteiro) e 2 (lojinha ao shopping).
 - Números atuais: cache `portas-abertas-v77` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7` (`notas.js`), 492 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).

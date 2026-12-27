@@ -1,0 +1,32 @@
+{
+ "video": "criei-um-jogo",
+ "titulo": "Eu criei um jogo e preciso de ajuda",
+ "legenda_tiktok": "Pode ser sincero, eu aguento 😅 O que você mudaria? Grátis, abre no navegador: link na bio. #jogoindie #gamedev #indiedev #jogodecelular #devbrasil",
+ "falas": [
+  { "id": "f01", "momento": "abertura: loja aberta, zoom", "emocao": "dramático",
+    "tela": "Eu criei um jogo 🎮", "sub": "e preciso de ajuda", "cor": "#d9534f", "corSub": "#1f3b2d", "efeitos": ["zoom"], "posicao": "rodape",
+    "fala": "Eu criei um jogo... e preciso da sua ajuda!" },
+  { "id": "f02", "momento": "compra evoluções na lojinha", "emocao": "neutro",
+    "tela": "Você cuida de uma loja 🏪", "sub": "bem brasileira", "cor": "#3c9d77", "corSub": "#ee8a1f", "posicao": "rodape",
+    "fala": "Você cuida de uma lojinha. Só que no Brasil, né?" },
+  { "id": "f03", "momento": "minigame de negociar o boleto", "emocao": "urgente",
+    "tela": "Tem boleto 🧾", "cor": "#d9534f", "posicao": "topo",
+    "fala": "Então tem boleto vencendo, pra você negociar..." },
+  { "id": "f04", "momento": "minigame de cobrar o caloteiro", "emocao": "engraçado",
+    "tela": "E caloteiro 🏃", "cor": "#7a4fb5", "posicao": "topo",
+    "fala": "e tem cliente que leva tudo, e sai sem pagar!" },
+  { "id": "f05", "momento": "frenesi, loja lotada", "emocao": "empolgado",
+    "tela": "Mas quando lota... ⚡", "cor": "#ee8a1f", "efeitos": ["flash", "treme"], "posicao": "rodape",
+    "fala": "Mas quando a loja lota... aí vale a pena!" },
+  { "id": "f06", "momento": "shopping", "emocao": "empolgado",
+    "tela": "Da lojinha ao shopping 🏬", "cor": "#2f6fb5", "efeitos": ["flash"], "posicao": "rodape",
+    "fala": "E dá pra crescer, até virar dono de shopping!" },
+  { "id": "f07", "momento": "bar", "emocao": "engraçado",
+    "tela": "Meus amigos já jogaram", "sub": "mas amigo é bonzinho 😅", "cor": "#1f3b2d", "corSub": "#ee8a1f", "posicao": "rodape",
+    "fala": "Meus amigos já jogaram. Mas amigo é bonzinho demais, né?" },
+  { "id": "f08", "momento": "tela final", "emocao": "empolgado",
+    "tela": "Joga 5 minutos e comenta",
+    "final": "<div class=\"ico\">🏪</div><div class=\"t\">Joga 5 minutos</div><div class=\"s\">e comenta aqui 👇</div><div class=\"c\">Portas Abertas · grátis<br>🔗 link na bio</div>",
+    "fala": "Então joga cinco minutinhos, e me conta a verdade! É grátis, link na bio." }
+ ]
+}

@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 # ---------------- Configuração ----------------
@@ -110,6 +111,16 @@ def gerar_voz(texto, emocao="neutro", saida=None):
     return saida
 
 
+def aparar(caminho):
+    """Tira o silêncio que o motor deixa no começo e no fim da fala (chegava a 1 s e deixava o vídeo arrastado)."""
+    corte = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05"
+    novo = caminho + ".aparado.mp3"
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", caminho, "-af", f"{corte},areverse,{corte},areverse",
+                        "-b:a", "96k", novo], capture_output=True)
+    if r.returncode == 0 and os.path.getsize(novo) > 0:
+        os.replace(novo, caminho)
+
+
 def duracao(caminho):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", caminho],
                          capture_output=True, text=True, check=True).stdout.strip()
@@ -131,7 +142,15 @@ def gerar_roteiro(roteiro_json, pasta):
         arq = os.path.join(pasta, f"{f['id']}.mp3")
         if not sem_audio:
             try:
-                gerar_voz(f["fala"], f.get("emocao"), arq)
+                for tentativa in range(4):  # o serviço às vezes fecha a conexão: espera e tenta de novo
+                    try:
+                        gerar_voz(f["fala"], f.get("emocao"), arq)
+                        break
+                    except Exception:
+                        if tentativa == 3:
+                            raise
+                        time.sleep(3 * (tentativa + 1))
+                aparar(arq)
                 duracoes[f["id"]] = round(duracao(arq), 3)
                 continue
             except Exception as e:  # voz indisponível, sem rede, sem chave...
