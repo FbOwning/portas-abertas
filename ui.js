@@ -121,9 +121,10 @@
   }
 
   // ---------- Carregar / salvar ----------
-  let s;
+  let s, tinhaSave = false;
   try {
     const raw = localStorage.getItem(SAVE_KEY);
+    tinhaSave = !!raw;
     s = raw ? E.deserialize(raw, Date.now()) : E.newGame(Date.now());
   } catch (e) {
     s = E.newGame(Date.now());
@@ -707,7 +708,7 @@
   }
 
   // ---------- Novidades da atualização (só para quem já jogava) ----------
-  const NOVIDADES = 33;
+  const NOVIDADES = 34;
   const TALENTOS_4B = `<div class="novidade"><b>☕ Cafeteria, 🎮 Loja de games e talentos novos</b><span>Dois ramos novos!
     A <b>Cafeteria</b> (libera com 4 lojas vendidas) lota de manhã e é a única que <b>ganha clientes na Chuva</b>; a Máquina de espresso faz entrar 2 clientes de uma vez.
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
@@ -757,6 +758,7 @@
     Toque na <b>Chopeira</b> ("Chope gelado!"), ligue o <b>🍻 Happy hour</b> e aproveite o <b>⚽ Jogo do Brasil na TV</b>. E cuidado com a <b>📒 conta pendurada</b>: ache o nome do freguês no caderninho para ele pagar!</span></div>`;
   const RAMOS_5B = `<div class="novidade"><b>🏬 5 negócios novos</b><span>Depois da Loja de games, um novo a cada loja vendida:
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
+  const CONTAGEM_77 = `<div class="novidade"><b>📊 Contagem anônima</b><span>O jogo passa a contar <b>quantas pessoas voltam</b> a cada dia, <b>sem identificar ninguém</b>: não vai nome, e-mail nem save. Isso ajuda a decidir o que melhorar. Dá para desligar em ⚙️ Ajustes, e a <a href="privacidade.html">política de privacidade</a> explica tudo.</span></div>`;
   const EQUIPE_76 = `<div class="novidade"><b>👥 Equipe com nível e cansaço</b><span>Caixa, Vendedora e Estoquista agora <b>sobem até o nível 5 trabalhando</b>, até com o jogo fechado (mais devagar), e rendem mais. Com muito movimento eles <b>cansam</b> 🥱 e rendem metade: toque neles na loja, ou em 👥 Equipe, para dar um ☕ <b>cafezinho de graça</b>.</span></div>`;
   const GERENTE_69 = `<div class="novidade"><b>🧑‍💼 Gerente</b><span>Depois de vender a 1ª loja, contrate o <b>Gerente</b> na aba 👥 Equipe. Ele cuida da loja quando o jogo está fechado:
     cada problema pendente ele negocia (−50%) ou paga cheio, e <b>boleto nunca chega a protestar</b>. Começa com 20% de chance de negociar; o botão 🎓 treina até 50%. Ele e o treino valem na loja atual: na próxima loja, contrate e treine de novo. Ideia do jogador Dã!</span></div>`;
@@ -790,7 +792,7 @@
     s.settings.novidades = NOVIDADES;
     salvar();
     if (antes >= 2) { // já viu a atualização grande: só o que é novo agora
-      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 33 ? EQUIPE_76 : ''}${antes < 32 ? AMIGOS_70 : ''}${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
+      abrir('novidades', `<h3>🆕 Novidades no jogo!</h3>${antes < 34 ? CONTAGEM_77 : ''}${antes < 33 ? EQUIPE_76 : ''}${antes < 32 ? AMIGOS_70 : ''}${antes < 31 ? PERSONALIZAR_63 : ''}${antes < 30 ? GERENTE_69 : ''}${antes < 29 ? ESTRELA_68 : ''}${antes < 28 ? BAR_62 : ''}${conviteAgora ? NUVEM_6 : ''}${antes < 26 ? NOTAS_PAGINA : ''}${antes < 25 ? CONTADORES : ''}${antes < 24 ? RITMO_PORTA : ''}${antes < 23 ? VENDA_DIVIDA : ''}${antes < 22 ? CONCORRENTE : ''}${antes < 21 ? MINIGAMES_TETO : ''}${antes < 20 ? RESIST_CURVA : ''}${antes < 19 ? CONQ_SEMANA : ''}${antes < 18 ? RAMOS_5B : ''}${antes < 18 ? AGIOTA_5B : ''}${antes < 17 ? DINHEIRO_5A : ''}${antes < 16 ? PRESENTE_SEMANAS : ''}${s.alfa && antes < 16 ? FAISCA_RAPIDO : ''}${antes < 15 ? TALENTOS_4B : ''}${antes < 14 ? CONQ_4A : ''}${antes < 13 ? ABAS : ''}${antes < 12 ? SONS_BOTAO : ''}${antes < 11 ? RAMOS_3B : ''}${s.alfa && antes < 10 ? FAISCA_ALFA : ''}${antes < 10 ? PETS_3A : ''}${antes < 9 ? PECAS_2B : ''}${antes < 8 ? PECAS : ''}${antes < 7 ? DUVIDAS : ''}${antes < 6 ? EQUILIBRIO : ''}${antes < 5 ? NOME_DADO : ''}${antes < 4 ? LOJA_VIVA : ''}${antes < 3 ? RAMOS_NOVOS : ''}${linkNotas('claro')}<button class="btn grande" data-acao="fechar">Bora!</button>`, { classe: 'novidades' });
       return;
     }
     abrir('novidades', `
@@ -888,7 +890,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${EQUIPE_76}${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${CONTAGEM_77}${EQUIPE_76}${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1353,14 +1355,14 @@
     ['abas', 'loja', 'Aqui embaixo ficam as <b>abas</b>: equipe, missões, talentos, conquistas e ajustes. A bolinha vermelha avisa quando tem novidade. Boa sorte! 🍀'],
   ];
   let passo = -1;
-  function iniciarTutorial() { passo = -1; $('tutorial').hidden = false; passoTutorial(+1); }
+  function iniciarTutorial() { tutorialDesde = Date.now(); passo = -1; $('tutorial').hidden = false; passoTutorial(+1); }
   function passoTutorial(d) {
     passo += d;
     if (passo >= PASSOS.length) return terminarTutorial();
     const [id, aba, txt] = PASSOS[passo];
     if (abaAtual !== aba) irAba(aba);
     const alvo = $(id);
-    $('tutTexto').innerHTML = txt;
+    $('tutTexto').innerHTML = txt + (passo === 0 && !s.tutorialDone ? '<br><small class="tut-aviso">📊 Contamos as visitas sem identificar ninguém. Dá para desligar em Ajustes. <a href="privacidade.html" target="_blank" rel="noopener">Saiba mais</a></small>' : '');
     $('tutPasso').textContent = `${passo + 1} de ${PASSOS.length}`;
     $('tutProximo').textContent = passo === PASSOS.length - 1 ? 'Começar!' : 'Próximo';
     if (id === 'abas') { /* fixa no rodapé */ }
@@ -1926,6 +1928,8 @@
       </div>
       <button class="btn claro grande" data-acao="nome" data-volta="menu">✏️ Nome da loja</button>
       <p class="dica" style="margin:6px 0 0">O som segue a chave de silencioso do iPhone.</p>
+      <button class="btn grande ${s.settings.contagem !== false ? '' : 'claro'}" data-acao="contagem">📊 Contagem anônima: ${s.settings.contagem !== false ? 'ligada' : 'desligada'}</button>
+      <p class="dica" style="margin:6px 0 0">Ajuda a saber quantas pessoas voltam ao jogo, sem identificar você. <a href="privacidade.html">Saiba mais</a></p>
       <hr>
       ${cartaoNuvem()}
       <h3 style="font-size:18px">💾 Backup</h3>
@@ -2221,6 +2225,7 @@
         s.settings[b.dataset.k] = !s.settings[b.dataset.k];
         aplicarAparencia(); salvar(); abrirMenu();
         break;
+      case 'contagem': s.settings.contagem = s.settings.contagem === false; salvar(); abrirMenu(); break;
       case 'aba-missoes': abaMissoes = b.dataset.aba; desenharMissoes(); break;
       case 'ir-sec': {
         if (b.dataset.missoes) { abaMissoes = b.dataset.missoes; desenharMissoes(); }
@@ -2732,6 +2737,22 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  // Contagem anônima (7.7): ligada de início, desliga em Ajustes. Quem já jogava só conta depois de ver o aviso nas novidades;
+  // quem é novo, depois de alguns segundos com o aviso do tutorial na tela.
+  let contagem = null, tutorialDesde = 0;
+  try {
+    if (window.Contagem && Contagem.ativa(C.nuvem, window)) contagem = Contagem.criarContagem({
+      armazenamento: localStorage, agora: Date.now, tinhaSave,
+      origem: Contagem.origemDe(location.search, !!navigator.standalone || matchMedia('(display-mode: standalone)').matches),
+      enviar: window.__contagemTeste || Contagem.enviarPara(C.nuvem, fetch.bind(window)),
+    });
+  } catch (e) { /* sem localStorage: não conta */ }
+  function contar() {
+    if (!contagem || document.hidden) return;
+    contagem.passar({ ligada: s.settings.contagem !== false, tutorial: !!s.tutorialDone, vendas: s.wins || 0,
+      avisado: s.tutorialDone ? (s.settings.novidades || 0) >= 34 : tutorialDesde > 0 && Date.now() - tutorialDesde > 3000 });
+  }
+
   let abaDesde = Date.now(); // tempo em cada aba, só com o jogo na tela (contador de uso)
   function tique() {
     const agora = Date.now();
@@ -2749,6 +2770,7 @@
     }
     avisoDataReal();
     explicarPeca();
+    contar();
     if (r.event) {
       const ev = C.eventos.tipos[r.event], e = s.event || {};
       const chuvaBoa = r.event === 'chuva' && E.eventEffect(s, 'clientes') > 1;

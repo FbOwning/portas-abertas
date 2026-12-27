@@ -1609,3 +1609,5 @@ body.menos-animacao .cena .pisca i, body.menos-animacao .cena .natal-chao .bolas
 .cena.ev-chuva .chuva-fora, .cena.em-crise .escuro { visibility: visible; transition: opacity .8s, visibility 0s; }
 .cena.ev-influenciador .flash { visibility: visible; }
 .cena.falida .portao { visibility: visible; transition: transform 1.2s cubic-bezier(.5,0,.3,1), visibility 0s; }
+
+.tut-aviso { display: block; margin-top: 8px; opacity: .8; font-size: 12px; line-height: 1.35; }

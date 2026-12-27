@@ -185,8 +185,10 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Equipe com nível e cansaço (25/12, 7.6, branch `equipe-nivel`, item 4 da fila): `C.equipe` + `s.equipe[k] = { xp (min), energia, cafeEm }`; `staffRende` multiplica o bônus,
   `staffRepoe` a velocidade do Estoquista, `trabalhou` soma xp e cansa, `darCafe`. Gerente e dono fora. Simulador: `SEM_CAFE=1` nunca dá café. Spec: 2026-12-25-equipe-nivel-cansaco.
   `tests/sintaxe.test.js` confere a sintaxe de todos os .js (os testes não carregam ui.js nem scene.js).
-- Token do Supabase dando 401 desde 25/12: pedir um novo ao dono (barrinha) quando for consultar saves.
-- Números atuais: cache `portas-abertas-v76` (`sw.js`), `NOVIDADES = 33` (`ui.js`), versão `7.6` (`notas.js`), 481 testes.
+- Contagem anônima (27/12, 7.7, branch `contagem-anonima`): `contagem.js` + `docs/nuvem/contagem.sql` (tabela só com totais + função `contar`), consulta do dono em `docs/nuvem/ver-contagem.sql`,
+  teste em `tools/testar-contagem.sql`. Links: `?de=tiktok|instagram|grupo|amigo`. Em localhost e robô não conta (teste: `window.__contagemTeste`). Mudou o que envia = mudar a política ANTES.
+  O SQL precisa ser colado pelo dono ANTES de publicar: o token do Supabase de 27/12 é só de leitura (não cria tabela nem edita save).
+- Números atuais: cache `portas-abertas-v77` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7` (`notas.js`), 492 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 

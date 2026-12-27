@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.7', data: '2026-12-27', icone: '📊', titulo: 'Contagem anônima',
+      resumo: 'O jogo passa a contar quantas pessoas voltam a cada dia, sem identificar ninguém.',
+      itens: [
+        ['novo', '📊 <b>Contagem anônima</b>: o servidor recebe só o dia em que a pessoa chegou, há quantos dias foi, de onde veio (por exemplo, TikTok) e se terminou o tutorial ou vendeu a 1ª e a 3ª loja. Ele guarda apenas o total de cada grupo.'],
+        ['novo', '🔒 Não vai nome, @nome, e-mail, save nem número do aparelho. Para <b>desligar</b>: ⚙️ Ajustes → Contagem anônima.'],
+        ['novo', '📄 A <b>política de privacidade</b> mudou para explicar isso. Antes ela dizia que, sem conta, nada saía do aparelho.'],
+      ],
+    },
+    {
       versao: '7.6', data: '2026-12-25', icone: '👥', titulo: 'Equipe com nível e cansaço',
       resumo: 'Seus funcionários agora aprendem com o trabalho, cansam com o movimento e aceitam um cafezinho.',
       itens: [
