@@ -237,7 +237,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 /* Frenesi */
 .frenesi-btn { position: relative; width: 100%; min-height: 50px; margin: 8px 0 0; border-radius: 14px; overflow: hidden;
   background: #e9e1cf; color: var(--suave); font-weight: 800; font-size: 15px; }
-.frenesi-btn .barra { position: absolute; left: 0; top: 0; bottom: 0; background: #d9ccb0; transition: width .25s linear; }
+.frenesi-btn .barra { position: absolute; left: 0; top: 0; bottom: 0; background: #d9ccb0; }
 .frenesi-btn .txt { position: relative; }
 .frenesi-btn.pronto { background: linear-gradient(90deg, #e8833a, #f0a63a); color: #fff; box-shadow: 0 4px 14px rgba(232, 131, 58, .45);
   animation: chama 1.4s ease-in-out infinite; }
@@ -258,7 +258,7 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 .meta-topo { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14.5px; }
 .meta-topo b { color: var(--verde2); }
 .meta-trilho { height: 10px; background: var(--linha); border-radius: 5px; margin: 8px 0 6px; overflow: hidden; }
-.meta-trilho i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--menta), var(--verde2)); border-radius: 5px; transition: width .4s; }
+.meta-trilho i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--menta), var(--verde2)); border-radius: 5px; }
 .meta-sub { font-size: 12.5px; color: var(--suave); }
 .meta.batida { border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(216, 169, 55, .25); }
 .meta.batida .meta-trilho i { background: linear-gradient(90deg, #f0c548, var(--ouro)); }
@@ -307,7 +307,6 @@ hr { border: 0; border-top: 1px solid var(--linha); margin: 18px 0; }
 /* Eventos na cena */
 .cena .ev-camada { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cena .ev-camada > * { opacity: 0; transition: opacity .8s; }
-@keyframes chove { to { background-position: -30px 60px; } }
 .cena .bandeirinhas { position: absolute; left: 0; right: 0; top: 0; height: 26px; background:
   conic-gradient(from 135deg at 50% 0, #e8833a 0 90deg, transparent 0) 0 0 / 24px 20px repeat-x,
   conic-gradient(from 135deg at 50% 0, #4f7cac 0 90deg, transparent 0) 12px 4px / 24px 20px repeat-x; }
@@ -398,8 +397,7 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 
 /* Luminárias penduradas */
 .cena .luz { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.cena .lustre { position: absolute; top: 30px; width: 24px; margin-left: -12px; height: 22px; transform-origin: top center;
-  animation: lustre 5s ease-in-out infinite alternate; }
+.cena .lustre { position: absolute; top: 30px; width: 24px; margin-left: -12px; height: 22px; }
 .cena .lustre::before { content: ''; position: absolute; left: 11px; top: 0; width: 2px; height: 14px; background: #3a2a20; }
 .cena .lustre i { position: absolute; left: 0; top: 13px; width: 24px; height: 10px; border-radius: 12px 12px 3px 3px;
   background: linear-gradient(#3c9d77, #2d5a43); }
@@ -407,7 +405,6 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .cena .lustre::after { content: ''; position: absolute; left: -40px; top: 22px; width: 104px; height: 150px;
   background: radial-gradient(ellipse at top, rgba(255, 236, 170, .45), transparent 68%); opacity: .7; transition: opacity 2s; }
 .cena .l1 { left: 41%; } .cena .l2 { left: 66%; animation-delay: -2.5s; }
-@keyframes lustre { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 .cena.frenesi .lustre::after { opacity: 1; background: radial-gradient(ellipse at top, rgba(255, 210, 90, .8), transparent 70%); }
 .cena.ceu-noite .lustre::after { opacity: 1; }
 .cena.ceu-noite .parede, .cena.ceu-noite .chao { filter: brightness(.9) saturate(.95); }
@@ -430,11 +427,10 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
   background: radial-gradient(1px 1px at 20% 20%, #fff, transparent), radial-gradient(1px 1px at 60% 12%, #fff, transparent),
     radial-gradient(1.4px 1.4px at 80% 30%, #fff, transparent), radial-gradient(1px 1px at 40% 38%, #fff, transparent),
     radial-gradient(1px 1px at 10% 45%, #fff, transparent); }
-.cena .nuvemzinha { position: absolute; width: 22px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.95);
-  animation: nuvemzinha 26s linear infinite; }
+.cena .nuvemzinha { position: absolute; width: 22px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.95); left: 12%; }
+.cena .nuvemzinha.n2 { left: 62%; }
 .cena .nuvemzinha::before { content: ''; position: absolute; left: 5px; top: -5px; width: 11px; height: 10px; border-radius: 50%; background: inherit; }
 .cena .n1 { top: 14%; } .cena .n2 { top: 32%; transform: scale(.7); animation-duration: 38s; animation-delay: -20s; }
-@keyframes nuvemzinha { from { left: -30px; } to { left: 110%; } }
 .cena .predios { position: absolute; left: 0; right: 0; bottom: 12px; height: 26px; opacity: .55; background:
   linear-gradient(#9aa7b6, #9aa7b6) 4% 100% / 18% 70% no-repeat, linear-gradient(#aab5c2, #aab5c2) 26% 100% / 14% 100% no-repeat,
   linear-gradient(#8f9cab, #8f9cab) 44% 100% / 20% 55% no-repeat, linear-gradient(#a3aebb, #a3aebb) 70% 100% / 12% 85% no-repeat,
@@ -443,15 +439,13 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .cena .passantes { position: absolute; left: 0; right: 0; bottom: 5px; height: 24px; }
 .cena .passante { position: absolute; bottom: 0; left: -14px; width: 9px; height: 21px; animation: passa 6s linear forwards; }
 .cena .passante .pb { position: absolute; left: 1px; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--pele); }
-.cena .passante .pc { position: absolute; left: 0; top: 7px; width: 9px; height: 14px; border-radius: 4px 4px 2px 2px; background: var(--cor);
-  animation: anda-passante .35s ease-in-out infinite alternate; }
+.cena .passante .pc { position: absolute; left: 0; top: 7px; width: 9px; height: 14px; border-radius: 4px 4px 2px 2px; background: var(--cor); }
 .cena .passante.cachorro { width: 13px; height: 8px; }
 .cena .passante.cachorro .pc { top: 2px; width: 13px; height: 6px; border-radius: 4px; background: #8a5a36; }
 .cena .passante.cachorro .pb { left: 9px; top: 0; width: 5px; height: 5px; background: #8a5a36; }
 .cena .passante.volta { animation-name: passa-volta; }
-@keyframes passa { to { left: calc(100% + 14px); } }
-@keyframes passa-volta { from { left: calc(100% + 14px); } to { left: -14px; } }
-@keyframes anda-passante { to { margin-top: -1px; } } /* não usar transform: ver "Camadas" no fim do arquivo */
+@keyframes passa { from { transform: none; } to { transform: translateX(190px); } } /* px: a janela corta o que passa */
+@keyframes passa-volta { from { transform: translateX(190px); } to { transform: none; } }
 .cena .chuva-fora { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background:
   repeating-linear-gradient(105deg, transparent 0 6px, rgba(220, 235, 255, .7) 6px 7px); background-size: 200% 200%; animation: chove .45s linear infinite; }
 @keyframes chove { to { background-position: -14px 30px; } }
@@ -486,8 +480,7 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
   transform: scale(0); transform-origin: top center; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
 .cena .quadro-encomenda::before { content: ''; position: absolute; top: -6px; left: 50%; margin-left: -3px; width: 6px; height: 6px; border-radius: 50%; background: #c8452f; }
 .cena .quadro-encomenda.on { transform: none; }
-.cena .quadro-encomenda.oferta { animation: chama-quadro 1s ease-in-out infinite; }
-@keyframes chama-quadro { 50% { box-shadow: 0 0 0 3px rgba(216, 169, 55, .7); } }
+.cena .quadro-encomenda.oferta { box-shadow: 0 0 0 3px rgba(216, 169, 55, .7); }
 .cena .qe-ico { font-size: 13px; line-height: 1; }
 .cena .qe-txt { font: 800 8.5px/1 system-ui; color: #2d5a43; }
 .cena .qe-barra { width: 22px; height: 4px; border-radius: 2px; background: #eadfc8; overflow: hidden; }
@@ -543,8 +536,8 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .cena .porta .vista .passante { transform: scale(2.9); transform-origin: bottom center; animation-name: passa-porta; }
 .cena .porta .vista .passante.volta { animation-name: passa-porta-volta; }
 .cena .porta .vista .passante:not(.cachorro) .pb { background: radial-gradient(circle at 32% 48%, #2b2420 .55px, transparent .85px), radial-gradient(circle at 68% 48%, #2b2420 .55px, transparent .85px), var(--pele); }
-@keyframes passa-porta { from { left: -30px; } to { left: calc(100% + 30px); } }
-@keyframes passa-porta-volta { from { left: calc(100% + 30px); } to { left: -30px; } }
+@keyframes passa-porta { from { transform: translateX(-20px) scale(2.9); } to { transform: translateX(98px) scale(2.9); } }
+@keyframes passa-porta-volta { from { transform: translateX(98px) scale(2.9); } to { transform: translateX(-20px) scale(2.9); } }
 .cena .porta .vista .nuvemzinha.n1 { top: 10%; } .cena .porta .vista .nuvemzinha.n2 { top: 24%; }
 /* Folha da porta: só o batente é pintado (sombra larga do vidro); o vidro deixa ver a rua */
 .cena .porta .folha { position: absolute; inset: 0; border-radius: 6px 6px 0 0; padding: 6px; overflow: hidden;
@@ -554,9 +547,7 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .cena .porta .vidro { position: relative; height: 86%; border-radius: 4px; overflow: hidden;
   background: linear-gradient(160deg, rgba(220, 240, 255, .22), rgba(160, 200, 220, .12));
   box-shadow: 0 0 0 40px #2d5a43, inset 0 0 0 2px rgba(0,0,0,.25), inset 0 0 10px rgba(255,255,255,.18); }
-.cena .porta .vidro .reflexo { position: absolute; left: 10%; top: -20%; width: 25%; height: 140%; transform: rotate(25deg); background: rgba(255,255,255,.22); pointer-events: none;
-  animation: reflexo-porta 9s ease-in-out infinite; }
-@keyframes reflexo-porta { 0%, 70% { left: -40%; } 100% { left: 130%; } }
+.cena .porta .vidro .reflexo { position: absolute; left: 10%; top: -20%; width: 25%; height: 140%; transform: rotate(25deg); background: rgba(255,255,255,.22); pointer-events: none; }
 .cena.ceu-tarde .ceu-porta { background: linear-gradient(#f39b6d, #fbd38d); }
 .cena.ceu-noite .ceu-porta { background: linear-gradient(#1d2347, #3b4a7a); }
 .cena.ceu-noite .porta .vidro { background: linear-gradient(160deg, rgba(120, 140, 200, .2), rgba(40, 50, 90, .15)); }
@@ -682,8 +673,7 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 .encomenda { margin-top: 8px; padding: 11px 13px; border-radius: 14px; background: #fff7e0; border: 2px solid var(--ouro);
   animation: chega .35s ease-out; }
 .encomenda[hidden] { display: none; }
-.encomenda.oferta { animation: chega .35s ease-out, chama-enc 1.6s ease-in-out infinite; }
-@keyframes chama-enc { 50% { box-shadow: 0 0 0 4px rgba(216, 169, 55, .3); } }
+.encomenda.oferta { animation: chega .35s ease-out; box-shadow: 0 0 0 4px rgba(216, 169, 55, .3); }
 .encomenda .enc-topo { font-size: 14.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .encomenda .enc-tempo { font-weight: 800; font-variant-numeric: tabular-nums; color: #8a5a12; }
 .encomenda.urgente .enc-tempo { color: var(--vermelho); animation: pisca .8s steps(2) infinite; }
@@ -959,18 +949,18 @@ body.escuro .ramo-tag.atual { color: #ffd166; }
 @keyframes bolha { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(2px, -18px); opacity: 0; } }
 .aquario-vidro .alga { position: absolute; left: 22px; bottom: 4px; width: 4px; height: 12px; border-radius: 4px 4px 0 0; background: #3f9a52; transform-origin: bottom; animation: alga 2.4s ease-in-out infinite alternate; }
 @keyframes alga { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-.pet-faisca { z-index: 4; filter: drop-shadow(0 0 4px rgba(90,170,255,.7)); }
+.pet-faisca { z-index: 4; }
 /* Faísca: dragão em pixel art 64x64, 2 quadros de asa (img/faisca.png). O desenho olha para a esquerda. */
 .pet-faisca { width: 64px; height: 64px; }
 .pet-faisca .dragao-sprite { position: absolute; inset: 0; background: url(img/faisca.png) 0 0 / 200% 100% no-repeat;
-  image-rendering: pixelated; transform: scaleX(-1); animation: bate-faisca .5s steps(1) infinite, flutua 1.4s ease-in-out infinite alternate; }
+  image-rendering: pixelated; transform: scaleX(-1); animation: bate-faisca .5s steps(1) infinite, flutua-faisca 1.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 4px rgba(90,170,255,.7)); }
 .pet-faisca.esq .dragao-sprite { transform: none; }
 @keyframes bate-faisca { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
-@keyframes flutua { from { translate: 0 -2px; } to { translate: 0 3px; } }
+@keyframes flutua-faisca { from { translate: 0 -2px; } to { translate: 0 3px; } }
 .pet-faisca .faiscas { position: absolute; right: 2px; top: 6px; font-style: normal; font-size: 12px; pointer-events: none; animation: faisca-sobe 1s ease-out forwards; }
 @keyframes faisca-sobe { to { opacity: 0; transform: translate(-14px, -18px) scale(.6); } }
-.pet-faisca.pede { filter: drop-shadow(0 0 10px gold) drop-shadow(0 0 4px #fff6a8); animation: pede-faisca 1s ease-in-out infinite alternate; }
-@keyframes pede-faisca { to { filter: drop-shadow(0 0 16px gold) drop-shadow(0 0 6px #fff6a8); } }
+.pet-faisca.pede .dragao-sprite { filter: drop-shadow(0 0 12px gold) drop-shadow(0 0 5px #fff6a8); }
 .pet-faisca .pet-toque { display: none; position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap;
   font: 800 10px/1 system-ui, sans-serif; color: #fff; background: #d29a00; padding: 3px 6px; border-radius: 8px; }
 .pet-faisca.pede .pet-toque { display: block; }
@@ -1576,23 +1566,20 @@ body.menos-animacao .cena .letreiro.vis-neon, body.menos-animacao .cena .sino .p
 .cena .pisca .fio { background: radial-gradient(ellipse 25px 10px at 24px 0, transparent 90%, #2b4a35 92% 99%, transparent) 0 0 / 48px 12px repeat-x; }
 .cena .pisca .a { background: radial-gradient(circle at 8px 9px, #ff5147 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
   radial-gradient(circle at 40px 9px, #ffd54a 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
-  radial-gradient(circle at 72px 11.5px, #4fc3f7 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x; animation: pisca-natal 1.8s ease-in-out infinite; }
+  radial-gradient(circle at 72px 11.5px, #4fc3f7 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x; }
 .cena .pisca .b { background: radial-gradient(circle at 24px 11.5px, #5fe08a 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
   radial-gradient(circle at 56px 9px, #ff5147 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x,
-  radial-gradient(circle at 88px 9px, #ffd54a 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x; animation: pisca-natal 1.8s ease-in-out -.9s infinite; }
-@keyframes pisca-natal { 0%, 45% { opacity: 1; } 60%, 85% { opacity: .35; } 100% { opacity: 1; } }
+  radial-gradient(circle at 88px 9px, #ffd54a 2.4px, transparent 2.9px) 0 0 / 96px 15px repeat-x; }
 .cena .natal-chao { position: absolute; left: 3px; bottom: 5px; width: 64px; height: 72px; pointer-events: none; }
 .cena .natal-chao svg { display: block; }
 .cena .natal-chao .arvore { position: absolute; left: 0; bottom: 0; }
 .cena .natal-chao .presentes { position: absolute; left: 32px; bottom: -1px; }
-.cena .natal-chao .bolas.a { animation: pisca-natal 2.2s ease-in-out infinite; } .cena .natal-chao .bolas.b { animation: pisca-natal 2.2s ease-in-out -1.1s infinite; }
 .cena .guirlanda { position: absolute; left: 50%; top: 40px; margin-left: -14px; width: 28px; height: 32px; }
 .cena .guirlanda svg { display: block; }
 .cena .festao { position: absolute; left: -3px; right: -3px; top: 6px; height: 13px; background:
   radial-gradient(circle at 13px 9px, #e2453c 2px, transparent 2.5px) 0 0 / 26.5px 13px repeat-x,
   radial-gradient(circle at 0 3px, #ffd54a 1.8px, transparent 2.3px) 0 0 / 26.5px 13px repeat-x,
   radial-gradient(ellipse 14px 9px at 13px -1px, transparent 62%, #2f9a58 64% 98%, transparent) 0 0 / 26.5px 13px repeat-x; }
-body.menos-animacao .cena .pisca i, body.menos-animacao .cena .natal-chao .bolas { animation: none !important; }
 /* No Bar o canto é da mesa: a árvore vira uma miniatura em cima dela */
 .cena.ramo-bar .natal-chao { left: calc(4% + 14px); bottom: 32px; transform: scale(.5); transform-origin: left bottom; }
 .cena.ramo-bar .natal-chao .presentes { display: none; }
@@ -1601,7 +1588,12 @@ body.menos-animacao .cena .pisca i, body.menos-animacao .cena .natal-chao .bolas
 
 /* Camadas (iPhone): o Safari guarda cada pedaço animado numa camada de vídeo e, quando a memória acaba, elas somem e piscam.
    - Efeito desligado fica escondido e parado (opacity 0 sozinho continua gastando).
-   - Dentro da janela e da porta, nada de transform/opacity animado: tudo o que vem depois na cena viraria camada também. */
+   - O FUNDO (parede, chão, prateleira, lustres, nuvens, luzes de Natal) é parado: animar left/margin/width ou um desenho de dentro
+     de um SVG repinta o fundo inteiro a cada quadro, e no iPhone ele pisca um quadro sim, um não (vídeo do dono, 27/12).
+   - Quem se mexe tem camada própria (will-change), para o passo não repintar o fundo. Só transform/opacity nessas peças. */
+.boneco, .gato, .pet, .cena .janela, .cena .porta, .cena .peca, .cena .relogio, .frenesi-btn { will-change: transform; }
+/* Pernas e olhos animados dentro do SVG: sem isto, a página inteira é recalculada a cada quadro */
+.boneco, .boneco .corpo, .gato, .pet { contain: layout style; }
 .cena .chuva-fora, .cena .flash, .cena .escuro, .cena .portao { visibility: hidden; }
 .cena:not(.ev-chuva) .chuva-fora, .cena:not(.em-crise) .nuvem { animation: none; }
 .cena .chuva-fora, .cena .escuro { transition: opacity .8s, visibility 0s .8s; }

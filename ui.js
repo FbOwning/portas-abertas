@@ -1182,7 +1182,8 @@
     const g = E.goal(s), p = E.goalProgress(s), pode = E.canSell(s);
     $('metaTitulo').textContent = pode ? '🏆 Meta batida!' : `🎯 Meta da loja nº ${s.run}: faturar ${R$int(g)}`;
     $('metaPct').textContent = pct(p);
-    $('metaBarra').style.width = (p * 100) + '%';
+    const larg = (p * 100).toFixed(1) + '%'; // só mexe quando dá para ver: cada mudança repinta os cartões de baixo
+    if ($('metaBarra').style.width !== larg) $('metaBarra').style.width = larg;
     $('meta').classList.toggle('batida', pode);
     $('metaSub').textContent = pode
       ? 'Venda quando quiser: ganha ⭐ e abre uma loja maior. Ou continue faturando aqui.'

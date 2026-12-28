@@ -4,6 +4,15 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.7.1', data: '2026-12-27', icone: '📱', titulo: 'Tela piscando no iPhone',
+      resumo: 'O jogo ficou bem mais leve de desenhar, para parar de piscar no iPhone.',
+      itens: [
+        ['correcao', '📱 A loja e os cartões <b>piscavam ou sumiam</b> no iPhone, principalmente com o Frenesi recarregando. O jogo redesenhava a tela inteira 60 vezes por segundo; agora só redesenha o que muda.'],
+        ['correcao', '💵 O <b>+R$</b> da venda voltou a subir e sumir na loja. Tinha ficado parado no lugar.'],
+        ['visual', 'Para isso, as nuvens, as luminárias e o reflexo da porta ficaram paradinhos.'],
+      ],
+    },
+    {
       versao: '7.7', data: '2026-12-27', icone: '📊', titulo: 'Contagem anônima',
       resumo: 'O jogo passa a contar quantas pessoas voltam a cada dia, sem identificar ninguém.',
       itens: [

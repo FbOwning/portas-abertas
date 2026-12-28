@@ -190,7 +190,10 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
   SQL colado pelo dono e conferido em 27/12. O token do Supabase de 27/12 é só de leitura (não cria tabela nem edita save): SQL novo quem cola é o dono.
 - Vídeo "criei-um-jogo" (27/12, para atrair gente nova): o dono NÃO quer aparecer nem usar a própria voz; só cenas do jogo + narração gerada. `narracao.py` agora
   tenta de novo quando o serviço de voz cai e apara o silêncio das falas. `gravador.js` precisa da pasta com caminho completo. Faltam os roteiros 1 (caloteiro) e 2 (lojinha ao shopping).
-- Números atuais: cache `portas-abertas-v77` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7` (`notas.js`), 492 testes.
+- Piscar no iPhone, 2ª tentativa (27/12, 7.7.1, branch `pisca-iphone`): o vídeo novo mostrou a imagem alternando um quadro sim, um não. Causa provável: repintura sem parar da camada do fundo e
+  da página (nuvens/passantes por `left`, posto na 7.5.2; bonecos sem camada; SVG animado por dentro; `transition: width` nas barras do Frenesi/peça/meta; `box-shadow` pulsando).
+  Medido no Chromium com os botões recarregando: página 60 → 4 pinturas/s, ladrilhos 405 → 69/s. Regra e teste: `tests/animacoes.test.js`. NÃO confirmado no aparelho.
+- Números atuais: cache `portas-abertas-v78` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7.1` (`notas.js`), 496 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
