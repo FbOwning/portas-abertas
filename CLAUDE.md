@@ -193,12 +193,18 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Piscar no iPhone, 2ª tentativa (27/12, 7.7.1, branch `pisca-iphone`): o vídeo novo mostrou a imagem alternando um quadro sim, um não. Causa provável: repintura sem parar da camada do fundo e
   da página (nuvens/passantes por `left`, posto na 7.5.2; bonecos sem camada; SVG animado por dentro; `transition: width` nas barras do Frenesi/peça/meta; `box-shadow` pulsando).
   Medido no Chromium com os botões recarregando: página 60 → 4 pinturas/s, ladrilhos 405 → 69/s. Regra e teste: `tests/animacoes.test.js`. NÃO confirmado no aparelho.
-- Números atuais: cache `portas-abertas-v78` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7.1` (`notas.js`), 496 testes.
+- Segurança (31/12, 7.7.2, bloco 1 da revisão geral em `docs/revisoes/2026-12-31-revisao-geral.md`): janela nova ignora toques por
+  450 ms (`TOQUE_DUPLO_MS`); save que não abre vai para `portas-abertas-save-estragado` e `nuvem.esquecerLocal()` impede o jogo
+  novo de subir por cima do save bom; "Pagar" mostra o valor e pergunta antes da crise; `segurarEntrega`; hora do aparelho atrasada
+  mostra aviso e espera no máximo `relogio.esperaMaxHoras` (ou o máximo do tempo fora), para mexer na hora não virar dinheiro;
+  `resumoGuardado` espera qualquer janela fechar. Testes em `tests/seguranca.test.js`. Faltam: bloco 2 (primeiros minutos) e 3 (visual).
+- Números atuais: cache `portas-abertas-v79` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.7.2` (`notas.js`), 504 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
-- Próxima atualização na ordem: 4 funcionários com nível e cansaço.
+- Revisão geral: bloco 2 (primeiros minutos, 7.8; mostrar o desenho antes) e bloco 3 (visual, 7.8.1).
+- Próxima atualização na ordem: 5 clientes fixos com nome e álbum.
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.
   Pequenos deixados: no Bar o tapete vermelho e a samambaia não aparecem; letreiro com 4 cores; balcão sem "nenhum"; boné sempre laranja.

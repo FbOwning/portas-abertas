@@ -63,6 +63,9 @@
       return 'outro';
     }
 
+    // O save deste aparelho se perdeu (não abriu): esquece a versão vista, senão o jogo novo subiria por cima do save bom
+    function esquecerLocal() { delete meta.versaoVista; delete meta.marca; gravarMeta(meta); }
+
     async function iniciar() {
       try { user = await comTempo(auth.usuario()); } catch (e) { user = null; }
       // sessão de outra conta neste aparelho: recomeça a comparação
@@ -175,7 +178,7 @@
       return { ok: true };
     }
 
-    return { iniciar, estado, enviarCodigo, confirmarCodigo, subir, manterLocal, verificar, trazer, reserva, limparReserva, guardarReserva,
+    return { iniciar, esquecerLocal, estado, enviarCodigo, confirmarCodigo, subir, manterLocal, verificar, trazer, reserva, limparReserva, guardarReserva,
       sair, apagarConta, marcaVista: () => meta.marca || null };
   }
 

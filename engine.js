@@ -1298,12 +1298,31 @@
     }
 
     // ---------- Tempo ----------
+    // Quanto falta para a hora do aparelho alcançar a do save (0 = está certa)
+    function relogioAtrasadoMs(s, now) { return Math.max(0, s.lastTick - now); }
+    // A hora esteve muito no futuro (ex.: data errada): traz todos os prazos do save para mais perto, sem mexer em dinheiro.
+    const NAO_E_HORA = /^(cash|earned|divida|saldo|goal|amount|juros|multa|valor|porMin|total|melhor|recorde|premio|custo|caixa|meta)/i;
+    function recuarRelogio(s, ms) {
+      const de = s.lastTick - 400 * 24 * 60 * MIN, ate = s.lastTick + 400 * 24 * 60 * MIN;
+      const andar = (o) => {
+        for (const k of Object.keys(o)) {
+          const v = o[k];
+          if (v && typeof v === 'object') andar(v);
+          else if (typeof v === 'number' && v > de && v < ate && (!NAO_E_HORA.test(k) || k === 'jurosDesde')) o[k] = v - ms;
+        }
+      };
+      andar(s);
+    }
     // Avança o relógio até "now". Pausa longa = tempo fora (limitado).
     function advance(s, now) {
       const report = { offline: false, elapsedMs: 0, simulatedMs: 0, sales: 0, expenses: 0,
         newProblems: 0, forced: [], crisis: false };
       const dt = now - s.lastTick;
-      if (dt <= 0) return report;
+      if (dt <= 0) {
+        const max = Math.max(C.relogio.esperaMaxHoras, maxOfflineHours(s)) * 60 * MIN;
+        if (-dt > max) recuarRelogio(s, -dt - max);
+        return report;
+      }
       report.elapsedMs = dt;
       report.offline = dt > C.segundosParaContarComoFora * 1000;
       if (!report.offline) s.stats.playMs = (s.stats.playMs || 0) + dt; // tempo com o jogo aberto
@@ -1478,11 +1497,14 @@
     }
 
     // ---------- Melhorias ----------
-    function upgradeCost(s, key) {
-      const m = C.melhorias[key], n = s.upgrades[key] || 0;
+    function custoDoNivel(s, key, n) { // de n para n + 1
+      const m = C.melhorias[key];
       const normal = Math.min(n, m.nivelMaximo - 1), est = n - normal; // ⭐: ×2,2 por nível depois do último normal
       const multE = (C.melhoriasEstrela && C.melhoriasEstrela.multiplicadorCusto) || m.multiplicadorCusto;
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, normal) * Math.pow(multE, est) * storeSize(s) * (1 - eventEffect(s, 'descontoMelhorias')));
+      return m.custoBase * Math.pow(m.multiplicadorCusto, normal) * Math.pow(multE, est) * storeSize(s);
+    }
+    function upgradeCost(s, key) {
+      return Math.round(custoDoNivel(s, key, s.upgrades[key] || 0) * (1 - eventEffect(s, 'descontoMelhorias')));
     }
 
     const LIMITE_ESTRELAS = 200; // na prática sem fim; só protege o save
@@ -1581,6 +1603,13 @@
     }
 
     // Evento "Entrega chegou": cada caixa arrumada vale dinheiro
+    // Abriu o minigame: a entrega espera ele acabar (senão, tocada no fim, pagava R$ 0)
+    function segurarEntrega(s) {
+      const e = eventActive(s);
+      if (!e || e.type !== 'entrega') return false;
+      e.until = Math.max(e.until, s.lastTick + (C.minigames.estoque.segundos + 5) * 1000);
+      return true;
+    }
     function estoqueResult(s, caixas) {
       const e = eventActive(s);
       if (!e || e.type !== 'entrega' || s.crisis || s.bankrupt) return 0;
@@ -1598,10 +1627,8 @@
       for (const k of MELHORIAS) if (nivel(s, k) > 0 && (!melhor || nivel(s, k) > nivel(s, melhor))) melhor = k;
       return melhor;
     }
-    function custoPago(s, k) { // quanto custou o último nível comprado
-      const m = C.melhorias[k];
-      return Math.round(m.custoBase * Math.pow(m.multiplicadorCusto, nivel(s, k) - 1) * storeSize(s));
-    }
+    // quanto custou o último nível comprado (mesma conta da compra, sem o desconto de evento)
+    function custoPago(s, k) { return Math.round(custoDoNivel(s, k, nivel(s, k) - 1)); }
 
     // O que cada ação pode render (para mostrar antes de escolher)
     // Quantas crises seguidas (sem a folga de esqueceHoras entre elas)
@@ -2148,6 +2175,7 @@
       }
       if (!o.startGranted) s.startGranted = bonusInicial(s);
       if (o.order && (typeof o.order !== 'object' || typeof o.order.meta !== 'number')) s.order = null;
+      for (const k of ['nextProblemAt', 'nextEventAt']) if (typeof s[k] !== 'number' || !isFinite(s[k]) || s[k] <= 0) s[k] = base[k];
       if (typeof s.nextOrderAt !== 'number' || !isFinite(s.nextOrderAt)) s.nextOrderAt = base.nextOrderAt;
       if (typeof o.prateleira !== 'number' || !isFinite(o.prateleira)) { s.prateleira = shelfCapacity(s); s.prateleiraRepondo = false; s.prateleiraAcc = 0; }
       else s.prateleira = Math.max(0, Math.min(shelfCapacity(s), Math.floor(o.prateleira)));
@@ -2192,7 +2220,7 @@
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyReward, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, agiotaLeva, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
-      crisisPreview, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
+      crisisPreview, segurarEntrega, relogioAtrasadoMs, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, gerenteChance, treinoCost, canTrain, trainGerente, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,

@@ -121,13 +121,18 @@
   }
 
   // ---------- Carregar / salvar ----------
-  let s, tinhaSave = false;
+  const ESTRAGADO_KEY = 'portas-abertas-save-estragado';
+  let s, tinhaSave = false, saveEstragado = false, raw = null;
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    raw = localStorage.getItem(SAVE_KEY);
     tinhaSave = !!raw;
     s = raw ? E.deserialize(raw, Date.now()) : E.newGame(Date.now());
   } catch (e) {
     s = E.newGame(Date.now());
+    if (raw) { // não abriu: guarda o texto original antes que o jogo novo salve por cima
+      saveEstragado = true;
+      try { localStorage.setItem(ESTRAGADO_KEY, raw); } catch (e2) { /* sem espaço */ }
+    }
   }
   Som.ligar(s.settings.som);
   function nomePet() {
@@ -145,8 +150,12 @@
   aplicarPet();
   aplicarVisual();
   aplicarAparencia();
+  let semEspaco = false; // avisa uma vez só até voltar a salvar
   function salvar() {
-    try { localStorage.setItem(SAVE_KEY, E.serialize(s)); } catch (e) { /* sem espaço */ }
+    try { localStorage.setItem(SAVE_KEY, E.serialize(s)); semEspaco = false; } catch (e) {
+      if (!semEspaco) aviso('⚠️ O aparelho não deixou salvar o jogo. Libere espaço e guarde um backup em Ajustes.');
+      semEspaco = true;
+    }
   }
 
   // ---------- Save na nuvem (desenho: docs/superpowers/specs/2026-12-18-save-na-nuvem-design.md) ----------
@@ -255,7 +264,8 @@
       aviso('O save da nuvem não abriu. O deste aparelho continua.');
       return false;
     }
-    if (janelaAtual === 'resumo') limparJanela(); // era do save que saiu
+    if (janelaAtual === 'resumo' || janelaAtual === 'estragado') limparJanela(); // era do save que saiu
+    resumoGuardado = null;
     aplicarPet(); aplicarVisual(); aplicarAparencia(); Som.ligar(s.settings.som);
     salvar();
     if (avisar) aviso('☁️ Progresso trazido da nuvem');
@@ -318,6 +328,7 @@
   // ganchos: a cada intervalo (se mudou), ao esconder/fechar, ao voltar a internet
   if (nuvem) {
     // amigos só depois de comparar com a nuvem: senão o presente resgatado entra num save que a nuvem substitui
+    if (saveEstragado) nuvem.esquecerLocal();
     nuvem.iniciar().then(async () => { redesenharNuvem(); await verificarNuvem(); atualizarAmigos(); });
     setInterval(() => {
       const st = nuvem.estado();
@@ -528,8 +539,12 @@
   }
 
   // ---------- Janelas ----------
+  const ACAO_PROBLEMA = { boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis', fiado: 'Caderninho' };
   let janelaAtual = null; // 'resumo' | 'minigame' | 'crise' | 'falencia' | 'novidades' | 'faq' | 'pet' …
+  let janelaDesde = 0; // quando a janela de agora apareceu: o 2º toque de um toque duplo não vale nela
+  const TOQUE_DUPLO_MS = 450;
   function abrir(tipo, html, opcoes) {
+    if (janelaAtual !== tipo) janelaDesde = performance.now();
     janelaAtual = tipo;
     const j = $('janela');
     j.className = 'janela' + (opcoes && opcoes.classe ? ' ' + opcoes.classe : '');
@@ -545,6 +560,7 @@
   function fechar() {
     limparJanela();
     pararMinigame();
+    if (resumoGuardado) { mostrarResumoGuardado(); return; }
     verificarEstado();
     if (!janelaAtual && conviteNuvemPronto()) mostrarConviteNuvem();
   }
@@ -590,6 +606,41 @@
       ${r.rivalDesistiu ? `<br>🥊 A ${esc(r.rivalDesistiu)} não aguentou e fechou.` : ''}
       ${r.guardiao ? `<br>🐉 ${esc(nomePet())} espantou um problema (${C.problemas.tipos[r.guardiao].nome.toLowerCase()}) enquanto você estava fora!` : ''}</p>
       <button class="btn grande" data-acao="fechar">Bora resolver</button>`);
+  }
+
+  // O tempo fora acabou com outra janela aberta: o resumo espera ela fechar
+  function mostrarResumoGuardado() {
+    const r = resumoGuardado; resumoGuardado = null;
+    mostrarResumo(r);
+  }
+  // O save deste aparelho não abriu (o texto original ficou guardado em ESTRAGADO_KEY)
+  function mostrarEstragado() {
+    abrir('estragado', `<h3>😥 O seu jogo salvo não abriu</h3>
+      <p>O arquivo deste aparelho está estragado, então a loja começou do zero. <b>Guardamos uma cópia dele</b> em ⚙️ Ajustes → 💾 Backup.</p>
+      <p>Se você tem conta na nuvem ou um código de backup, dá para voltar de onde parou.</p>
+      <button class="btn grande" data-acao="estragado-ir">Recuperar em Ajustes</button>
+      <button class="btn grande claro" data-acao="estragado-novo">Começar do zero</button>`);
+  }
+  // Pagar que zera o caixa: a loja entraria em crise sem o jogador esperar
+  function mostrarPagarCrise(p, total) {
+    abrir('pagar-crise', `<h3>⚠️ Isso deixa a loja em crise</h3>
+      <p>${C.problemas.tipos[p.type].nome}: <b>${R$int(total)}</b>. No caixa: <b>${R$int(s.cash)}</b>.</p>
+      <p class="dica" style="margin:0">Com o caixa zerado, a loja para de vender. Dá para negociar um desconto ou esperar vender mais.</p>
+      <button class="btn grande laranja" data-acao="negociar" data-id="${p.id}">${ACAO_PROBLEMA[p.type]}</button>
+      <button class="btn grande claro" data-acao="fechar">Esperar</button>
+      <button class="btn grande claro vermelho-txt" data-acao="pagar-ok" data-id="${p.id}">Pagar mesmo assim</button>`);
+  }
+  let pagoEm = -1e9; // o cartão de baixo sobe para o dedo: o 2º toque pagaria outro problema
+  function pagarProblema(id) {
+    const p = s.problems.find((x) => x.id === id);
+    const c = E.resolveProblem(s, id);
+    if (c) {
+      pagoEm = performance.now();
+      aviso(`${C.problemas.tipos[p.type].nome}: −${R$int(c.total)}`);
+      cena.evento('pagar', { tipo: p.type, valor: c.total });
+      Som.tocar('perda');
+    }
+    depoisDeAcao();
   }
 
   // ---------- Crise e falência ----------
@@ -1808,6 +1859,7 @@
   function abrirEstoque() {
     const e = E.eventActive(s);
     if (!e || e.type !== 'entrega' || s.crisis || s.bankrupt) return;
+    E.segurarEntrega(s);
     const g = C.minigames.estoque;
     const porCaixa = E.baseSalesPerMin(s) * g.minutosDeVendaPorCaixa;
     abrir('minigame', `
@@ -1942,6 +1994,7 @@
         <button class="btn claro" data-acao="baixar">Salvar arquivo</button>
       </div>
       ${nuvem && nuvem.reserva() ? '<button class="btn claro grande" data-acao="nuvem-reserva">↩️ Recuperar o save que ficou de fora</button>' : ''}
+      ${localStorage.getItem(ESTRAGADO_KEY) ? '<button class="btn claro grande" data-acao="copiar-estragado">📋 Copiar o save que não abriu</button>' : ''}
       <hr>
       <p><b>Importar</b>: cole um código de backup ou escolha o arquivo.</p>
       <textarea id="bkpIn" placeholder="EMPREENDEDOR1:..."></textarea>
@@ -1965,7 +2018,7 @@
   function importar(texto) {
     try {
       const novo = E.importBackup(texto, Date.now());
-      s = novo; aplicarPet(); aplicarVisual(); aplicarAparencia();
+      s = novo; resumoGuardado = null; aplicarPet(); aplicarVisual(); aplicarAparencia();
       Som.ligar(s.settings.som);
       salvar();
       fechar();
@@ -1996,6 +2049,7 @@
   document.addEventListener('click', async (ev) => {
     const b = ev.target.closest('[data-acao]');
     if (!b || b.disabled) return;
+    if (janelaAtual && performance.now() - janelaDesde < TOQUE_DUPLO_MS && b.closest('#janela')) return; // toque duplo: o botão nasceu sob o dedo
     const acao = b.dataset.acao;
     const id = Number(b.dataset.id);
     E.registrarToque(s, acao === 'aba' ? 'aba:' + b.dataset.aba : acao); // contador de uso (só no save)
@@ -2005,15 +2059,19 @@
     if (acao && acao.startsWith('amigos-')) { acaoAmigos(acao, b); return; }
     switch (acao) {
       case 'fechar': fechar(); break;
+      case 'pagar-ok': limparJanela(); pagarProblema(id); break;
+      case 'estragado-ir': limparJanela(); irAba('ajustes'); break;
+      case 'estragado-novo': limparJanela(); if (!s.tutorialDone) iniciarTutorial(); else fechar(); break;
+      case 'copiar-estragado': {
+        const t = localStorage.getItem(ESTRAGADO_KEY) || '';
+        try { await navigator.clipboard.writeText(t); aviso('Save guardado copiado!'); } catch (e) { aviso('Não deu para copiar.'); }
+        break;
+      }
       case 'pagar': {
-        const p = s.problems.find((x) => x.id === id);
-        const c = E.resolveProblem(s, id);
-        if (c) {
-          aviso(`${C.problemas.tipos[p.type].nome}: −${R$int(c.total)}`);
-          cena.evento('pagar', { tipo: p.type, valor: c.total });
-          Som.tocar('perda');
-        }
-        depoisDeAcao();
+        if (performance.now() - pagoEm < TOQUE_DUPLO_MS) break;
+        const p = s.problems.find((x) => x.id === id), total = p ? E.problemCost(s, p).total : 0;
+        if (p && !p.cobrador && !s.crisis && s.cash > 0 && s.cash - total <= 0) mostrarPagarCrise(p, total);
+        else pagarProblema(id);
         break;
       }
       case 'negociar': {
@@ -2343,11 +2401,12 @@
       case 'importar': importar($('bkpIn').value); break;
       case 'apagar':
         if (confirm('Apagar todo o progresso, inclusive resistências e conquistas? Não dá para desfazer.')) {
-          s = E.newGame(Date.now()); aplicarPet(); aplicarVisual(); aplicarAparencia();
-          salvar();
+          s = E.newGame(Date.now()); aplicarPet(); aplicarVisual(); aplicarAparencia(); Som.ligar(s.settings.som);
+          resumoGuardado = null;
           fechar();
-          if (abaAtual === 'ajustes') abrirMenu();
+          irAba('loja');
           aviso('Progresso apagado.');
+          iniciarSessao(); // salva e abre o tutorial, como num jogo novo
         }
         break;
     }
@@ -2573,6 +2632,10 @@
     // Concorrente: o cartão só muda com o status/botão; o tempo troca só o texto
     const rv = s.rival, aberto = E.rivalAberto(s);
     const podeDisp = aberto && E.rivalPodeDisputar(s, s.lastTick);
+    const atraso = E.relogioAtrasadoMs(s, Date.now());
+    trocar('relogioAtrasado', atraso > 10000 ? `<div class="cartao relogio-atrasado"><div class="emoji">🕒</div>
+        <div class="info"><div class="titulo">A hora do aparelho está atrasada</div>
+          <div class="sub">A loja volta a vender em <b>${duracao(atraso + 59999)}</b>. Confira se a data e a hora estão no automático.</div></div></div>` : '');
     trocar('rival', aberto ? `<div class="cartao rival">
         <div class="emoji">🥊</div>
         <div class="info"><div class="titulo">${esc(rv.nome)}</div>
@@ -2584,7 +2647,7 @@
         + `desiste em ${horasTxt(rv.ate - s.lastTick)}`;
       if ($('rivalSub') && $('rivalSub').innerHTML !== h) $('rivalSub').innerHTML = h;
     }
-    const subs = {};
+    const subs = {}, precos = {};
     trocar('problemas', s.problems.length ? s.problems.map((p) => {
       const def = C.problemas.tipos[p.type];
       const c = E.problemCost(s, p);
@@ -2593,6 +2656,7 @@
       const detalhe = p.type === 'boleto'
         ? `${R$int(p.amount)} + ${R$int(c.punishment)} de juros${subindo ? ' 📈' : ''}${p.protestado ? '' : ` · protesto em ${horasTxt(p.jurosDesde + C.boleto.protestoHoras * 3600e3 - s.lastTick)}`}`
         : `${def.punicao}: ${R$int(c.total)}`;
+      precos[p.id] = R$int(c.total);
       subs[p.id] = p.cobrador ? `Cobrador a caminho · volta em <b>${mmss(Math.max(0, p.cobrador.volta - s.lastTick))}</b>`
         : `${detalhe}${res ? ` · resistência −${pct(res)}` : ''}`;
       if (p.cobrador) {
@@ -2606,10 +2670,14 @@
         <div class="info"><div class="titulo">${def.nome}${p.protestado ? ' <span class="selo-protesto">PROTESTO</span>' : ''}</div>
           <div class="sub" data-sub="${p.id}"></div></div>
         <div class="acoes">
-          <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${{ boleto: 'Negociar', calote: 'Cobrar', fiscal: 'Papéis', fiado: 'Caderninho' }[p.type]}</button>
-          <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar</button>
+          <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${ACAO_PROBLEMA[p.type]}</button>
+          <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar<small data-preco="${p.id}"></small></button>
         </div></div>`;
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
+    for (const el of $('problemas').querySelectorAll('[data-preco]')) { // os juros sobem: troca só o texto
+      const h = precos[el.dataset.preco];
+      if (h != null && el.textContent !== h) el.textContent = h;
+    }
     for (const el of $('problemas').querySelectorAll('[data-sub]')) {
       const h = subs[el.dataset.sub];
       if (h != null && el.innerHTML !== h) el.innerHTML = h;
@@ -2780,7 +2848,7 @@
       salvar();
     }
     if (r.offline && r.elapsedMs > 0 && !s.bankrupt && (r.simulatedMs > 0 || s.crisis)) {
-      if (r.simulatedMs > 0 && !janelaAtual) mostrarResumo(r);
+      if (r.simulatedMs > 0) { if (janelaAtual) resumoGuardado = r; else mostrarResumo(r); }
     }
     if (r.forced.length) { cena.evento('cobrado'); pulsarCaixa(-1); Som.tocar('erro'); }
     if (r.newProblems && !r.offline) { cena.evento('problema'); if (!r.forced.length) Som.tocar('alerta'); }
@@ -2798,6 +2866,7 @@
     if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);
     if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
     if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
+    if (resumoGuardado && !janelaAtual) mostrarResumoGuardado();
     depoisDeAcaoLeve();
     fecharEncomenda();
   }
@@ -2811,6 +2880,7 @@
   function iniciarSessao() {
     tique();
     salvar();
+    if (saveEstragado) { saveEstragado = false; mostrarEstragado(); return; }
     if (!s.tutorialDone && !janelaAtual) setTimeout(iniciarTutorial, 600);
   }
 

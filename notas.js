@@ -4,6 +4,20 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.7.2', data: '2026-12-31', icone: '🛡️', titulo: 'Mais segurança',
+      resumo: 'Toque duplo não vende mais a loja, e o seu progresso está mais protegido.',
+      itens: [
+        ['correcao', '🏪 <b>Toque duplo</b> não vende mais a loja sem querer nem paga dois problemas de uma vez.'],
+        ['correcao', '💾 Se o jogo salvo <b>não abrir</b>, ele fica guardado e o jogo avisa. Quem tem conta na nuvem volta de onde parou.'],
+        ['novo', '💰 O botão <b>Pagar</b> mostra o valor e avisa antes se isso for deixar a loja em crise.'],
+        ['correcao', '🔧 Na crise, vender uma evolução ⭐ devolve <b>metade do que ela custou</b>, como o texto dizia.'],
+        ['correcao', '📦 A <b>entrega</b> tocada nos últimos segundos agora paga pelas caixas.'],
+        ['correcao', '👋 O <b>Bem-vindo de volta</b> aparece mesmo se você saiu com uma janela aberta.'],
+        ['novo', '🕒 Se a hora do celular estiver atrasada, o jogo explica por que a loja parou e quando ela volta.'],
+        ['correcao', '🗑️ <b>Apagar tudo</b> recomeça na hora, com o tutorial.'],
+      ],
+    },
+    {
       versao: '7.7.1', data: '2026-12-27', icone: '📱', titulo: 'Tela piscando no iPhone',
       resumo: 'O jogo ficou bem mais leve de desenhar, para parar de piscar no iPhone.',
       itens: [

@@ -12,6 +12,9 @@
     despesasPorMinuto: 6,          // aluguel, luz etc.
 
     // ---------- Tempo fora ----------
+    // Hora do aparelho atrasada: a loja espera o relógio alcançar (senão adiantar e voltar a hora viraria dinheiro),
+    // no máximo por isto ou pelo máximo do tempo fora, o que for maior
+    relogio: { esperaMaxHoras: 12 },
     horasMaximasFora: 8,           // rende fora do jogo por no máximo isto
     segundosParaContarComoFora: 60, // pausa maior que isto vira "tempo fora"
 
