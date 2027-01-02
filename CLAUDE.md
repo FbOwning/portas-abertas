@@ -201,12 +201,12 @@ Resumo para a próxima conversa começar sabendo onde paramos. Atualize esta se�
 - Primeiros minutos (02/01, 7.8, bloco 2): desenho em `docs/superpowers/specs/2027-01-02-primeiros-minutos-design.md`.
   `C.primeirosPassos` + `s.primeiros` (índice; null = acabou ou save antigo), `C.novato` (1º problema e 1ª encomenda), `novatoEspera`
   (presente e vitrine esperam), `esperarComecar` nos minigames com tempo. Só jogo novo na 1ª loja. Testes em `tests/primeiros.test.js`.
-- Números atuais: cache `portas-abertas-v80` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.8` (`notas.js`), 510 testes.
+- Números atuais: cache `portas-abertas-v81` (`sw.js`), `NOVIDADES = 34` (`ui.js`), versão `7.8.1` (`notas.js`), 516 testes.
 - Simulador: `AGIOTA=paga|calote` (5b), `COBRANCA`/`BANCO` (5a), `CONQ=1` (dia médio de cada conquista antiga),
   `SEM_CONQ=1` (sem os bônus delas) e `RESIST=1` (dia em que cada resistência chega a 10/30/50%).
 
 **Próximo:**
-- Revisão geral: falta o bloco 3 (visual, 7.8.1).
+- Revisão geral: os 3 blocos prontos (7.7.2, 7.8 e 7.8.1). Texto verde/vermelho usa `--verde-txt`/`--vermelho-txt` (nunca `--verde2` em `color`), senão some no modo escuro.
 - Próxima atualização na ordem: 5 clientes fixos com nome e álbum.
 - Play Store (Android): explicado ao dono em 18/12 (TWA pelo PWABuilder, conta US$ 25, assetlinks.json na raiz do domínio,
   teste fechado com 12 testadores por 14 dias). Falta o dono dizer o endereço do jogo / se compra domínio próprio.

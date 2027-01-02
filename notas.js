@@ -4,6 +4,22 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.8.1', data: '2027-01-02', icone: '🎨', titulo: 'Tela mais caprichada',
+      resumo: 'Modo escuro legível, botões maiores e uma lista de consertos pequenos.',
+      itens: [
+        ['visual', '🌙 <b>Modo escuro</b>: Dúvidas, avisos, meta e resistências agora dão para ler bem.'],
+        ['visual', '🎉 As bandeirinhas do <b>Feriado</b> ficaram do lado certo, e a coruja e o aquário não tampam mais o dono.'],
+        ['visual', '👆 Botões e cores pequenos ficaram <b>maiores</b>, e os avisos não cobrem mais o título das janelas.'],
+        ['correcao', '📦 Na <b>entrega</b>, a caixa não some mais antes da hora.'],
+        ['correcao', '🌙 O <b>Turno da noite</b> só é gasto quando você passa do limite normal com o jogo fechado.'],
+        ['correcao', '🎯 Acertar tudo no <b>fiscal</b>, no <b>caderninho</b> ou na <b>cobrança</b> também conta como negociação perfeita.'],
+        ['correcao', '💯 A meta só mostra <b>100%</b> quando foi batida de verdade.'],
+        ['visual', '🎨 Personalizar, Pet e Títulos <b>ficam no lugar</b> quando você escolhe um item.'],
+        ['correcao', '🐢 <b>Menos animação</b> agora para também os botões que pulsam e as pernas dos clientes.'],
+        ['visual', '🤷 No calote, o botão Pagar virou <b>Desistir</b>, e Gerente, Cobrador e Gato astronauta ganharam ícones próprios.'],
+      ],
+    },
+    {
       versao: '7.8', data: '2027-01-02', icone: '🌱', titulo: 'Primeiros passos',
       resumo: 'Ficou mais fácil começar: tutorial curtinho e pequenas metas com prêmio para quem acabou de chegar.',
       itens: [

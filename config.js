@@ -180,7 +180,7 @@
       vendedor:   { nome: 'Vendedora', icone: '🗣️', descricao: 'Clientes gastam +25%', custo: 1200, salarioPorMinuto: 2.5, gastoClientes: 0.25, roupa: '#c8452f' },
       estoquista: { nome: 'Estoquista', icone: '📦', descricao: '+30% de vendas automáticas', custo: 1500, salarioPorMinuto: 3, bonusVendas: 0.30, roupa: '#8a6bbf' },
       // Gerente (ideia do jogador Dã): só trabalha com o jogo fechado; não aparece na cena
-      gerente:    { nome: 'Gerente', icone: '🧑‍💼', descricao: 'Resolve problemas com o jogo fechado', custo: 2000, salarioPorMinuto: 4, libera: 1, foraDaCena: true },
+      gerente:    { nome: 'Gerente', icone: '👔', descricao: 'Resolve problemas com o jogo fechado', custo: 2000, salarioPorMinuto: 4, libera: 1, foraDaCena: true },
     },
     // Nível e cansaço (Caixa, Vendedora e Estoquista; só na loja atual). Experiência em "minutos de trabalho":
     // cada cliente ou item vale 1/movimento da loja, então sobe no mesmo ritmo em qualquer ramo.
@@ -355,7 +355,7 @@
         faisca:   { nome: 'Faísca',   icone: '🐉', alfa: true },
         // Especiais (Atualização 4a): ganhos com o ouro de uma série; o bônus vale só com o pet na loja
         raposa:     { nome: 'Raposa de fogo',   icone: '🦊', especial: true, serie: 'lojas',     efeito: 'Frenesi dura +3 s', frenesiSegExtra: 3 },
-        astronauta: { nome: 'Gato astronauta',  icone: '🐱', especial: true, serie: 'ramos',     efeito: '+1 h de vendas com o jogo fechado', horasForaExtra: 1 },
+        astronauta: { nome: 'Gato astronauta',  icone: '🧑‍🚀', especial: true, serie: 'ramos',     efeito: '+1 h de vendas com o jogo fechado', horasForaExtra: 1 },
         coruja:     { nome: 'Coruja sábia',     icone: '🦉', especial: true, serie: 'problemas', efeito: 'Problemas 5% mais leves', danoMenor: 0.05 },
         tartaruga:  { nome: 'Tartaruga dourada', icone: '🐢', especial: true, serie: 'sequencia', efeito: 'Presente diário +50%', presenteExtra: 0.5 },
       },
@@ -842,7 +842,7 @@
           dourado: { nome: 'Quadro dourado', icone: '🖼️', libera: { secreta: 'semCrise' }, efeito: '+3% de vendas', bonusVendas: 0.03 } } },
         balcao: { nome: 'Enfeite do balcão', padrao: 'sino', itens: {
           sino: { nome: 'Sino', icone: '🛎️', basico: true },
-          sorte: { nome: 'Gato da sorte', icone: '🐱', libera: { secreta: 'vipDuplo' }, efeito: 'Clientes gastam +5%', gastoExtra: 0.05 },
+          sorte: { nome: 'Gato da sorte', icone: '😺', libera: { secreta: 'vipDuplo' }, efeito: 'Clientes gastam +5%', gastoExtra: 0.05 },
           trofeu: { nome: 'Troféu', icone: '🏆', libera: { serie: 'fiados', nivel: 2 }, efeito: '+1 h de vendas com o jogo fechado', horasForaExtra: 1 } } },
       },
     },
@@ -873,7 +873,7 @@
         bonus: '+R$ 300 de caixa inicial', caixaExtra: 300,
       },
       negociador: {
-        nome: 'Negociador nato', descricao: 'Acerto perfeito no minigame',
+        nome: 'Negociador nato', descricao: 'Acerto perfeito em um minigame de problema',
         bonus: '+10% de desconto nas negociações', descontoExtra: 0.10,
       },
       expansao: {

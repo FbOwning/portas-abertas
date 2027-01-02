@@ -1380,7 +1380,8 @@
         s.boosts.panfletagem = 0; s.boosts.vip = 0;
       }
       const sim = report.offline ? Math.min(dt, maxOfflineHours(s) * 60 * MIN) : dt;
-      if (report.offline && s.boosts && s.boosts.turno) { s.boosts.turno = false; report.turno = true; } // o turno da noite foi usado
+      if (report.offline && s.boosts && s.boosts.turno && dt > (maxOfflineHours(s) - C.boosts.turno.horas) * 60 * MIN) { // saída curta não gasta
+        s.boosts.turno = false; report.turno = true; } // o turno da noite foi usado
       const dividaAntes = s.divida || 0;
       report.simulatedMs = sim;
       const saiuEm = s.lastTick;
@@ -1595,6 +1596,7 @@
     }
 
     // ---------- Minigame ----------
+    function contarPerfeito(s, foi) { if (foi) s.stats.perfects = (s.stats.perfects || 0) + 1; return foi; }
     // distance: 0 (centro) a 1 (borda)
     function minigameResult(s, distance) {
       const g = C.minigame;
@@ -1602,7 +1604,7 @@
       const perfect = d <= g.zonaPerfeita;
       let discount = perfect ? 1 : Math.max(0, 1 - (d - g.zonaPerfeita) / (g.distanciaSemDesconto - g.zonaPerfeita));
       if (!perfect) discount = Math.min(g.tetoSemPerfeito || 1, discount + bonus(s, 'descontoExtra')); // 100% só na perfeita
-      if (perfect) s.stats.perfects += 1;
+      contarPerfeito(s, perfect);
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
       return { discount, perfect };
     }
@@ -1612,7 +1614,7 @@
       const g = C.minigames.cobranca;
       const discount = Math.min(g.tetoComBonus || 1, Math.min(1, toques / g.toquesParaMaximo) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
-      return { discount, perfect: toques >= g.toquesParaMaximo };
+      return { discount, perfect: contarPerfeito(s, toques >= g.toquesParaMaximo) };
     }
 
     // Fiscalização: achar o papel certo em cada rodada
@@ -1620,7 +1622,7 @@
       const g = C.minigames.papelada;
       const discount = Math.min(g.tetoComBonus || 1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
-      return { discount, perfect: acertos >= g.rodadas };
+      return { discount, perfect: contarPerfeito(s, acertos >= g.rodadas) };
     }
 
     // Conta pendurada: achar o nome do freguês no caderninho em cada rodada
@@ -1629,7 +1631,7 @@
       if (acertos > 0) s.stats.fiadosCobrados = (s.stats.fiadosCobrados || 0) + 1;
       const discount = Math.min(g.tetoComBonus || 1, (acertos / g.rodadas) * g.descontoMaximo + bonus(s, 'descontoExtra'));
       s.stats.negotiations = (s.stats.negotiations || 0) + 1;
-      return { discount, perfect: acertos >= g.rodadas };
+      return { discount, perfect: contarPerfeito(s, acertos >= g.rodadas) };
     }
 
     // Evento "Entrega chegou": cada caixa arrumada vale dinheiro

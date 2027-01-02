@@ -68,7 +68,7 @@
           { p: 'Como faço as despesas caírem?',
             r: `Com o <b>Contador</b> (−${pct(M.contador.menosDespesas)} de despesas por nível, imposto incluído) e com o talento Pão-duro.` },
           { p: 'Quanto a loja rende com o jogo fechado?',
-            r: `Vende e gasta normalmente por até ${C.horasMaximasFora} horas. Cada nível da <b>Loja online</b> soma +${M.lojaOnline.horasForaExtra}h, e o boost 🌙 Turno da noite soma +${C.boosts.turno.horas}h na próxima saída. Depois disso, a loja espera você voltar.` },
+            r: `Vende e gasta normalmente por até ${C.horasMaximasFora} horas. Cada nível da <b>Loja online</b> soma +${M.lojaOnline.horasForaExtra}h, e o boost 🌙 Turno da noite soma +${C.boosts.turno.horas}h na próxima vez que você passar desse limite (saída curta não gasta). Depois disso, a loja espera você voltar.` },
           { p: 'O que são as evoluções?',
             r: Object.values(M).map((m) => `<b>${m.nome}</b>: ${m.descricao}.`).join('<br>') },
           { p: 'O que o gerente faz?',

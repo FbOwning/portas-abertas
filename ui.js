@@ -21,6 +21,7 @@
   const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const R$ = (v) => moeda.format(Math.abs(v) < 0.005 ? 0 : v);
   const R$int = (v) => moeda.format(Math.round(v)).replace(/,00$/, '');
+  const plural = (n, um, varios) => (n === 1 ? um : varios || um + 's');
   const pct = (v) => Math.round(v * 100) + '%';
   const menosPct = (v) => (v > 0 ? '−' : '') + pct(v);
 
@@ -169,7 +170,9 @@
   let nuvemTela = { passo: 'email', email: '', aceite: false, codigo: '', enviadoEm: 0, msg: '' };
   let nuvemConflito = null;
   let ultimoResumo = null, resumoGuardado = null; // "Bem-vindo de volta" que a pergunta da nuvem cobriu: volta depois da escolha
-  const redesenharNuvem = () => { if (abaAtual === 'ajustes' && !janelaAtual) abrirMenu(); };
+  // sozinho = ninguém tocou em nada (relógio, subida automática): não troca a tela de quem está digitando
+  const digitando = () => !!document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && $('ajustes').contains(document.activeElement);
+  const redesenharNuvem = (sozinho) => { if (sozinho && digitando()) return; if (abaAtual === 'ajustes' && !janelaAtual) abrirMenu(); };
 
   function quandoTxt(t) {
     if (!t) return '';
@@ -200,7 +203,7 @@
         <p class="dica">Não chegou? Veja o spam. ·
           <button class="link" data-acao="nuvem-reenviar" ${falta ? 'disabled' : ''}>${falta ? `Reenviar em ${falta}s` : 'Reenviar'}</button> ·
           <button class="link" data-acao="nuvem-trocar-email">Trocar e-mail</button></p>`;
-      if (falta) setTimeout(() => { if (nuvemTela === t && t.passo === 'codigo') redesenharNuvem(); }, falta * 1000 + 50);
+      if (falta) setTimeout(() => { if (nuvemTela === t && t.passo === 'codigo') redesenharNuvem(true); }, falta * 1000 + 50);
     } else {
       corpo = `<p class="dica" style="margin:0 0 8px">Entre com seu e-mail e o jogo salva sozinho na nuvem. Se o celular apagar o jogo
           ou você trocar de aparelho, é só entrar de novo que o progresso volta.</p>
@@ -278,7 +281,7 @@
     const r = await nuvem.subir(s);
     if (!r.ok && r.motivo === 'conflito' && !jaVerificou) await verificarNuvem(true);
     if (r.ok) subirVitrine();
-    redesenharNuvem();
+    redesenharNuvem(true);
     return r;
   }
   function mostrarEscolhaNuvem(linha) {
@@ -347,7 +350,7 @@
   const amPendentes = () => (amLogado() && amigos.estado().nome ? amigos.estado().recebidos.length : 0);
   function redesenharAmigos() {
     if (abaAtual === 'progresso') desenharAmigos();
-    if (abaAtual === 'ajustes' && !janelaAtual && document.activeElement && document.activeElement.id !== 'nvNome') redesenharNuvem();
+    if (abaAtual === 'ajustes' && !janelaAtual && !digitando()) redesenharNuvem();
     desenharAvisosAbas();
   }
   async function atualizarAmigos() {
@@ -535,6 +538,7 @@
     d.className = 'aviso' + (classe ? ' ' + classe : '');
     d.textContent = txt;
     $('avisos').appendChild(d);
+    while ($('avisos').children.length > (janelaAtual ? 2 : 3)) $('avisos').firstChild.remove(); // não cobre o título da janela
     setTimeout(() => d.remove(), 3700);
   }
 
@@ -544,13 +548,14 @@
   let janelaDesde = 0; // quando a janela de agora apareceu: o 2º toque de um toque duplo não vale nela
   const TOQUE_DUPLO_MS = 450;
   function abrir(tipo, html, opcoes) {
+    const rolagem = janelaAtual === tipo && ['personalizar', 'pet', 'titulos'].includes(tipo) ? $('janela').scrollTop : 0; // escolheu um item: fica no lugar
     if (janelaAtual !== tipo) janelaDesde = performance.now();
     janelaAtual = tipo;
     const j = $('janela');
     j.className = 'janela' + (opcoes && opcoes.classe ? ' ' + opcoes.classe : '');
     j.innerHTML = html;
     $('modal').hidden = false;
-    j.scrollTop = 0;
+    j.scrollTop = rolagem;
   }
   function limparJanela() {
     janelaAtual = null;
@@ -573,6 +578,7 @@
   document.addEventListener('touchmove', (ev) => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
   document.addEventListener('touchstart', (ev) => { if (ev.touches.length > 1 && janelaAtual === 'minigame') ev.preventDefault(); }, { passive: false });
   document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && janelaAtual) { const f = document.querySelector('#janela [data-acao="fechar"]'); if (f) f.click(); return; } // no PC
     if (ev.key === 'Enter' && janelaAtual === 'nome') { ev.preventDefault(); salvarNome(); }
   });
 
@@ -585,7 +591,7 @@
       <h3>Bem-vindo de volta!</h3>
       <p>Você ficou fora por <b>${duracao(r.elapsedMs)}</b>.
       ${limitado ? `A loja rendeu só as primeiras ${Math.round(r.simulatedMs / 3600000 * 10) / 10}h.<br><small>Dica: a evolução Loja online aumenta esse limite.</small>` : ''}
-      ${r.gerente ? `<br>🧑‍💼 O gerente resolveu <b>${r.gerente.total}</b> problema${r.gerente.total > 1 ? 's' : ''}: ${r.gerente.negociados} negociado${r.gerente.negociados === 1 ? '' : 's'}, ${r.gerente.cheios} pago${r.gerente.cheios === 1 ? '' : 's'} cheio (<b class="neg">${R$int(r.gerente.gasto)}</b>).` : ''}
+      ${r.gerente ? `<br>👔 O gerente resolveu <b>${r.gerente.total}</b> problema${r.gerente.total > 1 ? 's' : ''}: ${r.gerente.negociados} negociado${r.gerente.negociados === 1 ? '' : 's'}, ${r.gerente.cheios} pago${r.gerente.cheios === 1 ? '' : 's'} cheio (<b class="neg">${R$int(r.gerente.gasto)}</b>).` : ''}
       ${(r.equipeSubiu || []).map((x) => `<br>⭐ ${C.funcionarios[x.k].nome} subiu para o <b>nível ${x.nivel}</b>.`).join('')}
       ${r.turno ? `<br>🌙 O Turno da noite deu <b>+${C.boosts.turno.horas}h</b> de loja aberta.` : ''}
       ${r.lojaOnline > 0 ? `<br>💻 A Loja online vendeu <b class="pos">${R$int(r.lojaOnline)}</b> enquanto você estava fora.` : ''}</p>
@@ -595,11 +601,11 @@
         ${r.divida > 0 ? `<div><span>🏦 Para a dívida</span><span class="neg">− ${R$(r.divida)}</span></div>` : ''}
         <div><span>Saldo</span><span class="${saldo >= 0 ? 'pos' : 'neg'}">${saldo >= 0 ? '+' : '−'} ${R$(Math.abs(saldo))}</span></div>
       </div>
-      <p>${r.newProblems ? `Chegaram <b>${r.newProblems}</b> problema(s).` : 'Nenhum problema novo.'}
+      <p>${r.newProblems ? `${r.newProblems > 1 ? 'Chegaram' : 'Chegou'} <b>${r.newProblems}</b> ${plural(r.newProblems, 'problema')}.` : 'Nenhum problema novo.'}
       ${s.problems.length >= E.maxPending(s) ? ' As pendências estão no limite.' : ''}
       ${r.crisis ? ' <b class="neg">O caixa zerou e a loja entrou em crise.</b>' : ''}
-      ${r.cobrador ? `<br>🧑‍💼 O cobrador voltou e resolveu ${r.cobrador.length} calote(s): −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
-      ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} boleto(s) foram protestados.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
+      ${r.cobrador ? `<br>🕴️ O cobrador voltou e resolveu ${r.cobrador.length} ${plural(r.cobrador.length, 'calote')}: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}.` : ''}
+      ${r.protestos ? `<br><b class="neg">📛 ${r.protestos} ${r.protestos > 1 ? 'boletos foram protestados' : 'boleto foi protestado'}.</b> O score caiu e o banco só empresta depois de pagar.` : ''}
       ${r.aVistaVenceu ? '<br><b class="neg">🏦 O prazo do empréstimo à vista acabou:</b> o score caiu e ele virou dívida parcelada com multa.' : ''}
       ${r.agiotaVisita ? `<br><b class="neg">🕶️ O agiota passou na loja</b> e levou ${r.agiotaVisita.evolucao ? `${niveisTxt(r.agiotaVisita.niveis)} de ${esc(C.melhorias[r.agiotaVisita.evolucao].nome)}` : 'o que achou'}. Pague para ele parar de vir.` : ''}
       ${r.rivalAbriu ? `<br><b class="neg">🥊 Abriu a ${esc(r.rivalAbriu)}</b> do outro lado da rua. Dispute na aba Loja!` : ''}
@@ -665,7 +671,7 @@
       <h3>🚨 Crise!</h3>
       <p>O caixa está em <b class="neg">${R$(s.cash)}</b> e a loja parou de vender.
       Escolha com cuidado: algumas saídas cobram um preço depois.</p>
-      <p class="dica" style="margin:0">Você ainda pode escolher <b>${restantes}</b> ação(ões). Se o caixa não voltar ao positivo, a empresa quebra.</p>
+      <p class="dica" style="margin:0">Você ainda pode escolher <b>${restantes}</b> ${plural(restantes, 'ação', 'ações')}. Se o caixa não voltar ao positivo, a empresa quebra.</p>
       ${ultimoResultadoCrise ? `<p class="resultado">${ultimoResultadoCrise}</p>` : ''}
       <div style="margin-top:12px">${acoes}${cartaoAgiotaCrise()}</div>`, { classe: 'crise' });
   }
@@ -687,7 +693,7 @@
       <p>Faturou <b>${R$int(s.earnedThisRun)}</b> enquanto esteve aberta. Faz parte: cada tombo deixa você mais preparado.</p>
       <p><b>Você leva para a próxima loja:</b></p>
       <div class="grade3">${r}</div>
-      <p>e <b>${conq}</b> conquista(s), seus talentos ⭐ e o nome da loja.</p>
+      <p>e <b>${conq}</b> ${plural(conq, 'conquista')}, seus talentos ⭐ e o nome da loja.</p>
       <p><b>Que negócio abrir agora?</b></p>
       ${botoesRamo('recomecar', 0)}
       <button class="btn grande claro" data-acao="nome" data-volta="falencia">✏️ Trocar o nome da loja</button>`, { classe: 'crise' });
@@ -766,7 +772,7 @@
     A <b>Loja de games</b> (7 lojas vendidas) tem VIP 2× mais comum, o Fliperama e o evento 🎮 Lançamento.
     E a árvore ganhou os ramos <b>👥 Equipe</b> e <b>🛠️ Ofício</b>, mais a <b>Maestria ♾️</b>: com tudo completo, cada nível dá +1% de vendas, sem limite.</span></div>`;
   const CONQ_4A = `<div class="novidade"><b>🏆 Conquistas em séries e pets especiais</b><span>Chegaram <b>11 séries de conquistas</b> com 🥉 bronze (dinheiro), 🥈 prata (1 ⭐) e 🥇 ouro (um <b>título</b> para mostrar no topo), mais <b>6 secretas</b>. Tudo com barra de progresso na aba ⭐ Progresso.
-    O ouro de algumas séries libera <b>pets especiais</b> com bônus: 🦊 Raposa de fogo, 🐱 Gato astronauta, 🦉 Coruja sábia e 🐢 Tartaruga dourada.</span></div>`;
+    O ouro de algumas séries libera <b>pets especiais</b> com bônus: 🦊 Raposa de fogo, 🧑‍🚀 Gato astronauta, 🦉 Coruja sábia e 🐢 Tartaruga dourada.</span></div>`;
   const ABAS = `<div class="novidade"><b>🗂️ Abas embaixo</b><span>A tela ficou organizada em abas: <b>🏪 Loja</b> (tudo do dia a dia), <b>⬆️ Crescer</b>, <b>👥 Equipe</b>, <b>⭐ Progresso</b> (missões, talentos, conquistas, rede e estatísticas) e <b>⚙︎ Ajustes</b>. A bolinha vermelha avisa quando tem algo para ver.
     E o botão rápido ganhou um seletor ao lado: <b>⭐ melhor</b> compra o que mais rende, <b>💲 barato</b> compra o mais barato primeiro.</span></div>`;
   const RAMOS_NOVOS = `<div class="novidade"><b>🍕 Pizzaria e 💊 Farmácia</b><span>Dois ramos novos!
@@ -812,7 +818,7 @@
     <b>🏋️ Academia</b> (8ª venda), <b>🌸 Floricultura</b> (9ª), <b>🍣 Restaurante japonês</b> (10ª), <b>🏨 Pousada</b> (11ª) e o grande final, o <b>🏬 Shopping</b> (12ª). Cada um com a sua peça e o seu poder!</span></div>`;
   const CONTAGEM_77 = `<div class="novidade"><b>📊 Contagem anônima</b><span>O jogo passa a contar <b>quantas pessoas voltam</b> a cada dia, <b>sem identificar ninguém</b>: não vai nome, e-mail nem save. Isso ajuda a decidir o que melhorar. Dá para desligar em ⚙️ Ajustes, e a <a href="privacidade.html">política de privacidade</a> explica tudo.</span></div>`;
   const EQUIPE_76 = `<div class="novidade"><b>👥 Equipe com nível e cansaço</b><span>Caixa, Vendedora e Estoquista agora <b>sobem até o nível 5 trabalhando</b>, até com o jogo fechado (mais devagar), e rendem mais. Com muito movimento eles <b>cansam</b> 🥱 e rendem metade: toque neles na loja, ou em 👥 Equipe, para dar um ☕ <b>cafezinho de graça</b>.</span></div>`;
-  const GERENTE_69 = `<div class="novidade"><b>🧑‍💼 Gerente</b><span>Depois de vender a 1ª loja, contrate o <b>Gerente</b> na aba 👥 Equipe. Ele cuida da loja quando o jogo está fechado:
+  const GERENTE_69 = `<div class="novidade"><b>👔 Gerente</b><span>Depois de vender a 1ª loja, contrate o <b>Gerente</b> na aba 👥 Equipe. Ele cuida da loja quando o jogo está fechado:
     cada problema pendente ele negocia (−50%) ou paga cheio, e <b>boleto nunca chega a protestar</b>. Começa com 20% de chance de negociar; o botão 🎓 treina até 50%. Ele e o treino valem na loja atual: na próxima loja, contrate e treine de novo. Ideia do jogador Dã!</span></div>`;
   const ESTRELA_68 = `<div class="novidade"><b>⭐ Evoluções sem fim</b><span>Chegou no nível máximo? A evolução continua: <b>⭐1, ⭐2, ⭐3...</b> sem limite.
     Cada nível ⭐ dá metade do efeito de um nível normal e custa mais que o anterior. O botão rápido também compra níveis ⭐. Zera ao vender a loja, como as evoluções.</span></div>
@@ -942,7 +948,7 @@
   function mostrarTodasNovidades() {
     s.settings.novidades = NOVIDADES;
     salvar();
-    abrir('novidades', `<h3>📰 Novidades</h3>${CONTAGEM_77}${EQUIPE_76}${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
+    abrir('novidades', `<h3>📰 Novidades</h3>${CONTAGEM_77}${EQUIPE_76}${nuvem ? AMIGOS_70 : ''}${GERENTE_69}${ESTRELA_68}${PERSONALIZAR_63}${BAR_62}${nuvem ? NUVEM_6 : ''}${NOTAS_PAGINA}${CONTADORES}${RITMO_PORTA}${VENDA_DIVIDA}${CONCORRENTE}${MINIGAMES_TETO}${RESIST_CURVA}${CONQ_SEMANA}${RAMOS_5B}${AGIOTA_5B}${DINHEIRO_5A}${PRESENTE_SEMANAS}${TALENTOS_4B}${CONQ_4A}${ABAS}${SONS_BOTAO}${RAMOS_3B}${PETS_3A}${PECAS_2B}${PECAS}${DUVIDAS}${EQUILIBRIO}${NOME_DADO}${LOJA_VIVA}${RAMOS_NOVOS}
       ${linkNotas('claro')}
       <div class="linha-btn"><button class="btn claro" data-acao="menu">⬅︎ Ajustes</button><button class="btn" data-acao="fechar">Fechar</button></div>`, { classe: 'novidades' });
   }
@@ -1233,7 +1239,7 @@
   function desenharMeta() {
     const g = E.goal(s), p = E.goalProgress(s), pode = E.canSell(s);
     $('metaTitulo').textContent = pode ? '🏆 Meta batida!' : `🎯 Meta da loja nº ${s.run}: faturar ${R$int(g)}`;
-    $('metaPct').textContent = pct(p);
+    $('metaPct').textContent = Math.floor(p * 100 + 1e-9) + '%'; // só chega a 100% quando bate de verdade
     const larg = (p * 100).toFixed(1) + '%'; // só mexe quando dá para ver: cada mudança repinta os cartões de baixo
     if ($('metaBarra').style.width !== larg) $('metaBarra').style.width = larg;
     $('meta').classList.toggle('batida', pode);
@@ -1295,7 +1301,7 @@
       const faltam = r.lojasVendidasParaLiberar - (s.wins || 0) - winsExtra;
       return `<button class="ramo-opcao ${livre ? '' : 'trancado'} ${k === s.ramo ? 'atual' : ''}" data-acao="${acao}" data-ramo="${k}" ${livre ? '' : 'disabled'}>
         <span class="ri">${livre ? r.icone : '🔒'}</span>
-        <span class="rt"><b>${r.nome}</b><small>${livre ? r.descricao : `Venda mais ${faltam} loja(s) para liberar`}</small>${livre ? etiqueta(k) : ''}</span>
+        <span class="rt"><b>${r.nome}</b><small>${livre ? r.descricao : `Venda mais ${faltam} ${plural(faltam, 'loja')} para liberar`}</small>${livre ? etiqueta(k) : ''}</span>
       </button>`;
     }).join('');
   }
@@ -1527,7 +1533,7 @@
       <div class="cartao acao-crise"><div class="emoji">🙋</div>
         <div class="info"><div class="titulo">Você mesmo</div><div class="sub">Toques rápidos por ${g.segundos} s. Jogando bem, perde só <b>${R$int(comMini)}</b>.</div></div>
         <div class="acoes"><button class="btn laranja" data-acao="calote-mini" data-id="${id}">Cobrar</button></div></div>
-      <div class="cartao acao-crise"><div class="emoji">🧑‍💼</div>
+      <div class="cartao acao-crise"><div class="emoji">🕴️</div>
         <div class="info"><div class="titulo">Cobrador</div><div class="sub">Volta em ${cc.minutos} min, mesmo com o jogo fechado. Fica com ${pct(cc.comissao)}: perda de uns <b>${R$int(comCobrador)}</b>.</div></div>
         <div class="acoes"><button class="btn" data-acao="calote-cobrador" data-id="${id}">Chamar</button></div></div>
       <div class="cartao acao-crise"><div class="emoji">😤</div>
@@ -1822,7 +1828,7 @@
     const certo = i === jogo.alvo;
     if (certo) jogo.acertos++;
     Som.tocar(certo ? 'sucesso' : 'falha');
-    $('papelAcertos').textContent = `${jogo.acertos} acerto(s)`;
+    $('papelAcertos').textContent = `${jogo.acertos} ${plural(jogo.acertos, 'acerto')}`;
     $('papelPedido').innerHTML = certo ? '<span class="pos">✓ Isso mesmo!</span>' : i < 0 ? '<span class="neg">⏰ Demorou…</span>' : '<span class="neg">✗ Papel errado</span>';
     jogo.timers.push(setTimeout(proximaRodada, 700));
   }
@@ -1887,7 +1893,7 @@
     Som.tocar(certo ? 'sucesso' : 'falha');
     const b = document.querySelector(`#fiadoLista [data-i="${i}"]`);
     if (b) b.classList.add(certo ? 'certo' : 'errado');
-    $('fiadoAcertos').textContent = `${jogo.acertos} achado(s)`;
+    $('fiadoAcertos').textContent = `${jogo.acertos} ${plural(jogo.acertos, 'achado')}`;
     $('fiadoPedido').innerHTML = certo ? '<span class="pos">✓ Pagou o que devia!</span>' : i < 0 ? `<span class="neg">⏰ ${jogo.ela ? 'Ela' : 'Ele'} saiu de fininho…</span>` : `<span class="neg">✗ Nome errado, ${jogo.ela ? 'ela se fez de boba' : 'ele se fez de bobo'}</span>`;
     jogo.timers.push(setTimeout(proximoFregues, 800));
   }
@@ -1921,7 +1927,8 @@
       if (vagas.length) {
         const v = vagas[Math.floor(Math.random() * vagas.length)];
         v.classList.add('cheia'); v.textContent = '📦';
-        jogo.timers.push(setTimeout(() => { v.classList.remove('cheia'); v.textContent = ''; }, 950));
+        clearTimeout(v.some); // o tempo da caixa anterior não vale para esta
+        jogo.timers.push(v.some = setTimeout(() => { v.classList.remove('cheia'); v.textContent = ''; }, 950));
       }
     };
     jogo.timers.push(setInterval(aparece, 420));
@@ -1934,7 +1941,7 @@
   }
   function pegarCaixa(b) {
     if (!jogo || jogo.tipo !== 'estoque' || !b.classList.contains('cheia')) return;
-    b.classList.remove('cheia'); b.textContent = '✓';
+    b.classList.remove('cheia'); b.textContent = '✓'; clearTimeout(b.some);
     setTimeout(() => { if (b.textContent === '✓') b.textContent = ''; }, 250);
     jogo.caixas++;
     $('estCaixas').textContent = `${jogo.caixas} caixas`;
@@ -2067,9 +2074,9 @@
       s = novo; resumoGuardado = null; aplicarPet(); aplicarVisual(); aplicarAparencia();
       Som.ligar(s.settings.som);
       salvar();
-      fechar();
+      limparJanela(); pararMinigame();
       $('bkpIn') && ($('bkpIn').value = '');
-      if (abaAtual === 'ajustes') abrirMenu();
+      if (abaAtual === 'ajustes') abrirMenu(); // antes de abrir janelas do save novo (meta batida, crise): abrirMenu fecha a que estiver aberta
       aviso('Backup importado!');
       iniciarSessao();
     } catch (e) {
@@ -2131,7 +2138,7 @@
       case 'calote-mini': abrirCobranca(id); break;
       case 'disputar': abrirDisputa(); break;
       case 'calote-cobrador': {
-        if (E.chamarCobrador(s, id)) { aviso(`🧑‍💼 O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
+        if (E.chamarCobrador(s, id)) { aviso(`🕴️ O cobrador saiu atrás do cliente. Volta em ${C.calote.cobrador.minutos} min.`); Som.tocar('sucesso'); salvar(); }
         fechar(); depoisDeAcao();
         break;
       }
@@ -2208,7 +2215,7 @@
         const custo = E.upgradeCost(s, k);
         if (E.buyUpgrade(s, k)) {
           aviso(E.estrelas(s, k) > 0 ? `⭐ ${C.melhorias[k].nome} ⭐${E.estrelas(s, k)}!` : `${C.melhorias[k].nome} nível ${s.upgrades[k]}!`, E.estrelas(s, k) > 0 ? 'ouro' : undefined);
-          cena.evento('melhoria', { chave: k, custo });
+          cena.evento('melhoria', { chave: k, custo, nome: C.melhorias[k].nome });
           Som.tocar('melhoria');
         }
         depoisDeAcao();
@@ -2240,7 +2247,7 @@
       case 'contratar': {
         const k = b.dataset.k;
         if (E.hire(s, k)) {
-          aviso(`${C.funcionarios[k].icone} ${C.funcionarios[k].nome} contratado(a)!`, 'ouro');
+          aviso(`${C.funcionarios[k].icone} ${C.funcionarios[k].nome} ${k === 'vendedor' ? 'contratada' : 'contratado'}!`, 'ouro');
           Som.tocar('melhoria');
           salvar();
         }
@@ -2258,7 +2265,7 @@
       case 'dispensar': {
         const k = b.dataset.k, inf = E.staffInfo(s, k);
         if (confirm(`Dispensar ${C.funcionarios[k].nome}? O valor da contratação não volta${inf && inf.nivel > 1 ? ` e o nível ${inf.nivel} se perde` : ''}.`) && E.dismiss(s, k)) {
-          aviso(`${C.funcionarios[k].nome} foi dispensado(a).`);
+          aviso(`${C.funcionarios[k].nome} foi ${k === 'vendedor' ? 'dispensada' : 'dispensado'}.`);
           salvar();
         }
         break;
@@ -2355,7 +2362,7 @@
       case 'talentos-refazer':
         if (confirm('Refazer a árvore? As estrelas voltam para você escolher de novo. Talentos de começo de loja (Capital de giro e Começo forte) ficam, porque o bônus já foi pago.')) {
           const v = E.resetSkills(s);
-          if (v) { aviso(`↺ ${v} estrela(s) devolvidas.`); salvar(); }
+          if (v) { aviso(`↺ ${v} ${v === 1 ? 'estrela devolvida' : 'estrelas devolvidas'}.`); salvar(); }
           mostrarTalentos();
         }
         break;
@@ -2489,7 +2496,7 @@
     if (E.podeGastarEstrelas(s)) itens.push(`<button data-acao="ir-sec" data-sec="secTalentos">⭐ ${disp} ${disp === 1 ? 'estrela' : 'estrelas'} para gastar nos talentos</button>`);
     const diaria = (s.daily.missions || []).some((m) => !m.claimed && C.missoes.tipos[m.tipo] && E.missionProgress(s, m).pronto);
     const sem = s.daily.semana, semanal = !!sem && Array.isArray(sem.missions) && (sem.missions.some((m) => !m.claimed && E.weeklyProgress(s, m).pronto) || (!sem.estrela && sem.missions.length > 0 && sem.missions.every((m) => m.claimed)));
-    if (diaria) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="dia">✅ Missão do dia pronta para resgatar</button>');
+    if (diaria) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="hoje">✅ Missão do dia pronta para resgatar</button>');
     if (semanal) itens.push('<button data-acao="ir-sec" data-sec="missoes" data-missoes="semana">✅ Missão da semana pronta para resgatar</button>');
     const novas = conqNovas.filter((k) => C.conquistas[k]);
     if (novas.length) itens.push(`<button data-acao="ir-sec" data-sec="conq-nova">🏆 Conquista nova: ${novas.map((k) => esc(C.conquistas[k].nome)).join(', ')}</button>`);
@@ -2707,7 +2714,7 @@
         : `${detalhe}${res ? ` · resistência −${pct(res)}` : ''}`;
       if (p.cobrador) {
         return `<div class="cartao problema cobrador">
-        <div class="emoji">🧑‍💼</div>
+        <div class="emoji">🕴️</div>
         <div class="info"><div class="titulo">${def.nome}</div>
           <div class="sub" data-sub="${p.id}"></div></div></div>`;
       }
@@ -2717,7 +2724,7 @@
           <div class="sub" data-sub="${p.id}"></div></div>
         <div class="acoes">
           <button class="btn laranja" data-acao="negociar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${ACAO_PROBLEMA[p.type]}</button>
-          <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>Pagar<small data-preco="${p.id}"></small></button>
+          <button class="btn claro" data-acao="pagar" data-id="${p.id}" ${travado ? 'disabled' : ''}>${p.type === 'calote' || p.type === 'fiado' ? 'Desistir' : 'Pagar'}<small data-preco="${p.id}"></small></button>
         </div></div>`;
     }).join('') : '<div class="vazio">Tudo em dia. A loja está vendendo sozinha. ☕</div>');
     for (const el of $('problemas').querySelectorAll('[data-preco]')) { // os juros sobem: troca só o texto
@@ -2741,7 +2748,7 @@
     }).join(''));
     for (const el of $('boosts').querySelectorAll('[data-boost]')) {
       const k = el.dataset.boost;
-      const h = k === 'turno' ? (E.boostAtivo(s, k) ? '🌙 Pronto: vale na próxima vez que você sair' : '')
+      const h = k === 'turno' ? (E.boostAtivo(s, k) ? '🌙 Pronto: vale quando você ficar fora além do limite' : '')
         : E.boostAtivo(s, k) ? `⏳ ${mmss(E.boostRestaMs(s, k))} restantes` : '';
       if (el.innerHTML !== h) el.innerHTML = h;
     }
@@ -2778,7 +2785,7 @@
   const TEXTO_BOOST = {
     panfletagem: '+50% de clientes e de vendas por 10 min (com o jogo aberto)',
     vip: 'Chance de VIP em dobro por 5 min (com o jogo aberto)',
-    turno: '+3 h de loja vendendo na próxima vez que você fechar o jogo',
+    turno: '+3 h de loja vendendo quando você passar do limite com o jogo fechado',
     seguro: 'Nenhum problema novo por 30 min',
   };
   function textoEstrela(k) { return TEXTO_ESTRELA[k] || 'metade do efeito'; }
@@ -2911,7 +2918,7 @@
     }
     if (r.rivalAbriu) { cena.evento('rival-abriu'); if (!r.offline) { aviso(`🥊 Abriu a ${r.rivalAbriu} do outro lado da rua!`); Som.tocar('alerta'); } }
     if (r.rivalDesistiu && !r.offline) aviso(`🥊 A ${r.rivalDesistiu} não aguentou e fechou.`);
-    if (!r.offline && r.cobrador) { aviso(`🧑‍💼 O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
+    if (!r.offline && r.cobrador) { aviso(`🕴️ O cobrador voltou: −${R$int(r.cobrador.reduce((a, c) => a + c.total, 0))}`); Som.tocar('sucesso'); }
     if (r.newProblems || r.forced.length || r.crisis || r.protestos || r.aVistaVenceu || r.cobrador || r.agiotaVisita || r.rivalAbriu || r.rivalDesistiu) salvar();
     if (resumoGuardado && !janelaAtual) mostrarResumoGuardado();
     depoisDeAcaoLeve();

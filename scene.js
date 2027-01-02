@@ -528,8 +528,9 @@
       const c = this.cena;
       return {
         cachorro: [c.portaX - 84, 0], papagaio: [c.W * 0.33, 150], coelho: [this.x || c.pratX + 60, 0],
-        aquario: [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 125], raposa: [c.pratX + 70, 0],
-        astronauta: [c.W * 0.6, 95], coruja: [c.balcaoX - 40, 70], tartaruga: [this.x || c.W * 0.62, 0],
+        // com Caixa contratado, o dono fica onde eles ficariam: vão para o peitoril, ao lado da peça da janela
+        aquario: c.papel('caixa') ? [c.W * 0.68, 95] : [c.balcaoX - 38, 70], faisca: [c.W * 0.55, 125], raposa: [c.pratX + 70, 0],
+        astronauta: [c.W * 0.6, 95], coruja: c.papel('caixa') ? [c.W * 0.68, 95] : [c.balcaoX - 40, 70], tartaruga: [this.x || c.W * 0.62, 0],
       }[this.tipo] || [c.W / 2, 0];
     }
     voltar(ja) {
@@ -1183,11 +1184,11 @@
 
     novoCliente() {
       const compra = this.gerarCliente();
-      const vip = !!compra.vip;
       // Clientes que esperaram a loja esvaziar chegam juntos e pagam cada um a sua compra
       const extra = this.grupoEspera || 0;
       this.grupoEspera = 0;
-      for (let i = 0; i < extra; i++) { const o = this.gerarCliente(); compra.valor += o.valor; compra.itens = (compra.itens || 1) + (o.itens || 1); }
+      for (let i = 0; i < extra; i++) { const o = this.gerarCliente(); compra.valor += o.valor; compra.itens = (compra.itens || 1) + (o.itens || 1); compra.vip = compra.vip || o.vip; compra.dourado = compra.dourado || o.dourado; }
+      const vip = !!compra.vip; // um VIP no meio do grupo também aparece de coroa
       const c = new Boneco(this, {
         camada: 'frente', classe: 'cliente' + (vip ? ' vip' : ''), x: this.portaX, vel: (vip ? 45 : 50 + Math.random() * 20) * (this.info.frenesi ? 1.6 : 1),
         cores: vip
@@ -1351,7 +1352,7 @@
             setTimeout(() => { if (this.clientes.length < (this.info.frenesi ? 8 : 6) && !this.info.crise && !this.info.falida) this.novoCliente(); }, 900);
           } else {
             if (f) { f.pular(); f.emote('⭐', 1500); }
-            this.flutuar('Atendimento melhor!', 'info', this.balcaoX - 40, 60);
+            this.flutuar(dados.chave === 'atendimento' || !dados.nome ? 'Atendimento melhor!' : dados.nome + '!', 'info', this.balcaoX - 40, 60);
           }
           if (dados.custo) this.flutuar('−' + this.formatar(dados.custo), 'gasto', this.balcaoX + 10, 90);
           break;
