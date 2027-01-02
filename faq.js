@@ -42,6 +42,8 @@
             r: `Sim. Ela vende e paga as despesas sozinha, até com o jogo fechado (por até ${C.horasMaximasFora} horas). Com o jogo aberto, entram clientes de verdade na cena, e cada um paga a mais.` },
           { p: 'O que eu faço quando abro o jogo?',
             r: 'Resolva os problemas pendentes, compre evoluções, use o Frenesi ⚡, aceite encomendas e pegue as missões cumpridas. Poucos minutos já fazem diferença.' },
+          { p: 'O que são os Primeiros passos?',
+            r: 'São 7 metas curtas para quem está na primeira loja. Elas aparecem na aba Loja, uma por vez, e o prêmio cai sozinho no caixa. Ele não conta para a meta da loja. Depois da última, o cartão some.' },
           { p: 'Como vejo o tutorial de novo?',
             r: 'Na aba <b>⚙︎ Ajustes</b>, toque em <b>🎓 Ver tutorial</b>.' },
         ],

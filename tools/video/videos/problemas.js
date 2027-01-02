@@ -27,7 +27,7 @@ module.exports = {
       await (await fala('f07')).fim();
     } },
     { save: PROB, roteiro: async ({ p, fala, clique, w }) => {
-      await clique('[data-acao="negociar"][data-id="9003"]'); await w(300);
+      await clique('[data-acao="negociar"][data-id="9003"]'); await w(600); await clique('#mgComecar'); await w(200);
       const f = await fala('f08');
       for (let r = 0; r < 3; r++) {
         await p.waitForFunction(() => /quer:/.test(document.getElementById('papelPedido')?.textContent || ''), null, { timeout: 6000 });

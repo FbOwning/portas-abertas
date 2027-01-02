@@ -503,6 +503,20 @@
     // ---------- Encomendas (só com o jogo aberto) ----------
     // Um cliente pede uma quantidade de compras num prazo. Aceite e atenda a
     // tempo para ganhar a recompensa. Recusar ou perder o prazo não custa nada.
+    // ---------- Primeiros passos (7.8) ----------
+    // Metas curtas de quem nunca jogou, só na 1ª loja de um jogo novo. O prêmio entra no caixa e não conta para a meta da loja.
+    primeirosPassos: [
+      { stat: 'melhorias', meta: 1, premio: 100, texto: 'Compre sua 1ª evolução', dica: 'Toque no botão verde aqui em cima.' },
+      { stat: 'customers', meta: 8, premio: 200, texto: 'Atenda 8 clientes', dica: 'Eles entram sozinhos. Evoluir a loja traz mais gente.' },
+      { stat: 'frenzies', meta: 1, premio: 250, texto: 'Use o Frenesi ⚡', dica: 'O botão laranja lota a loja por alguns segundos.' },
+      { stat: 'customers', meta: 18, premio: 250, texto: 'Atenda 18 clientes', dica: 'O Frenesi recarrega: use de novo quando puder.' },
+      { stat: 'problemsResolved', meta: 1, premio: 300, texto: 'Resolva o 1º problema', dica: 'Negocie para pagar menos.', espera: 'Ele chega daqui a pouco. Enquanto isso, junte dinheiro.' },
+      { stat: 'customers', meta: 45, premio: 350, texto: 'Atenda 45 clientes', dica: 'Evolua a Divulgação para vir mais gente.' },
+      { stat: 'melhorias', meta: 9, premio: 500, texto: 'Tenha 9 evoluções', dica: 'A lista completa fica em ⬆️ Crescer.' },
+    ],
+    // 1ª loja de um jogo novo: minutos até o 1º problema e a 1ª encomenda, e quanto do caixa o 1º problema pode custar
+    novato: { primeiroProblemaEm: 4, primeiraEncomendaEm: 7, problemaFracaoCaixa: 0.3, problemaMinimo: 40 },
+
     encomendas: {
       primeiraEm: 2,                // minutos depois de abrir a loja
       intervaloMinimo: 6,           // minutos entre encomendas

@@ -899,7 +899,7 @@ function comEncomenda(E) {
 test('encomenda aparece com o jogo aberto e pode ser recusada', () => {
   const E = engine();
   const { s, t } = comEncomenda(E);
-  assert.equal(t, T0 + CONFIG.encomendas.primeiraEm * MIN);
+  assert.equal(t, T0 + CONFIG.novato.primeiraEncomendaEm * MIN);
   assert.equal(s.order.status, 'oferta');
   assert.ok(s.order.meta >= CONFIG.encomendas.metaMinima);
   assert.equal(E.declineOrder(s), true);

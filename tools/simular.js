@@ -178,6 +178,7 @@ function jogar(seed) {
       if (rng() < E.clientsPerMin(s) / 60) cliente();
       if (BOOST && seg % 30 === 0) for (const k of ['panfletagem', 'vip', 'seguro'].filter((k) => BOOST.includes(k))) if (s.cash > E.boostCost(s, k) * 2) { if (E.buyBoost(s, k, t)) r.boosts++; }
       if (seg % 30 === 0) usarDinheiro(t);
+      E.avancarPrimeiros(s); // primeiros passos da 1ª loja (7.8)
       E.checkAchievements(s);
       if (CONQ && seg % 30 === 0) for (const k of Object.keys(s.achievements)) if (!(r.conq = r.conq || {})[k]) r.conq[k] = (t - T0) / (24 * HORA);
       if (VISUAL && seg % 30 === 0) for (const it of E.visualEspeciais()) if (E.visualGanho(s, it.lado, it.espaco, it.id) && (r.vis = r.vis || {})[it.id] == null) { r.vis[it.id] = (t - T0) / (24 * HORA); E.setVisual(s, it.lado, it.espaco, it.id); }

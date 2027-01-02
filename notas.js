@@ -4,6 +4,16 @@
 (function (root) {
   const NOTAS = [
     {
+      versao: '7.8', data: '2027-01-02', icone: '🌱', titulo: 'Primeiros passos',
+      resumo: 'Ficou mais fácil começar: tutorial curtinho e pequenas metas com prêmio para quem acabou de chegar.',
+      itens: [
+        ['novo', '🌱 Quem abre a <b>primeira loja</b> ganha 7 metas curtas, com R$ 1.950 em prêmios ao todo.'],
+        ['novo', '▶️ Fiscal, caderninho e entrega agora têm o botão <b>Começar!</b>: dá tempo de ler antes de o relógio correr.'],
+        ['visual', '👋 O tutorial passou de 7 para <b>3 passos</b>. O resto é explicado quando acontece.'],
+        ['equilibrio', 'Na primeira loja, o primeiro problema chega mais tarde e cabe no bolso.'],
+      ],
+    },
+    {
       versao: '7.7.2', data: '2026-12-31', icone: '🛡️', titulo: 'Mais segurança',
       resumo: 'Toque duplo não vende mais a loja, e o seu progresso está mais protegido.',
       itens: [

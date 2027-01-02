@@ -79,6 +79,7 @@
       carry = carry ? JSON.parse(JSON.stringify(carry)) : {};
       const achievements = carry.achievements || {};
       const skills = carry.skills || {};
+      const novato = !carry.run; // jogo novo de verdade, não a loja seguinte
       const s = {
         v: SAVE_VERSION,
         run: carry.run || 1,
@@ -89,7 +90,8 @@
         frenzy: { until: 0, readyAt: 0 },
         problems: [],
         nextId: 1,
-        nextProblemAt: now + C.problemas.primeiroProblemaEm * MIN,
+        nextProblemAt: now + (novato ? C.novato : C.problemas).primeiroProblemaEm * MIN,
+        primeiros: novato ? 0 : null, // primeiros passos: índice da meta atual (null = acabou ou não é jogo novo)
         earnedThisRun: 0,
         crisis: null,       // { used: {acao: true}, startedAt }
         bankrupt: false,    // falência: espera o recomeço
@@ -129,7 +131,7 @@
         gerenteTreino: 0,               // treino do gerente (0–6), só desta loja (zera na venda, como as evoluções)
         boosts: boostsLimpos(),         // boosts ligados { panfletagem: até, vip: até, turno: bool, seguro: até } (zeram na venda)
         order: null,                    // encomenda { cliente, itens, meta, feitos, status, ate, recompensa }
-        nextOrderAt: now + C.encomendas.primeiraEm * MIN,
+        nextOrderAt: now + (novato ? C.novato.primeiraEncomendaEm : C.encomendas.primeiraEm) * MIN,
       };
       s.upgrades.estoque = Math.min(C.melhorias.estoque.nivelMaximo, bonus(s, 'estoqueInicial'));
       s.startGranted = bonusInicial(s); // talentos de começo já aplicados nesta loja
@@ -1011,6 +1013,34 @@
       return p;
     }
 
+    // Problema que chega sozinho. O 1º de quem nunca jogou cabe no bolso (o valor cheio é uma parte do caixa).
+    function problemaNovo(s, t) {
+      const estreia = s.primeiros != null && s.nextId === 1;
+      const p = makeProblem(s, t);
+      if (estreia) {
+        const total = Math.max(C.novato.problemaMinimo, s.cash * C.novato.problemaFracaoCaixa);
+        const f = total / (p.amount + (p.juros || 0));
+        if (f < 1) { p.amount = Math.round(p.amount * f); if (p.juros) p.juros = Math.round(p.juros * f); }
+      }
+      return p;
+    }
+    // ---------- Primeiros passos (7.8) ----------
+    function primeiroPasso(s) {
+      const m = s.primeiros == null ? null : C.primeirosPassos[s.primeiros];
+      if (!m) return null;
+      const feito = m.stat === 'melhorias' ? MELHORIAS.reduce((a, k) => a + (s.upgrades[k] || 0), 0) : s.stats[m.stat] || 0;
+      return { ...m, n: s.primeiros + 1, de: C.primeirosPassos.length, feito: Math.min(m.meta, feito) };
+    }
+    // Paga a meta atual, se foi cumprida, e passa para a próxima (uma por chamada)
+    function avancarPrimeiros(s) {
+      const m = primeiroPasso(s);
+      if (!m || m.feito < m.meta || s.crisis || s.bankrupt) return null;
+      s.cash += m.premio;
+      const fim = m.n >= m.de;
+      s.primeiros = fim ? null : s.primeiros + 1;
+      return { texto: m.texto, premio: m.premio, fim };
+    }
+
     // Boleto: juros que crescem a cada hora parado (até o teto)
     function jurosAtuais(s, p) {
       const b = C.boleto, desde = Number(p.jurosDesde);
@@ -1415,12 +1445,12 @@
               const old = s.problems.find((x) => !x.cobrador) || s.problems[0];
               const c = applyProblem(s, old);
               report.forced.push({ type: old.type, total: c.total });
-              s.problems.push(makeProblem(s, t));
+              s.problems.push(problemaNovo(s, t));
               report.newProblems++;
             }
             // Fora do jogo: acumula só até o limite
           } else {
-            s.problems.push(makeProblem(s, t));
+            s.problems.push(problemaNovo(s, t));
             report.newProblems++;
           }
           s.nextProblemAt = t + problemInterval(s);
@@ -1604,10 +1634,10 @@
 
     // Evento "Entrega chegou": cada caixa arrumada vale dinheiro
     // Abriu o minigame: a entrega espera ele acabar (senão, tocada no fim, pagava R$ 0)
-    function segurarEntrega(s) {
+    function segurarEntrega(s, lendoSeg) { // lendoSeg: tempo para ler a tela antes do "Começar!"
       const e = eventActive(s);
       if (!e || e.type !== 'entrega') return false;
-      e.until = Math.max(e.until, s.lastTick + (C.minigames.estoque.segundos + 5) * 1000);
+      e.until = Math.max(e.until, s.lastTick + (C.minigames.estoque.segundos + 5 + (lendoSeg || 0)) * 1000);
       return true;
     }
     function estoqueResult(s, caixas) {
@@ -2060,6 +2090,7 @@
         const v = pisoVelho ? Number(pisoVelho[t]) : Math.min(C.resistenciaMaxima, (Number(s.punishments[t]) || 0) * C.resistenciaPorPunicaoAntiga);
         if (isFinite(v) && v > 0) s.resistenciaPiso[t] = Math.min(C.resistenciaMaxima, v);
       }
+      s.primeiros = Number.isInteger(o.primeiros) && o.primeiros >= 0 && o.primeiros < C.primeirosPassos.length ? o.primeiros : null;
       s.uso = limparUso(o.uso);
       s.ordemLoja = Array.isArray(o.ordemLoja) ? o.ordemLoja.filter((k) => typeof k === 'string').slice(0, 50) : [];
       const bo = o.boosts && typeof o.boosts === 'object' ? o.boosts : {};
@@ -2220,7 +2251,7 @@
       clientsPerMin, vipChance, eventActive, startDay, refreshMissions, nextMissionsAt, registerSession, claimDailyBonus, missionProgress, claimMission, weekKey, refreshWeekly, weeklyReward, weeklyProgress, claimWeekly, claimWeeklyStar, frenzyState, frenzyActive, activateFrenzy, maxOfflineHours, bonus, spendRange, rollCustomer, receivePurchase,
       resistance, problemCost, resolveProblem, upgradeCost, storeSize, sizeForWins, hireCost, canBuy, buyUpgrade,
       goalForWins, caderninhoResult, registrarToque, registrarAba, minigameResult, cobrancaResult, chamarCobrador, tirarSatisfacao, scoreFaixa, mudarScore, bankOffer, agiotaLeva, takeLoan, jurosAtuais, agiotaOffer, agiotaSaldo, dividasPendentes, takeAgiota, pagarAgiota, payAVista, quitarPreco, quitarDivida, papeladaResult, estoqueResult, debuffActive,
-      crisisPreview, segurarEntrega, relogioAtrasadoMs, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
+      crisisPreview, primeiroPasso, avancarPrimeiros, segurarEntrega, relogioAtrasadoMs, crisisActionsLeft, crisisAction, checkAchievements, serialize, deserialize,
       exportBackup, importBackup, historicoRamos, boostAtivo, boostRestaMs, boostCost, canBuyBoost, buyBoost, BOOSTS, gerenteChance, treinoCost, canTrain, trainGerente, nivelEfeito, estrelas, maxOfflineHours, frenzyDurationMs, frenzyCooldownMs, makeProblem, MIN, TIPOS, MELHORIAS,
       diaDoPresente, setStoreName, cleanStoreName, storeNameIdea, markAlfa, petOptions, setPet, petNameIdea, setPetName, faiscaAtivo, faiscaState, tapFaisca, TALENTOS, skillLevel, skillCost, maestriaAberta, podeGastarEstrelas, starsSpent, starsAvailable, skillUnlocked, canBuySkill, buySkill, resetSkills, canResetSkills,
       acceptOrder, declineOrder, clearOrder, makeOrder, orderMeta, maxPending, baseClientsPerMin,

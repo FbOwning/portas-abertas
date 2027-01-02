@@ -699,7 +699,7 @@
     else if (s.crisis) mostrarCrise();
     else if (s.tutorialDone && !s.nomeLoja) mostrarNome();
     else if (s.tutorialDone && (s.settings.novidades || 0) < NOVIDADES) mostrarNovidades();
-    else if (s.daily.bonusPendente > 0 && s.tutorialDone) mostrarBonusDiario();
+    else if (s.daily.bonusPendente > 0 && s.tutorialDone && !novatoEspera(60)) mostrarBonusDiario();
     else if (E.canSell(s) && !s.goalNotified) {
       s.goalNotified = true;
       salvar();
@@ -751,6 +751,7 @@
     const v = nomeVolta;
     nomeVolta = null;
     janelaAtual = null;
+    if (!v) novatoDesde = performance.now(); // a espera do presente conta a partir do nome
     if (v === 'meta') mostrarMeta();
     else if (v === 'falencia') mostrarFalencia();
     else if (v === 'menu') abrirMenu();
@@ -1032,7 +1033,7 @@
     const html = o.status === 'oferta' ? `
       <div class="enc-topo"><span>📋 <b>${esc(o.cliente)}</b> quer uma encomenda!</span></div>
       <div class="enc-sub">Atenda <b>${meta} ${esc(o.itens)}</b> em ${mmss(C.encomendas.prazoSeg * 1000)} · prêmio <b class="pos">${R$int(o.recompensa)}</b>
-        <br><small>VIP conta como ${C.encomendas.vipVale} · a oferta some em ${restante}</small></div>
+        <br><small>VIP conta como ${C.encomendas.vipVale} · a oferta some em ${restante}</small>${s.stats.orders ? '' : '<br><small>👉 Aceite e atenda os clientes antes do tempo acabar.</small>'}</div>
       <div class="linha-btn"><button class="btn ouro" data-acao="enc-aceitar">Aceitar</button><button class="btn claro" data-acao="enc-recusar">Agora não</button></div>`
       : `
       <div class="enc-topo"><span>📋 Encomenda de <b>${esc(o.cliente)}</b></span><span class="enc-tempo">⏱ ${restante}</span></div>
@@ -1179,7 +1180,7 @@
   // Explicação da peça na primeira vez em cada ramo
   function explicarPeca() {
     const p = E.pieceOf(s);
-    if (!p || janelaAtual || !s.tutorialDone) return;
+    if (!p || janelaAtual || !s.tutorialDone || novatoEspera(120)) return;
     const vistas = s.settings.pecasVistas || (s.settings.pecasVistas = {});
     if (vistas[s.ramo]) return;
     vistas[s.ramo] = 1; salvar();
@@ -1398,13 +1399,9 @@
 
   // ---------- Tutorial ----------
   const PASSOS = [
-    ['caixa', 'loja', 'Este é o <b>caixa</b> da sua loja. Ele sobe sozinho com as vendas, até com o jogo fechado (por algumas horas).'],
-    ['cena', 'loja', 'Esta é a sua <b>loja</b>. Com o jogo aberto, entram clientes e cada compra cai no caixa. Às vezes chega um <b>VIP 👑</b> que gasta muito!'],
-    ['btnFrenesi', 'loja', 'O <b>Frenesi ⚡</b> lota a loja por alguns segundos. Depois ele recarrega. Use sempre que puder!'],
-    ['meta', 'loja', 'Esta é a <b>meta</b> da loja. Bata a meta, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior.'],
-    ['secPendencias', 'loja', 'Aqui aparecem os <b>problemas</b>. Cada um corta suas vendas, então resolva logo. Se o caixa zerar, vem a crise!'],
-    ['rapidoLinha', 'loja', 'Use o dinheiro para <b>evoluir</b>: este botão compra uma evolução com 1 toque (o botãozinho ao lado escolhe: a melhor ou a mais barata). A lista completa fica na aba <b>⬆️ Crescer</b>.'],
-    ['abas', 'loja', 'Aqui embaixo ficam as <b>abas</b>: equipe, missões, talentos, conquistas e ajustes. A bolinha vermelha avisa quando tem novidade. Boa sorte! 🍀'],
+    ['caixa', 'loja', 'Este é o <b>caixa</b> da sua loja. Ele sobe sozinho com as vendas, até com o jogo fechado.'],
+    ['rapidoLinha', 'loja', 'Este botão <b>evolui a loja</b> com 1 toque. Loja melhor vende mais.'],
+    ['meta', 'loja', 'Bata a <b>meta</b>, venda a loja, ganhe <b>estrelas ⭐</b> e abra uma maior. Boa sorte! 🍀'],
   ];
   let passo = -1;
   function iniciarTutorial() { tutorialDesde = Date.now(); passo = -1; $('tutorial').hidden = false; passoTutorial(+1); }
@@ -1417,8 +1414,7 @@
     $('tutTexto').innerHTML = txt + (passo === 0 && !s.tutorialDone ? '<br><small class="tut-aviso">📊 Contamos as visitas sem identificar ninguém. Dá para desligar em Ajustes. <a href="privacidade.html" target="_blank" rel="noopener">Saiba mais</a></small>' : '');
     $('tutPasso').textContent = `${passo + 1} de ${PASSOS.length}`;
     $('tutProximo').textContent = passo === PASSOS.length - 1 ? 'Começar!' : 'Próximo';
-    if (id === 'abas') { /* fixa no rodapé */ }
-    else if (id !== 'caixa') alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (id !== 'caixa') alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => posicionarTutorial(alvo), 380);
     setTimeout(() => { if (PASSOS[passo] && PASSOS[passo][0] === id) posicionarTutorial(alvo); }, 900);
@@ -1438,8 +1434,35 @@
     passo = -1;
     s.tutorialDone = true;
     s.settings.novidades = NOVIDADES; // jogador novo não precisa das novidades
+    novatoDesde = performance.now();
     salvar();
+    window.scrollTo(0, 0); // o letreiro com o nome novo fica à vista
     verificarEstado();
+  }
+
+  // ---------- Primeiros passos (7.8) ----------
+  // Quem nunca jogou: o presente e a explicação da vitrine esperam, para não empilhar janelas no começo
+  let novatoDesde = null;
+  function novatoEspera(seg) {
+    if (s.primeiros == null || (s.stats.daysPlayed || 0) > 1) return false;
+    if (novatoDesde == null) novatoDesde = performance.now();
+    return performance.now() - novatoDesde < seg * 1000;
+  }
+  function primeirosPassos() {
+    if (s.primeiros != null && s.tutorialDone && s.nomeLoja && !janelaAtual) {
+      const r = E.avancarPrimeiros(s);
+      if (r) {
+        Som.tocar('sucesso'); cena.moeda(false, 5); pulsarCaixa(1);
+        aviso(`🌱 ${r.texto}: +${R$int(r.premio)}`, 'ouro');
+        if (r.fim) { cena.festa('🎓'); aviso('🎓 Loja no caminho certo! Agora siga as missões em ⭐ Progresso.', 'ouro'); }
+        salvar();
+      }
+    }
+    const m = s.tutorialDone ? E.primeiroPasso(s) : null;
+    const dica = m && m.espera && !s.problems.length ? m.espera : m && m.dica;
+    trocar('primeirosPassos', m ? `<div class="primeiros"><div class="meta-topo"><span>🌱 ${m.texto}</span><b>+${R$int(m.premio)}</b></div>
+      <div class="meta-trilho"><i style="width:${(100 * m.feito / m.meta).toFixed(1)}%"></i></div>
+      <div class="meta-sub">${m.meta > 1 ? `<b>${m.feito}/${m.meta}</b> · ` : ''}${dica} <span class="primeiros-n">Passo ${m.n} de ${m.de}</span></div></div>` : '');
   }
 
   // ---------- Minigame ----------
@@ -1739,6 +1762,20 @@
     depoisDeAcao();
   }
 
+  // O tempo só corre depois do "Começar!": antes, dá para ler as regras (ou deixar para depois sem gastar a tentativa)
+  function esperarComecar(comecar) {
+    const area = $('jogoArea');
+    area.hidden = true;
+    area.insertAdjacentHTML('afterend', `<div id="mgEspera"><button class="btn grande laranja" id="mgComecar">Começar!</button>
+      <button class="btn grande claro" data-acao="fechar">Depois</button></div>`);
+    $('mgComecar').addEventListener('click', () => {
+      if (performance.now() - janelaDesde < TOQUE_DUPLO_MS) return;
+      $('mgEspera').remove(); area.hidden = false;
+      Som.tocar('clique');
+      comecar();
+    });
+  }
+
   // ----- Fiscalização: achar o papel certo -----
   const PAPEIS = [['🧾', 'Nota fiscal'], ['📜', 'Alvará'], ['🪪', 'CNPJ'], ['📋', 'Contrato'], ['📒', 'Livro-caixa'], ['🧯', 'Laudo dos bombeiros']];
   function abrirPapelada(id) {
@@ -1754,8 +1791,11 @@
         <div class="grade-papeis" id="papelGrade"></div>
         <div class="legenda"><span id="papelRodada"></span><span id="papelAcertos">0 acertos</span></div>
       </div>`);
-    jogo = { tipo: 'papelada', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
-    jogo.timers.push(setTimeout(proximaRodada, 900));
+    esperarComecar(() => {
+      if (!s.problems.some((x) => x.id === id)) return fechar(); // foi cobrado enquanto a tela esperava
+      jogo = { tipo: 'papelada', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
+      jogo.timers.push(setTimeout(proximaRodada, 600));
+    });
   }
   function proximaRodada() {
     const g = C.minigames.papelada;
@@ -1811,8 +1851,11 @@
         <div class="caderninho" id="fiadoLista"></div>
         <div class="legenda"><span id="fiadoRodada"></span><span id="fiadoAcertos">0 achados</span></div>
       </div>`);
-    jogo = { tipo: 'fiado', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
-    jogo.timers.push(setTimeout(proximoFregues, 900));
+    esperarComecar(() => {
+      if (!s.problems.some((x) => x.id === id)) return fechar();
+      jogo = { tipo: 'fiado', id, rodada: 0, acertos: 0, alvo: -1, timers: [] };
+      jogo.timers.push(setTimeout(proximoFregues, 600));
+    });
   }
   function proximoFregues() {
     const g = C.minigames.caderninho;
@@ -1859,7 +1902,7 @@
   function abrirEstoque() {
     const e = E.eventActive(s);
     if (!e || e.type !== 'entrega' || s.crisis || s.bankrupt) return;
-    E.segurarEntrega(s);
+    E.segurarEntrega(s, 60);
     const g = C.minigames.estoque;
     const porCaixa = E.baseSalesPerMin(s) * g.minutosDeVendaPorCaixa;
     abrir('minigame', `
@@ -1869,6 +1912,8 @@
         <div class="grade-estoque" id="gradeEstoque">${Array.from({ length: 9 }, (_, i) => `<button class="vaga" data-acao="caixa-estoque" data-i="${i}"></button>`).join('')}</div>
         <div class="legenda"><span id="estTempo">${g.segundos}s</span><span id="estCaixas">0 caixas</span></div>
       </div>`);
+    esperarComecar(() => {
+    if (!E.segurarEntrega(s)) { aviso('📦 A entrega já foi embora.'); return fechar(); }
     jogo = { tipo: 'estoque', caixas: 0, inicio: performance.now(), timers: [] };
     const aparece = () => {
       if (!jogo || jogo.tipo !== 'estoque') return;
@@ -1885,6 +1930,7 @@
       $('estTempo').textContent = Math.ceil(rest) + 's';
       if (rest <= 0) fimEstoque();
     }, 200));
+    });
   }
   function pegarCaixa(b) {
     if (!jogo || jogo.tipo !== 'estoque' || !b.classList.contains('cheia')) return;
@@ -2622,8 +2668,8 @@
     // Pendências
     const max = E.maxPending(s);
     $('contPend').textContent = `${s.problems.length}/${max}`;
-    $('dicaPend').textContent = s.problems.length
-      ? `Cada pendência corta ${pct(C.problemas.quedaVendasPorPendente)} das vendas. Com ${max} pendentes, a próxima cobra a mais antiga sozinha.`
+    $('dicaPend').innerHTML = s.problems.length
+      ? `Cada pendência corta ${pct(C.problemas.quedaVendasPorPendente)} das vendas. Com ${max} pendentes, a próxima cobra a mais antiga sozinha.${s.primeiros != null && !s.stats.problemsResolved ? ' <b>Negocie para pagar menos.</b>' : ''}`
       : '';
     const travado = s.crisis || s.bankrupt;
     // O cartão só é redesenhado quando muda de verdade (problema novo, protesto, cobrador, botões travados).
@@ -2839,6 +2885,7 @@
     }
     avisoDataReal();
     explicarPeca();
+    primeirosPassos();
     contar();
     if (r.event) {
       const ev = C.eventos.tipos[r.event], e = s.event || {};

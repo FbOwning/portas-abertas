@@ -1,4 +1,4 @@
-# Primeiros minutos de quem nunca jogou (bloco 2 da revisão, versão 7.8) — AGUARDANDO O OK DO DONO
+# Primeiros minutos de quem nunca jogou (bloco 2 da revisão, versão 7.8) — aprovado em 02/01
 
 **Para quê:** o dono quer trazer 20 a 50 pessoas desconhecidas. Quem chega hoje passa por 10 telas, gasta tudo em segundos e
 espera quase 5 minutos sem comprar nada.
